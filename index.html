@@ -1,0 +1,2880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ñahtive — Spanish Fluency Studio (A1–C2)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FBFBFA',
+            card: '#FFFFFF',
+            subtle: '#F1F5F9',
+            hairline: '#E2E8F0',
+            ink: '#0F172A',
+            slateMuted: '#475569',
+            cobalt: '#1D4ED8',
+            cobaltHover: '#1E40AF',
+            emeraldSoft: '#059669',
+            emeraldTint: '#ECFDF5',
+            amberWarm: '#D97706'
+          },
+          fontFamily: {
+            heading: ['"Nunito"', '"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FBFBFA;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.35); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(29, 78, 216, 0); }
+    }
+    .mic-pulse {
+      animation: pulseMic 1.3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- HOME VIEW: EDITORIAL LANDING + METHODOLOGY + A1-C2 PATH + PLANS       -->
+  <!-- ===================================================================== -->
+  <div id="view-home" class="flex-1">
+    <!-- Minimal In-Flow Header -->
+    <header class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-cobalt text-white font-heading font-black text-2xl flex items-center justify-center shadow-xs select-none">
+          Ñ
+        </div>
+        <div>
+          <div class="font-heading font-extrabold text-xl text-ink tracking-tight leading-none">Ñahtive</div>
+          <div class="text-xs font-semibold text-slateMuted mt-1">Spanish Fluency Studio</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" onclick="toggleMembershipPlan()" id="plan-toggle-btn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-blue-50 hover:bg-blue-100 border border-cobalt text-xs font-bold text-cobalt transition-colors">
+          <span id="plan-badge-text">Beta: Full Pro Unlocked ($0)</span>
+          <span class="text-cobalt">⇄</span>
+        </button>
+
+        <button type="button" onclick="openAccountModal()" id="home-account-btn"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card hover:bg-subtle border border-hairline text-xs sm:text-sm font-semibold text-ink transition-colors">
+          <span id="account-status-dot" class="w-2 h-2 rounded-full bg-cobalt"></span>
+          <span id="account-status-label">Sign In &amp; Sync</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12">
+      <!-- HERO: CLEAR, HUMAN COPY -->
+      <section class="pt-4 sm:pt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 bg-card border border-hairline rounded-3xl p-6 sm:p-9 shadow-xs flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-cobalt text-xs font-bold">
+              <span>Real-Speed Ear &amp; Speech Training</span>
+              <span>•</span>
+              <span>CEFR A1 – C2</span>
+            </div>
+
+            <h1 class="font-heading font-black text-3xl sm:text-5xl text-ink leading-[1.12] tracking-tight">
+              Understand native Spanish at full speed <span class="text-cobalt">and answer without freezing.</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slateMuted leading-relaxed">
+              Ñahtive turns the proven listening and reflex drills used by elite diplomats and field linguists into short, focused sessions you can actually finish every day. Hear real Spanish first, build natural phrasing, and speak with confidence.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <button type="button" onclick="startFocusedLesson()"
+              class="bg-cobalt hover:bg-cobaltHover text-white font-heading font-extrabold text-base sm:text-lg px-7 py-4 rounded-2xl transition-all shadow-sm active:scale-[0.99]">
+              Start Next Lesson →
+            </button>
+            <a href="#curriculum-path"
+              class="px-5 py-4 rounded-2xl bg-subtle hover:bg-zinc-200 text-ink font-heading font-bold text-sm sm:text-base transition-colors">
+              Browse A1–C2 Path
+            </a>
+          </div>
+        </div>
+
+        <!-- LIVE HUMAN-CADENCE VOICE & CONDITIONING PREVIEW -->
+        <div class="lg:col-span-5 bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col justify-between space-y-5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Human Cadence · 1.0x Native</span>
+              <span id="voice-engine-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-subtle text-slateMuted">
+                Natural Voice Ready
+              </span>
+            </div>
+            <h2 class="font-heading font-extrabold text-2xl text-ink">Hear Real Spoken Cadence</h2>
+            <p class="text-sm text-slateMuted">
+              No robotic text-to-speech or unnatural slow-motion speech. Tap a real-world phrase below to hear natural phrasing and rhythm.
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <button type="button" onclick="playNativeAudio('¿Me podrías dar un poco más de contexto antes de decidir?')"
+              class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
+              <div>
+                <div class="text-base font-bold text-ink">“¿Me podrías dar un poco más de contexto?”</div>
+                <div class="text-xs text-slateMuted">Everyday alignment · Polite request</div>
+              </div>
+              <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
+            </button>
+
+            <button type="button" onclick="playNativeAudio('Si hubiéramos salido diez minutos antes, no habría tráfico.')"
+              class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
+              <div>
+                <div class="text-base font-bold text-ink">“Si hubiéramos salido antes, no habría tráfico.”</div>
+                <div class="text-xs text-slateMuted">Past counterfactual · Real-world timing</div>
+              </div>
+              <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
+            </button>
+
+            <button type="button" onclick="playNativeAudio('Entiendo tu postura; sin embargo, conviene revisar los datos.')"
+              class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
+              <div>
+                <div class="text-base font-bold text-ink">“Entiendo tu postura; sin embargo, revisemos los datos.”</div>
+                <div class="text-xs text-slateMuted">Calm pushback · High-stakes clarity</div>
+              </div>
+              <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-hairline flex items-center justify-between text-xs text-slateMuted">
+            <span id="active-persona-label">Voice: Aoede (Warm &amp; Clear)</span>
+            <button type="button" onclick="openAccountModal()" class="font-bold text-cobalt hover:underline">
+              Change Voice &amp; Sync
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DYNAMIC INTERACTIVE TRAINING LOOP EXPLORER -->
+      <section class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cobalt">How Ñahtive Trains You</span>
+            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Four Steps From Listening to Speaking</h2>
+          </div>
+          <span class="text-xs font-semibold text-slateMuted">Tap each stage to preview how a lesson works</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Interactive Stage Selector Tabs -->
+          <div class="lg:col-span-5 flex flex-col gap-2.5" id="method-stage-tabs">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Dynamic Interactive Preview Panel -->
+          <div id="method-stage-preview" class="lg:col-span-7 rounded-3xl bg-paper border border-hairline p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP-BY-STEP CURRICULUM PATH (A1 - C2) -->
+      <section id="curriculum-path" class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-hairline">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cobalt">Step-by-Step Modules</span>
+            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Choose Your Level &amp; Lesson</h2>
+          </div>
+
+          <!-- Progress & Streak Summary -->
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="px-4 py-2 rounded-2xl bg-paper border border-hairline text-xs sm:text-sm font-bold text-ink">
+              Skill Index: <span id="home-skill-score" class="text-cobalt">50</span>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-paper border border-hairline text-xs sm:text-sm font-bold text-ink">
+              Streak: <span id="home-streak" class="text-amberWarm">1 day</span>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-paper border border-hairline text-xs sm:text-sm font-bold text-ink">
+              Completed: <span id="home-completed-count" class="text-emeraldSoft">0 / 18</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Selector Pills -->
+        <div class="flex flex-wrap items-center gap-2" id="level-tabs-container">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Active Level Description -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-paper border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div id="level-banner-title" class="font-heading font-extrabold text-lg text-ink">A1 — Core Survival &amp; Orientation</div>
+            <p id="level-banner-desc" class="text-sm text-slateMuted mt-0.5">
+              Essential introductions, direct requests, and clear everyday orientation.
+            </p>
+            <div class="mt-2.5 max-w-md space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span id="adaptive-level-status" class="text-cobalt">Level Mastery Progress</span>
+                <span id="adaptive-level-pct" class="text-emeraldSoft">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-subtle overflow-hidden border border-hairline/70">
+                <div id="adaptive-level-bar" class="h-full bg-emeraldSoft rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="startFocusedLesson()"
+              class="bg-cobalt hover:bg-cobaltHover text-white font-heading font-bold text-sm px-5 py-3 rounded-xl transition-colors">
+              Launch Lesson →
+            </button>
+          </div>
+        </div>
+
+        <!-- Lessons Grid for Selected Level -->
+        <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- MEMBERSHIP PLANS: BETA FULL ACCESS ($0) -->
+      <section class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Beta Testing Mode</span>
+            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Full Pro Access Unlocked for Beta ($0)</h2>
+            <p class="text-sm text-slateMuted mt-1">
+              All paid capabilities—endless AI-generated FSI/DLI lessons, adaptive level-ups, Pro OPI curveballs, and studio voices—are free while you test.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Free Tier -->
+          <div id="tier-card-free" class="p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="font-heading font-extrabold text-xl text-ink">Founding Explorer</span>
+                <span class="font-heading font-black text-2xl text-ink">$0</span>
+              </div>
+              <p class="text-sm text-slateMuted">Experience the FSI/DLI conditioning loop with full access to starter drills and natural Spanish audio.</p>
+              <ul class="space-y-2.5 text-sm text-ink pt-2 border-t border-hairline">
+                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> 5-stage conditioning player (Blind Audio → OPI)</li>
+                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Natural human-cadence 1.0x voice playback</li>
+                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Local &amp; Supabase progress tracking</li>
+              </ul>
+            </div>
+
+            <button type="button" onclick="activatePlan('free')" id="btn-activate-free"
+              class="w-full py-3.5 px-5 rounded-2xl bg-card hover:bg-subtle border border-hairline font-heading font-bold text-sm sm:text-base text-ink transition-colors">
+              Preview Free Tier Layout ($0)
+            </button>
+          </div>
+
+          <!-- Pro Tier (Free During Beta) -->
+          <div id="tier-card-pro" class="p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-cobalt block">Unlocked Free for Beta</span>
+                  <span class="font-heading font-extrabold text-xl text-ink">Ñahtive Pro Linguist</span>
+                </div>
+                <div class="text-right">
+                  <span class="font-heading font-black text-2xl text-emeraldSoft">$0 Beta</span>
+                  <span class="text-xs text-slateMuted line-through block">$19/mo later</span>
+                </div>
+              </div>
+              <p class="text-sm text-slateMuted">Unlimited AI-generated FSI/DLI lessons, dynamic skill-based level progression, Pro OPI examiner curveballs, and Supabase sync.</p>
+              <ul class="space-y-2.5 text-sm text-ink pt-2 border-t border-hairline">
+                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Endless AI-generated lessons across A1–C2</li>
+                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Automatic level promotion based on drill accuracy &amp; speed</li>
+                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Pro OPI Examiner curveball follow-ups &amp; reflex drills</li>
+                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Full Supabase Google OAuth cloud sync across devices</li>
+              </ul>
+            </div>
+
+            <button type="button" onclick="activatePlan('pro')" id="btn-activate-pro"
+              class="w-full py-3.5 px-5 rounded-2xl bg-cobalt hover:bg-cobaltHover font-heading font-bold text-sm sm:text-base text-white transition-colors shadow-xs">
+              ✓ Active: Full Pro Beta Unlocked ($0)
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LESSON VIEW: DISTRACTION-FREE 5-STAGE CONDITIONING PLAYER             -->
+  <!-- ===================================================================== -->
+  <div id="view-lesson" class="hidden min-h-screen flex flex-col bg-paper">
+    <!-- Top Lesson Bar -->
+    <header class="max-w-3xl w-full mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center gap-4">
+      <button type="button" onclick="exitLessonToHome()"
+        class="w-11 h-11 rounded-2xl bg-card hover:bg-subtle border border-hairline flex items-center justify-center text-ink font-bold text-lg shrink-0 transition-colors"
+        title="Back to Home">
+        ✕
+      </button>
+
+      <div class="flex-1">
+        <div class="flex items-center justify-between text-xs font-bold text-slateMuted mb-1.5">
+          <span id="lesson-header-title" class="text-ink truncate pr-2">A1.1 · Orientation &amp; Direct Needs</span>
+          <span id="lesson-step-counter" class="shrink-0 text-cobalt">Stage 1 of 5</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-subtle overflow-hidden border border-hairline/70">
+          <div id="lesson-progress-bar" class="h-full bg-cobalt rounded-full transition-all duration-300" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <button type="button" onclick="replayLastAudio()"
+        class="px-3.5 py-2.5 rounded-2xl bg-card hover:bg-subtle border border-hairline text-xs sm:text-sm font-bold text-ink shrink-0 transition-colors"
+        title="Replay audio (R)">
+        🔊 Replay
+      </button>
+    </header>
+
+    <!-- Single Centered Exercise Card -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+      <div id="lesson-stage-card" class="bg-card border border-hairline rounded-3xl p-6 sm:p-9 shadow-xs space-y-6">
+        <!-- Populated dynamically per stage -->
+      </div>
+    </main>
+
+    <!-- Bottom Primary Action Dock -->
+    <footer class="max-w-3xl w-full mx-auto px-4 sm:px-6 pb-6 pt-2">
+      <div class="bg-card border border-hairline rounded-3xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div id="lesson-dock-status" class="text-sm font-semibold text-slateMuted">
+          Complete this stage to advance.
+        </div>
+        <button type="button" id="lesson-primary-btn" onclick="handlePrimaryLessonAction()"
+          class="w-full sm:w-auto sm:min-w-[210px] bg-cobalt hover:bg-cobaltHover text-white font-heading font-extrabold text-base sm:text-lg px-7 py-3.5 rounded-2xl transition-all">
+          Continue →
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ACCOUNT, VOICE STUDIO & SUPABASE CLOUD SYNC MODAL                     -->
+  <!-- ===================================================================== -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-2xs">
+    <div class="bg-card border border-hairline rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-hairline pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cobalt">Ñahtive.com Account &amp; Studio</span>
+          <h3 class="font-heading font-extrabold text-xl text-ink mt-0.5">Voice Engine &amp; Cloud Sync</h3>
+        </div>
+        <button type="button" onclick="closeAccountModal()" class="w-9 h-9 rounded-xl bg-subtle hover:bg-zinc-200 text-ink font-bold">✕</button>
+      </div>
+
+      <!-- Voice Persona Selector -->
+      <div class="space-y-2.5">
+        <label for="voice-persona-select" class="block text-xs font-bold uppercase tracking-wider text-slateMuted">
+          Natural Human Speaker Persona
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="voice-persona-select" onchange="setVoicePersona(this.value, true)"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-paper border border-hairline text-sm font-semibold text-ink outline-none focus:border-cobalt">
+            <option value="Aoede">Aoede — Warm &amp; clear (Recommended)</option>
+            <option value="Puck">Puck — Bright &amp; upbeat</option>
+            <option value="Kore">Kore — Grounded &amp; firm</option>
+            <option value="Charon">Charon — Calm &amp; deeper tone</option>
+            <option value="Sulafat">Sulafat — Smooth &amp; conversational</option>
+          </select>
+          <button type="button" onclick="testSelectedVoicePersona()"
+            class="px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-cobalt/30 text-xs font-bold text-cobalt shrink-0 transition-colors">
+            🔊 Test Voice
+          </button>
+        </div>
+        <p id="voice-persona-feedback" class="text-xs text-slateMuted">
+          Select a speaker above and tap “Test Voice” to hear the tone and cadence right away.
+        </p>
+      </div>
+
+      <!-- Supabase Sync Status & Google Sign-In -->
+      <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-3">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-slateMuted">Supabase Status:</span>
+          <span id="modal-sb-status" class="text-cobalt">Local Mode</span>
+        </div>
+        <div id="modal-user-box" class="text-xs text-slateMuted">
+          Not signed in. Progress saves locally and syncs to Supabase once connected.
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="signInWithGoogleSupabase()"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold transition-colors">
+            Continue with Google
+          </button>
+          <button type="button" onclick="syncProgressToSupabase()"
+            class="py-2.5 px-4 rounded-xl bg-subtle hover:bg-zinc-200 text-ink text-xs sm:text-sm font-bold transition-colors">
+            Sync Now
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Supabase Credentials -->
+      <div class="space-y-3 pt-1 border-t border-hairline">
+        <div class="text-xs font-bold uppercase tracking-wider text-slateMuted">Supabase Project Keys (Optional)</div>
+        <div>
+          <label for="sb-url-input" class="block text-xs font-semibold text-slateMuted mb-1">Supabase Project URL</label>
+          <input id="sb-url-input" type="url" placeholder="https://xyzcompany.supabase.co"
+            class="w-full px-3.5 py-2 rounded-xl bg-paper border border-hairline text-sm text-ink outline-none focus:border-cobalt" />
+        </div>
+        <div>
+          <label for="sb-key-input" class="block text-xs font-semibold text-slateMuted mb-1">Supabase Anon Key</label>
+          <input id="sb-key-input" type="password" placeholder="eyJhbGciOi..."
+            class="w-full px-3.5 py-2 rounded-xl bg-paper border border-hairline text-sm text-ink outline-none focus:border-cobalt" />
+        </div>
+        <button type="button" onclick="saveSupabaseSettings()"
+          class="w-full py-2.5 px-4 rounded-xl bg-subtle hover:bg-zinc-200 text-ink text-xs sm:text-sm font-bold transition-colors">
+          Save Studio Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION DATA & CONDITIONING ENGINE                                -->
+  <!-- ===================================================================== -->
+  <script>
+    const LEVELS = [
+      {
+        code: 'A1',
+        name: 'A1 — Core Survival & Orientation',
+        desc: 'Direct needs, introductions, and clear everyday exchanges with zero hesitation.'
+      },
+      {
+        code: 'A2',
+        name: 'A2 — Routine Logistics & Past Events',
+        desc: 'Schedules, reservations, travel delays, and recounting what happened earlier.'
+      },
+      {
+        code: 'B1',
+        name: 'B1 — Opinions, Plans & Problem Solving',
+        desc: 'Explaining trade-offs, handling misunderstandings, and giving practical advice.'
+      },
+      {
+        code: 'B2',
+        name: 'B2 — Nuance, Hypotheticals & Persuasion',
+        desc: 'Conditional scenarios, polite disagreement, and structured arguments under pressure.'
+      },
+      {
+        code: 'C1',
+        name: 'C1 — Strategic Framing & Subtle Tone',
+        desc: 'Diplomatic framing, implicit meaning, and adapting register on the fly.'
+      },
+      {
+        code: 'C2',
+        name: 'C2 — Near-Native Precision & Rhetoric',
+        desc: 'Idiomatic mastery, irony, and rapid synthesis across complex topics.'
+      }
+    ];
+
+    const LESSONS = [
+      // A1 — EVERYDAY ARRIVAL, TIMING & GETTING AROUND
+      {
+        id: 'A1-1', level: 'A1', code: 'A1.1',
+        title: 'Asking Someone to Slow Down',
+        summary: 'Politely ask a fast native speaker to repeat a gate, address, or room number clearly.',
+        blindListening: {
+          promptEs: 'Disculpa, ¿me puedes repetir el número de puerta un poco más despacio, por favor?',
+          elisionNote: 'Fast speech link: “el número_de puerta” blends into “elnúmerodepuerta” — listen for the stressed “puer-ta”.',
+          contextEn: 'In the terminal: A busy agent rattles off your gate number quickly.',
+          questionEn: 'What is the speaker asking for?',
+          options: [
+            'Asking the agent to slow down and repeat the gate number',
+            'Asking to switch to a different gate because the terminal is closed',
+            'Saying they already went through security ten minutes ago'
+          ],
+          correct: 'Asking the agent to slow down and repeat the gate number',
+          explanation: '“¿Me puedes repetir el número de puerta un poco más despacio?” lets you control the pace without switching to English.'
+        },
+        chunkDrill: {
+          chunkEs: 'Necesito confirmar...',
+          meaningEn: 'Core frame: I need to double-check / confirm...',
+          shadowEs: 'Necesito confirmar el punto exacto de encuentro.',
+          shadowEn: 'I need to confirm the exact meeting spot.'
+        },
+        patternDrill: {
+          promptEn: 'Switch the subject from “I” to “we” (nosotros) before the timer runs out.',
+          baseEs: 'Necesito confirmar la hora de llegada.',
+          cueEn: 'CUE: Nosotros (We need to confirm)',
+          options: [
+            'Necesitamos confirmar la hora de llegada.',
+            'Necesito confirmamos la hora de llegada.',
+            'Necesitan confirmar la hora de llegada.'
+          ],
+          correct: 'Necesitamos confirmar la hora de llegada.',
+          explanation: 'Subject shift: “necesito” → “necesitamos”; the second verb “confirmar” stays in the infinitive.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “I need to confirm the exact address.”',
+          targetEs: 'Necesito confirmar la dirección exacta',
+          tiles: ['Necesito', 'confirmar', 'la', 'dirección', 'exacta', 'el']
+        },
+        opiScenario: {
+          situationEn: 'Someone gives you an address too fast in a noisy lobby. Ask them to repeat it slowly.',
+          targetEs: '¿Me puedes repetir la dirección despacio por favor?',
+          hintEn: 'Say aloud: “¿Me puedes repetir la dirección despacio por favor?”'
+        }
+      },
+      {
+        id: 'A1-2', level: 'A1', code: 'A1.2',
+        title: 'Setting a Time to Meet',
+        summary: 'Share when you are free, explain a conflict, and lock in a clear meeting time.',
+        blindListening: {
+          promptEs: 'Hoy a las cuatro estoy libre, pero mañana por la mañana tengo otro compromiso.',
+          elisionNote: 'Fast speech link: “a las cuatro_estoy” links smoothly across the vowel boundary.',
+          contextEn: 'Making plans: Coordinating when to meet up with a local contact.',
+          questionEn: 'When is the speaker actually free?',
+          options: [
+            'Today at 4:00 PM is free, while tomorrow morning is booked',
+            'Tomorrow morning is free, while today at 4:00 PM is booked',
+            'Neither day works until next week'
+          ],
+          correct: 'Today at 4:00 PM is free, while tomorrow morning is booked',
+          explanation: '“Hoy a las cuatro estoy libre” gives the open time; “tengo otro compromiso” explains the conflict.'
+        },
+        chunkDrill: {
+          chunkEs: 'Estoy disponible a partir de...',
+          meaningEn: 'Core frame: I am free starting at...',
+          shadowEs: 'Estoy disponible a partir de las tres de la tarde.',
+          shadowEn: 'I am free starting at three in the afternoon.'
+        },
+        patternDrill: {
+          promptEn: 'Switch from “free” to “busy” using the right Spanish verb.',
+          baseEs: 'Hoy por la tarde estoy libre.',
+          cueEn: 'CUE: Ocupado (Busy right now)',
+          options: [
+            'Hoy por la tarde estoy ocupado.',
+            'Hoy por la tarde soy ocupado.',
+            'Hoy por la tarde está ocupado.'
+          ],
+          correct: 'Hoy por la tarde estoy ocupado.',
+          explanation: 'Temporary availability always uses “estar” (“estoy ocupado”), never “ser”.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “I cannot meet tomorrow morning.”',
+          targetEs: 'Mañana por la mañana no puedo',
+          tiles: ['Mañana', 'por', 'la', 'mañana', 'no', 'puedo', 'estoy']
+        },
+        opiScenario: {
+          situationEn: 'Let your contact know you are available starting at four.',
+          targetEs: 'Estoy disponible a las cuatro',
+          hintEn: 'Say aloud: “Estoy disponible a las cuatro”'
+        }
+      },
+      {
+        id: 'A1-3', level: 'A1', code: 'A1.3',
+        title: 'Changing Plans on the Move',
+        summary: 'Explain why a street or route is blocked and pick a better way to get there.',
+        blindListening: {
+          promptEs: 'Prefiero ir a pie porque la avenida principal está completamente bloqueada.',
+          elisionNote: 'Fast speech link: “ir_a pie” sounds like a single word “irapie”.',
+          contextEn: 'Getting around town: Deciding how to travel during a street closure.',
+          questionEn: 'Why does the speaker decide to walk?',
+          options: [
+            'Because the main avenue is completely blocked',
+            'Because the hotel is three miles outside the city',
+            'Because buses are free after six'
+          ],
+          correct: 'Because the main avenue is completely blocked',
+          explanation: '“Ir a pie” = go on foot; “está completamente bloqueada” = is completely blocked.'
+        },
+        chunkDrill: {
+          chunkEs: 'Me conviene más...',
+          meaningEn: 'Core frame: It works better for me to...',
+          shadowEs: 'Me conviene más salir antes del amanecer.',
+          shadowEn: 'It works better for me to leave before dawn.'
+        },
+        patternDrill: {
+          promptEn: 'Switch from “I prefer” to “we prefer” (nosotros).',
+          baseEs: 'Prefiero esperar en la entrada.',
+          cueEn: 'CUE: Nosotros (We prefer)',
+          options: [
+            'Preferimos esperar en la entrada.',
+            'Prefieren esperar en la entrada.',
+            'Prefiero esperamos en la entrada.'
+          ],
+          correct: 'Preferimos esperar en la entrada.',
+          explanation: '“Preferir” has no stem change in “nosotros” → “preferimos”.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “I prefer to leave early today.”',
+          targetEs: 'Prefiero salir temprano hoy',
+          tiles: ['Prefiero', 'salir', 'temprano', 'hoy', 'tarde']
+        },
+        opiScenario: {
+          situationEn: 'Tell your partner you prefer to wait inside the building.',
+          targetEs: 'Prefiero esperar dentro del edificio',
+          hintEn: 'Say aloud: “Prefiero esperar dentro del edificio”'
+        }
+      },
+      // A2 — DELAYS, ROUTINES & DOUBLE-CHECKING DETAILS
+      {
+        id: 'A2-1', level: 'A2', code: 'A2.1',
+        title: 'Explaining Delays Clearly',
+        summary: 'Give a crisp reason why you are running behind and update your arrival time.',
+        blindListening: {
+          promptEs: 'Hubo un control en la carretera, así que llegamos veinticinco minutos tarde.',
+          elisionNote: 'Fast speech link: “Hubo_un control” merges the vowels into “huboun”.',
+          contextEn: 'On the road: Calling ahead after hitting a highway checkpoint.',
+          questionEn: 'What caused the 25-minute delay?',
+          options: [
+            'A checkpoint / inspection on the highway',
+            'A canceled flight at the regional airport',
+            'A wrong turn inside a downtown garage'
+          ],
+          correct: 'A checkpoint / inspection on the highway',
+          explanation: '“Hubo un control en la carretera” = there was a checkpoint on the highway.'
+        },
+        chunkDrill: {
+          chunkEs: 'Por lo tanto...',
+          meaningEn: 'Core frame: Therefore / So...',
+          shadowEs: 'Cambió la ruta, por lo tanto llegamos más tarde.',
+          shadowEn: 'The route changed, so we arrived later.'
+        },
+        patternDrill: {
+          promptEn: 'Switch from “I arrived” to “they arrived” (ellos) in the past.',
+          baseEs: 'Llegué tarde por el tráfico.',
+          cueEn: 'CUE: Ellos (They arrived)',
+          options: [
+            'Llegaron tarde por el tráfico.',
+            'Llegamos tarde por el tráfico.',
+            'Llegan tarde por el tráfico.'
+          ],
+          correct: 'Llegaron tarde por el tráfico.',
+          explanation: 'Past tense (preterite) for “ellos” is “llegaron”.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “I already sent the report.”',
+          targetEs: 'Ya mandé el informe',
+          tiles: ['Ya', 'mandé', 'el', 'informe', 'mañana']
+        },
+        opiScenario: {
+          situationEn: 'Confirm that you already sent the report.',
+          targetEs: 'Ya mandé el informe',
+          hintEn: 'Say aloud: “Ya mandé el informe”'
+        }
+      },
+      {
+        id: 'A2-2', level: 'A2', code: 'A2.2',
+        title: 'Usual Routine vs. Sudden Change',
+        summary: 'Contrast what someone normally does with what changed yesterday.',
+        blindListening: {
+          promptEs: 'Normalmente salía de la oficina a las seis, pero ayer se fue a mediodía.',
+          elisionNote: 'Fast speech link: “salía_de la_oficina” reduces “la oficina” to “loficina”.',
+          contextEn: 'Checking patterns: Noticing an unusual change in someone’s schedule.',
+          questionEn: 'What was different yesterday?',
+          options: [
+            'They left at noon instead of their usual 6:00 PM departure',
+            'They stayed at the office until midnight',
+            'They never showed up to the office all week'
+          ],
+          correct: 'They left at noon instead of their usual 6:00 PM departure',
+          explanation: '“Salía” sets the usual routine; “se fue” highlights the single change yesterday.'
+        },
+        chunkDrill: {
+          chunkEs: 'Antes solía...',
+          meaningEn: 'Core frame: Previously, they/I used to...',
+          shadowEs: 'Antes solía reunirse en el mismo café.',
+          shadowEn: 'Previously, they used to meet at the same café.'
+        },
+        patternDrill: {
+          promptEn: 'Pick the past habitual form for “we used to watch”.',
+          baseEs: 'Antes ____ esa zona cada noche.',
+          cueEn: 'CUE: Nosotros (used to watch)',
+          options: [
+            'vigilábamos',
+            'vigilamos',
+            'vigilaremos'
+          ],
+          correct: 'vigilábamos',
+          explanation: 'Repeated past habits use the imperfect tense (“vigilábamos”).'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “Before, he worked near the port.”',
+          targetEs: 'Antes trabajaba cerca del puerto',
+          tiles: ['Antes', 'trabajaba', 'cerca', 'del', 'puerto', 'lejos']
+        },
+        opiScenario: {
+          situationEn: 'Explain that before, the contact worked near the port.',
+          targetEs: 'Antes trabajaba cerca del puerto',
+          hintEn: 'Say aloud: “Antes trabajaba cerca del puerto”'
+        }
+      },
+      {
+        id: 'A2-3', level: 'A2', code: 'A2.3',
+        title: 'Double-Checking Before You Move',
+        summary: 'Separate confirmed facts from guesses before taking action.',
+        blindListening: {
+          promptEs: '¿Estás seguro de que el contacto confirmó la hora o solo lo supuso?',
+          elisionNote: 'Fast speech link: “seguro_de que_el” compresses into “segurodequel”.',
+          contextEn: 'Verifying details: Making sure a meeting time is actually confirmed.',
+          questionEn: 'What is the speaker double-checking?',
+          options: [
+            'Whether the contact truly confirmed the time or just assumed it',
+            'Whether the contact left their passport at home',
+            'Whether the meeting moved to another country'
+          ],
+          correct: 'Whether the contact truly confirmed the time or just assumed it',
+          explanation: '“¿Estás seguro de que... o solo lo supuso?” separates solid confirmation from guesswork.'
+        },
+        chunkDrill: {
+          chunkEs: '¿Quedamos en que...?',
+          meaningEn: 'Core frame: So we agreed that...?',
+          shadowEs: '¿Quedamos en que verificamos todo antes de entrar?',
+          shadowEn: 'So we agreed that we verify everything before going in?'
+        },
+        patternDrill: {
+          promptEn: 'Ask whether the file is ready right now using the right verb.',
+          baseEs: '¿Ya ____ listo el expediente?',
+          cueEn: 'CUE: Current readiness (estar)',
+          options: [
+            'está',
+            'es',
+            'son'
+          ],
+          correct: 'está',
+          explanation: 'Being ready (“listo”) is a current state, so it takes “estar” (“está listo”).'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “Let us verify the facts first.”',
+          targetEs: 'Verifiquemos los datos primero',
+          tiles: ['Verifiquemos', 'los', 'datos', 'primero', 'nunca']
+        },
+        opiScenario: {
+          situationEn: 'Tell your team to verify the facts first.',
+          targetEs: 'Verifiquemos los datos primero',
+          hintEn: 'Say aloud: “Verifiquemos los datos primero”'
+        }
+      },
+      // B1 — WEIGHING OPTIONS, ADVICE & CLARIFYING MISUNDERSTANDINGS
+      {
+        id: 'B1-1', level: 'B1', code: 'B1.1',
+        title: 'Weighing Speed vs. Safety',
+        summary: 'Compare two options clearly when one is faster and the other is safer.',
+        blindListening: {
+          promptEs: 'Esa ruta es más rápida, pero nos expone demasiado en la frontera.',
+          elisionNote: 'Fast speech link: “nos_expone demasiado_en” links smoothly without pauses.',
+          contextEn: 'Comparing options: Deciding between two ways to cross.',
+          questionEn: 'What is the downside of the faster route?',
+          options: [
+            'It leaves them too exposed at the border',
+            'It requires hiking over two mountains',
+            'It is closed during the daytime'
+          ],
+          correct: 'It leaves them too exposed at the border',
+          explanation: '“Nos expone demasiado en la frontera” = it exposes us too much at the border.'
+        },
+        chunkDrill: {
+          chunkEs: 'Por un lado... por otro...',
+          meaningEn: 'Core frame: On one hand... on the other...',
+          shadowEs: 'Por un lado ganamos tiempo; por otro, asumimos más riesgo.',
+          shadowEn: 'On one hand we save time; on the other, we take on more risk.'
+        },
+        patternDrill: {
+          promptEn: 'Complete the sentence after “No creo que...” using the subjunctive.',
+          baseEs: 'No creo que ____ suficiente cobertura.',
+          cueEn: 'CUE: haber (subjunctive)',
+          options: [
+            'haya',
+            'hay',
+            'hubo'
+          ],
+          correct: 'haya',
+          explanation: 'Doubt (“No creo que”) triggers the subjunctive form “haya”.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “We must reduce exposure today.”',
+          targetEs: 'Tenemos que reducir la exposición hoy',
+          tiles: ['Tenemos', 'que', 'reducir', 'la', 'exposición', 'hoy', 'ayer']
+        },
+        opiScenario: {
+          situationEn: 'Explain that the other route is safer even if it takes longer.',
+          targetEs: 'La otra ruta es más segura aunque tarde más',
+          hintEn: 'Say aloud: “La otra ruta es más segura aunque tarde más”'
+        }
+      },
+      {
+        id: 'B1-2', level: 'B1', code: 'B1.2',
+        title: 'Giving Strong Advice',
+        summary: 'Recommend an important precaution clearly without sounding pushy.',
+        blindListening: {
+          promptEs: 'Te recomiendo que cambies de teléfono antes de cruzar el puente.',
+          elisionNote: 'Fast speech link: “antes_de cruzar_el” flows as one smooth phrase.',
+          contextEn: 'Practical advice: Suggesting a precaution before crossing.',
+          questionEn: 'What does the speaker recommend doing before crossing?',
+          options: [
+            'Switching phones before crossing the bridge',
+            'Leaving all ID cards at the hotel',
+            'Waiting until midnight to call the embassy'
+          ],
+          correct: 'Switching phones before crossing the bridge',
+          explanation: '“Te recomiendo que cambies de teléfono” uses subjunctive “cambies” after “recomiendo que”.'
+        },
+        chunkDrill: {
+          chunkEs: 'Conviene que...',
+          meaningEn: 'Core frame: It is smart / advisable that...',
+          shadowEs: 'Conviene que mantengas un perfil bajo hoy.',
+          shadowEn: 'It is smart for you to keep a low profile today.'
+        },
+        patternDrill: {
+          promptEn: 'Complete the recommendation with the right verb ending.',
+          baseEs: 'Te sugiero que ____ otra salida.',
+          cueEn: 'CUE: buscar (tú subjunctive)',
+          options: [
+            'busques',
+            'buscas',
+            'busque'
+          ],
+          correct: 'busques',
+          explanation: '“Sugiero que + tú” requires “busques” (spelling changes c → qu before e).'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “I recommend that you verify the source first.”',
+          targetEs: 'Te recomiendo que verifiques la fuente primero',
+          tiles: ['Te', 'recomiendo', 'que', 'verifiques', 'la', 'fuente', 'primero']
+        },
+        opiScenario: {
+          situationEn: 'Recommend that your partner keep a low profile today.',
+          targetEs: 'Te recomiendo que mantengas un perfil bajo',
+          hintEn: 'Say aloud: “Te recomiendo que mantengas un perfil bajo”'
+        }
+      },
+      {
+        id: 'B1-3', level: 'B1', code: 'B1.3',
+        title: 'Clearing Up a Misunderstanding',
+        summary: 'Correct someone right away when they misread what you meant.',
+        blindListening: {
+          promptEs: 'No me expliqué bien; lo que quise decir es que no autorizamos ese paso.',
+          elisionNote: 'Fast speech link: “lo que quise_decir_es” blends together naturally.',
+          contextEn: 'Fixing a mix-up: Clarifying what you actually meant in a conversation.',
+          questionEn: 'What is the speaker clarifying?',
+          options: [
+            'That they did not approve that step',
+            'That the step was already finished yesterday',
+            'That anyone on the team can approve it'
+          ],
+          correct: 'That they did not approve that step',
+          explanation: '“Lo que quise decir es que...” resets the conversation cleanly.'
+        },
+        chunkDrill: {
+          chunkEs: 'A lo que voy es que...',
+          meaningEn: 'Core frame: My main point is that...',
+          shadowEs: 'A lo que voy es que necesitamos confirmación escrita.',
+          shadowEn: 'My main point is that we need written confirmation.'
+        },
+        patternDrill: {
+          promptEn: 'Pick the phrase that means “what I meant to say”.',
+          baseEs: '____ es que debemos esperar.',
+          cueEn: 'CUE: Past intention (“what I meant”)',
+          options: [
+            'Lo que quise decir',
+            'Lo que quiero decir',
+            'Lo que decía ayer'
+          ],
+          correct: 'Lo que quise decir',
+          explanation: '“Lo que quise decir” translates directly to “what I meant to say”.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “Let me clarify what I meant.”',
+          targetEs: 'Déjame aclarar lo que quise decir',
+          tiles: ['Déjame', 'aclarar', 'lo', 'que', 'quise', 'decir']
+        },
+        opiScenario: {
+          situationEn: 'Clarify immediately that what you meant is to wait.',
+          targetEs: 'Lo que quise decir es que esperemos',
+          hintEn: 'Say aloud: “Lo que quise decir es que esperemos”'
+        }
+      },
+      // B2 — HYPOTHETICALS, PUSHBACK & SETTING BOUNDARIES
+      {
+        id: 'B2-1', level: 'B2', code: 'B2.1',
+        title: 'Talking Through “What-If” Scenarios',
+        summary: 'Explain what you would do if conditions changed right now.',
+        blindListening: {
+          promptEs: 'Si tuviéramos confirmación del contacto, activaríamos la segunda fase hoy mismo.',
+          elisionNote: 'Fast speech link: “activaríamos_la segunda” keeps a steady rhythm.',
+          contextEn: 'Planning ahead: Explaining what triggers the next step.',
+          questionEn: 'When would Phase Two happen today?',
+          options: [
+            'If they had confirmation from the contact',
+            'If the contact canceled the meeting completely',
+            'Even without hearing from the contact'
+          ],
+          correct: 'If they had confirmation from the contact',
+          explanation: '“Si + imperfect subjunctive (tuviéramos), conditional (activaríamos)” expresses a hypothetical “if”.'
+        },
+        chunkDrill: {
+          chunkEs: 'Si tuviéramos margen, haríamos...',
+          meaningEn: 'Core frame: If we had more room/time, we would...',
+          shadowEs: 'Si tuviéramos más margen, cruzaríamos de noche.',
+          shadowEn: 'If we had more room, we would cross at night.'
+        },
+        patternDrill: {
+          promptEn: 'Complete the hypothetical “if” clause.',
+          baseEs: 'Si ____ otra alternativa, evitaríamos ese cruce.',
+          cueEn: 'CUE: tener (nosotros in imperfect subjunctive)',
+          options: [
+            'tuviéramos',
+            'tenemos',
+            'tengamos'
+          ],
+          correct: 'tuviéramos',
+          explanation: 'Hypothetical “si” clauses take the imperfect subjunctive (“tuviéramos”).'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “If I had more data, I would decide today.”',
+          targetEs: 'Si tuviera más datos decidiría hoy',
+          tiles: ['Si', 'tuviera', 'más', 'datos', 'decidiría', 'hoy']
+        },
+        opiScenario: {
+          situationEn: 'Say that if you had more time, you would verify both sources.',
+          targetEs: 'Si tuviera más tiempo verificaría ambas fuentes',
+          hintEn: 'Say aloud: “Si tuviera más tiempo verificaría ambas fuentes”'
+        }
+      },
+      {
+        id: 'B2-2', level: 'B2', code: 'B2.2',
+        title: 'Disagreeing Without Friction',
+        summary: 'Acknowledge the other person’s point first, then push back calmly.',
+        blindListening: {
+          promptEs: 'Entiendo tu postura, aunque me parece que subestimas el riesgo operativo.',
+          elisionNote: 'Fast speech link: “aunque_me parece” links softly without a pause.',
+          contextEn: 'Team discussion: Pushing back on an overly optimistic plan.',
+          questionEn: 'How does the speaker disagree?',
+          options: [
+            'Acknowledges the other viewpoint before pointing out an overlooked risk',
+            'Agrees completely with the proposed timeline',
+            'Refuses to discuss risks at all'
+          ],
+          correct: 'Acknowledges the other viewpoint before pointing out an overlooked risk',
+          explanation: '“Entiendo tu postura, aunque me parece que...” lowers defensiveness before you disagree.'
+        },
+        chunkDrill: {
+          chunkEs: 'Aunque entiendo el argumento...',
+          meaningEn: 'Core frame: Although I see the argument...',
+          shadowEs: 'Aunque entiendo el argumento, los datos apuntan a otro lado.',
+          shadowEn: 'Although I see the argument, the facts point elsewhere.'
+        },
+        patternDrill: {
+          promptEn: 'Pick the connector that introduces a calm counterpoint.',
+          baseEs: 'La propuesta es rápida; ____, deja flancos abiertos.',
+          cueEn: 'CUE: “however / nevertheless”',
+          options: [
+            'sin embargo',
+            'por lo tanto',
+            'además de'
+          ],
+          correct: 'sin embargo',
+          explanation: '“Sin embargo” cleanly pivots to a contrasting point.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “I understand your point, although I disagree.”',
+          targetEs: 'Entiendo tu punto aunque no estoy de acuerdo',
+          tiles: ['Entiendo', 'tu', 'punto', 'aunque', 'no', 'estoy', 'de', 'acuerdo']
+        },
+        opiScenario: {
+          situationEn: 'Push back calmly: say you understand their point, though you disagree.',
+          targetEs: 'Entiendo tu punto aunque no estoy de acuerdo',
+          hintEn: 'Say aloud: “Entiendo tu punto aunque no estoy de acuerdo”'
+        }
+      },
+      {        id: 'B2-3', level: 'B2', code: 'B2.3',
+        title: 'Setting Clear Conditions',
+        summary: 'State the exact condition required for a deal or plan to hold.',
+        blindListening: {
+          promptEs: 'Mantenemos el acuerdo siempre y cuando no haya filtraciones a la prensa.',
+          elisionNote: 'Fast speech link: “no_haya filtraciones” blends into “nohayafiltraciones”.',
+          contextEn: 'Setting terms: Stating the one rule that cannot be broken.',
+          questionEn: 'What is required to keep the agreement?',
+          options: [
+            'That there are no leaks to the press',
+            'That the agreement is published tomorrow',
+            'That all meetings happen in public'
+          ],
+          correct: 'That there are no leaks to the press',
+          explanation: '“Siempre y cuando + subjunctive (no haya)” sets a firm “as long as” condition.'
+        },
+        chunkDrill: {
+          chunkEs: 'Siempre y cuando...',
+          meaningEn: 'Core frame: Provided that / As long as...',
+          shadowEs: 'Avanzamos siempre y cuando se respete el protocolo.',
+          shadowEn: 'We move forward as long as the rules are respected.'
+        },
+        patternDrill: {
+          promptEn: 'Pick the subjunctive verb required after “a menos que” (unless).',
+          baseEs: 'Ejecutamos el plan a menos que ____ una contraorden.',
+          cueEn: 'CUE: haber (subjunctive after “unless”)',
+          options: [
+            'haya',
+            'hay',
+            'había'
+          ],
+          correct: 'haya',
+          explanation: '“A menos que” always triggers the subjunctive (“haya”).'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “It works as long as everyone complies.”',
+          targetEs: 'Funciona siempre y cuando todos cumplan',
+          tiles: ['Funciona', 'siempre', 'y', 'cuando', 'todos', 'cumplan', 'cumplen']
+        },
+        opiScenario: {
+          situationEn: 'State that the plan continues as long as everyone complies.',
+          targetEs: 'El plan sigue siempre y cuando todos cumplan',
+          hintEn: 'Say aloud: “El plan sigue siempre y cuando todos cumplan”'
+        }
+      },
+      // C1 — HINDSIGHT, DIPLOMATIC TONE & BOTTOM-LINE SUMMARIES
+      {
+        id: 'C1-1', level: 'C1', code: 'C1.1',
+        title: 'Looking Back: What Would Have Changed',
+        summary: 'Reflect on missed clues and how earlier action would have changed the outcome.',
+        blindListening: {
+          promptEs: 'De haber detectado esa señal antes, habríamos modificado toda la cobertura.',
+          elisionNote: 'Fast speech link: “De_haber detectado” reduces to “Daber detectado” at native speed.',
+          contextEn: 'Reviewing outcomes: Discussing what an earlier signal would have changed.',
+          questionEn: 'What does the speaker conclude in hindsight?',
+          options: [
+            'Had they spotted that signal earlier, they would have changed the whole cover',
+            'They spotted the signal early and kept everything the same',
+            'Changing the cover would not have made any difference'
+          ],
+          correct: 'Had they spotted that signal earlier, they would have changed the whole cover',
+          explanation: '“De haber + participle” is a crisp way to say “Had we + past participle”.'
+        },
+        chunkDrill: {
+          chunkEs: 'De haber sabido...',
+          meaningEn: 'Core frame: Had I/we known...',
+          shadowEs: 'De haber sabido el alcance real, habríamos actuado antes.',
+          shadowEn: 'Had we known the real scope, we would have acted earlier.'
+        },
+        patternDrill: {
+          promptEn: 'Complete the past “what-if” result.',
+          baseEs: 'Si hubiéramos cruzado información, no ____ ese vacío.',
+          cueEn: 'CUE: tener (nosotros conditional perfect)',
+          options: [
+            'habríamos tenido',
+            'tenemos',
+            'tengamos'
+          ],
+          correct: 'habríamos tenido',
+          explanation: '“Si hubiéramos + participle” pairs with “habríamos + participle”.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “Had we known earlier, we would have acted.”',
+          targetEs: 'De haberlo sabido antes habríamos actuado',
+          tiles: ['De', 'haberlo', 'sabido', 'antes', 'habríamos', 'actuado']
+        },
+        opiScenario: {
+          situationEn: 'Say that had you known earlier, you would have acted.',
+          targetEs: 'De haberlo sabido antes habría actuado',
+          hintEn: 'Say aloud: “De haberlo sabido antes habría actuado”'
+        }
+      },
+      {
+        id: 'C1-2', level: 'C1', code: 'C1.2',
+        title: 'Softening Sensitive Feedback',
+        summary: 'Suggest qualifying a bold claim before sending it up the chain.',
+        blindListening: {
+          promptEs: 'Quizá convenga matizar esa afirmación antes de elevar el informe.',
+          elisionNote: 'Fast speech link: “antes_de_elevar_el” blends smoothly across three vowels.',
+          contextEn: 'Reviewing a draft: Suggesting a softer, more accurate phrasing.',
+          questionEn: 'What is the speaker suggesting?',
+          options: [
+            'It may be wise to soften/qualify that statement before sending the report up',
+            'Delete the entire report and start over next month',
+            'Publish the claim right away without any changes'
+          ],
+          correct: 'It may be wise to soften/qualify that statement before sending the report up',
+          explanation: '“Quizá convenga matizar...” uses subjunctive “convenga” to give diplomatic advice.'
+        },
+        chunkDrill: {
+          chunkEs: 'Valdría la pena...',
+          meaningEn: 'Core frame: It would be worth...',
+          shadowEs: 'Valdría la pena contrastar esa versión con inteligencia independiente.',
+          shadowEn: 'It would be worth cross-checking that version with an independent source.'
+        },
+        patternDrill: {
+          promptEn: 'Pick the subjunctive verb after “Es probable que”.',
+          baseEs: 'Es probable que ____ reacciones adversas en la capital.',
+          cueEn: 'CUE: haber (subjunctive)',
+          options: [
+            'haya',
+            'hay',
+            'hubo'
+          ],
+          correct: 'haya',
+          explanation: '“Es probable que” triggers the present subjunctive (“haya”).'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “It is worth verifying the source first.”',
+          targetEs: 'Vale la pena verificar la fuente primero',
+          tiles: ['Vale', 'la', 'pena', 'verificar', 'la', 'fuente', 'primero']
+        },
+        opiScenario: {
+          situationEn: 'Suggest politely that it is worth verifying the source first.',
+          targetEs: 'Vale la pena verificar la fuente primero',
+          hintEn: 'Say aloud: “Vale la pena verificar la fuente primero”'
+        }
+      },
+      {
+        id: 'C1-3', level: 'C1', code: 'C1.3',
+        title: 'Getting Straight to the Bottom Line',
+        summary: 'Cut through noise and state what everything really comes down to.',
+        blindListening: {
+          promptEs: 'En definitiva, todo se reduce a quién controla el acceso a la información.',
+          elisionNote: 'Fast speech link: “acceso_a la_información” merges into “accesolainformación”.',
+          contextEn: 'Summarizing a situation: Distilling a complex issue down to its core.',
+          questionEn: 'What does the speaker say the whole issue comes down to?',
+          options: [
+            'Who controls access to the information',
+            'How much new office equipment costs',
+            'When the next holiday schedule starts'
+          ],
+          correct: 'Who controls access to the information',
+          explanation: '“En definitiva, todo se reduce a...” signals a clear bottom-line takeaway.'
+        },
+        chunkDrill: {
+          chunkEs: 'Todo se reduce a...',
+          meaningEn: 'Core frame: Everything comes down to...',
+          shadowEs: 'Todo se reduce a verificar la cadena de custodia.',
+          shadowEn: 'Everything comes down to verifying the chain of custody.'
+        },
+        patternDrill: {
+          promptEn: 'Pick the phrase that introduces a crisp bottom-line summary.',
+          baseEs: '____, la prioridad absoluta es proteger la fuente.',
+          cueEn: 'CUE: “In short / Bottom line”',
+          options: [
+            'En resumen',
+            'Por si acaso',
+            'Mientras tanto'
+          ],
+          correct: 'En resumen',
+          explanation: '“En resumen” introduces a concise final takeaway.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “In short, precision saves lives.”',
+          targetEs: 'En resumen la precisión salva vidas',
+          tiles: ['En', 'resumen', 'la', 'precisión', 'salva', 'vidas']
+        },
+        opiScenario: {
+          situationEn: 'Deliver the bottom line: in short, precision saves lives.',
+          targetEs: 'En resumen la precisión salva vidas',
+          hintEn: 'Say aloud: “En resumen la precisión salva vidas”'
+        }
+      },
+      // C2 — HIGH-STAKES RHETORIC, SUBTEXT & DECISIVE COMMANDS
+      {
+        id: 'C2-1', level: 'C2', code: 'C2.1',
+        title: 'Holding Firm Under Pressure',
+        summary: 'Acknowledge heavy pressure while making clear that core terms will not budge.',
+        blindListening: {
+          promptEs: 'Por más presión que ejerzan, los términos esenciales no son negociables.',
+          elisionNote: 'Fast speech link: “que_ejerzan” merges the two “e” vowels seamlessly.',
+          contextEn: 'High-stakes negotiation: Holding a firm line against outside pressure.',
+          questionEn: 'What is the speaker’s position on the core terms?',
+          options: [
+            'No matter how much pressure they apply, the core terms are non-negotiable',
+            'They are ready to give in on the core terms immediately',
+            'They have not read the terms yet'
+          ],
+          correct: 'No matter how much pressure they apply, the core terms are non-negotiable',
+          explanation: '“Por más + noun + que + subjunctive (ejerzan)” expresses firm resolve under pressure.'
+        },
+        chunkDrill: {
+          chunkEs: 'Por más que...',
+          meaningEn: 'Core frame: No matter how much...',
+          shadowEs: 'Por más que insistan, no cederemos ese punto.',
+          shadowEn: 'No matter how much they insist, we will not yield that point.'
+        },
+        patternDrill: {
+          promptEn: 'Complete the “no matter how much” structure with the right subjunctive.',
+          baseEs: 'Por más que lo ____, los hechos no cambian.',
+          cueEn: 'CUE: negar (ellos subjunctive)',
+          options: [
+            'nieguen',
+            'niegan',
+            'negaron'
+          ],
+          correct: 'nieguen',
+          explanation: '“Por más que” facing ongoing denial requires present subjunctive (“nieguen”).'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “No matter how much they insist, the facts remain.”',
+          targetEs: 'Por más que insistan los hechos permanecen',
+          tiles: ['Por', 'más', 'que', 'insistan', 'los', 'hechos', 'permanecen']
+        },
+        opiScenario: {
+          situationEn: 'State firmly that no matter how much they insist, the facts remain.',
+          targetEs: 'Por más que insistan los hechos permanecen',
+          hintEn: 'Say aloud: “Por más que insistan los hechos permanecen”'
+        }
+      },
+      {
+        id: 'C2-2', level: 'C2', code: 'C2.2',
+        title: 'Reading Between the Lines',
+        summary: 'Catch and use dry understatement when someone’s story doesn’t add up.',
+        blindListening: {
+          promptEs: 'Digamos que su versión de los hechos deja bastantes cabos sueltos.',
+          elisionNote: 'Fast speech link: “versión_de los_hechos” flows as one unbroken phrase.',
+          contextEn: 'Evaluating a story: Pointing out inconsistencies with dry understatement.',
+          questionEn: 'What does the speaker actually mean?',
+          options: [
+            'The story has major gaps and loose ends',
+            'The story is completely verified and solid',
+            'The person refused to say anything at all'
+          ],
+          correct: 'The story has major gaps and loose ends',
+          explanation: '“Dejar cabos sueltos” (leave loose ends) paired with “Digamos que...” is classic understatement.'
+        },
+        chunkDrill: {
+          chunkEs: 'Tampoco es que...',
+          meaningEn: 'Core frame: It is not as if...',
+          shadowEs: 'Tampoco es que dispongamos de margen para errores.',
+          shadowEn: 'It is not as if we have room for mistakes.'
+        },
+        patternDrill: {
+          promptEn: 'Pick the understatement opener that triggers the subjunctive.',
+          baseEs: '____ podamos dar por sentada su lealtad.',
+          cueEn: 'CUE: “It’s not as if”',
+          options: [
+            'Tampoco es que',
+            'A lo mejor',
+            'Desde luego'
+          ],
+          correct: 'Tampoco es que',
+          explanation: '“Tampoco es que + subjunctive (podamos)” conveys dry, measured skepticism.'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “It is not as if we can improvise.”',
+          targetEs: 'Tampoco es que podamos improvisar',
+          tiles: ['Tampoco', 'es', 'que', 'podamos', 'improvisar', 'podemos']
+        },
+        opiScenario: {
+          situationEn: 'Say with dry understatement that it is not as if you can improvise.',
+          targetEs: 'Tampoco es que podamos improvisar',
+          hintEn: 'Say aloud: “Tampoco es que podamos improvisar”'
+        }
+      },
+      {
+        id: 'C2-3', level: 'C2', code: 'C2.3',
+        title: 'Setting Ground Rules in Uncertain Situations',
+        summary: 'Acknowledge fluid facts candidly and lock in clear boundaries before acting.',
+        blindListening: {
+          promptEs: 'Dado que el escenario sigue fluido, fijemos criterios claros antes de intervenir.',
+          elisionNote: 'Fast speech link: “antes_de_intervenir” compresses cleanly across the “e-i” boundary.',
+          contextEn: 'Team decision: Setting clear rules before stepping into a fast-moving situation.',
+          questionEn: 'What does the speaker propose doing?',
+          options: [
+            'Set clear criteria before stepping in since the situation is still shifting',
+            'Step in immediately without setting any rules',
+            'Walk away permanently because things are uncertain'
+          ],
+          correct: 'Set clear criteria before stepping in since the situation is still shifting',
+          explanation: '“Dado que...” states the premise cleanly, followed by a decisive group command (“fijemos...”).'
+        },
+        chunkDrill: {
+          chunkEs: 'Dado que...',
+          meaningEn: 'Core frame: Given that...',
+          shadowEs: 'Dado que persiste la incertidumbre, mantengamos líneas de reserva.',
+          shadowEn: 'Given that uncertainty remains, let us keep backup options ready.'
+        },
+        patternDrill: {
+          promptEn: 'Pick the decisive “let us set” command form.',
+          baseEs: 'Dado que el margen es estrecho, ____ un límite claro.',
+          cueEn: 'CUE: fijar (nosotros command)',
+          options: [
+            'fijemos',
+            'fijamos',
+            'fijaríamos'
+          ],
+          correct: 'fijemos',
+          explanation: 'A decisive group directive uses the “nosotros” command (“fijemos”).'
+        },
+        assemble: {
+          promptEn: 'Build the sentence: “Given that, let us set a clear boundary.”',
+          targetEs: 'Dado eso fijemos un límite claro',
+          tiles: ['Dado', 'eso', 'fijemos', 'un', 'límite', 'claro']
+        },
+        opiScenario: {
+          situationEn: 'Deliver the final directive: given that, let us set a clear boundary.',
+          targetEs: 'Dado eso fijemos un límite claro',
+          hintEn: 'Say aloud: “Dado eso fijemos un límite claro”'
+        },
+        variation: {
+          blindPromptEs: 'Aunque parezca irreversible, todavía podemos reconducir la situación.',
+          blindQuestionEn: 'What does the speaker say is still possible?',
+          blindOptions: [
+            'Steer the situation back on track despite how irreversible it seems',
+            'Undo the entire event as if it never happened',
+            'Hand control over to an outside party'
+          ],
+          blindCorrect: 'Steer the situation back on track despite how irreversible it seems',
+          patternCueEn: 'CUE: Nosotros (imperfect subjunctive)',
+          patternBaseEs: 'Si ____ más tiempo, revisaríamos cada detalle.',
+          patternOptions: ['tuviéramos', 'tenemos', 'tengamos'],
+          patternCorrect: 'tuviéramos',
+          opiSituationEn: 'State firmly that given the risk, you will hold the line.',
+          opiTargetEs: 'Dado el riesgo mantendremos la postura',
+          opiHintEn: 'Say aloud: “Dado el riesgo mantendremos la postura”'
+        }
+      }
+    ];
+
+    const METHOD_STAGES = [
+      {
+        num: '01',
+        tabTitle: 'Blind Ear Decoding',
+        tabSub: 'Train your ear before seeing text',
+        badge: 'Stage 1 · Ear First',
+        headline: 'Hear native Spanish at 1.0x speed without subtitles.',
+        body: 'In real conversations, nobody hands you a transcript first. Every Ñahtive lesson opens with a natural 1.0x spoken clip—you lock onto the meaning by ear first, then unlock the text to see how fast syllables link together.',
+        demoEs: 'Disculpa, ¿me puedes repetir el número de puerta un poco más despacio?',
+        demoEn: '“Excuse me, can you repeat the gate number a little more slowly?”'
+      },
+      {
+        num: '02',
+        tabTitle: 'Spoken Chunk Shadowing',
+        tabSub: 'Lock in natural rhythm & cadence',
+        badge: 'Stage 2 · Rhythm & Cadence',
+        headline: 'Master whole spoken frames instead of isolated words.',
+        body: 'Fluent speakers don’t assemble sentences word-by-word from a dictionary. You shadow complete, high-frequency Spanish building blocks out loud so your mouth learns the natural stress and cadence.',
+        demoEs: 'Necesito confirmar el punto exacto de encuentro.',
+        demoEn: '“I need to confirm the exact meeting spot.”'
+      },
+      {
+        num: '03',
+        tabTitle: 'Timed Reflex Drills',
+        tabSub: 'Shift grammar under a live clock',
+        badge: 'Stage 3 · Automatic Reflex',
+        headline: 'Turn grammar into a fast physical habit—not mental math.',
+        body: 'Inspired by Foreign Service Institute substitution drills, you get a quick cue to shift the subject or tense on the fly. Repeating these under a gentle 10-second clock builds instant speaking reflexes.',
+        demoEs: 'Si tuviéramos más margen, cruzaríamos de noche.',
+        demoEn: '“If we had more room, we would cross at night.”'
+      },
+      {
+        num: '04',
+        tabTitle: 'Live Spoken Grading',
+        tabSub: 'Instant word-by-word feedback',
+        badge: 'Stage 4 & 5 · Speak & Verify',
+        headline: 'Respond out loud and get graded word by word.',
+        body: 'Finish every lesson by assembling the target phrasing and speaking your response aloud into your mic. Ñahtive scores your spoken match in real time and advances your level automatically as your accuracy climbs.',
+        demoEs: 'Entiendo tu punto, aunque no estoy de acuerdo.',
+        demoEn: '“I understand your point, although I disagree.”'
+      }
+    ];
+
+    const VOICE_PERSONAS = {
+      Aoede: {
+        label: 'Aoede (Warm & Clear)',
+        pitch: 1.06,
+        rate: 1.0,
+        genderHint: 'female',
+        voiceRegex: /paulina|monica|lucia|helena|sabina|laura|google español|natural/i,
+        sample: 'Hola, soy Aoede. Vamos a entrenar tu oído y tu fluidez en español paso a paso.'
+      },
+      Puck: {
+        label: 'Puck (Bright & Upbeat)',
+        pitch: 1.14,
+        rate: 1.05,
+        genderHint: 'male',
+        voiceRegex: /diego|jorge|carlos|juan|pablo|google español/i,
+        sample: '¡Qué tal! Soy Puck. Listo para practicar español rápido y natural contigo.'
+      },
+      Kore: {
+        label: 'Kore (Grounded & Firm)',
+        pitch: 0.94,
+        rate: 0.98,
+        genderHint: 'female',
+        voiceRegex: /monica|helena|sabina|paulina|lucia/i,
+        sample: 'Hola, soy Kore. Escucha con atención cada frase y responde con seguridad.'
+      },
+      Charon: {
+        label: 'Charon (Calm & Deeper)',
+        pitch: 0.84,
+        rate: 0.96,
+        genderHint: 'male',
+        voiceRegex: /jorge|diego|carlos|juan|pablo|antonio/i,
+        sample: 'Bienvenido. Soy Charon. Mantén la calma y habla con claridad.'
+      },
+      Sulafat: {
+        label: 'Sulafat (Smooth & Conversational)',
+        pitch: 1.02,
+        rate: 1.01,
+        genderHint: 'female',
+        voiceRegex: /lucia|laura|paulina|monica|helena/i,
+        sample: 'Hola, soy Sulafat. Practiquemos frases reales tal como se hablan cada día.'
+      }
+    };
+
+    const HERO_SAMPLES = [
+      '¿Me podrías dar un poco más de contexto antes de decidir?',
+      'Si hubiéramos salido diez minutos antes, no habría tráfico.',
+      'Entiendo tu postura; sin embargo, conviene revisar los datos.'
+    ];
+
+    const KEYS = {
+      PROGRESS: 'nahtive2_fluency_progress_v3',
+      ACTIVE_SESSION: 'nahtive2_active_lesson_session_v1',
+      PLAN: 'nahtive2_active_plan',
+      SB_URL: 'nahtive2_sb_url',
+      SB_KEY: 'nahtive2_sb_key',
+      VOICE_URI: 'nahtive2_voice_uri',
+      VOICE_PERSONA: 'nahtive2_voice_persona'
+    };
+
+    const allLessons = [...LESSONS];
+
+    let state = {
+      selectedLevel: 'A1',
+      activeMethodStage: 0,
+      completedIds: [],
+      skillScore: 50,
+      streak: 1,
+      lastPracticeDate: null,
+      plan: 'pro',
+      voicePersona: 'Aoede',
+      lastSpokenText: HERO_SAMPLES[0],
+      activeLesson: null,
+      step: 1,
+      step1Answer: null,
+      step1Submitted: false,
+      step1TranscriptUnlocked: false,
+      step1Correct: false,
+      step2Listened: false,
+      step3Answer: null,
+      step3Submitted: false,
+      step3Correct: false,
+      step3ShuffledOptions: [],
+      step3CorrectValue: '',
+      step3TimerSeconds: 10,
+      step4PoolTiles: [],
+      step4BuiltTiles: [],
+      step4Checked: false,
+      step4Correct: false,
+      step5Passed: false,
+      step5IsListening: false,
+      step5LiveTranscript: '',
+      step5ScorePct: 0,
+      step5FeedbackHtml: '',
+      step5CurveballRevealed: false,
+      user: null
+    };
+
+    let availableVoices = [];
+    let currentAudioObj = null;
+    let reflexTimerInterval = null;
+    let activeRecognition = null;
+    let sbClient = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function encodeArg(str) {
+      return encodeURIComponent(String(str || ''));
+    }
+
+    function decodeArg(str) {
+      try {
+        return decodeURIComponent(String(str || ''));
+      } catch (_e) {
+        return String(str || '');
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[¿?¡!.,;:()"'“”]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.PROGRESS) || '{}');
+        if (Array.isArray(saved.completedIds)) state.completedIds = saved.completedIds;
+        if (typeof saved.skillScore === 'number') state.skillScore = saved.skillScore;
+        if (typeof saved.streak === 'number') state.streak = saved.streak;
+        if (saved.lastPracticeDate) state.lastPracticeDate = saved.lastPracticeDate;
+        if (saved.selectedLevel) state.selectedLevel = saved.selectedLevel;
+
+        const savedPlan = localStorage.getItem(KEYS.PLAN);
+        if (savedPlan === 'free' || savedPlan === 'pro') state.plan = savedPlan;
+
+        const savedPersona = localStorage.getItem(KEYS.VOICE_PERSONA);
+        if (savedPersona && VOICE_PERSONAS[savedPersona]) state.voicePersona = savedPersona;
+      } catch (_e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(KEYS.PROGRESS, JSON.stringify({
+          completedIds: state.completedIds,
+          skillScore: state.skillScore,
+          streak: state.streak,
+          lastPracticeDate: state.lastPracticeDate,
+          selectedLevel: state.selectedLevel
+        }));
+        localStorage.setItem(KEYS.PLAN, state.plan);
+        localStorage.setItem(KEYS.VOICE_PERSONA, state.voicePersona);
+      } catch (_e) {}
+    }
+
+    // =========================================================================
+    // NATURAL VOICE ENGINE (1.0x CADENCE + PERSONA TUNING)
+    // =========================================================================
+    function loadSpanishVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const update = () => {
+        const all = window.speechSynthesis.getVoices() || [];
+        availableVoices = all.filter(v => (v.lang || '').toLowerCase().startsWith('es'));
+      };
+      update();
+      window.speechSynthesis.onvoiceschanged = update;
+    }
+
+    function pickBestSpanishVoice(personaKey) {
+      if (!availableVoices.length && 'speechSynthesis' in window) {
+        availableVoices = (window.speechSynthesis.getVoices() || []).filter(v =>
+          (v.lang || '').toLowerCase().startsWith('es')
+        );
+      }
+      if (!availableVoices.length) return null;
+
+      const persona = VOICE_PERSONAS[personaKey] || VOICE_PERSONAS.Aoede;
+      const regexMatch = availableVoices.find(v => persona.voiceRegex.test(v.name));
+      if (regexMatch) return regexMatch;
+
+      const latam = availableVoices.find(v => /es-419|es-mx|es-us|es-es/i.test(v.lang));
+      return latam || availableVoices[0];
+    }
+
+    function playNativeAudio(text) {
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return;
+      state.lastSpokenText = cleanText;
+
+      if (currentAudioObj) {
+        try { currentAudioObj.pause(); } catch (_e) {}
+      }
+
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          const persona = VOICE_PERSONAS[state.voicePersona] || VOICE_PERSONAS.Aoede;
+          const voice = pickBestSpanishVoice(state.voicePersona);
+          if (voice) utter.voice = voice;
+          utter.lang = voice?.lang || 'es-419';
+          utter.rate = persona.rate || 1.0;
+          utter.pitch = persona.pitch || 1.0;
+          window.speechSynthesis.speak(utter);
+        } catch (_e) {}
+      }
+    }
+
+    function replayLastAudio() {
+      playNativeAudio(state.lastSpokenText || HERO_SAMPLES[0]);
+    }
+
+    function prewarmTextList(_list) {
+      loadSpanishVoices();
+    }
+
+    function prewarmLessonAudio(lesson) {
+      if (!lesson) return;
+      state.lastSpokenText = lesson.blindListening.promptEs;
+      loadSpanishVoices();
+    }
+
+    function setVoicePersona(personaKey, shouldSpeakSample) {
+      if (!VOICE_PERSONAS[personaKey]) return;
+      state.voicePersona = personaKey;
+      saveProgress();
+
+      const labelEl = document.getElementById('active-persona-label');
+      if (labelEl) labelEl.textContent = `Voice: ${VOICE_PERSONAS[personaKey].label}`;
+
+      const feedbackEl = document.getElementById('voice-persona-feedback');
+      if (feedbackEl) {
+        feedbackEl.textContent = `Active speaker: ${VOICE_PERSONAS[personaKey].label}`;
+      }
+
+      if (shouldSpeakSample) {
+        playNativeAudio(VOICE_PERSONAS[personaKey].sample);
+      }
+    }
+
+    function testSelectedVoicePersona() {
+      const selectEl = document.getElementById('voice-persona-select');
+      const key = selectEl ? selectEl.value : state.voicePersona;
+      setVoicePersona(key, true);
+    }
+
+    // =========================================================================
+    // MEMBERSHIP PLAN TOGGLE (BETA PRO UNLOCKED)
+    // =========================================================================
+    function renderPlanUi() {
+      const isPro = state.plan === 'pro';
+      const badgeText = document.getElementById('plan-badge-text');
+      const freeCard = document.getElementById('tier-card-free');
+      const proCard = document.getElementById('tier-card-pro');
+      const btnFree = document.getElementById('btn-activate-free');
+      const btnPro = document.getElementById('btn-activate-pro');
+
+      if (badgeText) {
+        badgeText.textContent = isPro ? 'Beta: Full Pro Unlocked ($0)' : 'Previewing: Free Tier ($0)';
+      }
+
+      if (freeCard && proCard && btnFree && btnPro) {
+        if (isPro) {
+          proCard.className = 'p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all';
+          freeCard.className = 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all';
+          btnPro.textContent = '✓ Active: Full Pro Beta Unlocked ($0)';
+          btnFree.textContent = 'Preview Free Tier Layout ($0)';
+        } else {
+          freeCard.className = 'p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all';
+          proCard.className = 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all';
+          btnFree.textContent = '✓ Active: Free Tier Preview ($0)';
+          btnPro.textContent = 'Switch Back to Full Pro Beta ($0)';
+        }
+      }
+    }
+
+    function toggleMembershipPlan() {
+      state.plan = state.plan === 'pro' ? 'free' : 'pro';
+      saveProgress();
+      renderPlanUi();
+      if (state.activeLesson && state.step === 5) renderLessonStep();
+    }
+
+    function activatePlan(plan) {
+      state.plan = plan === 'free' ? 'free' : 'pro';
+      saveProgress();
+      renderPlanUi();
+    }
+
+    // =========================================================================
+    // HOME VIEW RENDERING
+    // =========================================================================
+    function renderHomeView() {
+      const persona = VOICE_PERSONAS[state.voicePersona] || VOICE_PERSONAS.Aoede;
+      const personaLabel = document.getElementById('active-persona-label');
+      if (personaLabel) personaLabel.textContent = `Voice: ${persona.label}`;
+
+      const skillEl = document.getElementById('home-skill-score');
+      const streakEl = document.getElementById('home-streak');
+      const countEl = document.getElementById('home-completed-count');
+      if (skillEl) skillEl.textContent = state.skillScore;
+      if (streakEl) streakEl.textContent = `${state.streak} day${state.streak === 1 ? '' : 's'}`;
+      if (countEl) countEl.textContent = `${state.completedIds.length} / ${allLessons.length}`;
+
+      renderMethodExplorer();
+      renderLevelTabs();
+      renderLessonsGrid();
+      renderLevelReadinessMeter();
+    }
+
+    function renderLevelReadinessMeter() {
+      const statusEl = document.getElementById('adaptive-level-status');
+      const pctEl = document.getElementById('adaptive-level-pct');
+      const barEl = document.getElementById('adaptive-level-bar');
+      if (!statusEl || !pctEl || !barEl) return;
+
+      const lvlLessons = allLessons.filter(l => l.level === state.selectedLevel);
+      const doneInLvl = lvlLessons.filter(l => state.completedIds.includes(l.id)).length;
+      const lessonRatio = lvlLessons.length ? (doneInLvl / lvlLessons.length) : 0;
+      const skillRatio = Math.min(1, Math.max(0, (state.skillScore - 50) / 50));
+      const readinessPct = Math.min(100, Math.round((lessonRatio * 0.7 + skillRatio * 0.3) * 100));
+
+      const lvlIdx = LEVELS.findIndex(l => l.code === state.selectedLevel);
+      const nextLvl = lvlIdx >= 0 && lvlIdx < LEVELS.length - 1 ? LEVELS[lvlIdx + 1].code : 'Max Tier';
+
+      statusEl.textContent = doneInLvl >= lvlLessons.length && nextLvl !== 'Max Tier'
+        ? `Ready for ${nextLvl} — complete or replay to advance`
+        : `Readiness toward ${nextLvl}: ${doneInLvl}/${lvlLessons.length} modules · Skill ${state.skillScore}`;
+      pctEl.textContent = `${readinessPct}%`;
+      barEl.style.width = `${Math.max(4, readinessPct)}%`;
+    }
+
+    function renderMethodExplorer() {
+      const tabsEl = document.getElementById('method-stage-tabs');
+      const previewEl = document.getElementById('method-stage-preview');
+      if (!tabsEl || !previewEl) return;
+
+      tabsEl.innerHTML = METHOD_STAGES.map((st, idx) => {
+        const active = idx === state.activeMethodStage;
+        return `
+          <button type="button" onclick="selectMethodStage(${idx})"
+            class="text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+              active
+                ? 'bg-blue-50/70 border-cobalt text-ink shadow-2xs'
+                : 'bg-paper hover:bg-subtle/70 border-hairline text-slateMuted'
+            }">
+            <div class="flex items-center gap-3.5">
+              <span class="w-9 h-9 rounded-xl font-heading font-extrabold text-xs flex items-center justify-center shrink-0 ${
+                active ? 'bg-cobalt text-white' : 'bg-white border border-hairline text-ink'
+              }">
+                ${st.num}
+              </span>
+              <div>
+                <div class="font-heading font-extrabold text-sm sm:text-base text-ink">${st.tabTitle}</div>
+                <div class="text-xs text-slateMuted">${st.tabSub}</div>
+              </div>
+            </div>
+            <span class="text-sm font-bold ${active ? 'text-cobalt' : 'text-slateMuted'}">→</span>
+          </button>
+        `;
+      }).join('');
+
+      const current = METHOD_STAGES[state.activeMethodStage] || METHOD_STAGES[0];
+      previewEl.innerHTML = `
+        <div class="space-y-3">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-cobalt">
+            ${escapeHtml(current.badge)}
+          </span>
+          <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-ink leading-snug">
+            ${escapeHtml(current.headline)}
+          </h3>
+          <p class="text-sm sm:text-base text-slateMuted leading-relaxed">
+            ${escapeHtml(current.body)}
+          </p>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-2xl bg-white border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-emeraldSoft mb-1">Live Audio Example</div>
+            <div class="text-base font-bold text-ink">“${escapeHtml(current.demoEs)}”</div>
+            <div class="text-xs text-slateMuted mt-0.5">${escapeHtml(current.demoEn)}</div>
+          </div>
+          <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(current.demoEs)}'))"
+            class="px-4 py-3 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold shrink-0 transition-colors">
+            🔊 Listen 1.0x
+          </button>
+        </div>
+      `;
+    }
+
+    function selectMethodStage(idx) {
+      state.activeMethodStage = idx;
+      renderMethodExplorer();
+    }
+
+    function renderLevelTabs() {
+      const container = document.getElementById('level-tabs-container');
+      if (!container) return;
+
+      container.innerHTML = LEVELS.map(lvl => {
+        const isActive = lvl.code === state.selectedLevel;
+        const lvlLessons = allLessons.filter(l => l.level === lvl.code);
+        const doneCount = lvlLessons.filter(l => state.completedIds.includes(l.id)).length;
+        return `
+          <button type="button" onclick="selectLevel('${lvl.code}')"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-extrabold border transition-all flex items-center gap-2 ${
+              isActive
+                ? 'bg-cobalt border-cobalt text-white shadow-2xs'
+                : 'bg-paper hover:bg-subtle border-hairline text-ink'
+            }">
+            <span>${lvl.code}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+              isActive ? 'bg-white/20 text-white' : 'bg-white border border-hairline text-slateMuted'
+            }">
+              ${doneCount}/${lvlLessons.length}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const activeLvl = LEVELS.find(l => l.code === state.selectedLevel) || LEVELS[0];
+      const titleEl = document.getElementById('level-banner-title');
+      const descEl = document.getElementById('level-banner-desc');
+      if (titleEl) titleEl.textContent = activeLvl.name;
+      if (descEl) descEl.textContent = activeLvl.desc;
+    }
+
+    function selectLevel(levelCode) {
+      state.selectedLevel = levelCode;
+      saveProgress();
+      renderLevelTabs();
+      renderLessonsGrid();
+    }
+
+    function renderLessonsGrid() {
+      const grid = document.getElementById('lessons-grid');
+      if (!grid) return;
+
+      const lvlLessons = allLessons.filter(l => l.level === state.selectedLevel);
+      grid.innerHTML = lvlLessons.map(lesson => {
+        const isDone = state.completedIds.includes(lesson.id);
+        return `
+          <div class="p-6 rounded-3xl bg-paper border ${isDone ? 'border-emeraldSoft/60 bg-emeraldTint/25' : 'border-hairline'} flex flex-col justify-between gap-5 transition-all hover:border-cobalt/50">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                  isDone ? 'bg-emeraldTint text-emeraldSoft' : 'bg-white border border-hairline text-cobalt'
+                }">
+                  ${escapeHtml(lesson.code)}
+                </span>
+                <span class="text-xs font-semibold text-slateMuted">
+                  ${isDone ? '✓ Completed' : '5 Stages'}
+                </span>
+              </div>
+
+              <h3 class="font-heading font-extrabold text-lg text-ink leading-snug">
+                ${escapeHtml(lesson.title)}
+              </h3>
+              <p class="text-sm text-slateMuted leading-relaxed">
+                ${escapeHtml(lesson.summary)}
+              </p>
+            </div>
+
+            <button type="button" onclick="startLesson('${lesson.id}')"
+              class="w-full py-3 px-4 rounded-2xl font-heading font-bold text-sm transition-colors ${
+                isDone
+                  ? 'bg-white hover:bg-subtle border border-hairline text-ink'
+                  : 'bg-cobalt hover:bg-cobaltHover text-white'
+              }">
+              ${isDone ? 'Practice Again →' : 'Start Lesson →'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // LESSON LAUNCH, SESSION PERSISTENCE & 5-STAGE ENGINE
+    // =========================================================================
+    function startFocusedLesson() {
+      const levelMatches = allLessons.filter(l => l.level === state.selectedLevel);
+      const nextInLevel = levelMatches.find(l => !state.completedIds.includes(l.id));
+      const nextOverall = allLessons.find(l => !state.completedIds.includes(l.id));
+      const target = nextInLevel || levelMatches[0] || nextOverall || allLessons[0];
+      if (target) startLesson(target.id);
+    }
+
+    function prepareAssembleTiles(lesson) {
+      state.step4PoolTiles = shuffleArray(lesson.assemble.tiles).map((word, idx) => ({
+        id: `tile-${idx}-${word}`,
+        word
+      }));
+      state.step4BuiltTiles = [];
+      state.step4Checked = false;
+      state.step4Correct = false;
+    }
+
+    function startLesson(lessonId) {
+      const found = allLessons.find(l => l.id === lessonId);
+      if (!found) return;
+
+      const isReplay = state.completedIds.includes(found.id);
+      const useVar = isReplay && Boolean(found.variation);
+
+      const activeBlind = useVar ? {
+        promptEs: found.variation.blindPromptEs,
+        elisionNote: found.blindListening.elisionNote,
+        contextEn: `Variation Drill · ${found.blindListening.contextEn}`,
+        questionEn: found.variation.blindQuestionEn,
+        options: found.variation.blindOptions,
+        correct: found.variation.blindCorrect,
+        explanation: found.blindListening.explanation
+      } : found.blindListening;
+
+      const activePattern = useVar ? {
+        promptEn: found.patternDrill.promptEn,
+        baseEs: found.variation.patternBaseEs,
+        cueEn: found.variation.patternCueEn,
+        options: found.variation.patternOptions,
+        correct: found.variation.patternCorrect,
+        explanation: found.patternDrill.explanation
+      } : found.patternDrill;
+
+      const activeOpi = useVar ? {
+        situationEn: found.variation.opiSituationEn,
+        targetEs: found.variation.opiTargetEs,
+        hintEn: found.variation.opiHintEn
+      } : found.opiScenario;
+
+      clearReflexTimer();
+      stopActiveSpeechRecognition();
+
+      state.activeLesson = {
+        ...found,
+        _activeBlind: activeBlind,
+        _activePattern: activePattern,
+        _activeOpi: activeOpi
+      };
+      state._step1Opts = shuffleArray(activeBlind.options);
+      state.step = 1;
+      state.step1Answer = null;
+      state.step1Submitted = false;
+      state.step1TranscriptUnlocked = false;
+      state.step1Correct = false;
+      state.step2Listened = false;
+
+      state.step3Answer = null;
+      state.step3Submitted = false;
+      state.step3Correct = false;
+      state.step3ShuffledOptions = shuffleArray(activePattern.options);
+      state.step3CorrectValue = activePattern.correct;
+      state.step3TimerSeconds = 10;
+
+      prepareAssembleTiles(found);
+
+      state.step5Passed = false;
+      state.step5IsListening = false;
+      state.step5LiveTranscript = '';
+      state.step5ScorePct = 0;
+      state.step5FeedbackHtml = '';
+      state.step5CurveballRevealed = false;
+
+      saveActiveSession();
+      prewarmLessonAudio(found);
+
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-lesson').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      renderLessonStep();
+      playNativeAudio(activeBlind.promptEs);
+    }
+
+    function saveActiveSession() {
+      try {
+        if (!state.activeLesson) {
+          sessionStorage.removeItem(KEYS.ACTIVE_SESSION);
+          return;
+        }
+        sessionStorage.setItem(KEYS.ACTIVE_SESSION, JSON.stringify({
+          lessonId: state.activeLesson.id,
+          step: state.step,
+          step1Answer: state.step1Answer,
+          step1Submitted: state.step1Submitted,
+          step1TranscriptUnlocked: state.step1TranscriptUnlocked,
+          step1Correct: state.step1Correct,
+          step2Listened: state.step2Listened,
+          step3Answer: state.step3Answer,
+          step3Submitted: state.step3Submitted,
+          step3Correct: state.step3Correct,
+          step3ShuffledOptions: state.step3ShuffledOptions,
+          step3CorrectValue: state.step3CorrectValue,
+          step4BuiltTiles: state.step4BuiltTiles,
+          step4PoolTiles: state.step4PoolTiles,
+          step5Passed: state.step5Passed,
+          step5LiveTranscript: state.step5LiveTranscript,          step5ScorePct: state.step5ScorePct,
+          step5FeedbackHtml: state.step5FeedbackHtml,
+          step5CurveballRevealed: state.step5CurveballRevealed
+        }));
+      } catch (_e) {}
+    }
+
+    function restoreActiveSessionIfAny() {
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(KEYS.ACTIVE_SESSION));
+        if (!raw || !raw.lessonId) return false;
+        const found = allLessons.find(l => l.id === raw.lessonId);
+        if (!found) return false;
+
+        state.activeLesson = found;
+        state.step = raw.step || 1;
+        state.step1Answer = raw.step1Answer || null;
+        state.step1Submitted = Boolean(raw.step1Submitted);
+        state.step1TranscriptUnlocked = Boolean(raw.step1TranscriptUnlocked);
+        state.step1Correct = Boolean(raw.step1Correct);
+        state.step2Listened = Boolean(raw.step2Listened);
+        state.step3Answer = raw.step3Answer || null;
+        state.step3Submitted = Boolean(raw.step3Submitted);
+        state.step3Correct = Boolean(raw.step3Correct);
+        state.step3ShuffledOptions = Array.isArray(raw.step3ShuffledOptions) && raw.step3ShuffledOptions.length
+          ? raw.step3ShuffledOptions
+          : shuffleArray(found.patternDrill.options);
+        state.step3CorrectValue = raw.step3CorrectValue || found.patternDrill.correct;
+
+        if (Array.isArray(raw.step4PoolTiles) && raw.step4PoolTiles.length) {
+          state.step4PoolTiles = raw.step4PoolTiles;
+          state.step4BuiltTiles = Array.isArray(raw.step4BuiltTiles) ? raw.step4BuiltTiles : [];
+        } else {
+          prepareAssembleTiles(found);
+        }
+
+        state.step5Passed = Boolean(raw.step5Passed);
+        state.step5LiveTranscript = raw.step5LiveTranscript || '';
+        state.step5ScorePct = raw.step5ScorePct || 0;
+        state.step5FeedbackHtml = raw.step5FeedbackHtml || '';
+        state.step5CurveballRevealed = Boolean(raw.step5CurveballRevealed);
+        state.step5IsListening = false;
+
+        document.getElementById('view-home').classList.add('hidden');
+        document.getElementById('view-lesson').classList.remove('hidden');
+        renderLessonStep();
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function exitLessonToHome() {
+      clearReflexTimer();
+      stopActiveSpeechRecognition();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (currentAudioObj) currentAudioObj.pause();
+      state.activeLesson = null;
+      saveActiveSession();
+      document.getElementById('view-lesson').classList.add('hidden');
+      document.getElementById('view-home').classList.remove('hidden');
+      renderHomeView();
+    }
+
+    function clearReflexTimer() {
+      if (reflexTimerInterval) {
+        clearInterval(reflexTimerInterval);
+        reflexTimerInterval = null;
+      }
+    }
+
+    function startReflexTimer() {
+      clearReflexTimer();
+      state.step3TimerSeconds = 10;
+      reflexTimerInterval = setInterval(() => {
+        if (state.step !== 3 || state.step3Submitted) {
+          clearReflexTimer();
+          return;
+        }
+        state.step3TimerSeconds = Math.max(0, state.step3TimerSeconds - 1);
+        const timerEl = document.getElementById('reflex-clock-label');
+        if (timerEl) {
+          timerEl.textContent = state.step3TimerSeconds > 0
+            ? `Reflex Clock: ${state.step3TimerSeconds}s`
+            : 'Reflex Clock: 0s (Answer now)';
+        }
+        if (state.step3TimerSeconds === 0) clearReflexTimer();
+      }, 1000);
+    }
+
+    function renderLessonStep() {
+      const lesson = state.activeLesson;
+      if (!lesson) return;
+
+      saveActiveSession();
+      clearReflexTimer();
+      if (state.step !== 5) stopActiveSpeechRecognition();
+
+      const headerTitle = document.getElementById('lesson-header-title');
+      const stepCounter = document.getElementById('lesson-step-counter');
+      const progressBar = document.getElementById('lesson-progress-bar');
+      const stageCard = document.getElementById('lesson-stage-card');
+      const dockStatus = document.getElementById('lesson-dock-status');
+      const primaryBtn = document.getElementById('lesson-primary-btn');
+
+      headerTitle.textContent = `${lesson.code} · ${lesson.title}`;
+      stepCounter.textContent = `Stage ${state.step} of 5`;
+      progressBar.style.width = `${state.step * 20}%`;
+
+      // STAGE 1: BLIND EAR DECODING
+      if (state.step === 1) {
+        const bl = lesson._activeBlind || lesson.blindListening;
+        if (!state._step1Opts) state._step1Opts = shuffleArray(bl.options);
+        const opts = state._step1Opts;
+
+        stageCard.innerHTML = `
+          <div class="fade-in space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-cobalt">
+                Stage 1 · Blind Ear Decoding
+              </span>
+              <span class="text-xs font-semibold text-slateMuted">Listen first before unlocking text</span>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-bold text-slateMuted">${escapeHtml(bl.contextEn)}</p>
+              <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-ink">
+                ${escapeHtml(bl.questionEn)}
+              </h2>
+            </div>
+
+            <!-- Blind Audio Box -->
+            <div class="p-5 rounded-2xl bg-paper border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">1.0x Native Audio</div>
+                ${
+                  state.step1TranscriptUnlocked
+                    ? `<div class="text-lg font-extrabold text-ink">“${escapeHtml(bl.promptEs)}”</div>
+                       <div class="text-xs text-slateMuted">${escapeHtml(bl.elisionNote)}</div>`
+                    : `<div class="text-sm font-semibold text-slateMuted">Transcript hidden while you decode by ear.</div>`
+                }
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(bl.promptEs)}'))"
+                  class="px-4 py-3 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold transition-colors">
+                  🔊 Listen
+                </button>
+                ${
+                  !state.step1TranscriptUnlocked
+                    ? `<button type="button" onclick="unlockStage1Transcript()"
+                        class="px-3.5 py-3 rounded-xl bg-white hover:bg-subtle border border-hairline text-xs font-bold text-ink transition-colors">
+                        Peek Text
+                      </button>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <!-- Choices -->
+            <div class="space-y-2.5">
+              ${opts.map(opt => {
+                const selected = state.step1Answer === opt;
+                const isRight = opt === bl.correct;
+                let style = 'bg-paper hover:bg-blue-50/60 border-hairline text-ink';
+                if (state.step1Submitted) {
+                  if (isRight) style = 'bg-emeraldTint border-emeraldSoft text-ink font-bold';
+                  else if (selected) style = 'bg-red-50 border-red-400 text-ink';
+                } else if (selected) {
+                  style = 'bg-blue-50 border-cobalt text-ink font-bold';
+                }
+                return `
+                  <button type="button" onclick="selectStage1Option(decodeArg('${encodeArg(opt)}'))"
+                    class="w-full text-left p-4 rounded-2xl border-2 transition-all text-sm sm:text-base ${style}">
+                    ${escapeHtml(opt)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${
+              state.step1Submitted
+                ? `<div class="p-4 rounded-2xl ${state.step1Correct ? 'bg-emeraldTint border border-emeraldSoft/40' : 'bg-amber-50 border border-amber-300'} text-sm text-ink space-y-1">
+                    <div class="font-extrabold">${state.step1Correct ? '✓ Spot on!' : 'Review the native phrasing:'}</div>
+                    <div>${escapeHtml(bl.explanation)}</div>
+                  </div>`
+                : ''
+            }
+          </div>
+        `;
+
+        dockStatus.textContent = state.step1Submitted
+          ? 'Ready for Stage 2.'
+          : 'Listen to the 1.0x audio and pick the meaning.';
+        primaryBtn.textContent = state.step1Submitted ? 'Next: Spoken Rhythm →' : 'Check Answer';
+      }
+
+      // STAGE 2: SPOKEN CHUNK & SHADOWING
+      else if (state.step === 2) {
+        const ch = lesson.chunkDrill;
+        stageCard.innerHTML = `
+          <div class="fade-in space-y-6">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldTint text-emeraldSoft">
+                Stage 2 · Spoken Chunk &amp; Shadowing
+              </span>
+              <span class="text-xs font-semibold text-slateMuted">Repeat aloud with the speaker</span>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-paper border border-hairline space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-cobalt">High-Frequency Core Frame</div>
+              <div class="font-heading font-black text-2xl sm:text-3xl text-ink">${escapeHtml(ch.chunkEs)}</div>
+              <div class="text-sm text-slateMuted">${escapeHtml(ch.meaningEn)}</div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-blue-50/40 border border-cobalt/30 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="text-xs font-bold uppercase tracking-wider text-cobalt">Full Sentence in Action</div>
+                  <div class="text-lg sm:text-xl font-extrabold text-ink">“${escapeHtml(ch.shadowEs)}”</div>
+                  <div class="text-sm text-slateMuted">${escapeHtml(ch.shadowEn)}</div>
+                </div>
+                <button type="button" onclick="playShadowSentence()"
+                  class="px-5 py-3.5 rounded-2xl bg-cobalt hover:bg-cobaltHover text-white font-heading font-bold text-sm shrink-0 transition-colors">
+                  🔊 Play &amp; Shadow
+                </button>
+              </div>
+              <p class="text-xs text-slateMuted">
+                Tip: Tap <strong>Play &amp; Shadow</strong> and speak the sentence out loud right alongside the voice to lock in the natural rhythm.
+              </p>
+            </div>
+          </div>
+        `;
+
+        dockStatus.textContent = 'Listen and shadow the full sentence aloud.';
+        primaryBtn.textContent = 'Next: Reflex Drill →';
+      }
+
+      // STAGE 3: TIMED PATTERN SUBSTITUTION REFLEX DRILL
+      else if (state.step === 3) {
+        const pd = lesson._activePattern || lesson.patternDrill;
+        if (!state.step3Submitted) startReflexTimer();
+
+        stageCard.innerHTML = `
+          <div class="fade-in space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-cobalt">
+                Stage 3 · FSI Pattern Substitution
+              </span>
+              <span id="reflex-clock-label" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amberWarm border border-amber-200">
+                Reflex Clock: ${state.step3TimerSeconds}s
+              </span>
+            </div>
+
+            <div class="space-y-1">
+              <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-ink">${escapeHtml(pd.promptEn)}</h2>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-paper border border-hairline space-y-2">
+              <div class="text-xs font-bold text-slateMuted">BASE SENTENCE:</div>
+              <div class="text-lg font-extrabold text-ink">“${escapeHtml(pd.baseEs)}”</div>
+              <div class="inline-block mt-1 px-3 py-1 rounded-xl bg-cobalt text-white text-xs font-extrabold">
+                ${escapeHtml(pd.cueEn)}
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${state.step3ShuffledOptions.map(opt => {
+                const selected = state.step3Answer === opt;
+                const isRight = opt === state.step3CorrectValue;
+                let style = 'bg-paper hover:bg-blue-50/60 border-hairline text-ink';
+                if (state.step3Submitted) {
+                  if (isRight) style = 'bg-emeraldTint border-emeraldSoft text-ink font-bold';
+                  else if (selected) style = 'bg-red-50 border-red-400 text-ink';
+                } else if (selected) {
+                  style = 'bg-blue-50 border-cobalt text-ink font-bold';
+                }
+                return `
+                  <button type="button" onclick="selectStage3Option(decodeArg('${encodeArg(opt)}'))"
+                    class="w-full text-left p-4 rounded-2xl border-2 transition-all text-base ${style}">
+                    ${escapeHtml(opt)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${
+              state.step3Submitted
+                ? `<div class="p-4 rounded-2xl ${state.step3Correct ? 'bg-emeraldTint border border-emeraldSoft/40' : 'bg-amber-50 border border-amber-300'} text-sm text-ink space-y-1">
+                    <div class="font-extrabold">${state.step3Correct ? '✓ Clean reflex shift!' : 'Grammar note:'}</div>
+                    <div>${escapeHtml(pd.explanation)}</div>
+                  </div>`
+                : ''
+            }
+          </div>
+        `;
+
+        dockStatus.textContent = state.step3Submitted
+          ? 'Reflex drill complete.'
+          : 'Pick the transformed sentence before the clock hits zero.';
+        primaryBtn.textContent = state.step3Submitted ? 'Next: Sentence Assembly →' : 'Check Reflex';
+      }
+
+      // STAGE 4: RAPID SENTENCE ASSEMBLY
+      else if (state.step === 4) {
+        const asm = lesson.assemble;
+        stageCard.innerHTML = `
+          <div class="fade-in space-y-6">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-cobalt">
+                Stage 4 · Rapid Syntax Assembly
+              </span>
+              <button type="button" onclick="resetStage4Tiles()"
+                class="text-xs font-bold text-slateMuted hover:text-cobalt underline">
+                Reset Tiles
+              </button>
+            </div>
+
+            <div>
+              <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-ink">
+                ${escapeHtml(asm.promptEn)}
+              </h2>
+              <p class="text-xs text-slateMuted mt-1">Tap the word blocks in order to construct the Spanish response.</p>
+            </div>
+
+            <!-- Answer Drop Zone -->
+            <div class="min-h-[84px] p-4 rounded-2xl bg-paper border-2 border-dashed ${
+              state.step4Checked
+                ? (state.step4Correct ? 'border-emeraldSoft bg-emeraldTint/30' : 'border-red-400 bg-red-50/40')
+                : 'border-hairline'
+            } flex flex-wrap items-center gap-2">
+              ${
+                state.step4BuiltTiles.length
+                  ? state.step4BuiltTiles.map((t, idx) => `
+                      <button type="button" onclick="removeBuiltTile(${idx})"
+                        class="px-4 py-2.5 rounded-xl bg-cobalt text-white font-heading font-bold text-sm sm:text-base shadow-2xs hover:bg-cobaltHover transition-colors">
+                        ${escapeHtml(t.word)}
+                      </button>
+                    `).join('')
+                  : `<span class="text-xs font-semibold text-slateMuted">Tap words below to build your sentence...</span>`
+              }
+            </div>
+
+            <!-- Tile Pool -->
+            <div class="flex flex-wrap gap-2.5">
+              ${state.step4PoolTiles.map((t, idx) => `
+                <button type="button" onclick="pickPoolTile(${idx})"
+                  class="px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 border border-hairline font-heading font-bold text-sm sm:text-base text-ink shadow-2xs transition-colors">
+                  ${escapeHtml(t.word)}
+                </button>
+              `).join('')}
+            </div>
+
+            ${
+              state.step4Checked
+                ? `<div class="p-4 rounded-2xl ${state.step4Correct ? 'bg-emeraldTint border border-emeraldSoft/40' : 'bg-amber-50 border border-amber-300'} text-sm text-ink">
+                    ${
+                      state.step4Correct
+                        ? `<strong>✓ Exact structure:</strong> “${escapeHtml(asm.targetEs)}”`
+                        : `<strong>Not quite.</strong> Target phrase: “${escapeHtml(asm.targetEs)}”. Tap Reset Tiles or adjust your word order.`
+                    }
+                  </div>`
+                : ''
+            }
+          </div>
+        `;
+
+        dockStatus.textContent = state.step4Correct
+          ? 'Sentence locked in.'
+          : 'Assemble the phrase, then check your syntax.';
+        primaryBtn.textContent = state.step4Correct ? 'Next: Spoken Check →' : 'Check Sentence';
+      }
+
+      // STAGE 5: LIVE SPOKEN CHECK & GRADING
+      else if (state.step === 5) {
+        const opi = lesson._activeOpi || lesson.opiScenario;
+        stageCard.innerHTML = `
+          <div class="fade-in space-y-6">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldTint text-emeraldSoft">
+                Stage 5 · Live Spoken Check
+              </span>
+              <span class="text-xs font-bold text-cobalt">70%+ match clears lesson</span>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-paper border border-hairline space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slateMuted">Real-World Situation</div>
+              <div class="text-base sm:text-lg font-extrabold text-ink">${escapeHtml(opi.situationEn)}</div>
+              <div class="text-xs sm:text-sm font-semibold text-cobalt pt-1">${escapeHtml(opi.hintEn)}</div>
+            </div>
+
+            <!-- Mic Controls -->
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              <button type="button" onclick="toggleSpeakingCheck()"
+                class="w-full sm:w-auto flex-1 py-4 px-6 rounded-2xl font-heading font-extrabold text-base text-white transition-all flex items-center justify-center gap-2.5 ${
+                  state.step5IsListening
+                    ? 'bg-red-600 hover:bg-red-700 mic-pulse'
+                    : 'bg-cobalt hover:bg-cobaltHover'
+                }">
+                <span>${state.step5IsListening ? '⏹ Stop & Grade Speech' : '🎙 Speak Response Aloud'}</span>
+              </button>
+
+              <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(opi.targetEs)}'))"
+                class="w-full sm:w-auto py-4 px-5 rounded-2xl bg-paper hover:bg-subtle border border-hairline font-heading font-bold text-sm text-ink transition-colors">
+                🔊 Hear Model Answer
+              </button>
+            </div>
+
+            <!-- Live Transcript Box -->
+            <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-2">
+              <div class="text-xs font-bold text-slateMuted">
+                ${state.step5IsListening ? 'Listening live...' : 'Captured Speech / Word-by-Word Grade:'}
+              </div>
+              <div id="live-speech-transcript" class="text-base font-bold text-ink min-h-[24px]">
+                ${state.step5LiveTranscript ? `“${escapeHtml(state.step5LiveTranscript)}”` : 'Tap “Speak Response Aloud” and say the Spanish phrase.'}
+              </div>
+              ${state.step5FeedbackHtml ? `<div class="pt-2 border-t border-hairline">${state.step5FeedbackHtml}</div>` : ''}
+            </div>
+
+            <!-- Typed Fallback -->
+            <div class="pt-2 border-t border-hairline space-y-2">
+              <label for="typed-recall-input" class="block text-xs font-bold text-slateMuted">
+                Or type your Spanish response from memory (if mic is unavailable):
+              </label>
+              <div class="flex gap-2">
+                <input id="typed-recall-input" type="text" placeholder="Type the Spanish response..."
+                  class="flex-1 px-4 py-2.5 rounded-xl bg-paper border border-hairline text-sm font-semibold text-ink outline-none focus:border-cobalt" />
+                <button type="button" onclick="submitTypedRecall()"
+                  class="px-4 py-2.5 rounded-xl bg-subtle hover:bg-zinc-200 text-xs sm:text-sm font-bold text-ink">
+                  Grade Text
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        dockStatus.textContent = state.step5Passed
+          ? `Cleared with ${state.step5ScorePct}% accuracy!`
+          : 'Speak aloud (or submit typed recall) to finish the lesson.';
+        primaryBtn.textContent = state.step5Passed ? 'Complete Lesson ✓' : 'Finish Lesson →';
+      }
+    }
+
+    function unlockStage1Transcript() {
+      state.step1TranscriptUnlocked = true;
+      renderLessonStep();
+    }
+
+    function selectStage1Option(opt) {
+      if (state.step1Submitted) return;
+      state.step1Answer = opt;
+      renderLessonStep();
+    }
+
+    function playShadowSentence() {
+      if (!state.activeLesson) return;
+      state.step2Listened = true;
+      playNativeAudio(state.activeLesson.chunkDrill.shadowEs);
+    }
+
+    function selectStage3Option(opt) {
+      if (state.step3Submitted) return;
+      state.step3Answer = opt;
+      renderLessonStep();
+    }
+
+    function pickPoolTile(poolIdx) {
+      const tile = state.step4PoolTiles[poolIdx];
+      if (!tile) return;
+      state.step4PoolTiles.splice(poolIdx, 1);
+      state.step4BuiltTiles.push(tile);
+      state.step4Checked = false;
+      renderLessonStep();
+    }
+
+    function removeBuiltTile(builtIdx) {
+      const tile = state.step4BuiltTiles[builtIdx];
+      if (!tile) return;
+      state.step4BuiltTiles.splice(builtIdx, 1);
+      state.step4PoolTiles.push(tile);
+      state.step4Checked = false;
+      renderLessonStep();
+    }
+
+    function resetStage4Tiles() {
+      if (!state.activeLesson) return;
+      prepareAssembleTiles(state.activeLesson);
+      renderLessonStep();
+    }
+
+    function handlePrimaryLessonAction() {
+      const lesson = state.activeLesson;
+      if (!lesson) return;
+
+      if (state.step === 1) {
+        const bl = lesson._activeBlind || lesson.blindListening;
+        if (!state.step1Submitted) {
+          if (!state.step1Answer) {
+            document.getElementById('lesson-dock-status').textContent = 'Select an option above first.';
+            return;
+          }
+          state.step1Submitted = true;
+          state.step1TranscriptUnlocked = true;
+          state.step1Correct = state.step1Answer === bl.correct;
+          renderLessonStep();
+        } else {
+          state._step1Opts = null;
+          state.step = 2;
+          renderLessonStep();
+          playNativeAudio(lesson.chunkDrill.shadowEs);
+        }
+        return;
+      }
+
+      if (state.step === 2) {
+        const pd = lesson._activePattern || lesson.patternDrill;
+        state.step = 3;
+        renderLessonStep();
+        playNativeAudio(pd.baseEs);
+        return;
+      }
+
+      if (state.step === 3) {
+        if (!state.step3Submitted) {
+          if (!state.step3Answer) {
+            document.getElementById('lesson-dock-status').textContent = 'Choose the transformed sentence first.';
+            return;
+          }
+          clearReflexTimer();
+          state.step3Submitted = true;
+          state.step3Correct = state.step3Answer === state.step3CorrectValue;
+          renderLessonStep();
+        } else {
+          state.step = 4;
+          renderLessonStep();
+        }
+        return;
+      }
+
+      if (state.step === 4) {
+        const builtStr = state.step4BuiltTiles.map(t => t.word).join(' ');
+        const isMatch = normalizeText(builtStr) === normalizeText(lesson.assemble.targetEs);
+        if (!state.step4Correct) {
+          if (!state.step4BuiltTiles.length) {
+            document.getElementById('lesson-dock-status').textContent = 'Tap the word tiles to build the sentence.';
+            return;
+          }
+          state.step4Checked = true;
+          state.step4Correct = isMatch;
+          renderLessonStep();
+          if (isMatch) playNativeAudio(lesson.assemble.targetEs);
+        } else {
+          state.step = 5;
+          renderLessonStep();
+        }
+        return;
+      }
+
+      if (state.step === 5) {
+        if (!state.step5Passed) {
+          document.getElementById('lesson-dock-status').textContent = 'Speak the response aloud (or use the typed recall box) to pass.';
+          return;
+        }
+        completeCurrentLesson();
+      }
+    }
+
+    // =========================================================================
+    // LIVE SPEECH RECOGNITION & WORD-BY-WORD GRADING (STAGE 5)
+    // =========================================================================
+    function stopActiveSpeechRecognition() {
+      state.step5IsListening = false;
+      if (activeRecognition) {
+        try { activeRecognition.abort(); } catch (_e) {}
+        activeRecognition = null;
+      }
+    }
+
+    function levenshteinDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function wordSimilarity(w1, w2) {
+      if (w1 === w2) return 1;
+      const maxLen = Math.max(w1.length, w2.length);
+      if (!maxLen) return 1;
+      return Math.max(0, 1 - levenshteinDistance(w1, w2) / maxLen);
+    }
+
+    function gradeSpokenAttempt(spokenRaw) {
+      const lesson = state.activeLesson;
+      if (!lesson) return;
+
+      const opi = lesson._activeOpi || lesson.opiScenario;
+      const targetClean = normalizeText(opi.targetEs);
+      const spokenClean = normalizeText(spokenRaw);
+      const targetWords = targetClean.split(' ').filter(Boolean);
+      const spokenWords = spokenClean.split(' ').filter(Boolean);
+
+      let totalScore = 0;
+      const badges = targetWords.map(tw => {
+        let best = 0;
+        spokenWords.forEach(sw => {
+          const sim = wordSimilarity(tw, sw);
+          if (sim > best) best = sim;
+        });
+        totalScore += best;
+        if (best >= 0.85) {
+          return `<span class="inline-block px-2 py-0.5 rounded-lg bg-emeraldTint text-emeraldSoft text-xs font-bold">✓ ${escapeHtml(tw)}</span>`;
+        }
+        if (best >= 0.6) {
+          return `<span class="inline-block px-2 py-0.5 rounded-lg bg-blue-50 text-cobalt text-xs font-bold">~ ${escapeHtml(tw)}</span>`;
+        }
+        return `<span class="inline-block px-2 py-0.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">✕ ${escapeHtml(tw)}</span>`;
+      });
+
+      const pct = targetWords.length ? Math.round((totalScore / targetWords.length) * 100) : 0;
+      state.step5LiveTranscript = spokenRaw;
+      state.step5ScorePct = pct;
+      state.step5Passed = pct >= 70;
+
+      state.step5FeedbackHtml = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold">
+            <span class="${state.step5Passed ? 'text-emeraldSoft' : 'text-amberWarm'}">
+              ${state.step5Passed ? `✓ Passed (${pct}% match)` : `Keep trying (${pct}% match — need 70%+)`}
+            </span>
+            <span class="text-slateMuted">Target: “${escapeHtml(opi.targetEs)}”</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${badges.join('')}</div>
+        </div>
+      `;
+
+      saveActiveSession();
+      renderLessonStep();
+    }
+
+    function submitTypedRecall() {
+      const input = document.getElementById('typed-recall-input');
+      const val = input ? input.value.trim() : '';
+      if (!val) return;
+      gradeSpokenAttempt(val);
+    }
+
+    async function toggleSpeakingCheck() {
+      if (state.step5IsListening) {
+        stopActiveSpeechRecognition();
+        if (state.step5LiveTranscript) {
+          gradeSpokenAttempt(state.step5LiveTranscript);
+        } else {
+          renderLessonStep();
+        }
+        return;
+      }
+
+      saveActiveSession();
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        state.step5FeedbackHtml = `
+          <div class="text-sm font-semibold text-amberWarm">
+            Browser microphone speech recognition is unavailable here. Use the text check box below to test grading.
+          </div>
+        `;
+        renderLessonStep();
+        return;
+      }
+
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(track => track.stop());
+        } catch (_permErr) {
+          state.step5IsListening = false;
+          state.step5FeedbackHtml = `
+            <div class="text-sm font-semibold text-amberWarm">
+              Microphone access was blocked or dismissed. Allow mic permissions in your browser bar or type your answer below.
+            </div>
+          `;
+          renderLessonStep();
+          return;
+        }
+      }
+
+      stopActiveSpeechRecognition();
+      state.step5IsListening = true;
+      state.step5LiveTranscript = '';
+      saveActiveSession();
+      renderLessonStep();
+
+      try {
+        const rec = new SpeechRec();
+        rec.lang = 'es-419';
+        rec.interimResults = true;
+        rec.maxAlternatives = 3;
+
+        rec.onresult = (event) => {
+          let interim = '';
+          let finalText = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0]?.transcript || '';
+            if (event.results[i].isFinal) {
+              finalText += transcript + ' ';
+            } else {
+              interim += transcript;
+            }
+          }
+          const combined = (finalText || interim).trim();
+          state.step5LiveTranscript = combined;
+          saveActiveSession();
+          const liveEl = document.getElementById('live-speech-transcript');
+          if (liveEl && combined) {
+            liveEl.textContent = `“${combined}”`;
+          }
+          if (finalText.trim()) {
+            stopActiveSpeechRecognition();
+            gradeSpokenAttempt(finalText.trim());
+          }
+        };
+
+        rec.onerror = (err) => {
+          stopActiveSpeechRecognition();
+          const msg = err?.error === 'not-allowed'
+            ? 'Microphone permission was blocked. Allow mic access or use the text check below.'
+            : 'Could not capture audio cleanly. Try again or use the text check below.';
+          state.step5FeedbackHtml = `<div class="text-sm font-semibold text-amberWarm">${msg}</div>`;
+          renderLessonStep();
+        };
+
+        rec.onend = () => {
+          if (state.step5IsListening) {
+            stopActiveSpeechRecognition();
+            if (state.step5LiveTranscript) {
+              gradeSpokenAttempt(state.step5LiveTranscript);
+            } else {
+              renderLessonStep();
+            }
+          }
+        };
+
+        activeRecognition = rec;
+        rec.start();
+      } catch (_e) {
+        stopActiveSpeechRecognition();
+        renderLessonStep();
+      }
+    }
+
+    function completeCurrentLesson() {
+      const lesson = state.activeLesson;
+      if (!lesson) return;
+
+      if (!state.completedIds.includes(lesson.id)) {
+        state.completedIds.push(lesson.id);
+      }
+
+      const bonus = (state.step1Correct ? 4 : 1) + (state.step3Correct ? 4 : 1) + Math.round(state.step5ScorePct / 20);
+      state.skillScore = Math.min(100, state.skillScore + bonus);
+
+      const today = new Date().toISOString().split('T')[0];
+      if (state.lastPracticeDate !== today) {
+        state.streak = state.lastPracticeDate ? state.streak + 1 : 1;
+        state.lastPracticeDate = today;
+      }
+
+      // Adaptive level-up if all lessons in current level are done and skillScore is high
+      const currentLvlLessons = allLessons.filter(l => l.level === lesson.level);
+      const allDoneInLvl = currentLvlLessons.every(l => state.completedIds.includes(l.id));
+      if (allDoneInLvl) {
+        const idx = LEVELS.findIndex(l => l.code === lesson.level);
+        if (idx >= 0 && idx < LEVELS.length - 1) {
+          state.selectedLevel = LEVELS[idx + 1].code;
+        }
+      }
+
+      saveProgress();
+      syncProgressToSupabase();
+      exitLessonToHome();
+    }
+
+    // =========================================================================
+    // ACCOUNT MODAL & SUPABASE CLOUD SYNC
+    // =========================================================================
+    function openAccountModal() {
+      const modal = document.getElementById('account-modal');
+      const selectEl = document.getElementById('voice-persona-select');
+      const urlEl = document.getElementById('sb-url-input');
+      const keyEl = document.getElementById('sb-key-input');
+      if (selectEl) selectEl.value = state.voicePersona;
+      if (urlEl) urlEl.value = localStorage.getItem(KEYS.SB_URL) || '';
+      if (keyEl) keyEl.value = localStorage.getItem(KEYS.SB_KEY) || '';
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      const modal = document.getElementById('account-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function initSupabase() {
+      const url = localStorage.getItem(KEYS.SB_URL);
+      const key = localStorage.getItem(KEYS.SB_KEY);
+      const statusEl = document.getElementById('modal-sb-status');
+      if (!url || !key || !window.supabase) {
+        if (statusEl) statusEl.textContent = 'Local Mode';
+        return;
+      }
+      try {
+        sbClient = window.supabase.createClient(url, key);
+        const { data } = await sbClient.auth.getUser();
+        if (data?.user) {
+          state.user = data.user;
+          if (statusEl) statusEl.textContent = 'Connected & Synced';
+          const label = document.getElementById('account-status-label');
+          if (label) label.textContent = data.user.email || 'Synced';
+        }
+      } catch (_e) {}
+    }
+
+    function saveSupabaseSettings() {
+      const url = (document.getElementById('sb-url-input')?.value || '').trim();
+      const key = (document.getElementById('sb-key-input')?.value || '').trim();
+      localStorage.setItem(KEYS.SB_URL, url);
+      localStorage.setItem(KEYS.SB_KEY, key);
+      initSupabase();
+    }
+
+    async function signInWithGoogleSupabase() {
+      if (!sbClient) {
+        const box = document.getElementById('modal-user-box');
+        if (box) box.textContent = 'Enter your Supabase URL and Anon Key below first to enable Google sign-in.';
+        return;
+      }
+      try {
+        await sbClient.auth.signInWithOAuth({ provider: 'google' });
+      } catch (_e) {}
+    }
+
+    async function syncProgressToSupabase() {
+      if (!sbClient || !state.user) return;
+      try {
+        await sbClient.from('nahtive_progress').upsert({
+          user_id: state.user.id,
+          completed_ids: state.completedIds,
+          skill_score: state.skillScore,
+          streak: state.streak,
+          updated_at: new Date().toISOString()
+        });
+      } catch (_e) {}
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.key && e.key.toLowerCase() === 'r' && state.activeLesson) {
+        replayLastAudio();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadProgress();
+      renderPlanUi();
+      loadSpanishVoices();
+      prewarmTextList(HERO_SAMPLES);
+      await initSupabase();
+      const restored = restoreActiveSessionIfAny();
+      if (!restored) {
+        renderHomeView();
+      }
+    });
+  </script>
+</body>
+</html>
