@@ -1,0 +1,249 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+const allowedLevels = ["A1", "A2", "B1", "B2", "C1", "C2"];
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function validateLesson(lesson: any, level: string) {
+  const requiredStrings = [
+    lesson?.title,
+    lesson?.summary,
+    lesson?.blindListening?.promptEs,
+    lesson?.blindListening?.contextEn,
+    lesson?.blindListening?.questionEn,
+    lesson?.blindListening?.correct,
+    lesson?.blindListening?.explanation,
+    lesson?.chunkDrill?.chunkEs,
+    lesson?.chunkDrill?.meaningEn,
+    lesson?.chunkDrill?.shadowEs,
+    lesson?.chunkDrill?.shadowEn,
+    lesson?.patternDrill?.promptEn,
+    lesson?.patternDrill?.baseEs,
+    lesson?.patternDrill?.cueEn,
+    lesson?.patternDrill?.correct,
+    lesson?.patternDrill?.explanation,
+    lesson?.assemble?.promptEn,
+    lesson?.assemble?.targetEs,
+    lesson?.opiScenario?.situationEn,
+    lesson?.opiScenario?.targetEs,
+    lesson?.opiScenario?.hintEn,
+  ];
+  if (!requiredStrings.every(isString)) return false;
+  if (lesson.level !== level) return false;
+  if (!Array.isArray(lesson.blindListening.options) || lesson.blindListening.options.length !== 3) return false;
+  if (!Array.isArray(lesson.patternDrill.options) || lesson.patternDrill.options.length < 2) return false;
+  if (!Array.isArray(lesson.assemble.tiles) || lesson.assemble.tiles.length < 4) return false;
+  if (!lesson.blindListening.options.includes(lesson.blindListening.correct)) return false;
+  if (!lesson.patternDrill.options.includes(lesson.patternDrill.correct)) return false;
+  if (lesson.assemble.tiles.join(" ").toLowerCase().includes(lesson.assemble.targetEs.toLowerCase())) return false;
+
+  const serialized = JSON.stringify(lesson).toLowerCase();
+  const disallowed = [
+    "operational", "intelligence contact", "surveillance", "checkpoint", "border crossing",
+    "target acquisition", "hostile", "tactical", "covert", "mission briefing", "chain of custody",
+    "flanks", "exposure at the border", "field contact", "activar la segunda fase",
+    "control en la carretera", "proteger la fuente", "expediente"
+  ];
+  if (disallowed.some(term => serialized.includes(term))) return false;
+
+  const phrases = [
+    lesson.blindListening.promptEs,
+    lesson.chunkDrill.chunkEs,
+    lesson.chunkDrill.shadowEs,
+    lesson.patternDrill.baseEs,
+    lesson.assemble.targetEs,
+    lesson.opiScenario.targetEs
+  ];
+  if (phrases.some((phrase: string) => phrase.length > 260)) return false;
+  return true;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
+
+  const auth = req.headers.get("Authorization") || "";
+  if (!auth.startsWith("Bearer ")) return jsonResponse({ error: "Sign in to generate lessons." }, 401);
+
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) {
+    return jsonResponse({
+      error: "Lesson generation is coded but not activated yet. Add GEMINI_API_KEY to Supabase Edge Function Secrets."
+    }, 503);
+  }
+
+  let input: any;
+  try {
+    input = await req.json();
+  } catch {
+    return jsonResponse({ error: "Request body must be valid JSON." }, 400);
+  }
+
+  const level = String(input?.level || "A2").toUpperCase();
+  if (!allowedLevels.includes(level)) return jsonResponse({ error: "Choose a valid CEFR level." }, 400);
+
+  const recentTitles = Array.isArray(input?.recentTitles)
+    ? input.recentTitles.filter((title: unknown) => typeof title === "string").slice(0, 12)
+    : [];
+  const focus = typeof input?.learnerFocus === "string"
+    ? input.learnerFocus.slice(0, 500)
+    : "Everyday communication and natural conversational Spanish.";
+
+  const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+  const schema = {
+    type: "OBJECT",
+    properties: {
+      title: { type: "STRING" },
+      summary: { type: "STRING" },
+      level: { type: "STRING" },
+      blindListening: {
+        type: "OBJECT",
+        properties: {
+          promptEs: { type: "STRING" },
+          elisionNote: { type: "STRING" },
+          contextEn: { type: "STRING" },
+          questionEn: { type: "STRING" },
+          options: { type: "ARRAY", items: { type: "STRING" } },
+          correct: { type: "STRING" },
+          explanation: { type: "STRING" }
+        },
+        required: ["promptEs", "elisionNote", "contextEn", "questionEn", "options", "correct", "explanation"]
+      },
+      chunkDrill: {
+        type: "OBJECT",
+        properties: {
+          chunkEs: { type: "STRING" },
+          meaningEn: { type: "STRING" },
+          shadowEs: { type: "STRING" },
+          shadowEn: { type: "STRING" }
+        },
+        required: ["chunkEs", "meaningEn", "shadowEs", "shadowEn"]
+      },
+      patternDrill: {
+        type: "OBJECT",
+        properties: {
+          promptEn: { type: "STRING" },
+          baseEs: { type: "STRING" },
+          cueEn: { type: "STRING" },
+          options: { type: "ARRAY", items: { type: "STRING" } },
+          correct: { type: "STRING" },
+          explanation: { type: "STRING" }
+        },
+        required: ["promptEn", "baseEs", "cueEn", "options", "correct", "explanation"]
+      },
+      assemble: {
+        type: "OBJECT",
+        properties: {
+          promptEn: { type: "STRING" },
+          targetEs: { type: "STRING" },
+          tiles: { type: "ARRAY", items: { type: "STRING" } }
+        },
+        required: ["promptEn", "targetEs", "tiles"]
+      },
+      opiScenario: {
+        type: "OBJECT",
+        properties: {
+          situationEn: { type: "STRING" },
+          targetEs: { type: "STRING" },
+          hintEn: { type: "STRING" }
+        },
+        required: ["situationEn", "targetEs", "hintEn"]
+      }
+    },
+    required: ["title", "summary", "level", "blindListening", "chunkDrill", "patternDrill", "assemble", "opiScenario"]
+  };
+
+  const prompt = `
+Create ONE original ${level} Spanish lesson for Ñahtive.
+
+IDENTITY AND METHOD
+- Ñahtive is a self-guided language-training application. There is NO instructor persona, teacher character, chatbot conversation, or role-play as a virtual teacher.
+- Use the rigor and sequencing associated with intensive government/defense language programs: authentic listening, noticing, explicit language analysis, substitution/transformation drills, rapid retrieval, guided real-world interaction, and an independent performance check.
+- Borrow the training methodology only. Do NOT create military, intelligence, policing, tactical, surveillance, combat, border, checkpoint, covert, or operational subject matter.
+- The curriculum is delivered by the application. Supabase is for learner progress tracking, not lesson authorship.
+
+LANGUAGE QUALITY — NON-NEGOTIABLE
+- Teach contemporary, spoken Latin American Spanish that real people commonly use in the stated situation.
+- Prefer short, high-frequency, natural turns over formal, stiff, translated, literary, or artificially elaborate sentences.
+- Default to broadly understandable Latin American phrasing. If a phrase is regional, label the region and do not present it as universal.
+- Clearly distinguish casual, neutral, and polite register. Teach the relationship and context in which a phrase fits.
+- Use natural discourse markers and everyday turn-taking when appropriate (e.g. pues, bueno, o sea, a ver, claro, ya, igual, depende), but do not stuff them in mechanically.
+- Do not force a target grammar structure into unnatural dialogue. The communication goal comes first; grammar supports it.
+- Never manufacture a phrase to demonstrate a grammar rule. If a structure is uncommon in the scenario, select a better scenario.
+- Avoid textbook/formal constructions such as “¿Cuál es tu opinión al respecto?”, “Deseo cambiar la fecha”, “¿Sería posible que nos reuniéramos?” unless the context genuinely requires that register.
+- Every Spanish line must pass this test: would an ordinary native speaker naturally say this to this person in this exact situation?
+- Keep the learner at ${level}; make the task appropriately challenging without using obscure vocabulary as a substitute for difficulty.
+- Explain expressions in clear English. English explanations are allowed; Spanish content should sound natural.
+
+PRACTICAL SUBJECT MATTER
+Choose a fresh, ordinary-life situation the learner may actually encounter: making/changing plans, talking with friends, ordering food, asking for help, appointments, errands, housing, transport, shopping, travel problems, work conversations, explaining a mistake, asking someone to repeat/clarify, expressing an opinion, handling a misunderstanding, or making a simple decision.
+Do not repeat these recent lesson titles: ${recentTitles.join(" | ") || "none"}.
+Learner focus: ${focus}
+
+LESSON SEQUENCE / OUTPUT
+1. Blind listening: a short, natural spoken line or mini-exchange (1–3 sentences) with a realistic context and a comprehension question with exactly three options.
+2. Spoken chunk: one useful high-frequency phrase frame and one natural complete example for shadowing.
+3. Pattern drill: a useful transformation using grammar that naturally belongs in this situation. Exactly one correct option, with plausible distractors and a concise explanation.
+4. Sentence assembly: one natural sentence a learner could genuinely say. Tiles must be shuffled individual words/tokens, and must NOT already contain the complete target sentence in order.
+5. Independent performance scenario: a practical fresh situation with one model target and a short hint. The learner should be able to respond in more than one valid way; targetEs is an example, not the only accepted answer.
+
+Return only JSON matching the supplied schema. Set level to exactly ${level}. Spanish should be idiomatic and concise. Do not include teacher/instructor directions or speak as an instructor.
+`;
+
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.75,
+          responseMimeType: "application/json",
+          responseSchema: schema
+        }
+      })
+    });
+
+    const payload = await response.json();
+    if (!response.ok) {
+      console.error("Gemini generation error:", payload);
+      return jsonResponse({ error: "The lesson model could not generate content. Check the Gemini API key and model access." }, 502);
+    }
+
+    const raw = payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("");
+    if (!raw) return jsonResponse({ error: "The lesson model returned an empty response. Try again." }, 502);
+
+    let lesson: any;
+    try {
+      lesson = JSON.parse(raw);
+    } catch {
+      return jsonResponse({ error: "The lesson model returned invalid structured content. Try again." }, 502);
+    }
+
+    if (!validateLesson(lesson, level)) {
+      console.warn("Generated lesson failed Ñahtive quality validation.");
+      return jsonResponse({ error: "This lesson did not pass Ñahtive's natural-language and structure checks. Generate another." }, 422);
+    }
+
+    lesson.id = `GEN-${crypto.randomUUID()}`;
+    lesson.code = `${level}.GEN`;
+    lesson.generated = true;
+    return jsonResponse({ lesson });
+  } catch (error) {
+    console.error("Lesson generation request failed:", error);
+    return jsonResponse({ error: "Lesson generation failed unexpectedly. Try again." }, 500);
+  }
+});
