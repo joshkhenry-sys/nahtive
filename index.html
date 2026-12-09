@@ -493,857 +493,342 @@
     ];
 
     const LESSONS = [
-      // A1 — EVERYDAY ARRIVAL, TIMING & GETTING AROUND
-      {
-        id: 'A1-1', level: 'A1', code: 'A1.1',
-        title: 'Asking Someone to Slow Down',
-        summary: 'Politely ask a fast native speaker to repeat a gate, address, or room number clearly.',
-        blindListening: {
-          promptEs: 'Disculpa, ¿me puedes repetir el número de puerta un poco más despacio, por favor?',
-          elisionNote: 'Fast speech link: “el número_de puerta” blends into “elnúmerodepuerta” — listen for the stressed “puer-ta”.',
-          contextEn: 'In the terminal: A busy agent rattles off your gate number quickly.',
-          questionEn: 'What is the speaker asking for?',
-          options: [
-            'Asking the agent to slow down and repeat the gate number',
-            'Asking to switch to a different gate because the terminal is closed',
-            'Saying they already went through security ten minutes ago'
-          ],
-          correct: 'Asking the agent to slow down and repeat the gate number',
-          explanation: '“¿Me puedes repetir el número de puerta un poco más despacio?” lets you control the pace without switching to English.'
-        },
-        chunkDrill: {
-          chunkEs: 'Necesito confirmar...',
-          meaningEn: 'Core frame: I need to double-check / confirm...',
-          shadowEs: 'Necesito confirmar el punto exacto de encuentro.',
-          shadowEn: 'I need to confirm the exact meeting spot.'
-        },
-        patternDrill: {
-          promptEn: 'Switch the subject from “I” to “we” (nosotros) before the timer runs out.',
-          baseEs: 'Necesito confirmar la hora de llegada.',
-          cueEn: 'CUE: Nosotros (We need to confirm)',
-          options: [
-            'Necesitamos confirmar la hora de llegada.',
-            'Necesito confirmamos la hora de llegada.',
-            'Necesitan confirmar la hora de llegada.'
-          ],
-          correct: 'Necesitamos confirmar la hora de llegada.',
-          explanation: 'Subject shift: “necesito” → “necesitamos”; the second verb “confirmar” stays in the infinitive.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “I need to confirm the exact address.”',
-          targetEs: 'Necesito confirmar la dirección exacta',
-          tiles: ['Necesito', 'confirmar', 'la', 'dirección', 'exacta', 'el']
-        },
-        opiScenario: {
-          situationEn: 'Someone gives you an address too fast in a noisy lobby. Ask them to repeat it slowly.',
-          targetEs: '¿Me puedes repetir la dirección despacio por favor?',
-          hintEn: 'Say aloud: “¿Me puedes repetir la dirección despacio por favor?”'
-        }
-      },
-      {
-        id: 'A1-2', level: 'A1', code: 'A1.2',
-        title: 'Setting a Time to Meet',
-        summary: 'Share when you are free, explain a conflict, and lock in a clear meeting time.',
-        blindListening: {
-          promptEs: 'Hoy a las cuatro estoy libre, pero mañana por la mañana tengo otro compromiso.',
-          elisionNote: 'Fast speech link: “a las cuatro_estoy” links smoothly across the vowel boundary.',
-          contextEn: 'Making plans: Coordinating when to meet up with a local contact.',
-          questionEn: 'When is the speaker actually free?',
-          options: [
-            'Today at 4:00 PM is free, while tomorrow morning is booked',
-            'Tomorrow morning is free, while today at 4:00 PM is booked',
-            'Neither day works until next week'
-          ],
-          correct: 'Today at 4:00 PM is free, while tomorrow morning is booked',
-          explanation: '“Hoy a las cuatro estoy libre” gives the open time; “tengo otro compromiso” explains the conflict.'
-        },
-        chunkDrill: {
-          chunkEs: 'Estoy disponible a partir de...',
-          meaningEn: 'Core frame: I am free starting at...',
-          shadowEs: 'Estoy disponible a partir de las tres de la tarde.',
-          shadowEn: 'I am free starting at three in the afternoon.'
-        },
-        patternDrill: {
-          promptEn: 'Switch from “free” to “busy” using the right Spanish verb.',
-          baseEs: 'Hoy por la tarde estoy libre.',
-          cueEn: 'CUE: Ocupado (Busy right now)',
-          options: [
-            'Hoy por la tarde estoy ocupado.',
-            'Hoy por la tarde soy ocupado.',
-            'Hoy por la tarde está ocupado.'
-          ],
-          correct: 'Hoy por la tarde estoy ocupado.',
-          explanation: 'Temporary availability always uses “estar” (“estoy ocupado”), never “ser”.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “I cannot meet tomorrow morning.”',
-          targetEs: 'Mañana por la mañana no puedo',
-          tiles: ['Mañana', 'por', 'la', 'mañana', 'no', 'puedo', 'estoy']
-        },
-        opiScenario: {
-          situationEn: 'Let your contact know you are available starting at four.',
-          targetEs: 'Estoy disponible a las cuatro',
-          hintEn: 'Say aloud: “Estoy disponible a las cuatro”'
-        }
-      },
-      {
-        id: 'A1-3', level: 'A1', code: 'A1.3',
-        title: 'Changing Plans on the Move',
-        summary: 'Explain why a street or route is blocked and pick a better way to get there.',
-        blindListening: {
-          promptEs: 'Prefiero ir a pie porque la avenida principal está completamente bloqueada.',
-          elisionNote: 'Fast speech link: “ir_a pie” sounds like a single word “irapie”.',
-          contextEn: 'Getting around town: Deciding how to travel during a street closure.',
-          questionEn: 'Why does the speaker decide to walk?',
-          options: [
-            'Because the main avenue is completely blocked',
-            'Because the hotel is three miles outside the city',
-            'Because buses are free after six'
-          ],
-          correct: 'Because the main avenue is completely blocked',
-          explanation: '“Ir a pie” = go on foot; “está completamente bloqueada” = is completely blocked.'
-        },
-        chunkDrill: {
-          chunkEs: 'Me conviene más...',
-          meaningEn: 'Core frame: It works better for me to...',
-          shadowEs: 'Me conviene más salir antes del amanecer.',
-          shadowEn: 'It works better for me to leave before dawn.'
-        },
-        patternDrill: {
-          promptEn: 'Switch from “I prefer” to “we prefer” (nosotros).',
-          baseEs: 'Prefiero esperar en la entrada.',
-          cueEn: 'CUE: Nosotros (We prefer)',
-          options: [
-            'Preferimos esperar en la entrada.',
-            'Prefieren esperar en la entrada.',
-            'Prefiero esperamos en la entrada.'
-          ],
-          correct: 'Preferimos esperar en la entrada.',
-          explanation: '“Preferir” has no stem change in “nosotros” → “preferimos”.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “I prefer to leave early today.”',
-          targetEs: 'Prefiero salir temprano hoy',
-          tiles: ['Prefiero', 'salir', 'temprano', 'hoy', 'tarde']
-        },
-        opiScenario: {
-          situationEn: 'Tell your partner you prefer to wait inside the building.',
-          targetEs: 'Prefiero esperar dentro del edificio',
-          hintEn: 'Say aloud: “Prefiero esperar dentro del edificio”'
-        }
-      },
-      // A2 — DELAYS, ROUTINES & DOUBLE-CHECKING DETAILS
-      {
-        id: 'A2-1', level: 'A2', code: 'A2.1',
-        title: 'Explaining Delays Clearly',
-        summary: 'Give a crisp reason why you are running behind and update your arrival time.',
-        blindListening: {
-          promptEs: 'Hubo un control en la carretera, así que llegamos veinticinco minutos tarde.',
-          elisionNote: 'Fast speech link: “Hubo_un control” merges the vowels into “huboun”.',
-          contextEn: 'On the road: Calling ahead after hitting a highway checkpoint.',
-          questionEn: 'What caused the 25-minute delay?',
-          options: [
-            'A checkpoint / inspection on the highway',
-            'A canceled flight at the regional airport',
-            'A wrong turn inside a downtown garage'
-          ],
-          correct: 'A checkpoint / inspection on the highway',
-          explanation: '“Hubo un control en la carretera” = there was a checkpoint on the highway.'
-        },
-        chunkDrill: {
-          chunkEs: 'Por lo tanto...',
-          meaningEn: 'Core frame: Therefore / So...',
-          shadowEs: 'Cambió la ruta, por lo tanto llegamos más tarde.',
-          shadowEn: 'The route changed, so we arrived later.'
-        },
-        patternDrill: {
-          promptEn: 'Switch from “I arrived” to “they arrived” (ellos) in the past.',
-          baseEs: 'Llegué tarde por el tráfico.',
-          cueEn: 'CUE: Ellos (They arrived)',
-          options: [
-            'Llegaron tarde por el tráfico.',
-            'Llegamos tarde por el tráfico.',
-            'Llegan tarde por el tráfico.'
-          ],
-          correct: 'Llegaron tarde por el tráfico.',
-          explanation: 'Past tense (preterite) for “ellos” is “llegaron”.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “I already sent the report.”',
-          targetEs: 'Ya mandé el informe',
-          tiles: ['Ya', 'mandé', 'el', 'informe', 'mañana']
-        },
-        opiScenario: {
-          situationEn: 'Confirm that you already sent the report.',
-          targetEs: 'Ya mandé el informe',
-          hintEn: 'Say aloud: “Ya mandé el informe”'
-        }
-      },
-      {
-        id: 'A2-2', level: 'A2', code: 'A2.2',
-        title: 'Usual Routine vs. Sudden Change',
-        summary: 'Contrast what someone normally does with what changed yesterday.',
-        blindListening: {
-          promptEs: 'Normalmente salía de la oficina a las seis, pero ayer se fue a mediodía.',
-          elisionNote: 'Fast speech link: “salía_de la_oficina” reduces “la oficina” to “loficina”.',
-          contextEn: 'Checking patterns: Noticing an unusual change in someone’s schedule.',
-          questionEn: 'What was different yesterday?',
-          options: [
-            'They left at noon instead of their usual 6:00 PM departure',
-            'They stayed at the office until midnight',
-            'They never showed up to the office all week'
-          ],
-          correct: 'They left at noon instead of their usual 6:00 PM departure',
-          explanation: '“Salía” sets the usual routine; “se fue” highlights the single change yesterday.'
-        },
-        chunkDrill: {
-          chunkEs: 'Antes solía...',
-          meaningEn: 'Core frame: Previously, they/I used to...',
-          shadowEs: 'Antes solía reunirse en el mismo café.',
-          shadowEn: 'Previously, they used to meet at the same café.'
-        },
-        patternDrill: {
-          promptEn: 'Pick the past habitual form for “we used to watch”.',
-          baseEs: 'Antes ____ esa zona cada noche.',
-          cueEn: 'CUE: Nosotros (used to watch)',
-          options: [
-            'vigilábamos',
-            'vigilamos',
-            'vigilaremos'
-          ],
-          correct: 'vigilábamos',
-          explanation: 'Repeated past habits use the imperfect tense (“vigilábamos”).'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “Before, he worked near the port.”',
-          targetEs: 'Antes trabajaba cerca del puerto',
-          tiles: ['Antes', 'trabajaba', 'cerca', 'del', 'puerto', 'lejos']
-        },
-        opiScenario: {
-          situationEn: 'Explain that before, the contact worked near the port.',
-          targetEs: 'Antes trabajaba cerca del puerto',
-          hintEn: 'Say aloud: “Antes trabajaba cerca del puerto”'
-        }
-      },
-      {
-        id: 'A2-3', level: 'A2', code: 'A2.3',
-        title: 'Double-Checking Before You Move',
-        summary: 'Separate confirmed facts from guesses before taking action.',
-        blindListening: {
-          promptEs: '¿Estás seguro de que el contacto confirmó la hora o solo lo supuso?',
-          elisionNote: 'Fast speech link: “seguro_de que_el” compresses into “segurodequel”.',
-          contextEn: 'Verifying details: Making sure a meeting time is actually confirmed.',
-          questionEn: 'What is the speaker double-checking?',
-          options: [
-            'Whether the contact truly confirmed the time or just assumed it',
-            'Whether the contact left their passport at home',
-            'Whether the meeting moved to another country'
-          ],
-          correct: 'Whether the contact truly confirmed the time or just assumed it',
-          explanation: '“¿Estás seguro de que... o solo lo supuso?” separates solid confirmation from guesswork.'
-        },
-        chunkDrill: {
-          chunkEs: '¿Quedamos en que...?',
-          meaningEn: 'Core frame: So we agreed that...?',
-          shadowEs: '¿Quedamos en que verificamos todo antes de entrar?',
-          shadowEn: 'So we agreed that we verify everything before going in?'
-        },
-        patternDrill: {
-          promptEn: 'Ask whether the file is ready right now using the right verb.',
-          baseEs: '¿Ya ____ listo el expediente?',
-          cueEn: 'CUE: Current readiness (estar)',
-          options: [
-            'está',
-            'es',
-            'son'
-          ],
-          correct: 'está',
-          explanation: 'Being ready (“listo”) is a current state, so it takes “estar” (“está listo”).'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “Let us verify the facts first.”',
-          targetEs: 'Verifiquemos los datos primero',
-          tiles: ['Verifiquemos', 'los', 'datos', 'primero', 'nunca']
-        },
-        opiScenario: {
-          situationEn: 'Tell your team to verify the facts first.',
-          targetEs: 'Verifiquemos los datos primero',
-          hintEn: 'Say aloud: “Verifiquemos los datos primero”'
-        }
-      },
-      // B1 — WEIGHING OPTIONS, ADVICE & CLARIFYING MISUNDERSTANDINGS
-      {
-        id: 'B1-1', level: 'B1', code: 'B1.1',
-        title: 'Weighing Speed vs. Safety',
-        summary: 'Compare two options clearly when one is faster and the other is safer.',
-        blindListening: {
-          promptEs: 'Esa ruta es más rápida, pero nos expone demasiado en la frontera.',
-          elisionNote: 'Fast speech link: “nos_expone demasiado_en” links smoothly without pauses.',
-          contextEn: 'Comparing options: Deciding between two ways to cross.',
-          questionEn: 'What is the downside of the faster route?',
-          options: [
-            'It leaves them too exposed at the border',
-            'It requires hiking over two mountains',
-            'It is closed during the daytime'
-          ],
-          correct: 'It leaves them too exposed at the border',
-          explanation: '“Nos expone demasiado en la frontera” = it exposes us too much at the border.'
-        },
-        chunkDrill: {
-          chunkEs: 'Por un lado... por otro...',
-          meaningEn: 'Core frame: On one hand... on the other...',
-          shadowEs: 'Por un lado ganamos tiempo; por otro, asumimos más riesgo.',
-          shadowEn: 'On one hand we save time; on the other, we take on more risk.'
-        },
-        patternDrill: {
-          promptEn: 'Complete the sentence after “No creo que...” using the subjunctive.',
-          baseEs: 'No creo que ____ suficiente cobertura.',
-          cueEn: 'CUE: haber (subjunctive)',
-          options: [
-            'haya',
-            'hay',
-            'hubo'
-          ],
-          correct: 'haya',
-          explanation: 'Doubt (“No creo que”) triggers the subjunctive form “haya”.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “We must reduce exposure today.”',
-          targetEs: 'Tenemos que reducir la exposición hoy',
-          tiles: ['Tenemos', 'que', 'reducir', 'la', 'exposición', 'hoy', 'ayer']
-        },
-        opiScenario: {
-          situationEn: 'Explain that the other route is safer even if it takes longer.',
-          targetEs: 'La otra ruta es más segura aunque tarde más',
-          hintEn: 'Say aloud: “La otra ruta es más segura aunque tarde más”'
-        }
-      },
-      {
-        id: 'B1-2', level: 'B1', code: 'B1.2',
-        title: 'Giving Strong Advice',
-        summary: 'Recommend an important precaution clearly without sounding pushy.',
-        blindListening: {
-          promptEs: 'Te recomiendo que cambies de teléfono antes de cruzar el puente.',
-          elisionNote: 'Fast speech link: “antes_de cruzar_el” flows as one smooth phrase.',
-          contextEn: 'Practical advice: Suggesting a precaution before crossing.',
-          questionEn: 'What does the speaker recommend doing before crossing?',
-          options: [
-            'Switching phones before crossing the bridge',
-            'Leaving all ID cards at the hotel',
-            'Waiting until midnight to call the embassy'
-          ],
-          correct: 'Switching phones before crossing the bridge',
-          explanation: '“Te recomiendo que cambies de teléfono” uses subjunctive “cambies” after “recomiendo que”.'
-        },
-        chunkDrill: {
-          chunkEs: 'Conviene que...',
-          meaningEn: 'Core frame: It is smart / advisable that...',
-          shadowEs: 'Conviene que mantengas un perfil bajo hoy.',
-          shadowEn: 'It is smart for you to keep a low profile today.'
-        },
-        patternDrill: {
-          promptEn: 'Complete the recommendation with the right verb ending.',
-          baseEs: 'Te sugiero que ____ otra salida.',
-          cueEn: 'CUE: buscar (tú subjunctive)',
-          options: [
-            'busques',
-            'buscas',
-            'busque'
-          ],
-          correct: 'busques',
-          explanation: '“Sugiero que + tú” requires “busques” (spelling changes c → qu before e).'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “I recommend that you verify the source first.”',
-          targetEs: 'Te recomiendo que verifiques la fuente primero',
-          tiles: ['Te', 'recomiendo', 'que', 'verifiques', 'la', 'fuente', 'primero']
-        },
-        opiScenario: {
-          situationEn: 'Recommend that your partner keep a low profile today.',
-          targetEs: 'Te recomiendo que mantengas un perfil bajo',
-          hintEn: 'Say aloud: “Te recomiendo que mantengas un perfil bajo”'
-        }
-      },
-      {
-        id: 'B1-3', level: 'B1', code: 'B1.3',
-        title: 'Clearing Up a Misunderstanding',
-        summary: 'Correct someone right away when they misread what you meant.',
-        blindListening: {
-          promptEs: 'No me expliqué bien; lo que quise decir es que no autorizamos ese paso.',
-          elisionNote: 'Fast speech link: “lo que quise_decir_es” blends together naturally.',
-          contextEn: 'Fixing a mix-up: Clarifying what you actually meant in a conversation.',
-          questionEn: 'What is the speaker clarifying?',
-          options: [
-            'That they did not approve that step',
-            'That the step was already finished yesterday',
-            'That anyone on the team can approve it'
-          ],
-          correct: 'That they did not approve that step',
-          explanation: '“Lo que quise decir es que...” resets the conversation cleanly.'
-        },
-        chunkDrill: {
-          chunkEs: 'A lo que voy es que...',
-          meaningEn: 'Core frame: My main point is that...',
-          shadowEs: 'A lo que voy es que necesitamos confirmación escrita.',
-          shadowEn: 'My main point is that we need written confirmation.'
-        },
-        patternDrill: {
-          promptEn: 'Pick the phrase that means “what I meant to say”.',
-          baseEs: '____ es que debemos esperar.',
-          cueEn: 'CUE: Past intention (“what I meant”)',
-          options: [
-            'Lo que quise decir',
-            'Lo que quiero decir',
-            'Lo que decía ayer'
-          ],
-          correct: 'Lo que quise decir',
-          explanation: '“Lo que quise decir” translates directly to “what I meant to say”.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “Let me clarify what I meant.”',
-          targetEs: 'Déjame aclarar lo que quise decir',
-          tiles: ['Déjame', 'aclarar', 'lo', 'que', 'quise', 'decir']
-        },
-        opiScenario: {
-          situationEn: 'Clarify immediately that what you meant is to wait.',
-          targetEs: 'Lo que quise decir es que esperemos',
-          hintEn: 'Say aloud: “Lo que quise decir es que esperemos”'
-        }
-      },
-      // B2 — HYPOTHETICALS, PUSHBACK & SETTING BOUNDARIES
-      {
-        id: 'B2-1', level: 'B2', code: 'B2.1',
-        title: 'Talking Through “What-If” Scenarios',
-        summary: 'Explain what you would do if conditions changed right now.',
-        blindListening: {
-          promptEs: 'Si tuviéramos confirmación del contacto, activaríamos la segunda fase hoy mismo.',
-          elisionNote: 'Fast speech link: “activaríamos_la segunda” keeps a steady rhythm.',
-          contextEn: 'Planning ahead: Explaining what triggers the next step.',
-          questionEn: 'When would Phase Two happen today?',
-          options: [
-            'If they had confirmation from the contact',
-            'If the contact canceled the meeting completely',
-            'Even without hearing from the contact'
-          ],
-          correct: 'If they had confirmation from the contact',
-          explanation: '“Si + imperfect subjunctive (tuviéramos), conditional (activaríamos)” expresses a hypothetical “if”.'
-        },
-        chunkDrill: {
-          chunkEs: 'Si tuviéramos margen, haríamos...',
-          meaningEn: 'Core frame: If we had more room/time, we would...',
-          shadowEs: 'Si tuviéramos más margen, cruzaríamos de noche.',
-          shadowEn: 'If we had more room, we would cross at night.'
-        },
-        patternDrill: {
-          promptEn: 'Complete the hypothetical “if” clause.',
-          baseEs: 'Si ____ otra alternativa, evitaríamos ese cruce.',
-          cueEn: 'CUE: tener (nosotros in imperfect subjunctive)',
-          options: [
-            'tuviéramos',
-            'tenemos',
-            'tengamos'
-          ],
-          correct: 'tuviéramos',
-          explanation: 'Hypothetical “si” clauses take the imperfect subjunctive (“tuviéramos”).'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “If I had more data, I would decide today.”',
-          targetEs: 'Si tuviera más datos decidiría hoy',
-          tiles: ['Si', 'tuviera', 'más', 'datos', 'decidiría', 'hoy']
-        },
-        opiScenario: {
-          situationEn: 'Say that if you had more time, you would verify both sources.',
-          targetEs: 'Si tuviera más tiempo verificaría ambas fuentes',
-          hintEn: 'Say aloud: “Si tuviera más tiempo verificaría ambas fuentes”'
-        }
-      },
-      {
-        id: 'B2-2', level: 'B2', code: 'B2.2',
-        title: 'Disagreeing Without Friction',
-        summary: 'Acknowledge the other person’s point first, then push back calmly.',
-        blindListening: {
-          promptEs: 'Entiendo tu postura, aunque me parece que subestimas el riesgo operativo.',
-          elisionNote: 'Fast speech link: “aunque_me parece” links softly without a pause.',
-          contextEn: 'Team discussion: Pushing back on an overly optimistic plan.',
-          questionEn: 'How does the speaker disagree?',
-          options: [
-            'Acknowledges the other viewpoint before pointing out an overlooked risk',
-            'Agrees completely with the proposed timeline',
-            'Refuses to discuss risks at all'
-          ],
-          correct: 'Acknowledges the other viewpoint before pointing out an overlooked risk',
-          explanation: '“Entiendo tu postura, aunque me parece que...” lowers defensiveness before you disagree.'
-        },
-        chunkDrill: {
-          chunkEs: 'Aunque entiendo el argumento...',
-          meaningEn: 'Core frame: Although I see the argument...',
-          shadowEs: 'Aunque entiendo el argumento, los datos apuntan a otro lado.',
-          shadowEn: 'Although I see the argument, the facts point elsewhere.'
-        },
-        patternDrill: {
-          promptEn: 'Pick the connector that introduces a calm counterpoint.',
-          baseEs: 'La propuesta es rápida; ____, deja flancos abiertos.',
-          cueEn: 'CUE: “however / nevertheless”',
-          options: [
-            'sin embargo',
-            'por lo tanto',
-            'además de'
-          ],
-          correct: 'sin embargo',
-          explanation: '“Sin embargo” cleanly pivots to a contrasting point.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “I understand your point, although I disagree.”',
-          targetEs: 'Entiendo tu punto aunque no estoy de acuerdo',
-          tiles: ['Entiendo', 'tu', 'punto', 'aunque', 'no', 'estoy', 'de', 'acuerdo']
-        },
-        opiScenario: {
-          situationEn: 'Push back calmly: say you understand their point, though you disagree.',
-          targetEs: 'Entiendo tu punto aunque no estoy de acuerdo',
-          hintEn: 'Say aloud: “Entiendo tu punto aunque no estoy de acuerdo”'
-        }
-      },
-      {        id: 'B2-3', level: 'B2', code: 'B2.3',
-        title: 'Setting Clear Conditions',
-        summary: 'State the exact condition required for a deal or plan to hold.',
-        blindListening: {
-          promptEs: 'Mantenemos el acuerdo siempre y cuando no haya filtraciones a la prensa.',
-          elisionNote: 'Fast speech link: “no_haya filtraciones” blends into “nohayafiltraciones”.',
-          contextEn: 'Setting terms: Stating the one rule that cannot be broken.',
-          questionEn: 'What is required to keep the agreement?',
-          options: [
-            'That there are no leaks to the press',
-            'That the agreement is published tomorrow',
-            'That all meetings happen in public'
-          ],
-          correct: 'That there are no leaks to the press',
-          explanation: '“Siempre y cuando + subjunctive (no haya)” sets a firm “as long as” condition.'
-        },
-        chunkDrill: {
-          chunkEs: 'Siempre y cuando...',
-          meaningEn: 'Core frame: Provided that / As long as...',
-          shadowEs: 'Avanzamos siempre y cuando se respete el protocolo.',
-          shadowEn: 'We move forward as long as the rules are respected.'
-        },
-        patternDrill: {
-          promptEn: 'Pick the subjunctive verb required after “a menos que” (unless).',
-          baseEs: 'Ejecutamos el plan a menos que ____ una contraorden.',
-          cueEn: 'CUE: haber (subjunctive after “unless”)',
-          options: [
-            'haya',
-            'hay',
-            'había'
-          ],
-          correct: 'haya',
-          explanation: '“A menos que” always triggers the subjunctive (“haya”).'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “It works as long as everyone complies.”',
-          targetEs: 'Funciona siempre y cuando todos cumplan',
-          tiles: ['Funciona', 'siempre', 'y', 'cuando', 'todos', 'cumplan', 'cumplen']
-        },
-        opiScenario: {
-          situationEn: 'State that the plan continues as long as everyone complies.',
-          targetEs: 'El plan sigue siempre y cuando todos cumplan',
-          hintEn: 'Say aloud: “El plan sigue siempre y cuando todos cumplan”'
-        }
-      },
-      // C1 — HINDSIGHT, DIPLOMATIC TONE & BOTTOM-LINE SUMMARIES
-      {
-        id: 'C1-1', level: 'C1', code: 'C1.1',
-        title: 'Looking Back: What Would Have Changed',
-        summary: 'Reflect on missed clues and how earlier action would have changed the outcome.',
-        blindListening: {
-          promptEs: 'De haber detectado esa señal antes, habríamos modificado toda la cobertura.',
-          elisionNote: 'Fast speech link: “De_haber detectado” reduces to “Daber detectado” at native speed.',
-          contextEn: 'Reviewing outcomes: Discussing what an earlier signal would have changed.',
-          questionEn: 'What does the speaker conclude in hindsight?',
-          options: [
-            'Had they spotted that signal earlier, they would have changed the whole cover',
-            'They spotted the signal early and kept everything the same',
-            'Changing the cover would not have made any difference'
-          ],
-          correct: 'Had they spotted that signal earlier, they would have changed the whole cover',
-          explanation: '“De haber + participle” is a crisp way to say “Had we + past participle”.'
-        },
-        chunkDrill: {
-          chunkEs: 'De haber sabido...',
-          meaningEn: 'Core frame: Had I/we known...',
-          shadowEs: 'De haber sabido el alcance real, habríamos actuado antes.',
-          shadowEn: 'Had we known the real scope, we would have acted earlier.'
-        },
-        patternDrill: {
-          promptEn: 'Complete the past “what-if” result.',
-          baseEs: 'Si hubiéramos cruzado información, no ____ ese vacío.',
-          cueEn: 'CUE: tener (nosotros conditional perfect)',
-          options: [
-            'habríamos tenido',
-            'tenemos',
-            'tengamos'
-          ],
-          correct: 'habríamos tenido',
-          explanation: '“Si hubiéramos + participle” pairs with “habríamos + participle”.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “Had we known earlier, we would have acted.”',
-          targetEs: 'De haberlo sabido antes habríamos actuado',
-          tiles: ['De', 'haberlo', 'sabido', 'antes', 'habríamos', 'actuado']
-        },
-        opiScenario: {
-          situationEn: 'Say that had you known earlier, you would have acted.',
-          targetEs: 'De haberlo sabido antes habría actuado',
-          hintEn: 'Say aloud: “De haberlo sabido antes habría actuado”'
-        }
-      },
-      {
-        id: 'C1-2', level: 'C1', code: 'C1.2',
-        title: 'Softening Sensitive Feedback',
-        summary: 'Suggest qualifying a bold claim before sending it up the chain.',
-        blindListening: {
-          promptEs: 'Quizá convenga matizar esa afirmación antes de elevar el informe.',
-          elisionNote: 'Fast speech link: “antes_de_elevar_el” blends smoothly across three vowels.',
-          contextEn: 'Reviewing a draft: Suggesting a softer, more accurate phrasing.',
-          questionEn: 'What is the speaker suggesting?',
-          options: [
-            'It may be wise to soften/qualify that statement before sending the report up',
-            'Delete the entire report and start over next month',
-            'Publish the claim right away without any changes'
-          ],
-          correct: 'It may be wise to soften/qualify that statement before sending the report up',
-          explanation: '“Quizá convenga matizar...” uses subjunctive “convenga” to give diplomatic advice.'
-        },
-        chunkDrill: {
-          chunkEs: 'Valdría la pena...',
-          meaningEn: 'Core frame: It would be worth...',
-          shadowEs: 'Valdría la pena contrastar esa versión con inteligencia independiente.',
-          shadowEn: 'It would be worth cross-checking that version with an independent source.'
-        },
-        patternDrill: {
-          promptEn: 'Pick the subjunctive verb after “Es probable que”.',
-          baseEs: 'Es probable que ____ reacciones adversas en la capital.',
-          cueEn: 'CUE: haber (subjunctive)',
-          options: [
-            'haya',
-            'hay',
-            'hubo'
-          ],
-          correct: 'haya',
-          explanation: '“Es probable que” triggers the present subjunctive (“haya”).'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “It is worth verifying the source first.”',
-          targetEs: 'Vale la pena verificar la fuente primero',
-          tiles: ['Vale', 'la', 'pena', 'verificar', 'la', 'fuente', 'primero']
-        },
-        opiScenario: {
-          situationEn: 'Suggest politely that it is worth verifying the source first.',
-          targetEs: 'Vale la pena verificar la fuente primero',
-          hintEn: 'Say aloud: “Vale la pena verificar la fuente primero”'
-        }
-      },
-      {
-        id: 'C1-3', level: 'C1', code: 'C1.3',
-        title: 'Getting Straight to the Bottom Line',
-        summary: 'Cut through noise and state what everything really comes down to.',
-        blindListening: {
-          promptEs: 'En definitiva, todo se reduce a quién controla el acceso a la información.',
-          elisionNote: 'Fast speech link: “acceso_a la_información” merges into “accesolainformación”.',
-          contextEn: 'Summarizing a situation: Distilling a complex issue down to its core.',
-          questionEn: 'What does the speaker say the whole issue comes down to?',
-          options: [
-            'Who controls access to the information',
-            'How much new office equipment costs',
-            'When the next holiday schedule starts'
-          ],
-          correct: 'Who controls access to the information',
-          explanation: '“En definitiva, todo se reduce a...” signals a clear bottom-line takeaway.'
-        },
-        chunkDrill: {
-          chunkEs: 'Todo se reduce a...',
-          meaningEn: 'Core frame: Everything comes down to...',
-          shadowEs: 'Todo se reduce a verificar la cadena de custodia.',
-          shadowEn: 'Everything comes down to verifying the chain of custody.'
-        },
-        patternDrill: {
-          promptEn: 'Pick the phrase that introduces a crisp bottom-line summary.',
-          baseEs: '____, la prioridad absoluta es proteger la fuente.',
-          cueEn: 'CUE: “In short / Bottom line”',
-          options: [
-            'En resumen',
-            'Por si acaso',
-            'Mientras tanto'
-          ],
-          correct: 'En resumen',
-          explanation: '“En resumen” introduces a concise final takeaway.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “In short, precision saves lives.”',
-          targetEs: 'En resumen la precisión salva vidas',
-          tiles: ['En', 'resumen', 'la', 'precisión', 'salva', 'vidas']
-        },
-        opiScenario: {
-          situationEn: 'Deliver the bottom line: in short, precision saves lives.',
-          targetEs: 'En resumen la precisión salva vidas',
-          hintEn: 'Say aloud: “En resumen la precisión salva vidas”'
-        }
-      },
-      // C2 — HIGH-STAKES RHETORIC, SUBTEXT & DECISIVE COMMANDS
-      {
-        id: 'C2-1', level: 'C2', code: 'C2.1',
-        title: 'Holding Firm Under Pressure',
-        summary: 'Acknowledge heavy pressure while making clear that core terms will not budge.',
-        blindListening: {
-          promptEs: 'Por más presión que ejerzan, los términos esenciales no son negociables.',
-          elisionNote: 'Fast speech link: “que_ejerzan” merges the two “e” vowels seamlessly.',
-          contextEn: 'High-stakes negotiation: Holding a firm line against outside pressure.',
-          questionEn: 'What is the speaker’s position on the core terms?',
-          options: [
-            'No matter how much pressure they apply, the core terms are non-negotiable',
-            'They are ready to give in on the core terms immediately',
-            'They have not read the terms yet'
-          ],
-          correct: 'No matter how much pressure they apply, the core terms are non-negotiable',
-          explanation: '“Por más + noun + que + subjunctive (ejerzan)” expresses firm resolve under pressure.'
-        },
-        chunkDrill: {
-          chunkEs: 'Por más que...',
-          meaningEn: 'Core frame: No matter how much...',
-          shadowEs: 'Por más que insistan, no cederemos ese punto.',
-          shadowEn: 'No matter how much they insist, we will not yield that point.'
-        },
-        patternDrill: {
-          promptEn: 'Complete the “no matter how much” structure with the right subjunctive.',
-          baseEs: 'Por más que lo ____, los hechos no cambian.',
-          cueEn: 'CUE: negar (ellos subjunctive)',
-          options: [
-            'nieguen',
-            'niegan',
-            'negaron'
-          ],
-          correct: 'nieguen',
-          explanation: '“Por más que” facing ongoing denial requires present subjunctive (“nieguen”).'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “No matter how much they insist, the facts remain.”',
-          targetEs: 'Por más que insistan los hechos permanecen',
-          tiles: ['Por', 'más', 'que', 'insistan', 'los', 'hechos', 'permanecen']
-        },
-        opiScenario: {
-          situationEn: 'State firmly that no matter how much they insist, the facts remain.',
-          targetEs: 'Por más que insistan los hechos permanecen',
-          hintEn: 'Say aloud: “Por más que insistan los hechos permanecen”'
-        }
-      },
-      {
-        id: 'C2-2', level: 'C2', code: 'C2.2',
-        title: 'Reading Between the Lines',
-        summary: 'Catch and use dry understatement when someone’s story doesn’t add up.',
-        blindListening: {
-          promptEs: 'Digamos que su versión de los hechos deja bastantes cabos sueltos.',
-          elisionNote: 'Fast speech link: “versión_de los_hechos” flows as one unbroken phrase.',
-          contextEn: 'Evaluating a story: Pointing out inconsistencies with dry understatement.',
-          questionEn: 'What does the speaker actually mean?',
-          options: [
-            'The story has major gaps and loose ends',
-            'The story is completely verified and solid',
-            'The person refused to say anything at all'
-          ],
-          correct: 'The story has major gaps and loose ends',
-          explanation: '“Dejar cabos sueltos” (leave loose ends) paired with “Digamos que...” is classic understatement.'
-        },
-        chunkDrill: {
-          chunkEs: 'Tampoco es que...',
-          meaningEn: 'Core frame: It is not as if...',
-          shadowEs: 'Tampoco es que dispongamos de margen para errores.',
-          shadowEn: 'It is not as if we have room for mistakes.'
-        },
-        patternDrill: {
-          promptEn: 'Pick the understatement opener that triggers the subjunctive.',
-          baseEs: '____ podamos dar por sentada su lealtad.',
-          cueEn: 'CUE: “It’s not as if”',
-          options: [
-            'Tampoco es que',
-            'A lo mejor',
-            'Desde luego'
-          ],
-          correct: 'Tampoco es que',
-          explanation: '“Tampoco es que + subjunctive (podamos)” conveys dry, measured skepticism.'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “It is not as if we can improvise.”',
-          targetEs: 'Tampoco es que podamos improvisar',
-          tiles: ['Tampoco', 'es', 'que', 'podamos', 'improvisar', 'podemos']
-        },
-        opiScenario: {
-          situationEn: 'Say with dry understatement that it is not as if you can improvise.',
-          targetEs: 'Tampoco es que podamos improvisar',
-          hintEn: 'Say aloud: “Tampoco es que podamos improvisar”'
-        }
-      },
-      {
-        id: 'C2-3', level: 'C2', code: 'C2.3',
-        title: 'Setting Ground Rules in Uncertain Situations',
-        summary: 'Acknowledge fluid facts candidly and lock in clear boundaries before acting.',
-        blindListening: {
-          promptEs: 'Dado que el escenario sigue fluido, fijemos criterios claros antes de intervenir.',
-          elisionNote: 'Fast speech link: “antes_de_intervenir” compresses cleanly across the “e-i” boundary.',
-          contextEn: 'Team decision: Setting clear rules before stepping into a fast-moving situation.',
-          questionEn: 'What does the speaker propose doing?',
-          options: [
-            'Set clear criteria before stepping in since the situation is still shifting',
-            'Step in immediately without setting any rules',
-            'Walk away permanently because things are uncertain'
-          ],
-          correct: 'Set clear criteria before stepping in since the situation is still shifting',
-          explanation: '“Dado que...” states the premise cleanly, followed by a decisive group command (“fijemos...”).'
-        },
-        chunkDrill: {
-          chunkEs: 'Dado que...',
-          meaningEn: 'Core frame: Given that...',
-          shadowEs: 'Dado que persiste la incertidumbre, mantengamos líneas de reserva.',
-          shadowEn: 'Given that uncertainty remains, let us keep backup options ready.'
-        },
-        patternDrill: {
-          promptEn: 'Pick the decisive “let us set” command form.',
-          baseEs: 'Dado que el margen es estrecho, ____ un límite claro.',
-          cueEn: 'CUE: fijar (nosotros command)',
-          options: [
-            'fijemos',
-            'fijamos',
-            'fijaríamos'
-          ],
-          correct: 'fijemos',
-          explanation: 'A decisive group directive uses the “nosotros” command (“fijemos”).'
-        },
-        assemble: {
-          promptEn: 'Build the sentence: “Given that, let us set a clear boundary.”',
-          targetEs: 'Dado eso fijemos un límite claro',
-          tiles: ['Dado', 'eso', 'fijemos', 'un', 'límite', 'claro']
-        },
-        opiScenario: {
-          situationEn: 'Deliver the final directive: given that, let us set a clear boundary.',
-          targetEs: 'Dado eso fijemos un límite claro',
-          hintEn: 'Say aloud: “Dado eso fijemos un límite claro”'
-        },
-        variation: {
-          blindPromptEs: 'Aunque parezca irreversible, todavía podemos reconducir la situación.',
-          blindQuestionEn: 'What does the speaker say is still possible?',
-          blindOptions: [
-            'Steer the situation back on track despite how irreversible it seems',
-            'Undo the entire event as if it never happened',
-            'Hand control over to an outside party'
-          ],
-          blindCorrect: 'Steer the situation back on track despite how irreversible it seems',
-          patternCueEn: 'CUE: Nosotros (imperfect subjunctive)',
-          patternBaseEs: 'Si ____ más tiempo, revisaríamos cada detalle.',
-          patternOptions: ['tuviéramos', 'tenemos', 'tengamos'],
-          patternCorrect: 'tuviéramos',
-          opiSituationEn: 'State firmly that given the risk, you will hold the line.',
-          opiTargetEs: 'Dado el riesgo mantendremos la postura',
-          opiHintEn: 'Say aloud: “Dado el riesgo mantendremos la postura”'
-        }
-      }
-    ];
+  {
+    "id": "A1-1",
+    "level": "A1",
+    "code": "A1.1",
+    "title": "Asking Someone to Repeat Something",
+    "summary": "Catch a detail you missed and ask someone to say it again naturally.",
+    "blindListening": {
+      "promptEs": "Perdón, no escuché bien. ¿Me lo puedes repetir?",
+      "elisionNote": "In fast speech, “me_lo” links smoothly; the unstressed words are quick and the stress falls on “pe-tir”.",
+      "contextEn": "A friend tells you an address while people are talking nearby.",
+      "questionEn": "What does the speaker need?",
+      "options": [
+        "They need the other person to repeat what they said.",
+        "They want to change the address.",
+        "They are asking the person to speak English."
+      ],
+      "correct": "They need the other person to repeat what they said.",
+      "explanation": "“No escuché bien” is a natural way to say you didn't hear clearly. “¿Me lo puedes repetir?” is a common, direct request."
+    },
+    "chunkDrill": {
+      "chunkEs": "¿Me lo puedes repetir?",
+      "meaningEn": "Can you repeat that for me?",
+      "shadowEs": "Perdón, ¿me lo puedes repetir? No escuché bien.",
+      "shadowEn": "Sorry, can you repeat that? I didn't hear clearly."
+    },
+    "patternDrill": {
+      "promptEn": "Change the request from asking one person informally to asking politely with usted.",
+      "baseEs": "¿Me puedes repetir la dirección?",
+      "cueEn": "Use the polite usted form.",
+      "options": [
+        "¿Me puede repetir la dirección?",
+        "¿Me puedes repita la dirección?",
+        "¿Me repetir la dirección puede?"
+      ],
+      "correct": "¿Me puede repetir la dirección?",
+      "explanation": "With usted, the present-tense form is “puede.” The rest of the request stays in the infinitive: “repetir.”"
+    },
+    "assemble": {
+      "promptEn": "Build a natural response: “Sorry, I didn't hear well.”",
+      "targetEs": "Perdón no escuché bien",
+      "tiles": [
+        "bien",
+        "Perdón",
+        "escuché",
+        "no",
+        "ahora"
+      ]
+    },
+    "opiScenario": {
+      "situationEn": "Someone gives you a phone number, but you miss the last few digits. Ask them to repeat it.",
+      "targetEs": "Perdón, ¿me lo puedes repetir? No escuché los últimos números.",
+      "hintEn": "Start with “Perdón” and ask them to repeat it. More than one natural answer works."
+    }
+  },
+  {
+    "id": "A2-1",
+    "level": "A2",
+    "code": "A2.1",
+    "title": "Making Plans and Changing the Day",
+    "summary": "Suggest a casual plan, explain that a day doesn't work, and agree on another time.",
+    "blindListening": {
+      "promptEs": "¿Te parece si nos vemos el sábado? El viernes se me complicó.",
+      "elisionNote": "Notice how “se_me” runs together. The phrase “se me complicó” is a very common way to say something came up or became difficult.",
+      "contextEn": "Two friends are arranging when to meet.",
+      "questionEn": "Why are they changing the plan?",
+      "options": [
+        "Friday no longer works, so Saturday is suggested.",
+        "They have already met on Friday.",
+        "The speaker wants to cancel without choosing another day."
+      ],
+      "correct": "Friday no longer works, so Saturday is suggested.",
+      "explanation": "“Se me complicó” is conversational and natural. It avoids an overly formal explanation and leaves room for the other person to suggest another time."
+    },
+    "chunkDrill": {
+      "chunkEs": "¿Te parece si...?",
+      "meaningEn": "How about if we…? / Would it work if we…?",
+      "shadowEs": "¿Te parece si nos vemos el sábado por la tarde?",
+      "shadowEn": "How about meeting on Saturday afternoon?"
+    },
+    "patternDrill": {
+      "promptEn": "Change the suggestion from Saturday to Sunday.",
+      "baseEs": "¿Te parece si nos vemos el sábado?",
+      "cueEn": "Replace sábado with domingo.",
+      "options": [
+        "¿Te parece si nos vemos el domingo?",
+        "¿Te parece si nos vemos al domingo?",
+        "¿Te parece si vemos nos el domingo?"
+      ],
+      "correct": "¿Te parece si nos vemos el domingo?",
+      "explanation": "“¿Te parece si…?” is followed by a present-tense verb. “Nos vemos” is the natural reciprocal form for meeting up."
+    },
+    "assemble": {
+      "promptEn": "Build the natural suggestion: “How about meeting tomorrow?”",
+      "targetEs": "¿Te parece si nos vemos mañana?",
+      "tiles": [
+        "mañana?",
+        "nos",
+        "¿Te",
+        "vemos",
+        "parece",
+        "si",
+        "ayer"
+      ]
+    },
+    "opiScenario": {
+      "situationEn": "A friend suggests meeting tonight, but you're busy. Offer tomorrow instead and ask what time works.",
+      "targetEs": "Hoy no puedo. ¿Te parece si nos vemos mañana? ¿A qué hora te viene bien?",
+      "hintEn": "Say you can't today, suggest tomorrow, then ask what time works."
+    }
+  },
+  {
+    "id": "B1-1",
+    "level": "B1",
+    "code": "B1.1",
+    "title": "Explaining That You're Running Late",
+    "summary": "Give a quick, believable update, explain what happened, and reset expectations.",
+    "blindListening": {
+      "promptEs": "Voy como veinte minutos tarde. Se me alargó una reunión, pero ya voy en camino.",
+      "elisionNote": "“Voy_en camino” links across the vowel boundary. “Se me alargó” is a natural way to say something ran longer than expected.",
+      "contextEn": "You are texting someone who is waiting for you.",
+      "questionEn": "What is the situation?",
+      "options": [
+        "The speaker is late because a meeting ran long and is already on the way.",
+        "The speaker has decided not to come.",
+        "The speaker is asking to move the meeting to another week."
+      ],
+      "correct": "The speaker is late because a meeting ran long and is already on the way.",
+      "explanation": "“Voy como veinte minutos tarde” is a common conversational estimate. “Ya voy en camino” reassures the other person that you're on your way."
+    },
+    "chunkDrill": {
+      "chunkEs": "Se me alargó...",
+      "meaningEn": "It ran longer than expected…",
+      "shadowEs": "Se me alargó la reunión y voy un poco tarde.",
+      "shadowEn": "The meeting ran long, so I'm a little late."
+    },
+    "patternDrill": {
+      "promptEn": "Change the explanation from a meeting running long to traffic being heavy.",
+      "baseEs": "Se me alargó la reunión.",
+      "cueEn": "Explain that there was a lot of traffic.",
+      "options": [
+        "Había mucho tráfico.",
+        "Hacía mucho tráfico.",
+        "Estaba mucho tráfico."
+      ],
+      "correct": "Había mucho tráfico.",
+      "explanation": "“Había mucho tráfico” is the natural way to describe traffic conditions. “Hacer tráfico” is not the usual expression here."
+    },
+    "assemble": {
+      "promptEn": "Build the update: “I'm already on my way.”",
+      "targetEs": "Ya voy en camino",
+      "tiles": [
+        "camino",
+        "Ya",
+        "en",
+        "voy",
+        "todavía"
+      ]
+    },
+    "opiScenario": {
+      "situationEn": "You're meeting a friend for lunch. You're delayed by traffic. Send a natural update, estimate your arrival, and ask them to order if they want.",
+      "targetEs": "Voy un poco tarde por el tráfico. Llego en unos quince minutos; si quieres, ve pidiendo.",
+      "hintEn": "Give a reason, an approximate arrival time, and one helpful suggestion."
+    }
+  },
+  {
+    "id": "B2-1",
+    "level": "B2",
+    "code": "B2.1",
+    "title": "Disagreeing Without Making It Awkward",
+    "summary": "Acknowledge someone's point, explain your difference, and keep the conversation constructive.",
+    "blindListening": {
+      "promptEs": "Sí, entiendo lo que dices, pero no sé si esa sea la mejor opción. Yo probaría algo más sencillo primero.",
+      "elisionNote": "The speaker softens disagreement with “no sé si…” and then offers an alternative with “yo probaría…”.",
+      "contextEn": "A group is deciding how to solve a small problem at work.",
+      "questionEn": "How does the speaker disagree?",
+      "options": [
+        "They acknowledge the idea, express doubt, and suggest an alternative.",
+        "They reject the idea and end the discussion.",
+        "They agree completely and repeat the proposal."
+      ],
+      "correct": "They acknowledge the idea, express doubt, and suggest an alternative.",
+      "explanation": "“Entiendo lo que dices” recognizes the other person's point. “No sé si…” softens disagreement, while “yo probaría…” makes the alternative sound collaborative."
+    },
+    "chunkDrill": {
+      "chunkEs": "No sé si esa sea la mejor opción.",
+      "meaningEn": "I'm not sure that's the best option.",
+      "shadowEs": "No sé si esa sea la mejor opción. Yo probaría algo distinto.",
+      "shadowEn": "I'm not sure that's the best option. I'd try something different."
+    },
+    "patternDrill": {
+      "promptEn": "Make the suggestion more tentative: change “Yo probaría otra cosa” to “Maybe we could try something else.”",
+      "baseEs": "Yo probaría otra cosa.",
+      "cueEn": "Use “A lo mejor podríamos…”",
+      "options": [
+        "A lo mejor podríamos probar otra cosa.",
+        "A lo mejor podemos probáramos otra cosa.",
+        "A lo mejor podríamos probamos otra cosa."
+      ],
+      "correct": "A lo mejor podríamos probar otra cosa.",
+      "explanation": "“Podríamos + infinitive” is a natural way to make a suggestion less forceful: “we could try.”"
+    },
+    "assemble": {
+      "promptEn": "Build the response: “I see your point, but I don't think so.”",
+      "targetEs": "Entiendo tu punto pero no lo creo",
+      "tiles": [
+        "creo",
+        "Entiendo",
+        "pero",
+        "tu",
+        "no",
+        "lo",
+        "punto",
+        "también"
+      ]
+    },
+    "opiScenario": {
+      "situationEn": "A friend wants to spend a lot of money on a plan. You think a simpler option would work better. Disagree politely and explain why.",
+      "targetEs": "Entiendo la idea, pero creo que podemos hacerlo de una forma más sencilla y gastar menos.",
+      "hintEn": "Acknowledge the idea first, then give your alternative and one reason."
+    }
+  },
+  {
+    "id": "C1-1",
+    "level": "C1",
+    "code": "C1.1",
+    "title": "Clearing Up What Was Actually Decided",
+    "summary": "Separate a firm decision from an idea that is still being discussed.",
+    "blindListening": {
+      "promptEs": "A ver, para que quede claro: ¿eso ya lo decidimos o todavía lo estamos considerando?",
+      "elisionNote": "“A ver” is a natural conversational opener used to organize a thought or bring the discussion back to the point.",
+      "contextEn": "A team is wrapping up a meeting and someone wants to avoid confusion.",
+      "questionEn": "What does the speaker want to establish?",
+      "options": [
+        "Whether the group made a final decision or is still discussing it.",
+        "Who will lead the next meeting.",
+        "Why the meeting started late."
+      ],
+      "correct": "Whether the group made a final decision or is still discussing it.",
+      "explanation": "“Para que quede claro” is a direct but ordinary way to prevent a misunderstanding. “Todavía lo estamos considerando” signals that no final decision has been made."
+    },
+    "chunkDrill": {
+      "chunkEs": "Para que quede claro...",
+      "meaningEn": "Just so we're clear…",
+      "shadowEs": "Para que quede claro, todavía no hemos tomado una decisión.",
+      "shadowEn": "Just so we're clear, we haven't made a decision yet."
+    },
+    "patternDrill": {
+      "promptEn": "Shift the sentence from “we haven't made a decision yet” to “we already made the decision.”",
+      "baseEs": "Todavía no hemos tomado una decisión.",
+      "cueEn": "Use ya + the affirmative present perfect.",
+      "options": [
+        "Ya hemos tomado una decisión.",
+        "Ya tomamos hemos una decisión.",
+        "Ya hemos tomando una decisión."
+      ],
+      "correct": "Ya hemos tomado una decisión.",
+      "explanation": "The present perfect is formed with “haber” plus the past participle: “hemos tomado.” “Ya” marks that the decision has now been made."
+    },
+    "assemble": {
+      "promptEn": "Build the clarification: “We haven't agreed on that yet.”",
+      "targetEs": "Todavía no nos hemos puesto de acuerdo",
+      "tiles": [
+        "acuerdo",
+        "Todavía",
+        "hemos",
+        "no",
+        "puesto",
+        "nos",
+        "de",
+        "ya"
+      ]
+    },
+    "opiScenario": {
+      "situationEn": "After a conversation, someone tells another person that a plan is final. You know the group has not agreed yet. Correct the misunderstanding without sounding confrontational.",
+      "targetEs": "Creo que hubo una confusión: todavía no nos hemos puesto de acuerdo. Lo seguimos hablando.",
+      "hintEn": "Clarify the misunderstanding, state what is still unresolved, and keep the tone calm."
+    }
+  },
+  {
+    "id": "C2-1",
+    "level": "C2",
+    "code": "C2.1",
+    "title": "Making a Nuanced Point in Conversation",
+    "summary": "Express a reservation without sounding opposed, dismissive, or overly formal.",
+    "blindListening": {
+      "promptEs": "No es que me parezca mala idea; simplemente quiero asegurarme de que no se nos esté escapando algo.",
+      "elisionNote": "“No es que…” introduces a qualification. The speaker softens the point before explaining the real concern.",
+      "contextEn": "A friend proposes a plan, and you have one concern you want to raise carefully.",
+      "questionEn": "What is the speaker really communicating?",
+      "options": [
+        "They are open to the idea but want to check for something they may have missed.",
+        "They think the idea is definitely bad.",
+        "They have no interest in discussing the plan."
+      ],
+      "correct": "They are open to the idea but want to check for something they may have missed.",
+      "explanation": "“No es que…” often introduces a qualification rather than a direct rejection. “Que no se nos esté escapando algo” expresses a concern without accusing anyone of overlooking it."
+    },
+    "chunkDrill": {
+      "chunkEs": "No es que..., simplemente...",
+      "meaningEn": "It's not that…; it's just that…",
+      "shadowEs": "No es que no quiera ir; simplemente hoy estoy agotado.",
+      "shadowEn": "It's not that I don't want to go; I'm just exhausted today."
+    },
+    "patternDrill": {
+      "promptEn": "Keep the same nuance but change the reason: “It's not that I don't agree; I just need more time.”",
+      "baseEs": "No es que no esté de acuerdo; simplemente tengo una duda.",
+      "cueEn": "Use “necesito un poco más de tiempo.”",
+      "options": [
+        "No es que no esté de acuerdo; simplemente necesito un poco más de tiempo.",
+        "No es que no estoy de acuerdo; simplemente necesito un poco más de tiempo.",
+        "No es que no esté de acuerdo; simplemente necesito de un poco más tiempo."
+      ],
+      "correct": "No es que no esté de acuerdo; simplemente necesito un poco más de tiempo.",
+      "explanation": "After “No es que,” the subjunctive is natural when qualifying or distancing the statement. “Necesitar” takes a direct object here: “necesito más tiempo.”"
+    },
+    "assemble": {
+      "promptEn": "Build the thought: “It's not that I don't want to; I'm just tired.”",
+      "targetEs": "No es que no quiera simplemente estoy cansado",
+      "tiles": [
+        "cansado",
+        "No",
+        "simplemente",
+        "quiera",
+        "es",
+        "estoy",
+        "que",
+        "no"
+      ]
+    },
+    "opiScenario": {
+      "situationEn": "Someone thinks you're rejecting their invitation. You're actually interested, but you have a concern about the timing. Explain that nuance and suggest a way to make it work.",
+      "targetEs": "No es que no quiera ir; sí me interesa. Lo que pasa es que ese día voy justo de tiempo. ¿Podemos hacerlo un poco más tarde?",
+      "hintEn": "Make it clear you're interested, explain the practical concern, and offer an adjustment."
+    }
+  }
+];
 
     const METHOD_STAGES = [
       {
