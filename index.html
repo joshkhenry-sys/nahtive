@@ -1058,13 +1058,6 @@
       }
 
       try {
-        const { data: sessionData } = await sbClient.auth.getSession();
-        if (!sessionData?.session?.access_token) {
-          alert('Please sign in first. Generated lessons are available to authenticated beta learners.');
-          openAccountModal();
-          return;
-        }
-
         if (button) {
           button.disabled = true;
           button.textContent = 'Building lesson…';
@@ -2410,23 +2403,34 @@
     }
 
     async function initSupabase() {
-      const url = localStorage.getItem(KEYS.SB_URL);
-      const key = localStorage.getItem(KEYS.SB_KEY);
+      // Ñahtive's public client configuration is built in. Learners do not
+      // need to paste project credentials; the anon key is designed for browser use.
+      const url = 'https://vhjnjajxfvpxvvdfxzmo.supabase.co';
+      const key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZoam5qYWp4ZnZweHZ2ZGZ4em1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NzA3NTMsImV4cCI6MjExMjM0Njc1M30.VDSJQzBZKsDJWfQ7t8BZ6QnX1xStDt9MD4nx5fAmPME';
       const statusEl = document.getElementById('modal-sb-status');
-      if (!url || !key || !window.supabase) {
-        if (statusEl) statusEl.textContent = 'Local Mode';
+      if (!window.supabase) {
+        if (statusEl) statusEl.textContent = 'Backend library unavailable';
         return;
       }
       try {
         sbClient = window.supabase.createClient(url, key);
-        const { data } = await sbClient.auth.getUser();
+        // Keep settings populated for account management, but never require
+        // learners to configure these values manually.
+        localStorage.setItem(KEYS.SB_URL, url);
+        localStorage.setItem(KEYS.SB_KEY, key);
+        const { data, error } = await sbClient.auth.getUser();
         if (data?.user) {
           state.user = data.user;
           if (statusEl) statusEl.textContent = 'Connected & Synced';
           const label = document.getElementById('account-status-label');
           if (label) label.textContent = data.user.email || 'Synced';
+        } else {
+          if (statusEl) statusEl.textContent = 'Backend ready · Progress sync after sign-in';
         }
-      } catch (_e) {}
+      } catch (error) {
+        console.error('Ñahtive Supabase initialization failed:', error);
+        if (statusEl) statusEl.textContent = 'Backend connection error';
+      }
     }
 
     function saveSupabaseSettings() {
