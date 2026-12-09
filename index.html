@@ -1802,6 +1802,20 @@
               <div class="text-sm text-slateMuted">${escapeHtml(ch.meaningEn)}</div>
             </div>
 
+            ${Array.isArray(ch.vocabulary) && ch.vocabulary.length ? `
+              <div class="p-5 rounded-2xl bg-white border border-hairline space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Useful language in this situation</div>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  ${ch.vocabulary.map(item => `
+                    <div class="rounded-xl bg-paper p-3 space-y-1">
+                      <div class="font-extrabold text-ink">${escapeHtml(item.es)}</div>
+                      <div class="text-sm font-semibold text-slateMuted">${escapeHtml(item.en)}</div>
+                      <div class="text-xs text-slateMuted">${escapeHtml(item.usage)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>` : ''}
+
             <div class="p-6 rounded-2xl bg-blue-50/40 border border-cobalt/30 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
@@ -1844,6 +1858,12 @@
             <div class="space-y-1">
               <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-ink">${escapeHtml(pd.promptEn)}</h2>
             </div>
+
+            ${pd.grammarNote ? `
+              <div class="p-4 rounded-2xl bg-white border border-hairline space-y-1">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Grammar in context</div>
+                <p class="text-sm leading-relaxed text-ink">${escapeHtml(pd.grammarNote)}</p>
+              </div>` : ''}
 
             <div class="p-5 rounded-2xl bg-paper border border-hairline space-y-2">
               <div class="text-xs font-bold text-slateMuted">BASE SENTENCE:</div>
@@ -1984,7 +2004,7 @@
             <div class="p-5 rounded-2xl bg-cobalt/5 border border-cobalt/20 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">What you can say in Spanish</div>
               <div class="text-lg sm:text-xl font-extrabold leading-relaxed text-ink">${escapeHtml(spokenModel)}</div>
-              <div class="text-xs font-medium text-slateMuted">Use this as your model response, then say it aloud or adapt it naturally.</div>
+              <div class="text-xs font-medium text-slateMuted">This is one natural model. Other correct ways to say it are accepted too.</div>
             </div>
 
             <!-- Mic Controls -->
@@ -2174,26 +2194,31 @@
       }
     }
 
-    function levenshteinDistance(a, b) {
-      const m = a.length;
-      const n = b.length;
-      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-      for (let i = 0; i <= m; i++) dp[i][0] = i;
-      for (let j = 0; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    function tokenEditDistance(expected, actual) {
+      const rows = expected.length + 1;
+      const cols = actual.length + 1;
+      const dp = Array.from({ length: rows }, () => new Array(cols).fill(0));
+      for (let r = 0; r < rows; r++) dp[r][0] = r;
+      for (let c = 0; c < cols; c++) dp[0][c] = c;
+      for (let r = 1; r < rows; r++) {
+        for (let c = 1; c < cols; c++) {
+          const cost = expected[r - 1] === actual[c - 1] ? 0 : 1;
+          dp[r][c] = Math.min(
+            dp[r - 1][c] + 1,
+            dp[r][c - 1] + 1,
+            dp[r - 1][c - 1] + cost
+          );
         }
       }
-      return dp[m][n];
+      return dp[rows - 1][cols - 1];
     }
 
-    function wordSimilarity(w1, w2) {
-      if (w1 === w2) return 1;
-      const maxLen = Math.max(w1.length, w2.length);
-      if (!maxLen) return 1;
-      return Math.max(0, 1 - levenshteinDistance(w1, w2) / maxLen);
+    function spokenResponseScore(spokenRaw, expectedText) {
+      const expected = normalizeText(expectedText).split(' ').filter(Boolean);
+      const actual = normalizeText(spokenRaw).split(' ').filter(Boolean);
+      if (!expected.length || !actual.length) return 0;
+      const distance = tokenEditDistance(expected, actual);
+      return Math.max(0, Math.round((1 - distance / Math.max(expected.length, actual.length)) * 100));
     }
 
     function gradeSpokenAttempt(spokenRaw) {
@@ -2201,42 +2226,42 @@
       if (!lesson) return;
 
       const opi = lesson._activeOpi || lesson.opiScenario;
-      const targetClean = normalizeText(opi.targetEs);
-      const spokenClean = normalizeText(spokenRaw);
-      const targetWords = targetClean.split(' ').filter(Boolean);
-      const spokenWords = spokenClean.split(' ').filter(Boolean);
-
-      let totalScore = 0;
-      const badges = targetWords.map(tw => {
-        let best = 0;
-        spokenWords.forEach(sw => {
-          const sim = wordSimilarity(tw, sw);
-          if (sim > best) best = sim;
-        });
-        totalScore += best;
-        if (best >= 0.85) {
-          return `<span class="inline-block px-2 py-0.5 rounded-lg bg-emeraldTint text-emeraldSoft text-xs font-bold">✓ ${escapeHtml(tw)}</span>`;
+      const accepted = [opi.targetEs, ...(Array.isArray(opi.acceptedResponses) ? opi.acceptedResponses : [])]
+        .filter(value => typeof value === 'string' && value.trim());
+      const ranked = accepted.map(response => ({
+        response,
+        score: spokenResponseScore(spokenRaw, response)
+      })).sort((a, b) => b.score - a.score);
+      const best = ranked[0] || { response: opi.targetEs, score: 0 };
+      const pct = best.score;
+      const targetWords = normalizeText(best.response).split(' ').filter(Boolean);
+      const spokenWords = normalizeText(spokenRaw).split(' ').filter(Boolean);
+      const matched = new Set();
+      const badges = targetWords.map((word, index) => {
+        let found = -1;
+        for (let j = 0; j < spokenWords.length; j++) {
+          if (!matched.has(j) && spokenWords[j] === word) { found = j; break; }
         }
-        if (best >= 0.6) {
-          return `<span class="inline-block px-2 py-0.5 rounded-lg bg-blue-50 text-cobalt text-xs font-bold">~ ${escapeHtml(tw)}</span>`;
+        if (found >= 0) {
+          matched.add(found);
+          return `<span class="inline-block px-2 py-0.5 rounded-lg bg-emeraldTint text-emeraldSoft text-xs font-bold">✓ ${escapeHtml(word)}</span>`;
         }
-        return `<span class="inline-block px-2 py-0.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">✕ ${escapeHtml(tw)}</span>`;
+        return `<span class="inline-block px-2 py-0.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">✕ ${escapeHtml(word)}</span>`;
       });
 
-      const pct = targetWords.length ? Math.round((totalScore / targetWords.length) * 100) : 0;
       state.step5LiveTranscript = spokenRaw;
       state.step5ScorePct = pct;
       state.step5Passed = pct >= 70;
-
       state.step5FeedbackHtml = `
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs font-extrabold">
             <span class="${state.step5Passed ? 'text-emeraldSoft' : 'text-amberWarm'}">
-              ${state.step5Passed ? `✓ Passed (${pct}% match)` : `Keep trying (${pct}% match — need 70%+)`}
+              ${state.step5Passed ? `✓ Passed (${pct}% response match)` : `Keep practicing (${pct}% response match — need 70%+)`}
             </span>
-            <span class="text-slateMuted">Target: “${escapeHtml(spokenModel)}”</span>
+            <span class="text-slateMuted">Closest model: “${escapeHtml(best.response)}”</span>
           </div>
           <div class="flex flex-wrap gap-1.5">${badges.join('')}</div>
+          <p class="text-xs text-slateMuted">This automated check compares word choice and word order against the lesson's model responses. Other correct ways to say it may score lower.</p>
         </div>
       `;
 
