@@ -89,6 +89,53 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12">
+      <section id="workspace-dashboard" class="hidden space-y-7 pt-5 sm:pt-8">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">Your learning workspace</div>
+            <h1 class="font-heading font-black text-3xl sm:text-5xl tracking-tight text-ink">Good to see you, <span id="dashboard-learner-name">learner</span>.</h1>
+            <p class="text-base sm:text-lg text-slateMuted max-w-2xl">A clear view of what you are training, what needs another look, and what comes next.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-2 rounded-xl bg-blue-50 border border-cobalt/15 text-cobalt text-xs font-bold">BETA · FULL ACCESS</span>
+            <button type="button" onclick="openAccountModal()" class="px-4 py-2.5 rounded-xl border border-hairline bg-card text-sm font-bold text-ink hover:bg-subtle">Account settings</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 rounded-3xl bg-ink text-white p-6 sm:p-8 flex flex-col justify-between gap-7 shadow-sm">
+            <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-blue-200">Your next training assignment</span><span id="dashboard-next-code" class="text-xs font-bold text-white/65">A2 · Unit 01</span></div>
+            <div class="space-y-3"><h2 id="dashboard-next-title" class="font-heading font-extrabold text-2xl sm:text-3xl leading-tight">Loading your next objective…</h2><p id="dashboard-next-outcome" class="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed">Your curriculum assignment will appear here.</p><div id="dashboard-next-mode" class="text-xs font-semibold text-blue-200">New learning objective</div></div>
+            <div class="flex flex-wrap items-center gap-3"><button type="button" onclick="startFocusedLesson()" class="px-6 py-3.5 rounded-xl bg-white text-ink font-heading font-extrabold hover:bg-blue-50 transition-colors">Begin training <span aria-hidden="true">→</span></button><button type="button" onclick="showCurriculumWorkspace()" class="px-5 py-3.5 rounded-xl border border-white/25 text-white text-sm font-bold hover:bg-white/10">Explore curriculum</button></div>
+          </div>
+          <div class="lg:col-span-4 rounded-3xl bg-card border border-hairline p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Retention queue</div><div class="mt-3 flex items-end gap-2"><span id="dashboard-review-count" class="font-heading text-5xl font-black tracking-tight text-ink">0</span><span class="text-sm font-semibold text-slateMuted pb-1">reviews due</span></div><p id="dashboard-review-copy" class="mt-2 text-sm text-slateMuted leading-relaxed">Reviews return at spaced intervals to strengthen long-term recall.</p></div>
+            <div class="pt-4 border-t border-hairline"><div class="text-xs font-bold text-slateMuted">Next review</div><div id="dashboard-next-review" class="mt-1 text-sm font-extrabold text-ink">Building your schedule…</div></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
+          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Passed more than once</div></div>
+          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Practice streak</div><div id="dashboard-streak" class="mt-2 font-heading text-3xl font-black text-ink">0 days</div><div class="text-xs text-slateMuted mt-1">Consecutive practice days</div></div>
+          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Current level</div><div id="dashboard-level" class="mt-2 font-heading text-3xl font-black text-ink">A2</div><div class="text-xs text-slateMuted mt-1">Learner-selected CEFR level</div></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 rounded-3xl border border-hairline bg-card p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-3"><div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Competency map</div><h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">Progress by objective</h2></div><span id="dashboard-objective-total" class="text-xs font-bold text-slateMuted">0 objectives</span></div>
+            <div class="space-y-2"><div class="flex items-center justify-between text-sm"><span class="font-bold text-ink">Secure in <span id="dashboard-level-short">A2</span></span><span id="dashboard-progress-pct" class="font-extrabold text-cobalt">0%</span></div><div class="h-2.5 rounded-full bg-subtle overflow-hidden"><div id="dashboard-progress-bar" class="h-full rounded-full bg-cobalt transition-all" style="width:0%"></div></div></div>
+            <div id="dashboard-objective-list" class="divide-y divide-hairline"><div class="py-4 text-sm text-slateMuted">Loading objective evidence…</div></div>
+          </div>
+          <div class="lg:col-span-5 rounded-3xl border border-hairline bg-card p-6 sm:p-7 space-y-4">
+            <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Training standard</div><h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">How progress is earned</h2></div>
+            <div class="space-y-3 text-sm text-slateMuted leading-relaxed">
+              <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">1</span><p><strong class="text-ink">Attempt:</strong> Complete a focused task tied to one curriculum objective.</p></div>
+              <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">2</span><p><strong class="text-ink">Evidence:</strong> Results are recorded against the task's stated success criteria.</p></div>
+              <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">3</span><p><strong class="text-ink">Retention:</strong> Successful objectives return later to check whether you still remember them.</p></div>
+              <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">4</span><p><strong class="text-ink">Mastery:</strong> Repeated evidence matters more than completing a lesson once.</p></div>
+            </div>
+            <div class="pt-3 border-t border-hairline text-xs text-slateMuted">Current speaking checks compare recognized transcript text. They do not independently certify pronunciation or CEFR proficiency.</div>
+          </div>
+        </div>
+      </section>
       <!-- HERO: CLEAR, HUMAN COPY -->
       <section class="pt-4 sm:pt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div class="lg:col-span-7 bg-card border border-hairline rounded-3xl p-6 sm:p-9 shadow-xs flex flex-col justify-between space-y-6">
@@ -1083,39 +1130,39 @@
       }
     }
 
-    function getNextCurriculumAssignment(levelCode) {
-      const units = state.curriculumCatalog
+    function getDueCurriculumReviews(levelCode) {
+      const now = Date.now();
+      const progressById = new Map((state.curriculumProgress || []).map(row => [row.competency_id, row]));
+      return state.curriculumCatalog
         .filter(unit => unit.level_code === levelCode)
-        .sort((a, b) => a.sequence - b.sequence);
+        .flatMap(unit => (unit.objectives || []).map(objective => ({ unit, objective, progress: progressById.get(objective.id) })))
+        .filter(item => item.progress?.next_review_at && new Date(item.progress.next_review_at).getTime() <= now)
+        .sort((a, b) => new Date(a.progress.next_review_at).getTime() - new Date(b.progress.next_review_at).getTime());
+    }
+
+    function getNextCurriculumAssignment(levelCode) {
+      const units = state.curriculumCatalog.filter(unit => unit.level_code === levelCode).sort((a, b) => a.sequence - b.sequence);
       if (!units.length) return null;
-      const objectives = units.flatMap(unit => unit.objectives.map(objective => ({ unit, objective })));
-      const completedObjectives = new Set(
-        allLessons
-          .filter(lesson => state.completedIds.includes(lesson.id) && lesson.curriculum?.practiceCriterionMet === true && lesson.curriculum?.objectiveId)
-          .map(lesson => lesson.curriculum.objectiveId)
-      );
-      (state.curriculumProgress || []).forEach(progress => {
-        if (progress.confidence === 'secure' || progress.confidence === 'mastered') completedObjectives.add(progress.competency_id);
-      });
-      const nextNew = objectives.find(item => !completedObjectives.has(item.objective.id));
-      if (nextNew) {
-        const priorAttempts = (state.curriculumProgress || []).find(item => item.competency_id === nextNew.objective.id)?.attempts || 0;
-        return { ...nextNew, reviewMode: priorAttempts > 0 };
-      }
-      const reviewQueue = objectives.map(item => {
-        const progress = (state.curriculumProgress || []).find(row => row.competency_id === item.objective.id);
-        const attempts = (progress?.attempts || 0);
-        const last = progress?.last_assessed_at || allLessons
-          .filter(lesson => lesson.curriculum?.objectiveId === item.objective.id && lesson.curriculum?.lastAttemptAt)
-          .map(lesson => lesson.curriculum.lastAttemptAt)
-          .sort().slice(-1)[0] || null;
-        return { ...item, lastAssessedAt: last, attempts };
-      }).sort((a, b) => {
-        if (!a.lastAssessedAt) return -1;
-        if (!b.lastAssessedAt) return 1;
-        return new Date(a.lastAssessedAt).getTime() - new Date(b.lastAssessedAt).getTime();
-      });
-      return reviewQueue.length ? { unit: reviewQueue[0].unit, objective: reviewQueue[0].objective, reviewMode: true } : null;
+      const objectives = units.flatMap(unit => (unit.objectives || []).map(objective => ({ unit, objective })));
+      const progressById = new Map((state.curriculumProgress || []).map(row => [row.competency_id, row]));
+      const dueReviews = getDueCurriculumReviews(levelCode);
+      if (dueReviews.length) return { ...dueReviews[0], reviewMode: true };
+      const secure = item => ['secure','mastered'].includes(progressById.get(item.objective.id)?.confidence);
+      const newObjective = objectives.find(item => !progressById.has(item.objective.id));
+      if (newObjective) return { ...newObjective, reviewMode: false };
+      const unsecure = objectives
+        .filter(item => !secure(item))
+        .sort((a, b) => {
+          const aDate = progressById.get(a.objective.id)?.next_review_at;
+          const bDate = progressById.get(b.objective.id)?.next_review_at;
+          return (aDate ? new Date(aDate).getTime() : 0) - (bDate ? new Date(bDate).getTime() : 0);
+        });
+      if (unsecure.length) return { ...unsecure[0], reviewMode: true };
+      const futureReviews = objectives
+        .map(item => ({ ...item, progress: progressById.get(item.objective.id) }))
+        .filter(item => item.progress?.next_review_at)
+        .sort((a, b) => new Date(a.progress.next_review_at).getTime() - new Date(b.progress.next_review_at).getTime());
+      return futureReviews.length ? { unit: futureReviews[0].unit, objective: futureReviews[0].objective, reviewMode: true } : null;
     }
 
     function evaluateCurriculumObjective(lesson) {
@@ -1407,6 +1454,69 @@
     // =========================================================================
     // HOME VIEW RENDERING
     // =========================================================================
+    function showCurriculumWorkspace() {
+      const main = document.querySelector('#view-home main');
+      const dashboard = document.getElementById('workspace-dashboard');
+      if (!main || !dashboard) return;
+      dashboard.classList.add('hidden');
+      Array.from(main.children).forEach(el => el.classList.remove('hidden'));
+      document.getElementById('curriculum-path')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderWorkspaceDashboard() {
+      const main = document.querySelector('#view-home main');
+      const dashboard = document.getElementById('workspace-dashboard');
+      if (!main || !dashboard) return;
+      const signedIn = Boolean(state.user);
+      dashboard.classList.toggle('hidden', !signedIn);
+      Array.from(main.children).forEach(el => {
+        if (el.id !== 'workspace-dashboard') el.classList.toggle('hidden', signedIn);
+      });
+      if (!signedIn) return;
+
+      const metadata = state.user.user_metadata || {};
+      const learnerName = metadata.full_name || metadata.name || (state.user.email || 'learner').split('@')[0] || 'learner';
+      const nameEl = document.getElementById('dashboard-learner-name');
+      if (nameEl) nameEl.textContent = learnerName.split(/[ ._-]/)[0];
+      const level = state.selectedLevel || 'A2';
+      const units = state.curriculumCatalog.filter(unit => unit.level_code === level);
+      const objectives = units.flatMap(unit => unit.objectives || []);
+      const progressById = new Map((state.curriculumProgress || []).map(row => [row.competency_id, row]));
+      const due = getDueCurriculumReviews(level);
+      const assignment = getNextCurriculumAssignment(level);
+      const secureCount = objectives.filter(objective => ['secure','mastered'].includes(progressById.get(objective.id)?.confidence)).length;
+      const pct = objectives.length ? Math.round(secureCount / objectives.length * 100) : 0;
+      const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      setText('dashboard-next-code', assignment ? `${assignment.unit.unit_code} · ${assignment.reviewMode ? 'REVIEW' : 'NEW'}` : `${level} · COMPLETE`);
+      setText('dashboard-next-title', assignment ? assignment.objective.objective : 'Your current objective set is complete.');
+      setText('dashboard-next-outcome', assignment ? assignment.unit.communicative_outcome : 'Your next scheduled retention check will appear here.');
+      setText('dashboard-next-mode', assignment?.reviewMode ? 'Scheduled retrieval · revisit previously trained language' : 'New learning objective · build the next competency');
+      setText('dashboard-review-count', String(due.length));
+      setText('dashboard-review-copy', due.length ? 'These objectives are ready for another retrieval attempt.' : 'No reviews are due right now. New learning continues while your next checks are scheduled.');
+      const future = objectives.map(o => progressById.get(o.id)?.next_review_at).filter(Boolean).sort();
+      const nextReview = future.length ? new Date(future[0]) : null;
+      setText('dashboard-next-review', due.length ? 'Ready now' : nextReview ? nextReview.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'After your next objective attempt');
+      setText('dashboard-sessions', String(state.completedIds.length));
+      setText('dashboard-secure', String(secureCount));
+      setText('dashboard-streak', `${state.streak} day${state.streak === 1 ? '' : 's'}`);
+      setText('dashboard-level', level);
+      setText('dashboard-level-short', level);
+      setText('dashboard-objective-total', `${objectives.length} objectives`);
+      setText('dashboard-progress-pct', `${pct}%`);
+      const bar = document.getElementById('dashboard-progress-bar');
+      if (bar) bar.style.width = `${pct}%`;
+      const list = document.getElementById('dashboard-objective-list');
+      if (list) {
+        list.innerHTML = objectives.slice(0, 6).map(objective => {
+          const row = progressById.get(objective.id);
+          const status = !row ? 'Not started' : ['secure','mastered'].includes(row.confidence) ? 'Secure' : row.confidence === 'developing' ? 'In development' : 'Needs practice';
+          const statusClass = !row ? 'text-slateMuted bg-subtle' : ['secure','mastered'].includes(row.confidence) ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50';
+          const score = row?.current_score == null ? '—' : `${Math.round(Number(row.current_score))}%`;
+          return `<div class="py-3 flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-sm font-bold text-ink leading-snug">${escapeHtml(objective.objective)}</div><div class="text-xs text-slateMuted mt-1">${row ? `${row.attempts} attempt${row.attempts === 1 ? '' : 's'} · latest task evidence ${score}` : 'Awaiting first attempt'}</div></div><span class="shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold ${statusClass}">${status}</span></div>`;
+        }).join('') || '<div class="py-4 text-sm text-slateMuted">Curriculum objectives are loading.</div>';
+      }
+    }
+
     function renderHomeView() {
       const persona = VOICE_PERSONAS[state.voicePersona] || VOICE_PERSONAS.Aoede;
       const personaLabel = document.getElementById('active-persona-label');
@@ -1424,6 +1534,7 @@
       renderLessonsGrid();
       renderCurrentCurriculumUnit();
       renderLevelReadinessMeter();
+      renderWorkspaceDashboard();
     }
 
     function renderLevelReadinessMeter() {
@@ -2614,12 +2725,15 @@
         sbClient.auth.onAuthStateChange((event, session) => {
           state.user = session?.user || null;
           updateAccountUi();
+          renderHomeView();
           if (event === 'SIGNED_IN' && session?.user) {
             setTimeout(() => restoreCloudLearningData(), 0);
           }
           if (event === 'SIGNED_OUT') {
             state.user = null;
+            state.curriculumProgress = [];
             updateAccountUi();
+            renderHomeView();
           }
         });
         const { data, error } = await sbClient.auth.getSession();
@@ -2673,7 +2787,7 @@
         }
         const { data: curriculumProgress, error: curriculumProgressError } = await sbClient
           .from('learner_competency_progress')
-          .select('competency_id,current_score,confidence,attempts,evidence,last_assessed_at,updated_at')
+          .select('competency_id,current_score,confidence,attempts,evidence,last_assessed_at,next_review_at,updated_at')
           .eq('user_id', state.user.id);
         if (curriculumProgressError) throw curriculumProgressError;
         state.curriculumProgress = curriculumProgress || [];
@@ -2746,7 +2860,7 @@
       const competencyId = lesson.curriculum.objectiveId;
       const { data: existing, error: readError } = await sbClient
         .from('learner_competency_progress')
-        .select('attempts,evidence,confidence')
+        .select('attempts,evidence,confidence,next_review_at')
         .eq('user_id', state.user.id)
         .eq('competency_id', competencyId)
         .maybeSingle();
@@ -2765,6 +2879,10 @@
       const confidence = evaluation.criterionMet
         ? (successfulAttempts >= 2 ? 'secure' : 'developing')
         : evaluation.score >= 50 ? 'developing' : 'emerging';
+      const reviewDays = evaluation.criterionMet
+        ? ([1, 3, 7, 14, 30][Math.min(successfulAttempts - 1, 4)] || 30)
+        : 1;
+      const nextReviewAt = new Date(Date.now() + reviewDays * 86400000).toISOString();
       const row = {
         user_id: state.user.id,
         competency_id: competencyId,
@@ -2773,6 +2891,7 @@
         attempts,
         evidence,
         last_assessed_at: new Date().toISOString(),
+        next_review_at: nextReviewAt,
         updated_at: new Date().toISOString()
       };
       const { error } = await sbClient.from('learner_competency_progress')
