@@ -954,7 +954,8 @@
       step5FeedbackHtml: '',
       step5CurveballRevealed: false,
       user: null,
-      curriculumCatalog: []
+      curriculumCatalog: [],
+      curriculumProgress: []
     };
 
     let availableVoices = [];
@@ -1077,16 +1078,42 @@
         .filter(unit => unit.level_code === levelCode)
         .sort((a, b) => a.sequence - b.sequence);
       if (!units.length) return null;
+      const objectives = units.flatMap(unit => unit.objectives.map(objective => ({ unit, objective })));
       const completedObjectives = new Set(
         allLessons
           .filter(lesson => state.completedIds.includes(lesson.id) && lesson.curriculum?.practiceCriterionMet === true && lesson.curriculum?.objectiveId)
           .map(lesson => lesson.curriculum.objectiveId)
       );
-      for (const unit of units) {
-        const objective = unit.objectives.find(item => !completedObjectives.has(item.id));
-        if (objective) return { unit, objective, reviewMode: false };
+      (state.curriculumProgress || []).forEach(progress => {
+        if (progress.confidence === 'secure' || progress.confidence === 'mastered') completedObjectives.add(progress.competency_id);
+      });
+      const nextNew = objectives.find(item => !completedObjectives.has(item.objective.id));
+      if (nextNew) {
+        const priorAttempts = (state.curriculumProgress || []).find(item => item.competency_id === nextNew.objective.id)?.attempts || 0;
+        return { ...nextNew, reviewMode: priorAttempts > 0 };
       }
-      return { unit: units[0], objective: units[0].objectives[0], reviewMode: true };
+      const reviewQueue = objectives.map(item => {
+        const progress = (state.curriculumProgress || []).find(row => row.competency_id === item.objective.id);
+        const attempts = (progress?.attempts || 0);
+        const last = progress?.last_assessed_at || allLessons
+          .filter(lesson => lesson.curriculum?.objectiveId === item.objective.id && lesson.curriculum?.lastAttemptAt)
+          .map(lesson => lesson.curriculum.lastAttemptAt)
+          .sort().slice(-1)[0] || null;
+        return { ...item, lastAssessedAt: last, attempts };
+      }).sort((a, b) => {
+        if (!a.lastAssessedAt) return -1;
+        if (!b.lastAssessedAt) return 1;
+        return new Date(a.lastAssessedAt).getTime() - new Date(b.lastAssessedAt).getTime();
+      });
+      return reviewQueue.length ? { unit: reviewQueue[0].unit, objective: reviewQueue[0].objective, reviewMode: true } : null;
+    }
+
+    function evaluateCurriculumObjective(lesson) {
+      const type = lesson?.curriculum?.objectiveType;
+      const threshold = Number(lesson?.curriculum?.masteryThreshold || 80);
+      if (type === 'listening') return { criterionMet: Boolean(state.step1Correct), score: state.step1Correct ? 100 : 0, basis: 'listening_comprehension_check' };
+      if (type === 'grammar') return { criterionMet: Boolean(state.step3Correct), score: state.step3Correct ? 100 : 0, basis: 'grammar_transformation_check' };
+      return { criterionMet: Number(state.step5ScorePct || 0) >= threshold, score: Number(state.step5ScorePct || 0), basis: 'spoken_response_text_alignment' };
     }
 
     function renderCurrentCurriculumUnit() {
@@ -1399,9 +1426,12 @@
       const objectives = units.flatMap(unit => unit.objectives || []);
       const completedObjectives = new Set(
         allLessons
-          .filter(lesson => state.completedIds.includes(lesson.id) && lesson.curriculum?.objectiveId)
+          .filter(lesson => state.completedIds.includes(lesson.id) && lesson.curriculum?.practiceCriterionMet === true && lesson.curriculum?.objectiveId)
           .map(lesson => lesson.curriculum.objectiveId)
       );
+      (state.curriculumProgress || []).forEach(progress => {
+        if (progress.confidence === 'secure' || progress.confidence === 'mastered') completedObjectives.add(progress.competency_id);
+      });
       const doneCount = objectives.filter(objective => completedObjectives.has(objective.id)).length;
       const readinessPct = objectives.length ? Math.round((doneCount / objectives.length) * 100) : 0;
 
@@ -2130,7 +2160,7 @@
                 ${state.step5LiveTranscript ? `“${escapeHtml(state.step5LiveTranscript)}”` : 'Tap “Speak Response Aloud” and say the Spanish phrase.'}
               </div>
               ${state.step5FeedbackHtml ? `<div class="pt-2 border-t border-hairline">${state.step5FeedbackHtml}</div>` : ''}
-              ${state.step5Passed ? `<div class="pt-3 border-t border-hairline space-y-1"><div class="text-[11px] font-extrabold uppercase tracking-wider text-cobalt">After-action review</div><div class="text-sm font-bold text-ink">${state.step5ScorePct >= Number(lesson.curriculum?.masteryThreshold || 80) ? 'Your spoken response reached the current practice threshold.' : 'Your spoken response needs another attempt on this objective.'}</div><div class="text-xs text-slateMuted">This is a text-alignment check, not a pronunciation or CEFR proficiency rating. Completed practice is not automatically treated as mastery.</div></div>` : ''}
+              ${state.step5Passed ? `<div class="pt-3 border-t border-hairline space-y-1"><div class="text-[11px] font-extrabold uppercase tracking-wider text-cobalt">After-action review</div><div class="text-sm font-bold text-ink">${evaluateCurriculumObjective(lesson).criterionMet ? 'The current objective practice criterion was met.' : 'This objective needs another focused attempt.'}</div><div class="text-xs text-slateMuted">This is task evidence, not a CEFR proficiency rating. The speaking score uses text alignment and does not measure pronunciation.</div></div>` : ''}
             </div>
 
             <!-- Typed Fallback -->
@@ -2483,19 +2513,11 @@
       if (!lesson) return;
 
       if (lesson.curriculum) {
-        const objectiveType = lesson.curriculum.objectiveType;
-        const threshold = Number(lesson.curriculum.masteryThreshold || 80);
-        const criterionMet = objectiveType === 'listening'
-          ? state.step1Correct
-          : objectiveType === 'grammar'
-            ? state.step3Correct
-            : state.step5ScorePct >= threshold;
-        lesson.curriculum.practiceCriterionMet = Boolean(criterionMet);
-        lesson.curriculum.lastPracticeScore = objectiveType === 'listening'
-          ? (state.step1Correct ? 100 : 0)
-          : objectiveType === 'grammar'
-            ? (state.step3Correct ? 100 : 0)
-            : Number(state.step5ScorePct || 0);
+        const evaluation = evaluateCurriculumObjective(lesson);
+        lesson.curriculum.practiceCriterionMet = evaluation.criterionMet;
+        lesson.curriculum.lastPracticeScore = evaluation.score;
+        lesson.curriculum.assessmentBasis = evaluation.basis;
+        lesson.curriculum.lastAttemptAt = new Date().toISOString();
       }
       if (!state.completedIds.includes(lesson.id)) {
         state.completedIds.push(lesson.id);
@@ -2511,13 +2533,12 @@
       }
 
       // Adaptive level-up if all lessons in current level are done and skillScore is high
-      const currentLvlLessons = allLessons.filter(l => l.level === lesson.level);
-      const allDoneInLvl = currentLvlLessons.every(l => state.completedIds.includes(l.id));
       // Level advancement is learner-controlled. One generated lesson is not proof of CEFR mastery.
       saveProgress();
       try {
         await syncProgressToSupabase();
         await syncGeneratedAttempt(lesson);
+        await syncCurriculumObjectiveProgress(lesson);
       } catch (error) {
         console.error('Ñahtive completion tracking failed:', error);
         alert('Lesson completed, but cloud tracking could not sync: ' + (error.message || 'unknown error'));
@@ -2640,6 +2661,12 @@
           state.lastPracticeDate = profile.last_practice_date || state.lastPracticeDate;
           state.selectedLevel = profile.selected_level || state.selectedLevel;
         }
+        const { data: curriculumProgress, error: curriculumProgressError } = await sbClient
+          .from('learner_competency_progress')
+          .select('competency_id,current_score,confidence,attempts,evidence,last_assessed_at,updated_at')
+          .eq('user_id', state.user.id);
+        if (curriculumProgressError) throw curriculumProgressError;
+        state.curriculumProgress = curriculumProgress || [];
         const { data: remoteLessons, error: lessonsError } = await sbClient
           .from('generated_lessons').select('lesson_data').eq('user_id', state.user.id)
           .order('created_at', { ascending: true }).limit(100);
@@ -2702,6 +2729,48 @@
         completed_at: new Date().toISOString()
       }, { onConflict: 'user_id,lesson_id' });
       if (error) throw error;
+    }
+
+    async function syncCurriculumObjectiveProgress(lesson) {
+      if (!sbClient || !state.user || !lesson?.curriculum?.objectiveId) return;
+      const competencyId = lesson.curriculum.objectiveId;
+      const { data: existing, error: readError } = await sbClient
+        .from('learner_competency_progress')
+        .select('attempts,evidence,confidence')
+        .eq('user_id', state.user.id)
+        .eq('competency_id', competencyId)
+        .maybeSingle();
+      if (readError) throw readError;
+      const previousEvidence = Array.isArray(existing?.evidence) ? existing.evidence : [];
+      const evaluation = evaluateCurriculumObjective(lesson);
+      const attempts = Number(existing?.attempts || 0) + 1;
+      const evidence = [...previousEvidence.slice(-9), {
+        lessonId: lesson.id,
+        score: evaluation.score,
+        criterionMet: evaluation.criterionMet,
+        assessmentBasis: evaluation.basis,
+        recordedAt: new Date().toISOString()
+      }];
+      const confidence = evaluation.criterionMet
+        ? 'secure'
+        : evaluation.score >= 50 ? 'developing' : 'emerging';
+      const row = {
+        user_id: state.user.id,
+        competency_id: competencyId,
+        current_score: evaluation.score,
+        confidence,
+        attempts,
+        evidence,
+        last_assessed_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sbClient.from('learner_competency_progress')
+        .upsert(row, { onConflict: 'user_id,competency_id' });
+      if (error) throw error;
+      state.curriculumProgress = [
+        ...(state.curriculumProgress || []).filter(item => item.competency_id !== competencyId),
+        { ...row, competency_id: competencyId }
+      ];
     }
 
     async function syncProgressToSupabase() {
