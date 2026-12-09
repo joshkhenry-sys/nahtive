@@ -111,7 +111,7 @@
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
-          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Passed more than once</div></div>
+          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Repeated task evidence</div></div>
           <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Practice streak</div><div id="dashboard-streak" class="mt-2 font-heading text-3xl font-black text-ink">0 days</div><div class="text-xs text-slateMuted mt-1">Consecutive practice days</div></div>
           <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Current level</div><div id="dashboard-level" class="mt-2 font-heading text-3xl font-black text-ink">A2</div><div class="text-xs text-slateMuted mt-1">Learner-selected CEFR level</div></div>
         </div>
@@ -129,7 +129,7 @@
               <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">3</span><p><strong class="text-ink">Retention:</strong> Successful objectives return later to check whether you still remember them.</p></div>
               <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">4</span><p><strong class="text-ink">Mastery:</strong> Repeated evidence matters more than completing a lesson once.</p></div>
             </div>
-            <div class="pt-3 border-t border-hairline text-xs text-slateMuted">Current speaking checks compare recognized transcript text. They do not independently certify pronunciation or CEFR proficiency.</div>
+            <div class="pt-3 border-t border-hairline text-xs text-slateMuted">Speaking checks compare recognized transcript text, not pronunciation. Pragmatics and multi-turn interaction are currently recorded as provisional practice evidence; they do not qualify an objective for secure status until dedicated interaction assessment is built.</div>
           </div>
         </div>
       </section>
@@ -1165,9 +1165,15 @@
     function evaluateCurriculumObjective(lesson) {
       const type = lesson?.curriculum?.objectiveType;
       const threshold = Number(lesson?.curriculum?.masteryThreshold || 80);
-      if (type === 'listening') return { criterionMet: Boolean(state.step1Correct), score: state.step1Correct ? 100 : 0, basis: 'listening_comprehension_check' };
-      if (type === 'grammar') return { criterionMet: Boolean(state.step3Correct), score: state.step3Correct ? 100 : 0, basis: 'grammar_transformation_check' };
-      return { criterionMet: Number(state.step5ScorePct || 0) >= threshold, score: Number(state.step5ScorePct || 0), basis: 'spoken_response_text_alignment' };
+      if (type === 'listening') return { criterionMet: Boolean(state.step1Correct), score: state.step1Correct ? 100 : 0, basis: 'listening_comprehension_check', masteryEligible: true };
+      if (type === 'grammar') return { criterionMet: Boolean(state.step3Correct), score: state.step3Correct ? 100 : 0, basis: 'grammar_transformation_check', masteryEligible: true };
+      if (type === 'lexis') return { criterionMet: Boolean(state.step4Correct), score: state.step4Correct ? 100 : 0, basis: 'sentence_assembly_lexical_retrieval', masteryEligible: true };
+      const score = Number(state.step5ScorePct || 0);
+      const criterionMet = score >= threshold;
+      if (type === 'pragmatics' || type === 'spoken_interaction') {
+        return { criterionMet, score, basis: 'single_turn_transcript_alignment_proxy', masteryEligible: false };
+      }
+      return { criterionMet, score, basis: 'spoken_response_text_alignment', masteryEligible: true };
     }
 
     function renderCurrentCurriculumUnit() {
@@ -2862,12 +2868,15 @@
         lessonId: lesson.id,
         score: evaluation.score,
         criterionMet: evaluation.criterionMet,
+        masteryEligible: evaluation.masteryEligible !== false,
         assessmentBasis: evaluation.basis,
         recordedAt: new Date().toISOString()
       }];
       const successfulAttempts = previousEvidence.filter(item => item && item.criterionMet === true).length + (evaluation.criterionMet ? 1 : 0);
+      const priorMasteryEligiblePasses = previousEvidence.filter(item => item && item.criterionMet === true && item.masteryEligible !== false).length;
+      const masteryPasses = priorMasteryEligiblePasses + (evaluation.criterionMet && evaluation.masteryEligible !== false ? 1 : 0);
       const confidence = evaluation.criterionMet
-        ? (successfulAttempts >= 2 ? 'secure' : 'developing')
+        ? (evaluation.masteryEligible !== false && masteryPasses >= 2 ? 'secure' : 'developing')
         : evaluation.score >= 50 ? 'developing' : 'emerging';
       const reviewDays = evaluation.criterionMet
         ? ([1, 3, 7, 14, 30][Math.min(successfulAttempts - 1, 4)] || 30)
