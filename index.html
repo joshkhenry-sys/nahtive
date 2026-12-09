@@ -1012,8 +1012,9 @@
         typeof lesson.patternDrill.correct === 'string' &&
         lesson.assemble && typeof lesson.assemble.targetEs === 'string' &&
         Array.isArray(lesson.assemble.tiles) &&
-        lesson.opiScenario && typeof lesson.opiScenario.situationEn === 'string' &&
-        typeof lesson.opiScenario.targetEs === 'string'
+        lesson.opiScenario && typeof lesson.opiScenario.situationEn === 'string' && lesson.opiScenario.situationEn.trim().length > 0 &&
+        typeof lesson.opiScenario.targetEs === 'string' && lesson.opiScenario.targetEs.trim().length > 0 &&
+        typeof lesson.opiScenario.hintEn === 'string' && lesson.opiScenario.hintEn.trim().length > 0
       );
     }
 
@@ -1962,6 +1963,9 @@
       // STAGE 5: LIVE SPOKEN CHECK & GRADING
       else if (state.step === 5) {
         const opi = lesson._activeOpi || lesson.opiScenario;
+        const spokenModel = (typeof opi.targetEs === 'string' && opi.targetEs.trim())
+          ? opi.targetEs.trim()
+          : (lesson.assemble?.targetEs || lesson.chunkDrill?.shadowEs || '');
         stageCard.innerHTML = `
           <div class="fade-in space-y-6">
             <div class="flex items-center justify-between gap-2">
@@ -1979,7 +1983,7 @@
 
             <div class="p-5 rounded-2xl bg-cobalt/5 border border-cobalt/20 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">What you can say in Spanish</div>
-              <div class="text-lg sm:text-xl font-extrabold leading-relaxed text-ink">${escapeHtml(opi.targetEs)}</div>
+              <div class="text-lg sm:text-xl font-extrabold leading-relaxed text-ink">${escapeHtml(spokenModel)}</div>
               <div class="text-xs font-medium text-slateMuted">Use this as your model response, then say it aloud or adapt it naturally.</div>
             </div>
 
@@ -1994,7 +1998,7 @@
                 <span>${state.step5IsListening ? '⏹ Stop & Grade Speech' : '🎙 Speak Response Aloud'}</span>
               </button>
 
-              <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(opi.targetEs)}'))"
+              <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(spokenModel)}'))"
                 class="w-full sm:w-auto py-4 px-5 rounded-2xl bg-paper hover:bg-subtle border border-hairline font-heading font-bold text-sm text-ink transition-colors">
                 🔊 Hear Model Answer
               </button>
@@ -2230,7 +2234,7 @@
             <span class="${state.step5Passed ? 'text-emeraldSoft' : 'text-amberWarm'}">
               ${state.step5Passed ? `✓ Passed (${pct}% match)` : `Keep trying (${pct}% match — need 70%+)`}
             </span>
-            <span class="text-slateMuted">Target: “${escapeHtml(opi.targetEs)}”</span>
+            <span class="text-slateMuted">Target: “${escapeHtml(spokenModel)}”</span>
           </div>
           <div class="flex flex-wrap gap-1.5">${badges.join('')}</div>
         </div>
