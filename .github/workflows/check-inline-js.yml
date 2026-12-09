@@ -1,0 +1,60 @@
+name: Check inline JavaScript
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/check-inline-js.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - ".github/workflows/check-inline-js.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline scripts and check syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class InlineScripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.scripts = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.current = [] if "src" not in attrs else None
+
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script":
+                      if self.current is not None:
+                          self.scripts.append("".join(self.current))
+                      self.current = None
+
+          parser = InlineScripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          if not parser.scripts:
+              raise SystemExit("No inline JavaScript blocks found")
+          for index, script in enumerate(parser.scripts):
+              Path(f"/tmp/inline-{index}.js").write_text(script, encoding="utf-8")
+          print(f"Extracted {len(parser.scripts)} inline script block(s)")
+          PY
+          for file in /tmp/inline-*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
