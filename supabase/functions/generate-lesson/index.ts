@@ -76,7 +76,22 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
 
   const auth = req.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) return jsonResponse({ error: "Sign in to generate lessons." }, 401);
+  if (!auth.startsWith("Bearer ")) return jsonResponse({ error: "Sign in with Google to generate lessons." }, 401);
+
+  // Supabase verifies the JWT signature before the function runs (verify_jwt=true).
+  // Also require a real authenticated user rather than accepting the public anon key.
+  try {
+    const token = auth.slice(7).trim();
+    const payloadPart = token.split(".")[1];
+    if (!payloadPart) throw new Error("Missing JWT payload");
+    const normalized = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")));
+    if (claims.role !== "authenticated" || !claims.sub) {
+      return jsonResponse({ error: "Sign in with Google before generating lessons." }, 401);
+    }
+  } catch {
+    return jsonResponse({ error: "Your sign-in session is invalid. Sign in again and retry." }, 401);
+  }
 
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) {
