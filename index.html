@@ -1086,7 +1086,14 @@
           }
         });
 
-        if (error) throw new Error(error.message || 'The lesson service could not be reached.');
+        if (error) {
+          let message = error.message || 'The lesson service could not be reached.';
+          try {
+            const details = await error.context?.json();
+            if (details?.error) message = details.error;
+          } catch (_e) {}
+          throw new Error(message);
+        }
         const lesson = data?.lesson;
         if (!isValidLesson(lesson)) {
           throw new Error(data?.error || 'The generator returned an incomplete lesson. Please try again.');
