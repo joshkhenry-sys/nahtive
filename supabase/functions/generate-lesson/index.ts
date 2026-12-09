@@ -45,7 +45,7 @@ function validateLesson(lesson: any, level: string): string[] {
   for (const [name, value] of required) if (!isString(value)) errors.push("Missing or empty " + name);
   if (lesson?.level !== level) errors.push("level must exactly match " + level);
 
-  const clean = (value: string) => value.normalize("NFC").trim().replace(/\\s+/g, " ");
+  const clean = (value: string) => value.normalize("NFC").trim().replace(/\s+/g, " ");
   const unique = (items: string[]) => new Set(items.map(x => clean(x).toLocaleLowerCase())).size === items.length;
   if (!Array.isArray(lesson?.blindListening?.options) || lesson.blindListening.options.length !== 3 ||
       !lesson.blindListening.options.every(isString) || !unique(lesson.blindListening.options)) {
@@ -76,7 +76,7 @@ function validateLesson(lesson: any, level: string): string[] {
     errors.push("assemble.tiles must contain at least four non-empty word tiles");
   } else if (isString(lesson?.assemble?.targetEs)) {
     const normalizeTokens = (value: string) => clean(value).toLocaleLowerCase()
-      .replace(/[¿?¡!.,;:¿¡"'()]/g, "").split(/\\s+/).filter(Boolean);
+      .replace(/[¿?¡!.,;:¿¡"'()]/g, "").split(/\s+/).filter(Boolean);
     const target = normalizeTokens(lesson.assemble.targetEs);
     const tiles = lesson.assemble.tiles.flatMap((x: string) => normalizeTokens(x));
     const alreadyOrdered = target.length <= tiles.length &&
@@ -102,7 +102,7 @@ function validateLesson(lesson: any, level: string): string[] {
   // Broad CEFR guardrails: allow natural variation rather than rejecting good answers
   // because a model's phrasing is one or two words outside a narrow band.
   const targetWords = isString(lesson?.opiScenario?.targetEs)
-    ? lesson.opiScenario.targetEs.trim().split(/\\s+/).filter(Boolean) : [];
+    ? lesson.opiScenario.targetEs.trim().split(/\s+/).filter(Boolean) : [];
   const wordBands: Record<string, [number, number]> = {
     A1: [3, 20], A2: [4, 24], B1: [6, 32],
     B2: [8, 38], C1: [9, 44], C2: [10, 50]
@@ -115,7 +115,7 @@ function validateLesson(lesson: any, level: string): string[] {
   // Reject obvious non-Spanish output, but do not require an accent mark in every valid sentence.
   if (isString(lesson?.opiScenario?.targetEs) &&
       !/[áéíóúñ¿¡]/i.test(lesson.opiScenario.targetEs) &&
-      !/\\b(el|la|los|las|un|una|que|por|para|con|hoy|mañana|puedo|puedes|podría|quiero|quisiera|necesito|tengo|estoy|está|me|te|se|mi|pero|porque|aunque|vamos|hay|sería|favor)\\b/i.test(lesson.opiScenario.targetEs)) {
+      !/\b(el|la|los|las|un|una|que|por|para|con|hoy|mañana|puedo|puedes|podría|quiero|quisiera|necesito|tengo|estoy|está|me|te|se|mi|pero|porque|aunque|vamos|hay|sería|favor)\b/i.test(lesson.opiScenario.targetEs)) {
     errors.push("opiScenario.targetEs does not appear to be Spanish");
   }
   return errors;
