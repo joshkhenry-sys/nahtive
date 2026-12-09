@@ -870,44 +870,44 @@
 
     const VOICE_PERSONAS = {
       Aoede: {
-        label: 'Aoede (Warm & Clear)',
+        label: 'Warm & Clear',
         pitch: 1.06,
         rate: 1.0,
         genderHint: 'female',
         voiceRegex: /paulina|monica|lucia|helena|sabina|laura|google español|natural/i,
-        sample: 'Hola, soy Aoede. Vamos a entrenar tu oído y tu fluidez en español paso a paso.'
+        sample: '¿Me puedes confirmar la hora antes de que salga?'
       },
       Puck: {
-        label: 'Puck (Bright & Upbeat)',
+        label: 'Bright & Upbeat',
         pitch: 1.14,
         rate: 1.05,
         genderHint: 'male',
         voiceRegex: /diego|jorge|carlos|juan|pablo|google español/i,
-        sample: '¡Qué tal! Soy Puck. Listo para practicar español rápido y natural contigo.'
+        sample: '¡Qué bien! Entonces nos vemos mañana por la tarde.'
       },
       Kore: {
-        label: 'Kore (Grounded & Firm)',
+        label: 'Grounded & Firm',
         pitch: 0.94,
         rate: 0.98,
         genderHint: 'female',
         voiceRegex: /monica|helena|sabina|paulina|lucia/i,
-        sample: 'Hola, soy Kore. Escucha con atención cada frase y responde con seguridad.'
+        sample: 'Entiendo lo que me dices, pero necesito revisar otra opción.'
       },
       Charon: {
-        label: 'Charon (Calm & Deeper)',
+        label: 'Calm & Deep',
         pitch: 0.84,
         rate: 0.96,
         genderHint: 'male',
         voiceRegex: /jorge|diego|carlos|juan|pablo|antonio/i,
-        sample: 'Bienvenido. Soy Charon. Mantén la calma y habla con claridad.'
+        sample: 'Si salgo a tiempo, te aviso.'
       },
       Sulafat: {
-        label: 'Sulafat (Smooth & Conversational)',
+        label: 'Smooth & Conversational',
         pitch: 1.02,
         rate: 1.01,
         genderHint: 'female',
         voiceRegex: /lucia|laura|paulina|monica|helena/i,
-        sample: 'Hola, soy Sulafat. Practiquemos frases reales tal como se hablan cada día.'
+        sample: '¿Te viene bien quedar el jueves después del trabajo?'
       }
     };
 
@@ -1446,7 +1446,7 @@
       const readinessPct = objectives.length ? Math.round((doneCount / objectives.length) * 100) : 0;
 
       statusEl.textContent = objectives.length
-        ? `Curriculum objectives completed: ${doneCount} of ${objectives.length}`
+        ? `Objectives with a passing practice attempt: ${doneCount} of ${objectives.length}`
         : 'Loading structured curriculum…';
       pctEl.textContent = `${readinessPct}%`;
       barEl.style.width = `${Math.max(4, readinessPct)}%`;
@@ -2762,8 +2762,9 @@
         assessmentBasis: evaluation.basis,
         recordedAt: new Date().toISOString()
       }];
+      const successfulAttempts = previousEvidence.filter(item => item && item.criterionMet === true).length + (evaluation.criterionMet ? 1 : 0);
       const confidence = evaluation.criterionMet
-        ? 'secure'
+        ? (successfulAttempts >= 2 ? 'secure' : 'developing')
         : evaluation.score >= 50 ? 'developing' : 'emerging';
       const row = {
         user_id: state.user.id,
