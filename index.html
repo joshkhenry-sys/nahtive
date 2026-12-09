@@ -428,26 +428,13 @@
         </div>
       </div>
 
-      <!-- Optional Supabase Credentials -->
-      <div class="space-y-3 pt-1 border-t border-hairline">
-        <div class="text-xs font-bold uppercase tracking-wider text-slateMuted">Supabase Project Keys (Optional)</div>
-        <div>
-          <label for="sb-url-input" class="block text-xs font-semibold text-slateMuted mb-1">Supabase Project URL</label>
-          <input id="sb-url-input" type="url" placeholder="https://xyzcompany.supabase.co"
-            class="w-full px-3.5 py-2 rounded-xl bg-paper border border-hairline text-sm text-ink outline-none focus:border-cobalt" />
-        </div>
-        <div>
-          <label for="sb-key-input" class="block text-xs font-semibold text-slateMuted mb-1">Supabase Anon Key</label>
-          <input id="sb-key-input" type="password" placeholder="eyJhbGciOi..."
-            class="w-full px-3.5 py-2 rounded-xl bg-paper border border-hairline text-sm text-ink outline-none focus:border-cobalt" />
-        </div>
-        <button type="button" onclick="saveSupabaseSettings()"
-          class="w-full py-2.5 px-4 rounded-xl bg-subtle hover:bg-zinc-200 text-ink text-xs sm:text-sm font-bold transition-colors">
-          Save Studio Settings
-        </button>
+      <div class="pt-1 border-t border-hairline text-xs leading-relaxed text-slateMuted">
+        Ñahtive is already connected to its learning database. Sign in with Google to save lessons, scores, speaking transcripts, and progress to your account.
       </div>
     </div>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
   <!-- ===================================================================== -->
   <!-- APPLICATION DATA & CONDITIONING ENGINE                                -->
@@ -1052,8 +1039,14 @@
     async function generatePracticalLesson() {
       const button = document.getElementById('generate-lesson-btn');
       if (!sbClient) {
-        alert('Connect Ñahtive to your Supabase project and sign in before generating a new lesson.');
+        alert('Ñahtive could not load its Supabase client. Refresh the page and try again.');
         openAccountModal();
+        return;
+      }
+      if (!state.user) {
+        openAccountModal();
+        const box = document.getElementById('modal-user-box');
+        if (box) box.textContent = 'Sign in with Google to generate lessons and save your learning history.';
         return;
       }
 
@@ -1097,6 +1090,7 @@
         lesson.summary = lesson.summary || 'A newly generated practical Spanish training session.';
         allLessons.push(lesson);
         persistGeneratedLessons();
+        await syncGeneratedLesson(lesson);
         state.selectedLevel = lesson.level;
         renderHomeView();
         startLesson(lesson.id);
@@ -2351,7 +2345,7 @@
       }
     }
 
-    function completeCurrentLesson() {
+    async function completeCurrentLesson() {
       const lesson = state.activeLesson;
       if (!lesson) return;
 
@@ -2379,7 +2373,13 @@
       }
 
       saveProgress();
-      syncProgressToSupabase();
+      try {
+        await syncProgressToSupabase();
+        await syncGeneratedAttempt(lesson);
+      } catch (error) {
+        console.error('Ñahtive completion tracking failed:', error);
+        alert('Lesson completed, but cloud tracking could not sync: ' + (error.message || 'unknown error'));
+      }
       exitLessonToHome();
     }
 
@@ -2389,12 +2389,9 @@
     function openAccountModal() {
       const modal = document.getElementById('account-modal');
       const selectEl = document.getElementById('voice-persona-select');
-      const urlEl = document.getElementById('sb-url-input');
-      const keyEl = document.getElementById('sb-key-input');
       if (selectEl) selectEl.value = state.voicePersona;
-      if (urlEl) urlEl.value = localStorage.getItem(KEYS.SB_URL) || '';
-      if (keyEl) keyEl.value = localStorage.getItem(KEYS.SB_KEY) || '';
       if (modal) modal.classList.remove('hidden');
+      updateAccountUi();
     }
 
     function closeAccountModal() {
@@ -2402,67 +2399,204 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    async function initSupabase() {
-      // Ñahtive's public client configuration is built in. Learners do not
-      // need to paste project credentials; the anon key is designed for browser use.
-      const url = 'https://vhjnjajxfvpxvvdfxzmo.supabase.co';
-      const key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZoam5qYWp4ZnZweHZ2ZGZ4em1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NzA3NTMsImV4cCI6MjExMjM0Njc1M30.VDSJQzBZKsDJWfQ7t8BZ6QnX1xStDt9MD4nx5fAmPME';
+    function updateAccountUi() {
       const statusEl = document.getElementById('modal-sb-status');
-      if (!window.supabase) {
-        if (statusEl) statusEl.textContent = 'Backend library unavailable';
+      const userBox = document.getElementById('modal-user-box');
+      const label = document.getElementById('account-status-label');
+      if (!sbClient) {
+        if (statusEl) statusEl.textContent = 'Connection unavailable';
+        if (userBox) userBox.textContent = 'Ñahtive could not load the Supabase client library. Refresh the page.';
+        if (label) label.textContent = 'Connection issue';
         return;
       }
-      try {
-        sbClient = window.supabase.createClient(url, key);
-        // Keep settings populated for account management, but never require
-        // learners to configure these values manually.
-        localStorage.setItem(KEYS.SB_URL, url);
-        localStorage.setItem(KEYS.SB_KEY, key);
-        const { data, error } = await sbClient.auth.getUser();
-        if (data?.user) {
-          state.user = data.user;
-          if (statusEl) statusEl.textContent = 'Connected & Synced';
-          const label = document.getElementById('account-status-label');
-          if (label) label.textContent = data.user.email || 'Synced';
-        } else {
-          if (statusEl) statusEl.textContent = 'Backend ready · Progress sync after sign-in';
-        }
-      } catch (error) {
-        console.error('Ñahtive Supabase initialization failed:', error);
-        if (statusEl) statusEl.textContent = 'Backend connection error';
+      if (state.user) {
+        if (statusEl) statusEl.textContent = 'Connected · Signed in';
+        if (userBox) userBox.textContent = 'Signed in as ' + (state.user.email || 'Google account') + '. Your lessons and learning results sync to your account.';
+        if (label) label.textContent = state.user.email || 'Signed in';
+      } else {
+        if (statusEl) statusEl.textContent = 'Supabase connected';
+        if (userBox) userBox.textContent = 'Supabase is ready. Continue with Google to save generated lessons and learning progress.';
+        if (label) label.textContent = 'Sign In & Sync';
       }
     }
 
-    function saveSupabaseSettings() {
-      const url = (document.getElementById('sb-url-input')?.value || '').trim();
-      const key = (document.getElementById('sb-key-input')?.value || '').trim();
-      localStorage.setItem(KEYS.SB_URL, url);
-      localStorage.setItem(KEYS.SB_KEY, key);
-      initSupabase();
+    async function initSupabase() {
+      const url = 'https://vhjnjajxfvpxvvdfxzmo.supabase.co';
+      const key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZoam5qYWp4ZnZweHZ2ZGZ4em1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NzA3NTMsImV4cCI6MjExMjM0Njc1M30.VDSJQzBZKsDJWfQ7t8BZ6QnX1xStDt9MD4nx5fAmPME';
+      if (!window.supabase?.createClient) {
+        console.error('Supabase JavaScript library did not load.');
+        updateAccountUi();
+        return;
+      }
+      try {
+        sbClient = window.supabase.createClient(url, key, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            flowType: 'implicit'
+          }
+        });
+        sbClient.auth.onAuthStateChange((event, session) => {
+          state.user = session?.user || null;
+          updateAccountUi();
+          if (event === 'SIGNED_IN' && session?.user) {
+            setTimeout(() => restoreCloudLearningData(), 0);
+          }
+          if (event === 'SIGNED_OUT') {
+            state.user = null;
+            updateAccountUi();
+          }
+        });
+        const { data, error } = await sbClient.auth.getSession();
+        if (error) throw error;
+        state.user = data.session?.user || null;
+        updateAccountUi();
+        if (state.user) await restoreCloudLearningData();
+      } catch (error) {
+        console.error('Ñahtive Supabase initialization failed:', error);
+        const statusEl = document.getElementById('modal-sb-status');
+        if (statusEl) statusEl.textContent = 'Connection error';
+        const userBox = document.getElementById('modal-user-box');
+        if (userBox) userBox.textContent = error.message || 'Unable to connect to Supabase.';
+      }
     }
 
     async function signInWithGoogleSupabase() {
       if (!sbClient) {
-        const box = document.getElementById('modal-user-box');
-        if (box) box.textContent = 'Enter your Supabase URL and Anon Key below first to enable Google sign-in.';
+        updateAccountUi();
         return;
       }
+      const box = document.getElementById('modal-user-box');
+      if (box) box.textContent = 'Opening Google sign-in…';
       try {
-        await sbClient.auth.signInWithOAuth({ provider: 'google' });
-      } catch (_e) {}
+        const { error } = await sbClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: window.location.origin + window.location.pathname,
+            queryParams: { prompt: 'select_account' }
+          }
+        });
+        if (error) throw error;
+      } catch (error) {
+        console.error('Ñahtive Google sign-in failed:', error);
+        if (box) box.textContent = error.message || 'Google sign-in could not start.';
+      }
+    }
+
+    async function restoreCloudLearningData() {
+      if (!sbClient || !state.user) return;
+      try {
+        const { data: profile, error: profileError } = await sbClient
+          .from('learner_profiles').select('*').eq('user_id', state.user.id).maybeSingle();
+        if (profileError) throw profileError;
+        if (profile) {
+          state.completedIds = [...new Set([...(profile.completed_ids || []), ...state.completedIds])];
+          state.skillScore = Math.max(state.skillScore, Number(profile.skill_score || 0));
+          state.streak = Math.max(state.streak, Number(profile.streak || 0));
+          state.lastPracticeDate = profile.last_practice_date || state.lastPracticeDate;
+          state.selectedLevel = profile.selected_level || state.selectedLevel;
+        }
+        const { data: remoteLessons, error: lessonsError } = await sbClient
+          .from('generated_lessons').select('lesson_data').eq('user_id', state.user.id)
+          .order('created_at', { ascending: true }).limit(100);
+        if (lessonsError) throw lessonsError;
+        const ids = new Set(allLessons.map(lesson => lesson.id));
+        (remoteLessons || []).forEach(row => {
+          const lesson = row.lesson_data;
+          if (isValidLesson(lesson) && !ids.has(lesson.id)) {
+            lesson.generated = true;
+            allLessons.push(lesson);
+            ids.add(lesson.id);
+          }
+        });
+        persistGeneratedLessons();
+        saveProgress();
+        renderHomeView();
+        await syncProgressToSupabase();
+        updateAccountUi();
+      } catch (error) {
+        console.error('Ñahtive cloud restore failed:', error);
+        const box = document.getElementById('modal-user-box');
+        if (box) box.textContent = 'Signed in, but cloud sync needs attention: ' + (error.message || 'unknown error');
+      }
+    }
+
+    async function syncGeneratedLesson(lesson) {
+      if (!sbClient || !state.user || !lesson?.generated) return;
+      const { error } = await sbClient.from('generated_lessons').upsert({
+        id: lesson.id,
+        user_id: state.user.id,
+        level_code: lesson.level,
+        title: lesson.title,
+        lesson_data: lesson
+      }, { onConflict: 'id' });
+      if (error) throw error;
+    }
+
+    async function syncGeneratedAttempt(lesson) {
+      if (!sbClient || !state.user || !lesson?.generated) return;
+      await syncGeneratedLesson(lesson);
+      const stageScores = {
+        listening: state.step1Correct ? 100 : 0,
+        chunk_shadowing: state.step2Listened ? 100 : 0,
+        pattern_drill: state.step3Correct ? 100 : 0,
+        sentence_assembly: state.step4Correct ? 100 : 0,
+        independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
+      };
+      const values = Object.values(stageScores);
+      const overall = Math.round(values.reduce((sum, score) => sum + score, 0) / values.length);
+      const { error } = await sbClient.from('learner_generated_attempts').upsert({
+        user_id: state.user.id,
+        lesson_id: lesson.id,
+        stage_scores: stageScores,
+        overall_score: overall,
+        listening_correct: state.step1Correct,
+        pattern_correct: state.step3Correct,
+        assembly_correct: state.step4Correct,
+        speaking_score: stageScores.independent_speaking,
+        transcript: state.step5LiveTranscript || null,
+        completed_at: new Date().toISOString()
+      }, { onConflict: 'user_id,lesson_id' });
+      if (error) throw error;
     }
 
     async function syncProgressToSupabase() {
-      if (!sbClient || !state.user) return;
+      if (!sbClient || !state.user) {
+        updateAccountUi();
+        return;
+      }
       try {
-        await sbClient.from('nahtive_progress').upsert({
+        const lessons = allLessons.filter(lesson => lesson.generated && isValidLesson(lesson));
+        if (lessons.length) {
+          const { error: lessonsError } = await sbClient.from('generated_lessons').upsert(
+            lessons.map(lesson => ({
+              id: lesson.id, user_id: state.user.id, level_code: lesson.level,
+              title: lesson.title, lesson_data: lesson
+            })), { onConflict: 'id' }
+          );
+          if (lessonsError) throw lessonsError;
+        }
+        const { error } = await sbClient.from('learner_profiles').upsert({
           user_id: state.user.id,
-          completed_ids: state.completedIds,
+          selected_level: state.selectedLevel,
           skill_score: state.skillScore,
           streak: state.streak,
+          completed_ids: state.completedIds,
+          last_practice_date: state.lastPracticeDate || null,
           updated_at: new Date().toISOString()
-        });
-      } catch (_e) {}
+        }, { onConflict: 'user_id' });
+        if (error) throw error;
+        const statusEl = document.getElementById('modal-sb-status');
+        if (statusEl) statusEl.textContent = 'Connected · Synced';
+        const box = document.getElementById('modal-user-box');
+        if (box) box.textContent = 'Your progress and generated lessons are synced to your Google account.';
+      } catch (error) {
+        console.error('Ñahtive progress sync failed:', error);
+        const box = document.getElementById('modal-user-box');
+        if (box) box.textContent = 'Cloud sync failed: ' + (error.message || 'unknown error');
+        throw error;
+      }
     }
 
     document.addEventListener('keydown', (e) => {
