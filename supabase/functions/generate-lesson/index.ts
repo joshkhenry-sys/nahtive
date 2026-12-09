@@ -137,6 +137,19 @@ Deno.serve(async (req: Request) => {
   const focus = typeof input?.learnerFocus === "string"
     ? input.learnerFocus.slice(0, 500)
     : "Everyday communication and natural conversational Spanish.";
+  const safeField = (value: unknown, max = 500) =>
+    typeof value === "string" ? value.replace(/[<>]/g, "").trim().slice(0, max) : "";
+  const curriculumUnit = input?.curriculumUnit && typeof input.curriculumUnit === "object" ? {
+    id: safeField(input.curriculumUnit.id, 80), code: safeField(input.curriculumUnit.code, 40),
+    title: safeField(input.curriculumUnit.title, 160), domain: safeField(input.curriculumUnit.domain, 100),
+    outcome: safeField(input.curriculumUnit.outcome, 500), variety: safeField(input.curriculumUnit.variety, 300)
+  } : null;
+  const learningObjective = input?.learningObjective && typeof input.learningObjective === "object" ? {
+    id: safeField(input.learningObjective.id, 100), type: safeField(input.learningObjective.type, 40),
+    objective: safeField(input.learningObjective.objective, 400), evidence: safeField(input.learningObjective.evidence, 400),
+    masteryThreshold: Math.max(0, Math.min(100, Number(input.learningObjective.masteryThreshold) || 80))
+  } : null;
+  const reviewMode = Boolean(input?.reviewMode);
 
   const model = "gemini-3.5-flash-lite";
   const schema = {
@@ -244,8 +257,17 @@ LANGUAGE QUALITY — NON-NEGOTIABLE
 
 PRACTICAL SUBJECT MATTER
 Choose a genuinely different ordinary-life situation the learner may actually encounter. Rotate across varied contexts: talking with friends, making plans, ordering food, returning an item, booking or changing an appointment, dealing with a delivery, describing a problem with an apartment, asking for directions, explaining a misunderstanding, making small talk, discussing a movie or event, comparing options, handling a travel disruption, talking about work, or telling a short personal story.
-Recent lesson content to avoid repeating (titles, phrases and scenarios): ${JSON.stringify(recentLessons)}.
-Do not reuse the same communicative function, central phrase frame, listening line, scenario, or grammar transformation from these recent lessons. Do not merely rename a previous topic.
+CURRICULUM ALIGNMENT — SOURCE OF TRUTH
+${curriculumUnit && learningObjective ? `Assigned unit: ${JSON.stringify(curriculumUnit)}
+Assigned learning objective: ${JSON.stringify(learningObjective)}
+Review mode: ${reviewMode ? "cumulative retrieval review" : "new objective practice"}` : "No structured curriculum assignment was supplied; use the selected CEFR level and ordinary-life communication."}
+- When a curriculum unit and objective are supplied, they are authoritative. Build the entire lesson around that exact objective and its evidence of learning.
+- Do not substitute a different topic or broaden the objective. Choose a concrete situation that lets the learner demonstrate the stated objective.
+- Keep the unit's communicative outcome visible in the lesson design. Target grammar and vocabulary must serve the objective.
+- Follow the stated Spanish variety guidance; label regional alternatives rather than presenting them as universal.
+- In review mode, reactivate the skill in a meaningfully new situation. Do not repeat an old script or target phrase.
+Recent lesson content to avoid repeating (titles, phrases, scenarios, and objectives): ${JSON.stringify(recentLessons)}.
+Do not reuse the same communicative function, central phrase frame, listening line, scenario, or grammar transformation from recent lessons. Do not merely rename a previous topic.
 Learner focus: ${focus}
 
 LESSON SEQUENCE / OUTPUT
