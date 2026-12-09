@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
     ? input.learnerFocus.slice(0, 500)
     : "Everyday communication and natural conversational Spanish.";
 
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+  const model = "gemini-3.5-flash-lite";
   const schema = {
     type: "OBJECT",
     properties: {
