@@ -30,6 +30,7 @@ function validateLesson(lesson: any, level: string) {
     lesson?.chunkDrill?.meaningEn,
     lesson?.chunkDrill?.shadowEs,
     lesson?.chunkDrill?.shadowEn,
+    lesson?.patternDrill?.grammarNote,
     lesson?.patternDrill?.promptEn,
     lesson?.patternDrill?.baseEs,
     lesson?.patternDrill?.cueEn,
@@ -44,6 +45,10 @@ function validateLesson(lesson: any, level: string) {
   if (!requiredStrings.every(isString)) return false;
   if (lesson.level !== level) return false;
   if (!Array.isArray(lesson.blindListening.options) || lesson.blindListening.options.length !== 3) return false;
+  if (!Array.isArray(lesson.chunkDrill.vocabulary) || lesson.chunkDrill.vocabulary.length < 2 || lesson.chunkDrill.vocabulary.length > 5) return false;
+  if (!lesson.chunkDrill.vocabulary.every((item: any) => isString(item?.es) && isString(item?.en) && isString(item?.usage))) return false;
+  if (!Array.isArray(lesson.opiScenario.acceptedResponses) || lesson.opiScenario.acceptedResponses.length < 1 || lesson.opiScenario.acceptedResponses.length > 3) return false;
+  if (!lesson.opiScenario.acceptedResponses.every((item: any) => isString(item) && item.length <= 260)) return false;
   if (!Array.isArray(lesson.patternDrill.options) || lesson.patternDrill.options.length < 2) return false;
   if (!Array.isArray(lesson.assemble.tiles) || lesson.assemble.tiles.length < 4) return false;
   if (!lesson.blindListening.options.includes(lesson.blindListening.correct)) return false;
@@ -159,9 +164,12 @@ Deno.serve(async (req: Request) => {
           chunkEs: { type: "STRING" },
           meaningEn: { type: "STRING" },
           shadowEs: { type: "STRING" },
-          shadowEn: { type: "STRING" }
+          shadowEn: { type: "STRING" },
+          vocabulary: { type: "ARRAY", items: { type: "OBJECT", properties: {
+            es: { type: "STRING" }, en: { type: "STRING" }, usage: { type: "STRING" }
+          }, required: ["es", "en", "usage"] } }
         },
-        required: ["chunkEs", "meaningEn", "shadowEs", "shadowEn"]
+        required: ["chunkEs", "meaningEn", "shadowEs", "shadowEn", "vocabulary"]
       },
       patternDrill: {
         type: "OBJECT",
@@ -171,9 +179,10 @@ Deno.serve(async (req: Request) => {
           cueEn: { type: "STRING" },
           options: { type: "ARRAY", items: { type: "STRING" } },
           correct: { type: "STRING" },
-          explanation: { type: "STRING" }
+          explanation: { type: "STRING" },
+          grammarNote: { type: "STRING" }
         },
-        required: ["promptEn", "baseEs", "cueEn", "options", "correct", "explanation"]
+        required: ["promptEn", "baseEs", "cueEn", "options", "correct", "explanation", "grammarNote"]
       },
       assemble: {
         type: "OBJECT",
@@ -189,9 +198,10 @@ Deno.serve(async (req: Request) => {
         properties: {
           situationEn: { type: "STRING" },
           targetEs: { type: "STRING" },
-          hintEn: { type: "STRING" }
+          hintEn: { type: "STRING" },
+          acceptedResponses: { type: "ARRAY", items: { type: "STRING" } }
         },
-        required: ["situationEn", "targetEs", "hintEn"]
+        required: ["situationEn", "targetEs", "hintEn", "acceptedResponses"]
       }
     },
     required: ["title", "summary", "level", "blindListening", "chunkDrill", "patternDrill", "assemble", "opiScenario"]
@@ -225,7 +235,10 @@ LANGUAGE QUALITY — NON-NEGOTIABLE
   * C1: precise, flexible communication; subtle stance, implication, register shifts and cohesive discourse; nuanced syntax must serve the communicative goal.
   * C2: near-native precision in idiom, tone, implication and rhetorical control; nuanced but still plausible spoken language, never artificial complexity.
 - The same single real-world communication objective must run through all five stages. Stage 1 listening, Stage 2 core phrase, Stage 3 grammar/pattern transformation, Stage 4 sentence assembly, and Stage 5 independent scenario must reinforce the SAME situation, useful language and level-appropriate structure. Do not make the stages five unrelated mini-lessons.
+- Stage 2 must explicitly teach 2–5 useful words or short expressions with accurate English meanings and a brief usage note (register, collocation, or context). These must be useful in THIS lesson, not generic filler.
+- Stage 3 must include a concise, accurate grammarNote explaining the actual form being practiced, when it is used, and one common learner error to avoid. Keep it level-appropriate and in clear English.
 - Stage 5 MUST contain a complete, natural Spanish model response (not English, not a description, and never blank) that directly answers its English situation. The model answer must reuse or naturally adapt the core phrase taught in Stage 2 and the language pattern practiced in Stage 3; Stage 4 should rehearse a useful part of that response. Keep its length within the CEFR band: A1 4–14 words; A2 6–18; B1 9–24; B2 11–30; C1 13–36; C2 15–42.
+- Stage 5 must also provide 1–3 genuinely different, natural acceptedResponses that complete the same communicative task. They must not be trivial punctuation or single-word edits of targetEs. These are examples, not exhaustive answers.
 - Do not require the learner to guess the Spanish from an English-only scenario. Show the Spanish model response before the live speaking check, with a working listen button.
 - Explain expressions in clear English. English explanations are allowed; Spanish content should sound natural.
 
@@ -237,10 +250,10 @@ Learner focus: ${focus}
 
 LESSON SEQUENCE / OUTPUT
 1. Blind listening: a short, natural spoken line or mini-exchange (1–3 sentences) with a realistic context and a comprehension question with exactly three options.
-2. Spoken chunk: one useful high-frequency phrase frame and one natural complete example for shadowing.
-3. Pattern drill: a useful transformation using grammar that naturally belongs in this situation. Exactly one correct option, with plausible distractors and a concise explanation.
+2. Spoken chunk: one useful high-frequency phrase frame, one natural complete example for shadowing, and 2–5 contextual vocabulary items with meanings and usage notes.
+3. Pattern drill: a useful transformation using grammar that naturally belongs in this situation. Exactly one correct option, with plausible distractors, a concise explanation, and a short explicit grammarNote.
 4. Sentence assembly: one natural sentence a learner could genuinely say. Tiles must be shuffled individual words/tokens, and must NOT already contain the complete target sentence in order.
-5. Independent performance scenario: a practical fresh situation with one model target and a short hint. The learner should be able to respond in more than one valid way; targetEs is an example, not the only accepted answer.
+5. Independent performance scenario: a practical fresh situation with one model target, a short hint, and 1–3 distinct valid alternative responses. The learner should be able to respond in more than one valid way; targetEs is an example, not the only accepted answer.
 
 Return only JSON matching the supplied schema. Set level to exactly ${level}. Spanish should be idiomatic and concise. Do not include teacher/instructor directions or speak as an instructor.
 `;
