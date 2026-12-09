@@ -165,7 +165,7 @@
           </div>
 
           <div class="pt-3 border-t border-hairline flex items-center justify-between text-xs text-slateMuted">
-            <span id="active-persona-label">Voice: Aoede (Warm &amp; Clear)</span>
+            <span id="active-persona-label">Voice profile: Warm &amp; Clear</span>
             <button type="button" onclick="openAccountModal()" class="font-bold text-cobalt hover:underline">
               Change Voice &amp; Sync
             </button>
@@ -1985,7 +1985,7 @@
           <div class="fade-in space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-cobalt">
-                Stage 3 · FSI Pattern Substitution
+                Stage 3 · Pattern Transformation
               </span>
               <span id="reflex-clock-label" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amberWarm border border-amber-200">
                 Reflex Clock: ${state.step3TimerSeconds}s
@@ -2543,7 +2543,6 @@
         state.lastPracticeDate = today;
       }
 
-      // Adaptive level-up if all lessons in current level are done and skillScore is high
       // Level advancement is learner-controlled. One generated lesson is not proof of CEFR mastery.
       saveProgress();
       try {
