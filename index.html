@@ -74,11 +74,8 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <button type="button" onclick="toggleMembershipPlan()" id="plan-toggle-btn"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-blue-50 hover:bg-blue-100 border border-cobalt text-xs font-bold text-cobalt transition-colors">
-          <span id="plan-badge-text">Beta: Full Pro Unlocked ($0)</span>
-          <span class="text-cobalt">⇄</span>
-        </button>
+        <span id="plan-badge-text" class="inline-flex items-center px-3.5 py-2 rounded-full bg-blue-50 border border-cobalt/20 text-xs font-bold text-cobalt">Private beta · No charge</span>
+        <button type="button" onclick="renderHomeView()" id="workspace-nav-btn" class="hidden px-3.5 py-2 rounded-full bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition-colors">My workspace</button>
 
         <button type="button" onclick="openAccountModal()" id="home-account-btn"
           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card hover:bg-subtle border border-hairline text-xs sm:text-sm font-semibold text-ink transition-colors">
@@ -1458,8 +1455,8 @@
       const main = document.querySelector('#view-home main');
       const dashboard = document.getElementById('workspace-dashboard');
       if (!main || !dashboard) return;
-      dashboard.classList.add('hidden');
       Array.from(main.children).forEach(el => el.classList.remove('hidden'));
+      dashboard.classList.add('hidden');
       document.getElementById('curriculum-path')?.scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -2697,7 +2694,11 @@
         if (statusEl) statusEl.textContent = 'Connected · Signed in';
         if (userBox) userBox.textContent = 'Signed in as ' + (state.user.email || 'Google account') + '. Your lessons and learning results sync to your account.';
         if (label) label.textContent = state.user.email || 'Signed in';
+        const workspaceNav = document.getElementById('workspace-nav-btn');
+        if (workspaceNav) workspaceNav.classList.remove('hidden');
       } else {
+        const workspaceNav = document.getElementById('workspace-nav-btn');
+        if (workspaceNav) workspaceNav.classList.add('hidden');
         if (statusEl) statusEl.textContent = 'Supabase connected';
         if (userBox) userBox.textContent = 'Supabase is ready. Continue with Google to save generated lessons and learning progress.';
         if (label) label.textContent = 'Sign In & Sync';
