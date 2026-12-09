@@ -48,7 +48,7 @@ values
 ('B2-U01-OBJ2','B2-U01','spoken_interaction','Negotiate alternatives and disagree tactfully while maintaining the exchange.','Explains a preference, responds to objections, and proposes a compromise.',80,2),
 ('B2-U01-OBJ3','B2-U01','grammar','Use conditional and concessive structures to qualify proposals and positions.','Uses target structures accurately enough to express nuance.',80,3),
 ('B2-U01-OBJ4','B2-U01','pragmatics','Select diplomatic language that matches the relationship and stakes.','Disagrees or pushes back without unnecessary bluntness.',80,4),
-('B2-U02-OBJ1','B2-U02','reading','Identify claims, supporting reasons, and counterarguments in a complex text.','Separates the central claim from evidence and opposing views.',80,1),
+('B2-U02-OBJ1','B2-U02','listening','Identify the main claims, supporting reasons, and counterarguments in a complex spoken discussion.','Separates the central claim from evidence and opposing views.',80,1),
 ('B2-U02-OBJ2','B2-U02','spoken_production','Present and defend a position with examples and a considered conclusion.','Delivers a coherent argument and responds to a counterpoint.',80,2),
 ('B2-U02-OBJ3','B2-U02','grammar','Use reported speech and complex connectors to attribute and organize arguments.','Attributes views accurately and links ideas coherently.',80,3),
 ('B2-U02-OBJ4','B2-U02','lexis','Choose precise collocations and stance markers for argumentation.','Uses a varied, context-appropriate range rather than repetitive generic wording.',80,4),
@@ -56,7 +56,7 @@ values
 ('C1-U01-OBJ2','C1-U01','spoken_interaction','Clarify ambiguity and manage diplomatic disagreement in a professional conversation.','Reformulates, checks understanding, and responds tactfully.',80,2),
 ('C1-U01-OBJ3','C1-U01','pragmatics','Adapt register, mitigation, and turn-taking to professional relationships.','Uses language that is appropriately direct, diplomatic, and precise.',80,3),
 ('C1-U01-OBJ4','C1-U01','grammar','Use complex framing and reformulation to express qualifications and implications.','Maintains grammatical control while expressing nuanced relationships.',80,4),
-('C1-U02-OBJ1','C1-U02','reading','Synthesize the claims and implications of multiple written viewpoints.','Produces an accurate synthesis that distinguishes evidence and interpretation.',80,1),
+('C1-U02-OBJ1','C1-U02','listening','Synthesize the claims and implications of multiple spoken viewpoints.','Produces an accurate synthesis that distinguishes evidence and interpretation.',80,1),
 ('C1-U02-OBJ2','C1-U02','spoken_production','Explain implications and compare perspectives in a cohesive presentation.','Organizes a nuanced explanation with clear links between viewpoints.',80,2),
 ('C1-U02-OBJ3','C1-U02','grammar','Use cohesive reference, concession, and qualification to manage complex discourse.','Maintains clear reference and logical relationships across extended speech.',80,3),
 ('C1-U02-OBJ4','C1-U02','lexis','Select precise vocabulary for uncertainty, evidence, implication, and evaluation.','Uses precise terms and avoids vague repetition.',80,4),
@@ -238,3 +238,9 @@ values
 ('C2-U02-R-naturalness_register','C2-U02','naturalness_register','Naturalness and register','{"0":"Not yet demonstrated","1":"Partially demonstrated; meaning or task is inconsistent","2":"Chooses context-appropriate natural phrasing and register."}'::jsonb,15,75),
 ('C2-U02-R-lexical_retrieval','C2-U02','lexical_retrieval','Lexical retrieval','{"0":"Not yet demonstrated","1":"Partially demonstrated; meaning or task is inconsistent","2":"Retrieves relevant vocabulary and expressions without excessive prompting."}'::jsonb,5,75)
 on conflict (id) do update set title=excluded.title,criteria=excluded.criteria,weight=excluded.weight,mastery_threshold=excluded.mastery_threshold;
+
+-- Create one measurable competency record for each curriculum objective.
+insert into public.competencies (id,level_code,domain_code,title,can_do_statement,observable_indicators)
+select o.id,u.level_code,o.objective_type,left(o.objective,120),o.objective,jsonb_build_array(o.evidence_of_learning)
+from public.learning_objectives o join public.instructional_units u on u.id=o.unit_id
+on conflict (id) do update set level_code=excluded.level_code,domain_code=excluded.domain_code,title=excluded.title,can_do_statement=excluded.can_do_statement,observable_indicators=excluded.observable_indicators;
