@@ -1,0 +1,189 @@
+{
+  "curriculum": "Ñahtive",
+  "version": "0.1.0-beta",
+  "level": "A2",
+  "unit": {
+    "id": "A2-U01",
+    "code": "A2.01",
+    "title": "Making plans and adjusting them naturally",
+    "domain": "Everyday social life",
+    "outcome": "Coordinate a casual plan: suggest a time, respond to a conflict, offer an alternative, confirm details and handle a last-minute change.",
+    "anchorVariety": "Contemporary Latin American Spanish; variety-aware",
+    "status": "beta",
+    "nativeReviewRequiredBeforePublication": true
+  },
+  "objectives": [
+    {
+      "id": "A2-U01-OBJ1",
+      "type": "spoken_interaction",
+      "objective": "Suggest a casual plan and ask whether a proposed time works for the other person.",
+      "evidence": "Natural suggestion and follow-up question without a model.",
+      "mastery": 80
+    },
+    {
+      "id": "A2-U01-OBJ2",
+      "type": "listening",
+      "objective": "Understand a short exchange in which someone cannot make the original plan and proposes another time.",
+      "evidence": "Identify original plan, conflict, alternative and confirmation.",
+      "mastery": 80
+    },
+    {
+      "id": "A2-U01-OBJ3",
+      "type": "pragmatics",
+      "objective": "Choose conversational phrasing that fits the relationship and situation when accepting, declining or rescheduling.",
+      "evidence": "Demonstrate differences in directness, warmth and regional usage.",
+      "mastery": 80
+    },
+    {
+      "id": "A2-U01-OBJ4",
+      "type": "spoken_production",
+      "objective": "Handle a change of plans and keep the conversation moving with a reason, alternative and confirmation.",
+      "evidence": "Complete an unscripted role-play with connected responses.",
+      "mastery": 80
+    }
+  ],
+  "lesson": {
+    "id": "A2-U01-L01",
+    "code": "A2.01.01",
+    "title": "Suggesting plans, responding and rescheduling",
+    "instructorBrief": "Coordinate a casual plan: make a suggestion, check availability, decline or accept, offer an alternative, and confirm details. Teach each conversational function and its context before asking the learner to use it.",
+    "targetFunctions": [
+      "suggest",
+      "check availability",
+      "accept",
+      "decline tactfully",
+      "offer alternative",
+      "confirm"
+    ],
+    "targetStructures": [
+      "¿Te viene bien + time?",
+      "¿Te parece si + present tense?",
+      "Lo tengo complicado + time",
+      "¿Y si + present tense?",
+      "Por mí, perfecto",
+      "Te aviso cuando + appropriate verb form"
+    ],
+    "expressions": [
+      {
+        "es": "¿Te viene bien quedar el jueves después del trabajo?",
+        "en": "Does meeting up Thursday after work work for you?",
+        "function": "Check availability",
+        "register": "Informal, considerate"
+      },
+      {
+        "es": "El jueves lo tengo complicado. ¿Te parece si lo dejamos para el viernes?",
+        "en": "Thursday is a bit difficult for me. How about leaving it until Friday?",
+        "function": "Decline and propose an alternative",
+        "register": "Informal, tactful"
+      },
+      {
+        "es": "Por mí, perfecto. ¿Sobre las siete?",
+        "en": "Works perfectly for me. Around seven?",
+        "function": "Accept and confirm",
+        "register": "Informal"
+      },
+      {
+        "es": "Va, pero te aviso porque igual salgo un poco tarde.",
+        "en": "Okay, but I will let you know because I might get out a little late.",
+        "function": "Accept with uncertainty",
+        "register": "Informal",
+        "variety": "Especially associated with Mexican usage; regional, not universal"
+      },
+      {
+        "es": "De una, nos vemos el viernes.",
+        "en": "Absolutely, see you Friday.",
+        "function": "Enthusiastic acceptance",
+        "register": "Informal",
+        "variety": "Common in Colombia and some neighboring contexts; reach varies"
+      }
+    ],
+    "varietyNotes": [
+      {
+        "region": "Mexico",
+        "note": "Va can function as a casual acceptance. Teach as a regional option, not a pan-Latin-American default."
+      },
+      {
+        "region": "Colombia",
+        "note": "De una is a familiar informal acceptance in many Colombian contexts. Register and frequency vary."
+      },
+      {
+        "region": "Latin America",
+        "note": "¿Te queda bien...? and ¿Te viene bien...? are both understandable; local preference varies."
+      }
+    ],
+    "stages": [
+      {
+        "sequence": 1,
+        "code": "briefing",
+        "title": "Communication objective",
+        "task": "Explain how you would invite someone to meet and what you would say if they were unavailable.",
+        "instructor": "State the outcome, establish the ordinary social context and collect a short diagnostic sample."
+      },
+      {
+        "sequence": 2,
+        "code": "noticing",
+        "title": "Hear the exchange before analyzing it",
+        "task": "Listen and identify the original plan, conflict, alternative, tentative time and remaining uncertainty.",
+        "instructor": "Play at natural speed first; replay meaningful chunks only after the first attempt."
+      },
+      {
+        "sequence": 3,
+        "code": "instruction",
+        "title": "How people actually phrase it",
+        "task": "Match each expression to its purpose, then choose what fits a casual exchange with a friend.",
+        "instructor": "Teach function, register and regional reach. Do not present Mexican or Colombian expressions as universal."
+      },
+      {
+        "sequence": 4,
+        "code": "controlled_drill",
+        "title": "Build the response, not just repeat it",
+        "task": "Respond to changing cues: a different day, time, scheduling conflict and alternative.",
+        "instructor": "Use substitution, transformation and retrieval drills; remove the model progressively."
+      },
+      {
+        "sequence": 5,
+        "code": "guided_interaction",
+        "title": "Negotiate a real plan",
+        "task": "Arrange a casual meet-up while the instructor introduces an availability conflict and a later uncertainty.",
+        "instructor": "Respond naturally, ask follow-ups, accept valid alternatives and give functional cues instead of answers."
+      },
+      {
+        "sequence": 6,
+        "code": "performance",
+        "title": "Independent communication check",
+        "task": "Arrange a different plan, handle a conflict, agree on a new time and respond to a last-minute change without a model.",
+        "instructor": "Use a fresh scenario with no visible sentence models; score communicative performance, not transcript overlap."
+      }
+    ],
+    "assessment": {
+      "masteryThreshold": 75,
+      "dimensions": [
+        {
+          "code": "task_completion",
+          "weight": 25
+        },
+        {
+          "code": "interaction",
+          "weight": 20
+        },
+        {
+          "code": "comprehensibility",
+          "weight": 20
+        },
+        {
+          "code": "grammatical_control",
+          "weight": 15
+        },
+        {
+          "code": "naturalness_and_register",
+          "weight": 15
+        },
+        {
+          "code": "lexical_retrieval",
+          "weight": 5
+        }
+      ],
+      "note": "Transcript accuracy is not a pronunciation score."
+    }
+  }
+}
