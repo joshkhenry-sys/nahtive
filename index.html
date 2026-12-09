@@ -104,7 +104,7 @@
             </h1>
 
             <p class="text-base sm:text-lg text-slateMuted leading-relaxed">
-              Ñahtive turns the proven listening and reflex drills used by elite diplomats and field linguists into short, focused sessions you can actually finish every day. Hear real Spanish first, build natural phrasing, and speak with confidence.
+              Ñahtive applies the structure of intensive language training to practical Spanish: authentic listening, deliberate drills, scenario-based performance, and measurable review. Build language you can retrieve and use beyond the lesson.
             </p>
           </div>
 
@@ -230,6 +230,10 @@
             <p id="level-banner-desc" class="text-sm text-slateMuted mt-0.5">
               Essential introductions, direct requests, and clear everyday orientation.
             </p>
+            <div id="curriculum-current-unit" class="mt-3 rounded-xl border border-cobalt/15 bg-white px-4 py-3 text-sm">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-cobalt">Your training path</div>
+              <div class="font-bold text-ink mt-1">Loading curriculum…</div>
+            </div>
             <div class="mt-2.5 max-w-md space-y-1">
               <div class="flex items-center justify-between text-xs font-bold">
                 <span id="adaptive-level-status" class="text-cobalt">Level Mastery Progress</span>
@@ -949,7 +953,8 @@
       step5ScorePct: 0,
       step5FeedbackHtml: '',
       step5CurveballRevealed: false,
-      user: null
+      user: null,
+      curriculumCatalog: []
     };
 
     let availableVoices = [];
@@ -1037,6 +1042,73 @@
       } catch (_e) {}
     }
 
+    async function loadCurriculumCatalog() {
+      if (!sbClient) return;
+      try {
+        const { data: units, error: unitError } = await sbClient
+          .from('instructional_units')
+          .select('id,level_code,unit_code,title,real_world_domain,communicative_outcome,anchor_variety,sequence,status')
+          .in('status', ['beta', 'published'])
+          .order('sequence', { ascending: true });
+        if (unitError) throw unitError;
+        const unitIds = (units || []).map(unit => unit.id);
+        let objectives = [];
+        if (unitIds.length) {
+          const { data, error } = await sbClient
+            .from('learning_objectives')
+            .select('id,unit_id,objective_type,objective,evidence_of_learning,mastery_threshold,sequence')
+            .in('unit_id', unitIds)
+            .order('sequence', { ascending: true });
+          if (error) throw error;
+          objectives = data || [];
+        }
+        state.curriculumCatalog = (units || []).map(unit => ({
+          ...unit,
+          objectives: objectives.filter(objective => objective.unit_id === unit.id)
+        })).filter(unit => unit.objectives.length);
+        renderHomeView();
+      } catch (error) {
+        console.error('Ñahtive curriculum catalog could not load:', error);
+      }
+    }
+
+    function getNextCurriculumAssignment(levelCode) {
+      const units = state.curriculumCatalog
+        .filter(unit => unit.level_code === levelCode)
+        .sort((a, b) => a.sequence - b.sequence);
+      if (!units.length) return null;
+      const completedObjectives = new Set(
+        allLessons
+          .filter(lesson => state.completedIds.includes(lesson.id) && lesson.curriculum?.objectiveId)
+          .map(lesson => lesson.curriculum.objectiveId)
+      );
+      for (const unit of units) {
+        const objective = unit.objectives.find(item => !completedObjectives.has(item.id));
+        if (objective) return { unit, objective, reviewMode: false };
+      }
+      return { unit: units[0], objective: units[0].objectives[0], reviewMode: true };
+    }
+
+    function renderCurrentCurriculumUnit() {
+      const panel = document.getElementById('curriculum-current-unit');
+      if (!panel) return;
+      const assignment = getNextCurriculumAssignment(state.selectedLevel);
+      if (!assignment) {
+        panel.innerHTML = '<div class="text-[11px] font-extrabold uppercase tracking-wider text-cobalt">Your training path</div><div class="font-bold text-ink mt-1">Curriculum is loading or unavailable.</div><div class="text-xs text-slateMuted mt-1">Refresh in a moment, or check your connection.</div>';
+        return;
+      }
+      const { unit, objective, reviewMode } = assignment;
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-cobalt">${escapeHtml(unit.unit_code)} · ${reviewMode ? 'Cumulative review' : 'Next learning objective'}</div>
+          <div class="text-[11px] font-semibold text-slateMuted">${unit.objectives.length} objectives in this unit</div>
+        </div>
+        <div class="font-extrabold text-ink mt-1">${escapeHtml(unit.title)}</div>
+        <div class="text-sm text-slateMuted mt-1">${escapeHtml(objective.objective)}</div>
+        <div class="text-xs text-slateMuted mt-2"><strong>Evidence:</strong> ${escapeHtml(objective.evidence_of_learning)}</div>
+      `;
+    }
+
     async function generatePracticalLesson() {
       const button = document.getElementById('generate-lesson-btn');
       if (!sbClient) {
@@ -1058,15 +1130,31 @@
           button.classList.add('opacity-60','cursor-wait');
         }
 
+        if (!state.curriculumCatalog.length) await loadCurriculumCatalog();
+        const assignment = getNextCurriculumAssignment(state.selectedLevel);
+        if (!assignment) throw new Error('The curriculum for this level is not available yet. Refresh and try again.');
+        const { unit, objective, reviewMode } = assignment;
         const recentLessons = allLessons.slice(-12).map(lesson => ({
           title: lesson.title,
           listening: lesson.blindListening?.promptEs || '',
           corePhrase: lesson.chunkDrill?.chunkEs || '',
-          scenario: lesson.opiScenario?.situationEn || ''
+          scenario: lesson.opiScenario?.situationEn || '',
+          objective: lesson.curriculum?.objective || ''
         }));
         const { data, error } = await sbClient.functions.invoke('generate-lesson', {
           body: {
             level: state.selectedLevel,
+            curriculumUnit: {
+              id: unit.id, code: unit.unit_code, title: unit.title,
+              domain: unit.real_world_domain, outcome: unit.communicative_outcome,
+              variety: unit.anchor_variety
+            },
+            learningObjective: {
+              id: objective.id, type: objective.objective_type,
+              objective: objective.objective, evidence: objective.evidence_of_learning,
+              masteryThreshold: objective.mastery_threshold
+            },
+            reviewMode,
             recentLessons,
             learnerFocus: 'Everyday communication, natural conversational Spanish, listening comprehension, rapid retrieval and independent speaking.'
           }
@@ -1088,7 +1176,13 @@
         lesson.id = lesson.id || `GEN-${Date.now()}`;
         lesson.code = lesson.code || `${lesson.level}.GEN`;
         lesson.generated = true;
-        lesson.summary = lesson.summary || 'A newly generated practical Spanish training session.';
+        lesson.curriculum = {
+          unitId: unit.id, unitCode: unit.unit_code, unitTitle: unit.title,
+          objectiveId: objective.id, objectiveType: objective.objective_type,
+          objective: objective.objective, evidence: objective.evidence_of_learning,
+          masteryThreshold: Number(objective.mastery_threshold || 80), reviewMode
+        };
+        lesson.summary = lesson.summary || 'A structured Spanish training session aligned to your curriculum.';
         allLessons.push(lesson);
         persistGeneratedLessons();
         await syncGeneratedLesson(lesson);
@@ -1291,6 +1385,7 @@
       renderMethodExplorer();
       renderLevelTabs();
       renderLessonsGrid();
+      renderCurrentCurriculumUnit();
       renderLevelReadinessMeter();
     }
 
@@ -1300,18 +1395,19 @@
       const barEl = document.getElementById('adaptive-level-bar');
       if (!statusEl || !pctEl || !barEl) return;
 
-      const lvlLessons = allLessons.filter(l => l.level === state.selectedLevel);
-      const doneInLvl = lvlLessons.filter(l => state.completedIds.includes(l.id)).length;
-      const lessonRatio = lvlLessons.length ? (doneInLvl / lvlLessons.length) : 0;
-      const skillRatio = Math.min(1, Math.max(0, (state.skillScore - 50) / 50));
-      const readinessPct = Math.min(100, Math.round((lessonRatio * 0.7 + skillRatio * 0.3) * 100));
+      const units = state.curriculumCatalog.filter(unit => unit.level_code === state.selectedLevel);
+      const objectives = units.flatMap(unit => unit.objectives || []);
+      const completedObjectives = new Set(
+        allLessons
+          .filter(lesson => state.completedIds.includes(lesson.id) && lesson.curriculum?.objectiveId)
+          .map(lesson => lesson.curriculum.objectiveId)
+      );
+      const doneCount = objectives.filter(objective => completedObjectives.has(objective.id)).length;
+      const readinessPct = objectives.length ? Math.round((doneCount / objectives.length) * 100) : 0;
 
-      const lvlIdx = LEVELS.findIndex(l => l.code === state.selectedLevel);
-      const nextLvl = lvlIdx >= 0 && lvlIdx < LEVELS.length - 1 ? LEVELS[lvlIdx + 1].code : 'Max Tier';
-
-      statusEl.textContent = doneInLvl >= lvlLessons.length && nextLvl !== 'Max Tier'
-        ? `Ready for ${nextLvl} — complete or replay to advance`
-        : `Readiness toward ${nextLvl}: ${doneInLvl}/${lvlLessons.length} modules · Skill ${state.skillScore}`;
+      statusEl.textContent = objectives.length
+        ? `Curriculum objectives completed: ${doneCount} of ${objectives.length}`
+        : 'Loading structured curriculum…';
       pctEl.textContent = `${readinessPct}%`;
       barEl.style.width = `${Math.max(4, readinessPct)}%`;
     }
@@ -1713,6 +1809,7 @@
             </div>
 
             <div class="space-y-2">
+              ${lesson.curriculum ? `<div class="rounded-xl border border-cobalt/15 bg-blue-50/50 px-4 py-3 space-y-1"><div class="text-[10px] font-extrabold uppercase tracking-wider text-cobalt">Training brief · ${escapeHtml(lesson.curriculum.unitCode || '')}</div><div class="font-bold text-ink">${escapeHtml(lesson.curriculum.objective || '')}</div><div class="text-xs text-slateMuted">Success evidence: ${escapeHtml(lesson.curriculum.evidence || '')}</div></div>` : ''}
               <p class="text-xs font-bold text-slateMuted">${escapeHtml(bl.contextEn)}</p>
               <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-ink">
                 ${escapeHtml(bl.questionEn)}
@@ -2033,6 +2130,7 @@
                 ${state.step5LiveTranscript ? `“${escapeHtml(state.step5LiveTranscript)}”` : 'Tap “Speak Response Aloud” and say the Spanish phrase.'}
               </div>
               ${state.step5FeedbackHtml ? `<div class="pt-2 border-t border-hairline">${state.step5FeedbackHtml}</div>` : ''}
+              ${state.step5Passed ? `<div class="pt-3 border-t border-hairline space-y-1"><div class="text-[11px] font-extrabold uppercase tracking-wider text-cobalt">After-action review</div><div class="text-sm font-bold text-ink">${state.step5ScorePct >= Number(lesson.curriculum?.masteryThreshold || 80) ? 'Performance target reached for this practice.' : 'Practice completed. This objective should return for additional review.'}</div><div class="text-xs text-slateMuted">Review the correction above. Completed practice is not automatically treated as CEFR mastery.</div></div>` : ''}
             </div>
 
             <!-- Typed Fallback -->
@@ -2400,13 +2498,7 @@
       // Adaptive level-up if all lessons in current level are done and skillScore is high
       const currentLvlLessons = allLessons.filter(l => l.level === lesson.level);
       const allDoneInLvl = currentLvlLessons.every(l => state.completedIds.includes(l.id));
-      if (allDoneInLvl) {
-        const idx = LEVELS.findIndex(l => l.code === lesson.level);
-        if (idx >= 0 && idx < LEVELS.length - 1) {
-          state.selectedLevel = LEVELS[idx + 1].code;
-        }
-      }
-
+      // Level advancement is learner-controlled. One generated lesson is not proof of CEFR mastery.
       saveProgress();
       try {
         await syncProgressToSupabase();
@@ -2472,6 +2564,7 @@
             flowType: 'implicit'
           }
         });
+        await loadCurriculumCatalog();
         sbClient.auth.onAuthStateChange((event, session) => {
           state.user = session?.user || null;
           updateAccountUi();
