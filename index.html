@@ -95,6 +95,56 @@
       #workspace-dashboard { padding-top: 20px; }
       #workspace-dashboard > div:first-child h1 { font-size: 2.15rem; }
     }
+
+    /* Cohesive premium lesson studio */
+    #view-lesson { background: var(--nahtive-paper); }
+    #view-lesson > header,
+    #view-lesson > main,
+    #view-lesson > footer { max-width: 980px; }
+    #view-lesson > header { padding-top: 28px; padding-bottom: 18px; }
+    #view-lesson > main { padding-top: 20px; padding-bottom: 28px; }
+    #view-lesson > footer { padding-bottom: 28px; }
+    #lesson-stage-card {
+      background: var(--nahtive-surface);
+      border: 1px solid var(--nahtive-line);
+      border-radius: 28px;
+      padding: clamp(24px, 4vw, 48px);
+      box-shadow: var(--nahtive-shadow);
+      color: var(--nahtive-ink);
+    }
+    #lesson-stage-card .bg-paper { background: #F3EEE4; }
+    #lesson-stage-card .bg-white { background: #FBF8F1; }
+    #lesson-stage-card .bg-blue-50,
+    #lesson-stage-card .bg-blue-50\/40,
+    #lesson-stage-card .bg-blue-50\/50 { background: #EEF1E8; }
+    #lesson-stage-card .bg-emeraldTint { background: #EEF1E8; }
+    #lesson-stage-card .text-cobalt { color: var(--nahtive-olive); }
+    #lesson-stage-card .text-emeraldSoft { color: #667B50; }
+    #lesson-stage-card .border-cobalt,
+    #lesson-stage-card .border-cobalt\/30,
+    #lesson-stage-card .border-cobalt\/15 { border-color: rgba(91,107,73,.28); }
+    #lesson-stage-card .text-sm { font-size: 1rem; line-height: 1.65; }
+    #lesson-stage-card .text-xs { font-size: .82rem; line-height: 1.5; }
+    #lesson-stage-card h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; }
+    #lesson-stage-card button { border-radius: 14px; }
+    #lesson-stage-card button.bg-cobalt { background: var(--nahtive-olive); }
+    #lesson-stage-card button.bg-cobalt:hover { background: #48563A; }
+    #lesson-stage-card button:focus-visible,
+    #view-lesson button:focus-visible { outline: 3px solid rgba(91,107,73,.35); outline-offset: 3px; }
+    #view-lesson .bg-card { background: var(--nahtive-surface); }
+    #view-lesson .border-hairline { border-color: var(--nahtive-line); }
+    #view-lesson .bg-subtle { background: #F1EDE3; }
+    #view-lesson #lesson-progress-bar { background: var(--nahtive-olive); }
+    #view-lesson footer > div { border-radius: 20px; box-shadow: var(--nahtive-shadow); }
+    #view-lesson #lesson-primary-btn { background: var(--nahtive-olive); border-radius: 14px; min-height: 52px; }
+    #view-lesson #lesson-primary-btn:hover { background: #48563A; }
+    @media (max-width: 640px) {
+      #view-lesson > header { padding-top: 16px; gap: 10px; }
+      #view-lesson > main { padding-top: 10px; }
+      #lesson-stage-card { border-radius: 22px; padding: 22px 18px; }
+      #view-lesson > footer { padding-bottom: 16px; }
+      #view-lesson footer > div { padding: 14px; }
+    }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
