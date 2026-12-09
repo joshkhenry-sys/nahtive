@@ -70,7 +70,7 @@ function validateLesson(lesson: any, level: string) {
   if (phrases.some((phrase: string) => phrase.length > 260)) return false;
 
   // The independent speaking model must be a real Spanish response at the requested level.
-  const targetWords = lesson.opiScenario.targetEs.trim().split(/\\s+/).filter(Boolean);
+  const targetWords = lesson.opiScenario.targetEs.trim().split(/\s+/).filter(Boolean);
   const wordBands: Record<string, [number, number]> = {
     A1: [4, 14], A2: [6, 18], B1: [9, 24],
     B2: [11, 30], C1: [13, 36], C2: [15, 42]
@@ -78,7 +78,7 @@ function validateLesson(lesson: any, level: string) {
   const [minWords, maxWords] = wordBands[level];
   if (targetWords.length < minWords || targetWords.length > maxWords) return false;
   if (!/[áéíóúñ¿¡]/i.test(lesson.opiScenario.targetEs) &&
-      !/\\b(el|la|los|las|un|una|que|por|para|con|mañana|hoy|puedo|podría|quiero|necesito|tengo|estoy|está|me|te|se)\\b/i.test(lesson.opiScenario.targetEs)) return false;
+      !/\b(el|la|los|las|un|una|que|por|para|con|mañana|hoy|puedo|podría|quiero|necesito|tengo|estoy|está|me|te|se)\b/i.test(lesson.opiScenario.targetEs)) return false;
   return true;
 }
 
