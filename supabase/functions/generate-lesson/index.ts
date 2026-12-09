@@ -131,7 +131,8 @@ Deno.serve(async (req: Request) => {
         title: String(lesson?.title || "").slice(0, 100),
         listening: String(lesson?.listening || "").slice(0, 240),
         corePhrase: String(lesson?.corePhrase || "").slice(0, 120),
-        scenario: String(lesson?.scenario || "").slice(0, 180)
+        scenario: String(lesson?.scenario || "").slice(0, 180),
+        objective: String(lesson?.objective || "").slice(0, 300)
       }))
     : [];
   const focus = typeof input?.learnerFocus === "string"
