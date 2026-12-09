@@ -933,7 +933,7 @@
       GENERATED: 'nahtive_generated_lessons_v1'
     };
 
-    let allLessons = [...LESSONS];
+    let allLessons = []; // Active classroom contains generated lessons only; fixed samples are archived below.
 
     let state = {
       selectedLevel: 'A1',
@@ -1441,6 +1441,16 @@
       if (!grid) return;
 
       const lvlLessons = allLessons.filter(l => l.level === state.selectedLevel);
+      if (!lvlLessons.length) {
+        grid.innerHTML = `
+          <div class="col-span-full p-8 sm:p-10 rounded-3xl bg-paper border border-hairline text-center space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Your ${escapeHtml(state.selectedLevel)} classroom</div>
+            <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-ink">No generated lessons yet</h3>
+            <p class="text-sm text-slateMuted max-w-xl mx-auto">Generate a fresh lesson built around a practical communication task. Previous fixed sample lessons are no longer part of the active curriculum.</p>
+            <button type="button" onclick="generatePracticalLesson()" class="mt-2 px-5 py-3 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-sm font-bold">Generate First Lesson →</button>
+          </div>`;
+        return;
+      }
       grid.innerHTML = lvlLessons.map(lesson => {
         const isDone = state.completedIds.includes(lesson.id);
         return `
