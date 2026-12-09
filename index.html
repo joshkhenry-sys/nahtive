@@ -1079,7 +1079,7 @@
       if (!units.length) return null;
       const completedObjectives = new Set(
         allLessons
-          .filter(lesson => state.completedIds.includes(lesson.id) && lesson.curriculum?.objectiveId)
+          .filter(lesson => state.completedIds.includes(lesson.id) && lesson.curriculum?.practiceCriterionMet === true && lesson.curriculum?.objectiveId)
           .map(lesson => lesson.curriculum.objectiveId)
       );
       for (const unit of units) {
@@ -2130,7 +2130,7 @@
                 ${state.step5LiveTranscript ? `“${escapeHtml(state.step5LiveTranscript)}”` : 'Tap “Speak Response Aloud” and say the Spanish phrase.'}
               </div>
               ${state.step5FeedbackHtml ? `<div class="pt-2 border-t border-hairline">${state.step5FeedbackHtml}</div>` : ''}
-              ${state.step5Passed ? `<div class="pt-3 border-t border-hairline space-y-1"><div class="text-[11px] font-extrabold uppercase tracking-wider text-cobalt">After-action review</div><div class="text-sm font-bold text-ink">${state.step5ScorePct >= Number(lesson.curriculum?.masteryThreshold || 80) ? 'Performance target reached for this practice.' : 'Practice completed. This objective should return for additional review.'}</div><div class="text-xs text-slateMuted">Review the correction above. Completed practice is not automatically treated as CEFR mastery.</div></div>` : ''}
+              ${state.step5Passed ? `<div class="pt-3 border-t border-hairline space-y-1"><div class="text-[11px] font-extrabold uppercase tracking-wider text-cobalt">After-action review</div><div class="text-sm font-bold text-ink">${state.step5ScorePct >= Number(lesson.curriculum?.masteryThreshold || 80) ? 'Your spoken response reached the current practice threshold.' : 'Your spoken response needs another attempt on this objective.'}</div><div class="text-xs text-slateMuted">This is a text-alignment check, not a pronunciation or CEFR proficiency rating. Completed practice is not automatically treated as mastery.</div></div>` : ''}
             </div>
 
             <!-- Typed Fallback -->
@@ -2482,6 +2482,21 @@
       const lesson = state.activeLesson;
       if (!lesson) return;
 
+      if (lesson.curriculum) {
+        const objectiveType = lesson.curriculum.objectiveType;
+        const threshold = Number(lesson.curriculum.masteryThreshold || 80);
+        const criterionMet = objectiveType === 'listening'
+          ? state.step1Correct
+          : objectiveType === 'grammar'
+            ? state.step3Correct
+            : state.step5ScorePct >= threshold;
+        lesson.curriculum.practiceCriterionMet = Boolean(criterionMet);
+        lesson.curriculum.lastPracticeScore = objectiveType === 'listening'
+          ? (state.step1Correct ? 100 : 0)
+          : objectiveType === 'grammar'
+            ? (state.step3Correct ? 100 : 0)
+            : Number(state.step5ScorePct || 0);
+      }
       if (!state.completedIds.includes(lesson.id)) {
         state.completedIds.push(lesson.id);
       }
