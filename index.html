@@ -244,11 +244,11 @@
             <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="startFocusedLesson()"
               class="bg-cobalt hover:bg-cobaltHover text-white font-heading font-bold text-sm px-5 py-3 rounded-xl transition-colors">
-              Launch Lesson →
+              Generate Next Lesson →
             </button>
             <button type="button" id="generate-lesson-btn" onclick="generatePracticalLesson()"
               class="bg-ink hover:bg-slate-700 text-white font-heading font-bold text-sm px-5 py-3 rounded-xl transition-colors">
-              Generate Practical Lesson
+              Generate Another Lesson
             </button>
           </div>
           </div>
@@ -1077,11 +1077,16 @@
           button.classList.add('opacity-60','cursor-wait');
         }
 
-        const recentTitles = allLessons.slice(-12).map(lesson => lesson.title);
+        const recentLessons = allLessons.slice(-12).map(lesson => ({
+          title: lesson.title,
+          listening: lesson.blindListening?.promptEs || '',
+          corePhrase: lesson.chunkDrill?.chunkEs || '',
+          scenario: lesson.opiScenario?.situationEn || ''
+        }));
         const { data, error } = await sbClient.functions.invoke('generate-lesson', {
           body: {
             level: state.selectedLevel,
-            recentTitles,
+            recentLessons,
             learnerFocus: 'Everyday communication, natural conversational Spanish, listening comprehension, rapid retrieval and independent speaking.'
           }
         });
@@ -1477,11 +1482,10 @@
     // LESSON LAUNCH, SESSION PERSISTENCE & 5-STAGE ENGINE
     // =========================================================================
     function startFocusedLesson() {
-      const levelMatches = allLessons.filter(l => l.level === state.selectedLevel);
-      const nextInLevel = levelMatches.find(l => !state.completedIds.includes(l.id));
-      const nextOverall = allLessons.find(l => !state.completedIds.includes(l.id));
-      const target = nextInLevel || levelMatches[0] || nextOverall || allLessons[0];
-      if (target) startLesson(target.id);
+      // The primary classroom action generates a fresh lesson.
+      // The fixed lesson bank remains available as reference/sample material,
+      // but is no longer the default learning path.
+      generatePracticalLesson();
     }
 
     function prepareAssembleTiles(lesson) {
