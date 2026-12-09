@@ -17,74 +17,128 @@ function isString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-function validateLesson(lesson: any, level: string) {
-  const requiredStrings = [
-    lesson?.title,
-    lesson?.summary,
-    lesson?.blindListening?.promptEs,
-    lesson?.blindListening?.contextEn,
-    lesson?.blindListening?.questionEn,
-    lesson?.blindListening?.correct,
-    lesson?.blindListening?.explanation,
-    lesson?.chunkDrill?.chunkEs,
-    lesson?.chunkDrill?.meaningEn,
-    lesson?.chunkDrill?.shadowEs,
-    lesson?.chunkDrill?.shadowEn,
-    lesson?.patternDrill?.grammarNote,
-    lesson?.patternDrill?.promptEn,
-    lesson?.patternDrill?.baseEs,
-    lesson?.patternDrill?.cueEn,
-    lesson?.patternDrill?.correct,
-    lesson?.patternDrill?.explanation,
-    lesson?.assemble?.promptEn,
-    lesson?.assemble?.targetEs,
-    lesson?.opiScenario?.situationEn,
-    lesson?.opiScenario?.targetEs,
-    lesson?.opiScenario?.hintEn,
+function validateLesson(lesson: any, level: string): string[] {
+  const errors: string[] = [];
+  const required = [
+    ["title", lesson?.title], ["summary", lesson?.summary],
+    ["blindListening.promptEs", lesson?.blindListening?.promptEs],
+    ["blindListening.contextEn", lesson?.blindListening?.contextEn],
+    ["blindListening.questionEn", lesson?.blindListening?.questionEn],
+    ["blindListening.correct", lesson?.blindListening?.correct],
+    ["blindListening.explanation", lesson?.blindListening?.explanation],
+    ["chunkDrill.chunkEs", lesson?.chunkDrill?.chunkEs],
+    ["chunkDrill.meaningEn", lesson?.chunkDrill?.meaningEn],
+    ["chunkDrill.shadowEs", lesson?.chunkDrill?.shadowEs],
+    ["chunkDrill.shadowEn", lesson?.chunkDrill?.shadowEn],
+    ["patternDrill.grammarNote", lesson?.patternDrill?.grammarNote],
+    ["patternDrill.promptEn", lesson?.patternDrill?.promptEn],
+    ["patternDrill.baseEs", lesson?.patternDrill?.baseEs],
+    ["patternDrill.cueEn", lesson?.patternDrill?.cueEn],
+    ["patternDrill.correct", lesson?.patternDrill?.correct],
+    ["patternDrill.explanation", lesson?.patternDrill?.explanation],
+    ["assemble.promptEn", lesson?.assemble?.promptEn],
+    ["assemble.targetEs", lesson?.assemble?.targetEs],
+    ["opiScenario.situationEn", lesson?.opiScenario?.situationEn],
+    ["opiScenario.targetEs", lesson?.opiScenario?.targetEs],
+    ["opiScenario.hintEn", lesson?.opiScenario?.hintEn],
   ];
-  if (!requiredStrings.every(isString)) return false;
-  if (lesson.level !== level) return false;
-  if (!Array.isArray(lesson.blindListening.options) || lesson.blindListening.options.length !== 3) return false;
-  if (!Array.isArray(lesson.chunkDrill.vocabulary) || lesson.chunkDrill.vocabulary.length < 2 || lesson.chunkDrill.vocabulary.length > 5) return false;
-  if (!lesson.chunkDrill.vocabulary.every((item: any) => isString(item?.es) && isString(item?.en) && isString(item?.usage))) return false;
-  if (!Array.isArray(lesson.opiScenario.acceptedResponses) || lesson.opiScenario.acceptedResponses.length < 1 || lesson.opiScenario.acceptedResponses.length > 3) return false;
-  if (!lesson.opiScenario.acceptedResponses.every((item: any) => isString(item) && item.length <= 260)) return false;
-  if (!Array.isArray(lesson.patternDrill.options) || lesson.patternDrill.options.length < 2) return false;
-  if (!Array.isArray(lesson.assemble.tiles) || lesson.assemble.tiles.length < 4) return false;
-  if (!lesson.blindListening.options.includes(lesson.blindListening.correct)) return false;
-  if (!lesson.patternDrill.options.includes(lesson.patternDrill.correct)) return false;
-  if (lesson.assemble.tiles.join(" ").toLowerCase().includes(lesson.assemble.targetEs.toLowerCase())) return false;
+  for (const [name, value] of required) if (!isString(value)) errors.push("Missing or empty " + name);
+  if (lesson?.level !== level) errors.push("level must exactly match " + level);
 
-  const serialized = JSON.stringify(lesson).toLowerCase();
+  const clean = (value: string) => value.normalize("NFC").trim().replace(/\\s+/g, " ");
+  const unique = (items: string[]) => new Set(items.map(x => clean(x).toLocaleLowerCase())).size === items.length;
+  if (!Array.isArray(lesson?.blindListening?.options) || lesson.blindListening.options.length !== 3 ||
+      !lesson.blindListening.options.every(isString) || !unique(lesson.blindListening.options)) {
+    errors.push("blindListening.options must contain exactly three distinct non-empty choices");
+  } else if (!lesson.blindListening.options.some((x: string) => clean(x) === clean(lesson.blindListening.correct))) {
+    errors.push("blindListening.correct must match one listening option");
+  }
+
+  if (!Array.isArray(lesson?.chunkDrill?.vocabulary) || lesson.chunkDrill.vocabulary.length < 2 ||
+      lesson.chunkDrill.vocabulary.length > 5 ||
+      !lesson.chunkDrill.vocabulary.every((x: any) => isString(x?.es) && isString(x?.en) && isString(x?.usage))) {
+    errors.push("chunkDrill.vocabulary must contain 2–5 complete Spanish/English entries");
+  }
+  if (!Array.isArray(lesson?.opiScenario?.acceptedResponses) || lesson.opiScenario.acceptedResponses.length < 1 ||
+      lesson.opiScenario.acceptedResponses.length > 3 ||
+      !lesson.opiScenario.acceptedResponses.every((x: any) => isString(x) && x.length <= 260)) {
+    errors.push("opiScenario.acceptedResponses must contain 1–3 non-empty alternatives of at most 260 characters");
+  }
+  if (!Array.isArray(lesson?.patternDrill?.options) || lesson.patternDrill.options.length < 2 ||
+      !lesson.patternDrill.options.every(isString) || !unique(lesson.patternDrill.options)) {
+    errors.push("patternDrill.options must contain at least two distinct non-empty choices");
+  } else if (!lesson.patternDrill.options.some((x: string) => clean(x) === clean(lesson.patternDrill.correct))) {
+    errors.push("patternDrill.correct must match one pattern option");
+  }
+
+  if (!Array.isArray(lesson?.assemble?.tiles) || lesson.assemble.tiles.length < 4 ||
+      !lesson.assemble.tiles.every(isString)) {
+    errors.push("assemble.tiles must contain at least four non-empty word tiles");
+  } else if (isString(lesson?.assemble?.targetEs)) {
+    const normalizeTokens = (value: string) => clean(value).toLocaleLowerCase()
+      .replace(/[¿?¡!.,;:¿¡"'()]/g, "").split(/\\s+/).filter(Boolean);
+    const target = normalizeTokens(lesson.assemble.targetEs);
+    const tiles = lesson.assemble.tiles.flatMap((x: string) => normalizeTokens(x));
+    const alreadyOrdered = target.length <= tiles.length &&
+      target.every((token: string, index: number) => tiles[index] === token);
+    if (alreadyOrdered) errors.push("assemble.tiles must be shuffled rather than already starting with the full target in order");
+  }
+
+  const serialized = JSON.stringify(lesson || {}).toLowerCase();
   const disallowed = [
     "operational", "intelligence contact", "surveillance", "checkpoint", "border crossing",
     "target acquisition", "hostile", "tactical", "covert", "mission briefing", "chain of custody",
     "flanks", "exposure at the border", "field contact", "activar la segunda fase",
     "control en la carretera", "proteger la fuente", "expediente"
   ];
-  if (disallowed.some(term => serialized.includes(term))) return false;
+  if (disallowed.some(term => serialized.includes(term))) errors.push("lesson subject matter violates the ordinary-life curriculum");
 
-  const phrases = [
-    lesson.blindListening.promptEs,
-    lesson.chunkDrill.chunkEs,
-    lesson.chunkDrill.shadowEs,
-    lesson.patternDrill.baseEs,
-    lesson.assemble.targetEs,
-    lesson.opiScenario.targetEs
-  ];
-  if (phrases.some((phrase: string) => phrase.length > 260)) return false;
+  const spanishPhrases = [
+    lesson?.blindListening?.promptEs, lesson?.chunkDrill?.chunkEs, lesson?.chunkDrill?.shadowEs,
+    lesson?.patternDrill?.baseEs, lesson?.assemble?.targetEs, lesson?.opiScenario?.targetEs
+  ].filter(isString);
+  if (spanishPhrases.some((phrase: string) => phrase.length > 320)) errors.push("Spanish practice lines must stay concise (320 characters maximum)");
 
-  // The independent speaking model must be a real Spanish response at the requested level.
-  const targetWords = lesson.opiScenario.targetEs.trim().split(/\s+/).filter(Boolean);
+  // Broad CEFR guardrails: allow natural variation rather than rejecting good answers
+  // because a model's phrasing is one or two words outside a narrow band.
+  const targetWords = isString(lesson?.opiScenario?.targetEs)
+    ? lesson.opiScenario.targetEs.trim().split(/\\s+/).filter(Boolean) : [];
   const wordBands: Record<string, [number, number]> = {
-    A1: [4, 14], A2: [6, 18], B1: [9, 24],
-    B2: [11, 30], C1: [13, 36], C2: [15, 42]
+    A1: [3, 20], A2: [4, 24], B1: [6, 32],
+    B2: [8, 38], C1: [9, 44], C2: [10, 50]
   };
-  const [minWords, maxWords] = wordBands[level];
-  if (targetWords.length < minWords || targetWords.length > maxWords) return false;
-  if (!/[áéíóúñ¿¡]/i.test(lesson.opiScenario.targetEs) &&
-      !/\b(el|la|los|las|un|una|que|por|para|con|mañana|hoy|puedo|podría|quiero|necesito|tengo|estoy|está|me|te|se)\b/i.test(lesson.opiScenario.targetEs)) return false;
-  return true;
+  const [minWords, maxWords] = wordBands[level] || [1, 50];
+  if (targetWords.length < minWords || targetWords.length > maxWords) {
+    errors.push("opiScenario.targetEs should be a complete, concise model response appropriate to " + level);
+  }
+
+  // Reject obvious non-Spanish output, but do not require an accent mark in every valid sentence.
+  if (isString(lesson?.opiScenario?.targetEs) &&
+      !/[áéíóúñ¿¡]/i.test(lesson.opiScenario.targetEs) &&
+      !/\\b(el|la|los|las|un|una|que|por|para|con|hoy|mañana|puedo|puedes|podría|quiero|quisiera|necesito|tengo|estoy|está|me|te|se|mi|pero|porque|aunque|vamos|hay|sería|favor)\\b/i.test(lesson.opiScenario.targetEs)) {
+    errors.push("opiScenario.targetEs does not appear to be Spanish");
+  }
+  return errors;
+}
+
+async function requestLesson(apiKey: string, model: string, prompt: string, schema: any) {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.65, responseMimeType: "application/json", responseSchema: schema }
+    })
+  });
+  const payload = await response.json();
+  if (!response.ok) {
+    console.error("Gemini generation error:", payload);
+    throw new Error("The lesson model could not generate content. Check the Gemini API key, model access, and quota.");
+  }
+  const raw = payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("");
+  if (!raw) throw new Error("The lesson model returned an empty response. Try again.");
+  try { return JSON.parse(raw); }
+  catch { throw new Error("The lesson model returned invalid structured content. Try again."); }
 }
 
 Deno.serve(async (req: Request) => {
@@ -282,38 +336,35 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
 `;
 
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.75,
-          responseMimeType: "application/json",
-          responseSchema: schema
-        }
-      })
-    });
+    let lesson = await requestLesson(apiKey, model, prompt, schema);
+    let validationErrors = validateLesson(lesson, level);
 
-    const payload = await response.json();
-    if (!response.ok) {
-      console.error("Gemini generation error:", payload);
-      return jsonResponse({ error: "The lesson model could not generate content. Check the Gemini API key and model access." }, 502);
+    // One constrained repair pass prevents transient formatting/length issues from
+    // turning an otherwise useful generated lesson into a dead end for the learner.
+    if (validationErrors.length) {
+      console.warn("Generated lesson needs repair:", validationErrors);
+      const repairPrompt = `
+The previous lesson did not meet these specific validation requirements:
+${validationErrors.map((item: string) => "- " + item).join("\\n")}
+
+Repair the lesson below. Preserve its assigned curriculum objective, ordinary-life scenario,
+level, natural Latin American Spanish, and five-stage instructional sequence. Change only what
+is necessary to satisfy the issues. Do not remove required fields. Return a complete JSON object
+matching the same schema, not an explanation.
+
+Previous lesson:
+${JSON.stringify(lesson)}
+`;
+      lesson = await requestLesson(apiKey, model, repairPrompt, schema);
+      validationErrors = validateLesson(lesson, level);
     }
 
-    const raw = payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("");
-    if (!raw) return jsonResponse({ error: "The lesson model returned an empty response. Try again." }, 502);
-
-    let lesson: any;
-    try {
-      lesson = JSON.parse(raw);
-    } catch {
-      return jsonResponse({ error: "The lesson model returned invalid structured content. Try again." }, 502);
-    }
-
-    if (!validateLesson(lesson, level)) {
-      console.warn("Generated lesson failed Ñahtive quality validation.");
-      return jsonResponse({ error: "This lesson did not pass Ñahtive's natural-language and structure checks. Generate another." }, 422);
+    if (validationErrors.length) {
+      console.warn("Lesson still failed quality validation after repair:", validationErrors);
+      return jsonResponse({
+        error: "The lesson model could not produce a complete lesson this time. Please generate again.",
+        retryable: true
+      }, 502);
     }
 
     lesson.id = `GEN-${crypto.randomUUID()}`;
