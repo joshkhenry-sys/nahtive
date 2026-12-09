@@ -1416,30 +1416,18 @@
       const btnFree = document.getElementById('btn-activate-free');
       const btnPro = document.getElementById('btn-activate-pro');
 
-      if (badgeText) {
-        badgeText.textContent = isPro ? 'Beta: Full Pro Unlocked ($0)' : 'Previewing: Free Tier ($0)';
-      }
-
+      // This is a beta preview selector, not a payment or subscription system.
+      if (badgeText) badgeText.textContent = 'Private beta · No charge';
       if (freeCard && proCard && btnFree && btnPro) {
-        if (isPro) {
-          proCard.className = 'p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all';
-          freeCard.className = 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all';
-          btnPro.textContent = '✓ Active: Full Pro Beta Unlocked ($0)';
-          btnFree.textContent = 'Preview Free Tier Layout ($0)';
-        } else {
-          freeCard.className = 'p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all';
-          proCard.className = 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all';
-          btnFree.textContent = '✓ Active: Free Tier Preview ($0)';
-          btnPro.textContent = 'Switch Back to Full Pro Beta ($0)';
-        }
+        freeCard.className = isPro
+          ? 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all'
+          : 'p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all';
+        proCard.className = isPro
+          ? 'p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all'
+          : 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all';
+        btnFree.textContent = isPro ? 'Preview free experience' : '✓ Previewing free experience';
+        btnPro.textContent = isPro ? '✓ Previewing premium experience' : 'Preview premium experience';
       }
-    }
-
-    function toggleMembershipPlan() {
-      state.plan = state.plan === 'pro' ? 'free' : 'pro';
-      saveProgress();
-      renderPlanUi();
-      if (state.activeLesson && state.step === 5) renderLessonStep();
     }
 
     function activatePlan(plan) {
