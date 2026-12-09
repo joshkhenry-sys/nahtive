@@ -1197,8 +1197,10 @@
     }
 
     async function generatePracticalLesson() {
-      const button = document.getElementById(state.user ? 'dashboard-generate-btn' : 'generate-lesson-btn') || document.getElementById('generate-lesson-btn');
-      const buttonDefaultText = state.user ? 'Begin training →' : 'Generate Next Lesson →';
+      const dashboardButton = document.getElementById('dashboard-generate-btn');
+      const dashboardVisible = dashboardButton && !dashboardButton.closest('.hidden');
+      const button = dashboardVisible ? dashboardButton : document.getElementById('generate-lesson-btn');
+      const buttonDefaultText = button?.id === 'dashboard-generate-btn' ? 'Begin training →' : 'Generate Next Lesson →';
       if (!sbClient) {
         alert('Ñahtive could not load its Supabase client. Refresh the page and try again.');
         openAccountModal();
