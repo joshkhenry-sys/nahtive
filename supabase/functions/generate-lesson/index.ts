@@ -95,8 +95,13 @@ Deno.serve(async (req: Request) => {
   const level = String(input?.level || "A2").toUpperCase();
   if (!allowedLevels.includes(level)) return jsonResponse({ error: "Choose a valid CEFR level." }, 400);
 
-  const recentTitles = Array.isArray(input?.recentTitles)
-    ? input.recentTitles.filter((title: unknown) => typeof title === "string").slice(0, 12)
+  const recentLessons = Array.isArray(input?.recentLessons)
+    ? input.recentLessons.slice(0, 12).map((lesson: any) => ({
+        title: String(lesson?.title || "").slice(0, 100),
+        listening: String(lesson?.listening || "").slice(0, 240),
+        corePhrase: String(lesson?.corePhrase || "").slice(0, 120),
+        scenario: String(lesson?.scenario || "").slice(0, 180)
+      }))
     : [];
   const focus = typeof input?.learnerFocus === "string"
     ? input.learnerFocus.slice(0, 500)
@@ -189,8 +194,9 @@ LANGUAGE QUALITY — NON-NEGOTIABLE
 - Explain expressions in clear English. English explanations are allowed; Spanish content should sound natural.
 
 PRACTICAL SUBJECT MATTER
-Choose a fresh, ordinary-life situation the learner may actually encounter: making/changing plans, talking with friends, ordering food, asking for help, appointments, errands, housing, transport, shopping, travel problems, work conversations, explaining a mistake, asking someone to repeat/clarify, expressing an opinion, handling a misunderstanding, or making a simple decision.
-Do not repeat these recent lesson titles: ${recentTitles.join(" | ") || "none"}.
+Choose a genuinely different ordinary-life situation the learner may actually encounter. Rotate across varied contexts: talking with friends, making plans, ordering food, returning an item, booking or changing an appointment, dealing with a delivery, describing a problem with an apartment, asking for directions, explaining a misunderstanding, making small talk, discussing a movie or event, comparing options, handling a travel disruption, talking about work, or telling a short personal story.
+Recent lesson content to avoid repeating (titles, phrases and scenarios): ${JSON.stringify(recentLessons)}.
+Do not reuse the same communicative function, central phrase frame, listening line, scenario, or grammar transformation from these recent lessons. Do not merely rename a previous topic.
 Learner focus: ${focus}
 
 LESSON SEQUENCE / OUTPUT
