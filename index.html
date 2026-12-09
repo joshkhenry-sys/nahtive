@@ -6,28 +6,28 @@
   <title>Ñahtive — Spanish Fluency Studio (A1–C2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            paper: '#FBFBFA',
-            card: '#FFFFFF',
-            subtle: '#F1F5F9',
-            hairline: '#E2E8F0',
-            ink: '#0F172A',
-            slateMuted: '#475569',
-            cobalt: '#1D4ED8',
-            cobaltHover: '#1E40AF',
-            emeraldSoft: '#059669',
-            emeraldTint: '#ECFDF5',
-            amberWarm: '#D97706'
+            paper: '#F8F5EE',
+            card: '#FDFBF6',
+            subtle: '#F4EFE5',
+            hairline: '#E7E0D4',
+            ink: '#2B2C28',
+            slateMuted: '#6C7166',
+            cobalt: '#5B6B49',
+            cobaltHover: '#48563A',
+            emeraldSoft: '#7E916B',
+            emeraldTint: '#EEF1E8',
+            amberWarm: '#A77A43'
           },
           fontFamily: {
-            heading: ['"Nunito"', '"Plus Jakarta Sans"', 'sans-serif'],
-            sans: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif']
+            heading: ['"Manrope"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif']
           }
         }
       }
@@ -35,9 +35,9 @@
   </script>
   <style>
     body {
-      background-color: #FBFBFA;
-      color: #0F172A;
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #F8F5EE;
+      color: #2B2C28;
+      font-family: 'Inter', sans-serif;
     }
     @keyframes fadeInUp {
       from { opacity: 0; transform: translateY(8px); }
@@ -52,6 +52,48 @@
     }
     .mic-pulse {
       animation: pulseMic 1.3s infinite ease-in-out;
+    }
+
+    /* Nahtive visual system: warm editorial surfaces, botanical accents, clear hierarchy. */
+    :root {
+      --nahtive-paper: #F8F5EE;
+      --nahtive-surface: #FDFBF6;
+      --nahtive-line: #E7E0D4;
+      --nahtive-ink: #2B2C28;
+      --nahtive-muted: #6C7166;
+      --nahtive-sage: #97A87C;
+      --nahtive-olive: #5B6B49;
+      --nahtive-shadow: 0 12px 34px rgba(53, 58, 43, .055);
+    }
+    body { background: var(--nahtive-paper); letter-spacing: 0; }
+    h1, h2, h3, .font-heading { font-family: 'Manrope', 'Inter', sans-serif; letter-spacing: -.035em; }
+    button, a { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease; }
+    #view-home header { max-width: 1320px; padding-top: 28px; }
+    #workspace-dashboard { padding-top: 34px; }
+    #workspace-dashboard > div:first-child h1 { line-height: 1.12; letter-spacing: -.045em; }
+    #workspace-dashboard .rounded-3xl,
+    #workspace-dashboard .rounded-2xl { box-shadow: var(--nahtive-shadow); }
+    #workspace-dashboard .bg-ink { background: #354033; }
+    #workspace-dashboard .bg-card { background: var(--nahtive-surface); }
+    #workspace-dashboard .border-hairline { border-color: var(--nahtive-line); }
+    #workspace-dashboard .text-cobalt { color: var(--nahtive-olive); }
+    #workspace-dashboard .bg-blue-50 { background: #EEF1E8; }
+    #workspace-dashboard .border-cobalt\/20,
+    #workspace-dashboard .border-cobalt\/15 { border-color: rgba(91,107,73,.22); }
+    #workspace-dashboard .bg-cobalt { background: var(--nahtive-olive); }
+    #workspace-dashboard button:hover { transform: translateY(-1px); }
+    #workspace-dashboard #dashboard-generate-btn { border-radius: 14px; padding: 15px 24px; box-shadow: 0 7px 18px rgba(0,0,0,.10); }
+    #workspace-dashboard #dashboard-generate-btn:hover { box-shadow: 0 11px 24px rgba(0,0,0,.15); }
+    #workspace-dashboard .text-slateMuted { color: var(--nahtive-muted); }
+    #workspace-dashboard .bg-subtle { background: #F1EDE3; }
+    #workspace-dashboard .divide-hairline > :not([hidden]) ~ :not([hidden]) { border-color: var(--nahtive-line); }
+    @media (min-width: 1024px) {
+      #workspace-dashboard { gap: 30px; }
+      #workspace-dashboard .grid { column-gap: 22px; row-gap: 22px; }
+    }
+    @media (max-width: 640px) {
+      #workspace-dashboard { padding-top: 20px; }
+      #workspace-dashboard > div:first-child h1 { font-size: 2.15rem; }
     }
   </style>
 </head>
