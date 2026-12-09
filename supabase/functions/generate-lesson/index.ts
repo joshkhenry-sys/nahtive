@@ -345,7 +345,7 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
       console.warn("Generated lesson needs repair:", validationErrors);
       const repairPrompt = `
 The previous lesson did not meet these specific validation requirements:
-${validationErrors.map((item: string) => "- " + item).join("\\n")}
+${validationErrors.map((item: string) => "- " + item).join("\n")}
 
 Repair the lesson below. Preserve its assigned curriculum objective, ordinary-life scenario,
 level, natural Latin American Spanish, and five-stage instructional sequence. Change only what
