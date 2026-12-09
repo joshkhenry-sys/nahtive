@@ -68,6 +68,17 @@ function validateLesson(lesson: any, level: string) {
     lesson.opiScenario.targetEs
   ];
   if (phrases.some((phrase: string) => phrase.length > 260)) return false;
+
+  // The independent speaking model must be a real Spanish response at the requested level.
+  const targetWords = lesson.opiScenario.targetEs.trim().split(/\\s+/).filter(Boolean);
+  const wordBands: Record<string, [number, number]> = {
+    A1: [4, 14], A2: [6, 18], B1: [9, 24],
+    B2: [11, 30], C1: [13, 36], C2: [15, 42]
+  };
+  const [minWords, maxWords] = wordBands[level];
+  if (targetWords.length < minWords || targetWords.length > maxWords) return false;
+  if (!/[áéíóúñ¿¡]/i.test(lesson.opiScenario.targetEs) &&
+      !/\\b(el|la|los|las|un|una|que|por|para|con|mañana|hoy|puedo|podría|quiero|necesito|tengo|estoy|está|me|te|se)\\b/i.test(lesson.opiScenario.targetEs)) return false;
   return true;
 }
 
@@ -206,6 +217,16 @@ LANGUAGE QUALITY — NON-NEGOTIABLE
 - Avoid textbook/formal constructions such as “¿Cuál es tu opinión al respecto?”, “Deseo cambiar la fecha”, “¿Sería posible que nos reuniéramos?” unless the context genuinely requires that register.
 - Every Spanish line must pass this test: would an ordinary native speaker naturally say this to this person in this exact situation?
 - Keep the learner at ${level}; make the task appropriately challenging without using obscure vocabulary as a substitute for difficulty.
+- Apply this CEFR calibration exactly; do not simply label an easy lesson with a higher level:
+  * A1: concrete familiar needs; short present-tense clauses; common verbs; one-step requests; highly supported response.
+  * A2: routine exchanges involving plans, appointments, shopping, travel or recent events; simple past/future and common connectors; linked but straightforward sentences.
+  * B1: independent everyday problem-solving; explain reasons and consequences; narrate or clarify; combine clauses with porque, aunque, cuando, si; use past and future flexibly.
+  * B2: handle less predictable situations; qualify opinions, negotiate alternatives, use conditionals and naturally motivated subjunctive; sustain a coherent multi-sentence response with register control.
+  * C1: precise, flexible communication; subtle stance, implication, register shifts and cohesive discourse; nuanced syntax must serve the communicative goal.
+  * C2: near-native precision in idiom, tone, implication and rhetorical control; nuanced but still plausible spoken language, never artificial complexity.
+- The same single real-world communication objective must run through all five stages. Stage 1 listening, Stage 2 core phrase, Stage 3 grammar/pattern transformation, Stage 4 sentence assembly, and Stage 5 independent scenario must reinforce the SAME situation, useful language and level-appropriate structure. Do not make the stages five unrelated mini-lessons.
+- Stage 5 MUST contain a complete, natural Spanish model response (not English, not a description, and never blank) that directly answers its English situation. The model answer must reuse or naturally adapt the core phrase taught in Stage 2 and the language pattern practiced in Stage 3; Stage 4 should rehearse a useful part of that response. Keep its length within the CEFR band: A1 4–14 words; A2 6–18; B1 9–24; B2 11–30; C1 13–36; C2 15–42.
+- Do not require the learner to guess the Spanish from an English-only scenario. Show the Spanish model response before the live speaking check, with a working listen button.
 - Explain expressions in clear English. English explanations are allowed; Spanish content should sound natural.
 
 PRACTICAL SUBJECT MATTER
