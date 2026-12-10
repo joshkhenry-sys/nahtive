@@ -1576,6 +1576,7 @@
           body: {
             situation: scenario.situationEn,
             level: state.selectedLevel || lesson.level || 'A2',
+            learnerTurnsRequired: ['A1','A2'].includes(state.selectedLevel || lesson.level || 'A2') ? 2 : 3,
             voiceName: pickBestSpanishVoice(state.voicePersona)
           }
         });
@@ -1638,9 +1639,11 @@
           if (message.setupComplete && liveVoiceSession && liveVoiceSession.ws === ws) {
             clearTimeout(liveVoiceSession.connectionTimeout);
             liveVoiceSession.ready = true;
-            if (status) status.textContent = 'Live conversation active · Speak naturally. Gemini will listen and respond.';
+            if (status) status.textContent = 'Live conversation active · Your partner is starting. Listen, then answer in Spanish.';
             if (start) { start.disabled = true; start.textContent = 'Microphone active'; }
             if (end) end.disabled = false;
+            // Give the learner an actual opening turn instead of leaving them to guess how to begin.
+            ws.send(JSON.stringify({ realtimeInput: { text: 'Begin the role-play now. You speak first. Start with a short, friendly, level-appropriate Spanish greeting and ask one simple question related to the situation. Keep your first turn brief, then wait for the learner.' } }));
 
             const source = audioContext.createMediaStreamSource(stream);
             const processor = audioContext.createScriptProcessor(4096, 1, 1);
@@ -1675,7 +1678,17 @@
           }
         };
         ws.onerror = () => {
-          if (status) status.textContent = 'The Gemini Live WebSocket failed. Check the connection and retry.';
+          const session = liveVoiceSession;
+          if (status) status.textContent = 'The live audio connection failed. You can still use the typed reply below; tap Start live conversation to retry.';
+          if (session && session.ws === ws) {
+            liveVoiceSession = null;
+            clearTimeout(session.connectionTimeout);
+            session.processor?.disconnect(); session.source?.disconnect(); session.silentGain?.disconnect();
+            session.stream?.getTracks().forEach(track => track.stop());
+            session.audioContext?.close().catch(() => {});
+            if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
+            if (end) end.disabled = true;
+          }
         };
         ws.onclose = (event) => {
           const session = liveVoiceSession;
@@ -1723,7 +1736,9 @@
       try {
         if (session.ws?.readyState === WebSocket.OPEN) {
           session.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
-          session.ws.close(1000, 'Learner ended practice');
+          // Allow the final speech transcription and response to arrive before closing the socket.
+          await new Promise(resolve => setTimeout(resolve, 900));
+          if (session.ws.readyState === WebSocket.OPEN) session.ws.close(1000, 'Learner ended practice');
         }
         session.processor?.disconnect();
         session.source?.disconnect();
@@ -1742,11 +1757,12 @@
 
       const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You');
       state.step5LiveTranscript = learnerTurns.map(turn => turn.text).join(' ');
-      if (sbClient && state.user && learnerTurns.length >= 3) {
+      const requiredTurns = ['A1','A2'].includes(state.selectedLevel || state.activeLesson?.level || 'A2') ? 2 : 3;
+      if (sbClient && state.user && learnerTurns.length >= requiredTurns) {
         try {
           const scenario = state.activeLesson?._activeOpi || state.activeLesson?.opiScenario || {};
           const result = await sbClient.functions.invoke('evaluate-conversation', {
-            body: { turns: state.liveConversation, level: state.selectedLevel, scenario: scenario.situationEn || '' }
+            body: { turns: state.liveConversation, level: state.selectedLevel, learnerTurnsRequired: requiredTurns, scenario: scenario.situationEn || '' }
           });
           if (result.error) {
             let message = result.error.message || 'Conversation assessment failed.';
@@ -1770,7 +1786,7 @@
               '</div><p class="text-xs text-slateMuted">' + escapeHtml(evaluation.assessmentBasis || 'Transcript-based assessment; pronunciation is not evaluated.') + '</p></div>';
           } else {
             state.step5Passed = false;
-            state.step5FeedbackHtml = '<p>' + escapeHtml(evaluation?.message || 'Complete at least three learner turns for enough evidence.') + '</p>';
+            state.step5FeedbackHtml = '<p>' + escapeHtml(evaluation?.message || 'Complete at least ' + requiredTurns + ' learner turns for enough evidence.') + '</p>';
           }
         } catch (error) {
           console.error('Conversation assessment failed:', error);
@@ -2651,6 +2667,9 @@
         const spokenModel = (typeof opi.targetEs === 'string' && opi.targetEs.trim())
           ? opi.targetEs.trim()
           : (lesson.assemble?.targetEs || lesson.chunkDrill?.shadowEs || '');
+        const spokenModelArg = encodeArg(spokenModel);
+        const learnerLevel = state.selectedLevel || lesson.level || 'A2';
+        const minimumLearnerTurns = ['A1','A2'].includes(learnerLevel) ? 2 : 3;
         const conversationTranscriptHtml = (state.liveConversation || []).map(turn => '<div class="conversation-turn ' + (turn.speaker === 'You' ? 'user' : 'partner') + '"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1">' + escapeHtml(turn.speaker) + '</div><div class="text-sm text-ink">' + escapeHtml(turn.text) + '</div></div>').join('');
         stageCard.innerHTML = `
           <div class="fade-in space-y-6">
@@ -2668,16 +2687,16 @@
             </div>
 
             <div class="p-5 rounded-2xl bg-cobalt/5 border border-cobalt/20 space-y-2">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Example response · not a script</div>
+              <div class="flex flex-wrap items-center justify-between gap-3"><div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Your first line · say this</div><button type="button" onclick="playNativeAudio(decodeArg('${spokenModelArg}'))" class="px-3 py-2 rounded-lg bg-white border border-hairline text-sm font-bold text-ink">🔊 Listen</button></div>
               <div class="text-lg sm:text-xl font-extrabold leading-relaxed text-ink">${escapeHtml(spokenModel)}</div>
-              <div class="text-xs font-medium text-slateMuted">This is one natural model. Other correct ways to say it are accepted too.</div>
+              <div class="text-xs font-medium text-slateMuted">Listen, repeat it once, then use your own words. You do not need to memorize it.</div>
             </div>
 
              <section id="live-conversation-panel" class="space-y-4">
                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                  <div><div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Live conversation practice</div>
-                 <h3 class="font-heading text-lg font-extrabold text-ink mt-1">Have the conversation, don't just repeat a sentence.</h3>
-                 <p class="text-sm text-slateMuted mt-1">Gemini plays the other person. Speak in Spanish, respond to follow-up questions, and build a real exchange.</p></div>
+                 <h3 class="font-heading text-lg font-extrabold text-ink mt-1">One short exchange at a time.</h3>
+                 <p class="text-sm text-slateMuted mt-1">Gemini will speak first. Answer in Spanish with a short sentence. You can use the example above if you get stuck.</p></div>
                  <div class="flex flex-wrap gap-2 shrink-0">
                    <button id="live-conversation-start" type="button" onclick="startLiveConversation()" class="px-4 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start live conversation</button>
                    <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">End</button>
