@@ -2078,6 +2078,8 @@
       state.step5ScorePct = 0;
       state.step5FeedbackHtml = '';
       state.step5CurveballRevealed = false;
+      state.liveConversation = [];
+      state.liveConversationEvaluation = null;
 
       saveActiveSession();
       prewarmLessonAudio(found);
@@ -2535,7 +2537,7 @@
               <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldTint text-emeraldSoft">
                 Stage 5 · Live Spoken Check
               </span>
-              <span class="text-xs font-bold text-cobalt">70%+ match clears lesson</span>
+              <span class="text-xs font-bold text-cobalt">Live exchange · five assessment dimensions</span>
             </div>
 
             <div class="p-5 rounded-2xl bg-paper border border-hairline space-y-2">
@@ -2545,7 +2547,7 @@
             </div>
 
             <div class="p-5 rounded-2xl bg-cobalt/5 border border-cobalt/20 space-y-2">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">What you can say in Spanish</div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Example response · not a script</div>
               <div class="text-lg sm:text-xl font-extrabold leading-relaxed text-ink">${escapeHtml(spokenModel)}</div>
               <div class="text-xs font-medium text-slateMuted">This is one natural model. Other correct ways to say it are accepted too.</div>
             </div>
@@ -2618,7 +2620,7 @@
 
         dockStatus.textContent = state.step5Passed
           ? `Cleared with ${state.step5ScorePct}% accuracy!`
-          : 'Speak aloud (or submit typed recall) to finish the lesson.';
+          : 'Complete a natural multi-turn exchange, or use the optional response check.';
         primaryBtn.textContent = state.step5Passed ? 'Complete Lesson ✓' : 'Finish Lesson →';
       }
     }
