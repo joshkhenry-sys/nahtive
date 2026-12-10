@@ -2247,7 +2247,9 @@
       if (!signedIn) {
         dashboard.classList.add('hidden');
         if (workspaceNav) workspaceNav.classList.add('hidden');
-        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav') el.classList.remove('hidden'); });
+        const conversationWorkspace = document.getElementById('conversation-workspace');
+        if (conversationWorkspace) conversationWorkspace.classList.add('hidden');
+        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace') el.classList.remove('hidden'); });
         return;
       }
       if (workspaceNav) workspaceNav.classList.remove('hidden');
