@@ -1540,7 +1540,7 @@
       const labelEl = document.getElementById('active-persona-label');
       if (labelEl) labelEl.textContent = 'Spanish audio';
       const feedbackEl = document.getElementById('voice-persona-feedback');
-      if (feedbackEl) feedbackEl.textContent = 'Ñahtive uses one consistent Gemini neural voice for a natural, conversational Spanish sound.';
+      if (feedbackEl) feedbackEl.textContent = 'Natural, conversational Latin American Spanish.';
       const selectEl = document.getElementById('voice-persona-select');
       if (selectEl) selectEl.value = 'Aoede';
       if (shouldSpeakSample) playNativeAudio(VOICE_PERSONAS.Aoede.sample);
@@ -1633,7 +1633,7 @@
         if (!AudioContextClass) throw new Error('Web Audio is not supported in this browser.');
         audioContext = new AudioContextClass();
         await audioContext.resume();
-        if (status) status.textContent = 'Secure session created · Opening Gemini audio connection…';
+        if (status) status.textContent = 'Connecting…';
         ws = new WebSocket(
           'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' +
           encodeURIComponent(token)
@@ -1675,7 +1675,7 @@
           if (message.error) {
             const detail = message.error.message || 'The conversation could not start.';
             if (status) status.textContent = detail;
-            console.error('Ñahtive Gemini Live server error:', message.error);
+            console.error('Ñahtive conversation error:', message.error);
             return;
           }
           if (message.setupComplete && liveVoiceSession && liveVoiceSession.ws === ws) {
@@ -1970,7 +1970,7 @@
     function renderHomeView() {
       const persona = VOICE_PERSONAS[state.voicePersona] || VOICE_PERSONAS.Aoede;
       const personaLabel = document.getElementById('active-persona-label');
-      if (personaLabel) personaLabel.textContent = 'Spanish audio;
+      if (personaLabel) personaLabel.textContent = 'Spanish audio';
 
       const skillEl = document.getElementById('home-skill-score');
       const streakEl = document.getElementById('home-streak');
