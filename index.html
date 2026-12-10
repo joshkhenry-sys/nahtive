@@ -227,7 +227,7 @@
           <div class="lg:col-span-8 rounded-3xl bg-ink text-white p-6 sm:p-8 flex flex-col justify-between gap-7 shadow-sm">
             <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-blue-200">Up next</span><span id="dashboard-next-code" class="text-xs font-bold text-white/65">A2 · Unit 01</span></div>
             <div class="space-y-3"><h2 id="dashboard-next-title" class="font-heading font-extrabold text-2xl sm:text-3xl leading-tight">Loading your next objective…</h2><p id="dashboard-next-outcome" class="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed">Your curriculum assignment will appear here.</p><div id="dashboard-next-mode" class="text-xs font-semibold text-blue-200">New learning objective</div></div>
-            <div class="flex flex-wrap items-center gap-3"><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)" class="px-6 py-3.5 rounded-xl bg-white text-ink font-heading font-extrabold hover:bg-blue-50 transition-colors">Begin training <span aria-hidden="true">→</span></button><button type="button" onclick="showCurriculumWorkspace()" class="px-5 py-3.5 rounded-xl border border-white/25 text-white text-sm font-bold hover:bg-white/10">Explore curriculum</button></div>
+            <div class="flex flex-wrap items-center gap-3"><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)" class="px-6 py-3.5 rounded-xl bg-white text-ink font-heading font-extrabold hover:bg-blue-50 transition-colors">Generate next lesson <span aria-hidden="true">→</span></button><button type="button" onclick="showCurriculumWorkspace()" class="px-5 py-3.5 rounded-xl border border-white/25 text-white text-sm font-bold hover:bg-white/10">Explore curriculum</button><p id="dashboard-generate-status" class="w-full text-xs text-white/65">A new lesson is created for this objective when you click.</p></div>
           </div>
           <div class="lg:col-span-4 rounded-3xl bg-card border border-hairline p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Review</div><div class="mt-3 flex items-end gap-2"><span id="dashboard-review-count" class="font-heading text-5xl font-black tracking-tight text-ink">0</span><span class="text-sm font-semibold text-slateMuted pb-1">reviews due</span></div><p id="dashboard-review-copy" class="mt-2 text-sm text-slateMuted leading-relaxed">A quick check to keep earlier skills fresh.</p></div>
@@ -1192,7 +1192,7 @@
     }
 
     async function loadCurriculumCatalog() {
-      if (!sbClient) return;
+      if (!sbClient) return false;
       try {
         const { data: units, error: unitError } = await sbClient
           .from('instructional_units')
@@ -1215,9 +1215,13 @@
           ...unit,
           objectives: objectives.filter(objective => objective.unit_id === unit.id)
         })).filter(unit => unit.objectives.length);
+        state.curriculumLoadError = null;
         renderHomeView();
+        return state.curriculumCatalog.length > 0;
       } catch (error) {
+        state.curriculumLoadError = error?.message || 'Curriculum data could not be loaded.';
         console.error('Ñahtive curriculum catalog could not load:', error);
+        return false;
       }
     }
 
@@ -1291,13 +1295,21 @@
     }
 
     async function generatePracticalLesson(button) {
-      const buttonDefaultText = 'Begin training →';
+      const buttonDefaultText = 'Generate next lesson →';
+      const status = document.getElementById('dashboard-generate-status');
+      const setStatus = (message, isError = false) => {
+        if (!status) return;
+        status.textContent = message;
+        status.dataset.error = isError ? 'true' : '';
+        status.style.color = isError ? '#FFD0C5' : '';
+      };
       if (!sbClient) {
-        alert('Sign-in is temporarily unavailable. Refresh the page and try again.');
+        setStatus('Account services are still connecting. Refresh the page and try again.', true);
         openAccountModal();
         return;
       }
       if (!state.user) {
+        setStatus('Sign in to generate and save your lessons.', true);
         openAccountModal();
         const box = document.getElementById('modal-user-box');
         if (box) box.textContent = 'Sign in with Google to generate lessons and save your learning history.';
@@ -1307,13 +1319,17 @@
       try {
         if (button) {
           button.disabled = true;
-          button.textContent = 'Building lesson…';
+          button.textContent = 'Creating your lesson…';
           button.classList.add('opacity-60','cursor-wait');
         }
+        setStatus('Creating a new lesson for the objective above…');
 
-        if (!state.curriculumCatalog.length) await loadCurriculumCatalog();
+        if (!state.curriculumCatalog.length) {
+          const loaded = await loadCurriculumCatalog();
+          if (!loaded) throw new Error(state.curriculumLoadError || 'The curriculum could not be loaded. Please refresh and try again.');
+        }
         const assignment = getNextCurriculumAssignment(state.selectedLevel);
-        if (!assignment) throw new Error('The curriculum for this level is not available yet. Refresh and try again.');
+        if (!assignment) throw new Error('No next objective is available for this level. Check your selected level or review schedule.');
         const { unit, objective, reviewMode } = assignment;
         // Resume the unfinished lesson for this exact objective instead of
         // generating duplicates every time the learner returns to Overview.
@@ -1378,13 +1394,19 @@
         lesson.summary = lesson.summary || 'A structured Spanish training session aligned to your curriculum.';
         allLessons.push(lesson);
         persistGeneratedLessons();
-        await syncGeneratedLesson(lesson);
         state.selectedLevel = lesson.level;
         renderHomeView();
         startLesson(lesson.id);
+        // A cloud-save hiccup must not prevent the learner from opening a
+        // lesson that has already been generated and stored locally.
+        syncGeneratedLesson(lesson).catch(error => {
+          console.error('Generated lesson cloud sync failed:', error);
+          setStatus('Lesson opened. Cloud save needs attention in Account settings.', true);
+        });
+        setStatus('Your new lesson is ready.');
       } catch (error) {
         console.error('Ñahtive lesson generation failed:', error);
-        alert(error.message || 'Could not generate a lesson. Check your connection and try again.');
+        setStatus(error.message || 'Could not generate a lesson. Please try again.', true);
       } finally {
         if (button) {
           button.disabled = false;
@@ -1938,7 +1960,19 @@
       setText('dashboard-next-code', assignment ? `${assignment.unit.unit_code} · ${assignment.reviewMode ? 'REVIEW' : 'NEW'}` : `${level} · COMPLETE`);
       setText('dashboard-next-title', assignment ? assignment.objective.objective : 'Your current objective set is complete.');
       setText('dashboard-next-outcome', assignment ? assignment.unit.communicative_outcome : 'Your next scheduled retention check will appear here.');
-      setText('dashboard-next-mode', assignment?.reviewMode ? 'Scheduled retrieval · revisit previously trained language' : 'New learning objective · build the next competency');
+      setText('dashboard-next-mode', assignment?.reviewMode ? 'Review lesson · generated for this skill' : 'New lesson · generated for this skill');
+      const generateButton = document.getElementById('dashboard-generate-btn');
+      if (generateButton) {
+        generateButton.disabled = !assignment;
+        generateButton.style.opacity = assignment ? '1' : '.55';
+        generateButton.title = assignment ? 'Generate a fresh lesson for the objective shown above' : 'No objective is currently available';
+      }
+      const generateStatus = document.getElementById('dashboard-generate-status');
+      if (generateStatus && !generateStatus.dataset.error) {
+        generateStatus.textContent = assignment
+          ? 'This is a curriculum objective, not a prewritten lesson. The lesson itself is generated when you click.'
+          : 'Your current objectives are complete; a review will be scheduled next.';
+      }
       setText('dashboard-review-count', String(due.length));
       setText('dashboard-review-copy', due.length ? 'These objectives are ready for another retrieval attempt.' : 'No reviews are due right now. New learning continues while your next checks are scheduled.');
       const future = objectives.map(o => progressById.get(o.id)?.next_review_at).filter(Boolean).sort();
@@ -2171,7 +2205,7 @@
     // =========================================================================
     function startFocusedLesson(button) {
       // One primary action owns lesson creation and resumption.
-      generatePracticalLesson(button || document.getElementById('dashboard-generate-btn'));
+      void generatePracticalLesson(button || document.getElementById('dashboard-generate-btn'));
     }
 
     function prepareAssembleTiles(lesson) {
