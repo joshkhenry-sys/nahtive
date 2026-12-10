@@ -1590,6 +1590,18 @@
         if (start) { start.disabled = false; start.textContent = 'Start live conversation'; } liveVoiceSession = null;
       }
     }
+    function sendLiveTextTurn() {
+      if (!liveVoiceSession?.ready || liveVoiceSession.ws.readyState !== WebSocket.OPEN) return;
+      const input = document.getElementById('live-conversation-text');
+      const phrase = input?.value?.trim();
+      if (!phrase) return;
+      addConversationTurn('You', phrase);
+      liveVoiceSession.ws.send(JSON.stringify({ realtimeInput: { text: phrase } }));
+      input.value = '';
+      const status = document.getElementById('live-conversation-status');
+      if (status) status.textContent = 'Your message was sent. Listen to your conversation partner…';
+    }
+
     function captureLiveConversationTurn() {
       if (!liveVoiceSession || !liveVoiceSession.ready || liveVoiceSession.ws.readyState !== WebSocket.OPEN) return;
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2552,9 +2564,11 @@
                <div id="live-conversation-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start a conversation when you are ready. Your browser will ask for microphone access.</div>
                <div id="live-conversation-transcript" class="space-y-2" aria-live="polite">${conversationTranscriptHtml}</div>
                ${state.liveConversationEvaluation || state.step5FeedbackHtml ? '<div id="live-conversation-evaluation" class="p-4 rounded-xl bg-white border border-hairline text-sm text-ink">' + (state.step5FeedbackHtml || '') + '</div>' : ''}
+               <div class="flex gap-2 pt-2">
+                 <input id="live-conversation-text" type="text" placeholder="Or type your Spanish reply…" class="flex-1 min-w-0 px-4 py-3 rounded-xl bg-white border border-hairline text-sm text-ink" />
+                 <button type="button" onclick="sendLiveTextTurn()" class="px-4 py-3 rounded-xl bg-white border border-hairline text-sm font-bold text-ink">Send</button>
+               </div>
              </section>
-             <div class="pt-4 border-t border-hairline"><div class="text-xs font-extrabold uppercase tracking-wider text-slateMuted mb-2">Optional single-response recall check</div></div>
-             
              <div class="pt-4 border-t border-hairline"><div class="text-xs font-extrabold uppercase tracking-wider text-slateMuted mb-2">Optional single-response recall check</div></div>
                          <!-- Mic Controls -->
             <div class="flex flex-col sm:flex-row items-center gap-3">
