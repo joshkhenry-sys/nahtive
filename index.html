@@ -1573,7 +1573,7 @@
             liveVoiceSession.ready = true; if (status) status.textContent = 'Connected. Tap Speak and answer naturally in Spanish.';
             const speak = document.getElementById('live-conversation-speak'); if (speak) speak.disabled = false;
             const end = document.getElementById('live-conversation-end'); if (end) end.disabled = false;
-            if (start) { start.disabled = false; start.textContent = 'Connected'; }
+            if (start) { start.disabled = true; start.textContent = 'Connected'; }
             ws.send(JSON.stringify({ realtimeInput: { text: 'Begin the situation naturally with your first line in Spanish.' } }));
           }
           const content = msg.serverContent;
@@ -1628,7 +1628,7 @@
       if (status) status.textContent = 'Conversation ended. Assessing your exchange…';
       const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You');
       state.step5LiveTranscript = learnerTurns.map(turn => turn.text).join(' ');
-      if (sbClient && state.user && learnerTurns.length >= 2) {
+      if (sbClient && state.user && learnerTurns.length >= 3) {
         try {
           const scenario = state.activeLesson?._activeOpi || state.activeLesson?.opiScenario || {};
           const result = await sbClient.functions.invoke('evaluate-conversation', { body: { turns: state.liveConversation, level: state.selectedLevel, scenario: scenario.situationEn || '' } });
@@ -3161,15 +3161,14 @@
         chunk_shadowing: state.step2Listened ? 100 : 0,
         pattern_drill: state.step3Correct ? 100 : 0,
         sentence_assembly: state.step4Correct ? 100 : 0,
-        independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0))),
-        live_conversation_evaluation: state.liveConversationEvaluation || null
+        independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
       };
       const values = Object.values(stageScores);
       const overall = Math.round(values.reduce((sum, score) => sum + score, 0) / values.length);
       const { error } = await sbClient.from('learner_generated_attempts').upsert({
         user_id: state.user.id,
         lesson_id: lesson.id,
-        stage_scores: stageScores,
+        stage_scores: { ...stageScores, live_conversation_evaluation: state.liveConversationEvaluation || null },
         overall_score: overall,
         listening_correct: state.step1Correct,
         pattern_correct: state.step3Correct,
