@@ -2297,7 +2297,6 @@
     function exitLessonToHome() {
       clearReflexTimer();
       stopActiveSpeechRecognition();
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       if (currentAudioObj) { try { currentAudioObj.stop?.(); currentAudioObj.pause?.(); } catch (_e) {} }
       if (liveVoiceSession) endLiveConversation();
       state.activeLesson = null;
