@@ -577,7 +577,7 @@
         <div class="lg:col-span-5 bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col justify-between space-y-5">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Spanish audio · 0.88x playback</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Spanish audio · natural speed</span>
               <span id="voice-engine-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-subtle text-slateMuted">
                 Spanish audio
               </span>
@@ -1346,7 +1346,7 @@
     let allLessons = []; // Active classroom contains generated lessons only; fixed samples are archived below.
 
     let state = {
-      selectedLevel: 'A1',
+      selectedLevel: 'B1',
       activeMethodStage: 0,
       completedIds: [],
       skillScore: 50,
@@ -1708,7 +1708,7 @@
         if (typeof saved.skillScore === 'number') state.skillScore = saved.skillScore;
         if (typeof saved.streak === 'number') state.streak = saved.streak;
         if (saved.lastPracticeDate) state.lastPracticeDate = saved.lastPracticeDate;
-        if (saved.selectedLevel) state.selectedLevel = saved.selectedLevel;
+        if (saved.selectedLevel) state.selectedLevel = saved.selectedLevel === 'A2' ? 'B1' : saved.selectedLevel;
 
         const savedPlan = localStorage.getItem(KEYS.PLAN);
         if (savedPlan === 'free' || savedPlan === 'pro') state.plan = savedPlan;
@@ -1823,7 +1823,7 @@
         const player = new Audio(audioUrl);
         player._nahtiveObjectUrl = audioUrl;
         player.preload = 'auto';
-        player.playbackRate = 0.88;
+        player.playbackRate = 1.0;
         currentAudioObj = player;
         player.onended = () => {
           URL.revokeObjectURL(audioUrl);
@@ -2345,7 +2345,7 @@
           </div>
           <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(current.demoEs)}'))"
             class="px-4 py-3 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold shrink-0 transition-colors">
-            🔊 Listen 0.88x
+            🔊 Listen · 1.0x
           </button>
         </div>
       `;
@@ -2726,7 +2726,7 @@
                   !state.step1TranscriptUnlocked
                     ? `<button type="button" onclick="unlockStage1Transcript()"
                         class="px-3.5 py-3 rounded-xl bg-white hover:bg-subtle border border-hairline text-xs font-bold text-ink transition-colors">
-                        Peek Text
+                        Show transcript
                       </button>`
                     : ''
                 }
@@ -2747,7 +2747,7 @@
                     <span class="answer-choice-copy">${escapeHtml(opt)}</span>${marker}
                   </button>
                 `;
-              }).join('')}              }).join('')}
+              }).join('')}
             </div>
 
             ${
@@ -2875,7 +2875,7 @@
                     <span class="answer-choice-copy">${escapeHtml(opt)}</span>${marker}
                   </button>
                 `;
-              }).join('')}              }).join('')}
+              }).join('')}
             </div>
 
             ${
@@ -3571,7 +3571,7 @@
           state.skillScore = Math.max(state.skillScore, Number(profile.skill_score || 0));
           state.streak = Math.max(state.streak, Number(profile.streak || 0));
           state.lastPracticeDate = profile.last_practice_date || state.lastPracticeDate;
-          state.selectedLevel = profile.selected_level || state.selectedLevel;
+          state.selectedLevel = profile.selected_level === 'A2' ? 'B1' : (profile.selected_level || state.selectedLevel);
         }
         const { data: curriculumProgress, error: curriculumProgressError } = await sbClient
           .from('learner_competency_progress')
