@@ -2027,7 +2027,7 @@
             if (liveVoiceSession !== activeSession) return;
             const value = activeSession.transcriptBuffers[speaker].trim(); activeSession.transcriptBuffers[speaker] = '';
             if (value) addConversationTurn(speaker, value, speaker === 'You' ? 'microphone' : 'assistant_audio');
-          }, 950);
+          }, 1800);
         };
         channel.onopen = () => { if (status) status.textContent = 'Connected · Getting your conversation ready…'; if (end) end.disabled = false; };
         channel.onmessage = event => {
@@ -2037,9 +2037,11 @@
             if (status) status.textContent = practiceMode ? 'Connected. Speak naturally in Spanish; your conversation partner will follow your lead.' : 'Live conversation active · Listen, then answer naturally in Spanish.';
             if (start) { start.disabled = true; start.textContent = 'Microphone active'; } if (end) end.disabled = false;
           } else if (message.type === 'session.input_transcript.delta') {
+            flushTranscript('Conversation partner');
             if (liveVoiceSession === activeSession) activeSession.transcriptBuffers.You += message.delta || '';
             flushTranscript('You');
           } else if (message.type === 'session.output_transcript.delta') {
+            flushTranscript('You');
             if (liveVoiceSession === activeSession) activeSession.transcriptBuffers['Conversation partner'] += message.delta || '';
             flushTranscript('Conversation partner');
           } else if (message.type === 'session.closed') {
@@ -3052,7 +3054,7 @@
           : (lesson.assemble?.targetEs || lesson.chunkDrill?.shadowEs || '');
         const spokenModelArg = encodeArg(spokenModel);
         const learnerLevel = state.selectedLevel || lesson.level || 'A2';
-        const conversationTranscriptHtml = (state.liveConversation || []).map(turn => '<div class="conversation-turn ' + (turn.speaker === 'You' ? 'user' : 'partner') + '"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1">' + escapeHtml(turn.speaker) + '</div><div class="text-sm text-ink">' + escapeHtml(turn.text) + '</div></div>').join('');
+        const conversationTranscriptHtml = (state.liveConversation || []).filter(turn => turn.speaker !== 'You' || turn.source === 'microphone').map(turn => '<div class="conversation-turn ' + (turn.speaker === 'You' ? 'user' : 'partner') + '"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1">' + escapeHtml(turn.speaker) + '</div><div class="text-sm text-ink">' + escapeHtml(turn.text) + '</div></div>').join('');
         stageCard.innerHTML = `
           <div class="fade-in space-y-6">
             <div class="flex items-center justify-between gap-2">
