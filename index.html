@@ -13,17 +13,17 @@
       theme: {
         extend: {
           colors: {
-            paper: '#F8F5EE',
-            card: '#FDFBF6',
-            subtle: '#F4EFE5',
-            hairline: '#E7E0D4',
-            ink: '#2B2C28',
-            slateMuted: '#6C7166',
-            cobalt: '#5B6B49',
-            cobaltHover: '#48563A',
-            emeraldSoft: '#7E916B',
-            emeraldTint: '#EEF1E8',
-            amberWarm: '#A77A43'
+            paper: '#F7F3EC',
+            card: '#FFFFFF',
+            subtle: '#F1E9DF',
+            hairline: '#E5D8CA',
+            ink: '#243536',
+            slateMuted: '#647372',
+            cobalt: '#D45A3D',
+            cobaltHover: '#B9472E',
+            emeraldSoft: '#287D74',
+            emeraldTint: '#E4F2ED',
+            amberWarm: '#C17B25'
           },
           fontFamily: {
             heading: ['"Manrope"', 'sans-serif'],
@@ -35,7 +35,7 @@
   </script>
   <style>
     body {
-      background-color: #F8F5EE;
+      background-color: #F7F3EC;
       color: #2B2C28;
       font-family: 'Inter', sans-serif;
     }
@@ -56,14 +56,14 @@
 
     /* Nahtive visual system: warm editorial surfaces, botanical accents, clear hierarchy. */
     :root {
-      --nahtive-paper: #F8F5EE;
-      --nahtive-surface: #FDFBF6;
-      --nahtive-line: #E7E0D4;
-      --nahtive-ink: #2B2C28;
-      --nahtive-muted: #6C7166;
-      --nahtive-sage: #97A87C;
-      --nahtive-olive: #5B6B49;
-      --nahtive-shadow: 0 12px 34px rgba(53, 58, 43, .055);
+      --nahtive-paper: #F7F3EC;
+      --nahtive-surface: #FFFFFF;
+      --nahtive-line: #E5D8CA;
+      --nahtive-ink: #243536;
+      --nahtive-muted: #647372;
+      --nahtive-sage: #E8B66A;
+      --nahtive-olive: #D45A3D;
+      --nahtive-shadow: 0 12px 34px rgba(46, 55, 49, .075);
     }
     body { background: var(--nahtive-paper); letter-spacing: 0; }
     h1, h2, h3, .font-heading { font-family: 'Manrope', 'Inter', sans-serif; letter-spacing: -.035em; }
@@ -73,19 +73,19 @@
     #workspace-dashboard > div:first-child h1 { line-height: 1.12; letter-spacing: -.045em; }
     #workspace-dashboard .rounded-3xl,
     #workspace-dashboard .rounded-2xl { box-shadow: var(--nahtive-shadow); }
-    #workspace-dashboard .bg-ink { background: #354033; }
+    #workspace-dashboard .bg-ink { background: #244543; }
     #workspace-dashboard .bg-card { background: var(--nahtive-surface); }
     #workspace-dashboard .border-hairline { border-color: var(--nahtive-line); }
     #workspace-dashboard .text-cobalt { color: var(--nahtive-olive); }
-    #workspace-dashboard .bg-blue-50 { background: #EEF1E8; }
+    #workspace-dashboard .bg-blue-50 { background: #E4F2ED; }
     #workspace-dashboard .border-cobalt\/20,
-    #workspace-dashboard .border-cobalt\/15 { border-color: rgba(91,107,73,.22); }
+    #workspace-dashboard .border-cobalt\/15 { border-color: rgba(212,90,61,.24); }
     #workspace-dashboard .bg-cobalt { background: var(--nahtive-olive); }
     #workspace-dashboard button:hover { transform: translateY(-1px); }
     #workspace-dashboard #dashboard-generate-btn { border-radius: 14px; padding: 15px 24px; box-shadow: 0 7px 18px rgba(0,0,0,.10); }
     #workspace-dashboard #dashboard-generate-btn:hover { box-shadow: 0 11px 24px rgba(0,0,0,.15); }
     #workspace-dashboard .text-slateMuted { color: var(--nahtive-muted); }
-    #workspace-dashboard .bg-subtle { background: #F1EDE3; }
+    #workspace-dashboard .bg-subtle { background: #F1E9DF; }
     #workspace-dashboard .divide-hairline > :not([hidden]) ~ :not([hidden]) { border-color: var(--nahtive-line); }
     @media (min-width: 1024px) {
       #workspace-dashboard { gap: 30px; }
@@ -112,32 +112,32 @@
       box-shadow: var(--nahtive-shadow);
       color: var(--nahtive-ink);
     }
-    #lesson-stage-card .bg-paper { background: #F3EEE4; }
-    #lesson-stage-card .bg-white { background: #FBF8F1; }
+    #lesson-stage-card .bg-paper { background: #F3E9DE; }
+    #lesson-stage-card .bg-white { background: #FFFCF7; }
     #lesson-stage-card .bg-blue-50,
     #lesson-stage-card .bg-blue-50\/40,
-    #lesson-stage-card .bg-blue-50\/50 { background: #EEF1E8; }
-    #lesson-stage-card .bg-emeraldTint { background: #EEF1E8; }
+    #lesson-stage-card .bg-blue-50\/50 { background: #E4F2ED; }
+    #lesson-stage-card .bg-emeraldTint { background: #E4F2ED; }
     #lesson-stage-card .text-cobalt { color: var(--nahtive-olive); }
-    #lesson-stage-card .text-emeraldSoft { color: #667B50; }
+    #lesson-stage-card .text-emeraldSoft { color: #287D74; }
     #lesson-stage-card .border-cobalt,
     #lesson-stage-card .border-cobalt\/30,
-    #lesson-stage-card .border-cobalt\/15 { border-color: rgba(91,107,73,.28); }
+    #lesson-stage-card .border-cobalt\/15 { border-color: rgba(212,90,61,.30); }
     #lesson-stage-card .text-sm { font-size: 1rem; line-height: 1.65; }
     #lesson-stage-card .text-xs { font-size: .82rem; line-height: 1.5; }
     #lesson-stage-card h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; }
     #lesson-stage-card button { border-radius: 14px; }
     #lesson-stage-card button.bg-cobalt { background: var(--nahtive-olive); }
-    #lesson-stage-card button.bg-cobalt:hover { background: #48563A; }
+    #lesson-stage-card button.bg-cobalt:hover { background: #B9472E; }
     #lesson-stage-card button:focus-visible,
-    #view-lesson button:focus-visible { outline: 3px solid rgba(91,107,73,.35); outline-offset: 3px; }
+    #view-lesson button:focus-visible { outline: 3px solid rgba(212,90,61,.35); outline-offset: 3px; }
     #view-lesson .bg-card { background: var(--nahtive-surface); }
     #view-lesson .border-hairline { border-color: var(--nahtive-line); }
-    #view-lesson .bg-subtle { background: #F1EDE3; }
+    #view-lesson .bg-subtle { background: #F1E9DF; }
     #view-lesson #lesson-progress-bar { background: var(--nahtive-olive); }
     #view-lesson footer > div { border-radius: 20px; box-shadow: var(--nahtive-shadow); }
     #view-lesson #lesson-primary-btn { background: var(--nahtive-olive); border-radius: 14px; min-height: 52px; }
-    #view-lesson #lesson-primary-btn:hover { background: #48563A; }
+    #view-lesson #lesson-primary-btn:hover { background: #B9472E; }
     #workspace-tab-nav { position: sticky; top: 8px; z-index: 15; backdrop-filter: blur(14px); background: rgba(253,251,246,.9); border: 1px solid var(--nahtive-line); box-shadow: 0 8px 24px rgba(53,58,43,.06); }
     #workspace-tab-nav button[aria-current="page"] { background: var(--nahtive-olive); color: white; border-color: var(--nahtive-olive); }
     #live-conversation-panel { background: #F3F0E7; border: 1px solid var(--nahtive-line); border-radius: 22px; padding: 20px; }
@@ -152,7 +152,27 @@
       #view-lesson > footer { padding-bottom: 16px; }
       #view-lesson footer > div { padding: 14px; }
     }
-  </style>
+  
+    /* Bright, warm, high-contrast learner workspace */
+    :root{--nahtive-paper:#F7F3EC;--nahtive-surface:#FFFFFF;--nahtive-line:#E5D8CA;--nahtive-ink:#243536;--nahtive-muted:#647372;--nahtive-sage:#E8B66A;--nahtive-olive:#D45A3D;--nahtive-shadow:0 14px 36px rgba(46,55,49,.075)}
+    body{background:#F7F3EC;color:#243536}
+    #workspace-tab-nav{background:#FFFFFF;border:1px solid #E5D8CA;box-shadow:0 8px 24px rgba(46,55,49,.05)}
+    #workspace-tab-nav button[aria-current="page"]{background:#244543;color:#FFFFFF}
+    #workspace-tab-nav button:not([aria-current="page"]):hover{background:#FBE9E1;color:#B9472E}
+    #workspace-dashboard .bg-ink{background:#244543}
+    #workspace-dashboard .bg-card{background:#FFFFFF}
+    #workspace-dashboard .bg-blue-50,#workspace-dashboard .bg-blue-50\/40{background:#FBE9E1}
+    #workspace-dashboard .bg-emeraldTint{background:#E4F2ED}
+    #workspace-dashboard .bg-cobalt,#lesson-stage-card button.bg-cobalt{background:#D45A3D}
+    #workspace-dashboard .bg-cobalt:hover,#lesson-stage-card button.bg-cobalt:hover{background:#B9472E}
+    #workspace-dashboard .text-cobalt,#account-modal .text-cobalt{color:#B9472E}
+    #workspace-dashboard .text-emeraldSoft{color:#287D74}
+    #workspace-dashboard .border-hairline{border-color:#E5D8CA}
+    #account-modal .bg-cobalt{background:#D45A3D}
+    #account-modal .bg-cobalt:hover{background:#B9472E}
+    #account-modal .bg-paper{background:#F7F3EC}
+    #account-modal .bg-card{background:#FFFFFF}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -179,7 +199,7 @@
         <button type="button" onclick="openAccountModal()" id="home-account-btn"
           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card hover:bg-subtle border border-hairline text-xs sm:text-sm font-semibold text-ink transition-colors">
           <span id="account-status-dot" class="w-2 h-2 rounded-full bg-cobalt"></span>
-          <span id="account-status-label">Sign In &amp; Sync</span>
+          <span id="account-status-label">Sign in</span>
         </button>
       </div>
     </header>
@@ -188,55 +208,52 @@
       <nav id="workspace-tab-nav" class="hidden rounded-2xl p-2 flex flex-wrap gap-2" aria-label="Workspace sections">
           <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Overview</button>
           <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Curriculum &amp; lessons</button>
-          <button type="button" onclick="showWorkspacePanel('method')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Learning approach</button>
-          <button type="button" onclick="showWorkspacePanel('voice')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Voice studio</button>
-          <button type="button" onclick="showWorkspacePanel('plans')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Membership preview</button>
+
         </nav>
       <section id="workspace-dashboard" class="hidden space-y-7 pt-5 sm:pt-8">
         <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
           <div class="space-y-2">
-            <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">Your learning workspace</div>
+            <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">YOUR PROGRESS</div>
             <h1 class="font-heading font-black text-3xl sm:text-5xl tracking-tight text-ink">Good to see you, <span id="dashboard-learner-name">learner</span>.</h1>
-            <p class="text-base sm:text-lg text-slateMuted max-w-2xl">A clear view of what you are training, what needs another look, and what comes next.</p>
+            <p class="text-base sm:text-lg text-slateMuted max-w-2xl"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-2 rounded-xl bg-blue-50 border border-cobalt/15 text-cobalt text-xs font-bold">BETA · FULL ACCESS</span>
+            <span class="px-3 py-2 rounded-xl bg-blue-50 border border-cobalt/15 text-cobalt text-xs font-bold"></span>
             <button type="button" onclick="openAccountModal()" class="px-4 py-2.5 rounded-xl border border-hairline bg-card text-sm font-bold text-ink hover:bg-subtle">Account settings</button>
           </div>
         </div>
         
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-8 rounded-3xl bg-ink text-white p-6 sm:p-8 flex flex-col justify-between gap-7 shadow-sm">
-            <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-blue-200">Your next training assignment</span><span id="dashboard-next-code" class="text-xs font-bold text-white/65">A2 · Unit 01</span></div>
+            <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-blue-200">Up next</span><span id="dashboard-next-code" class="text-xs font-bold text-white/65">A2 · Unit 01</span></div>
             <div class="space-y-3"><h2 id="dashboard-next-title" class="font-heading font-extrabold text-2xl sm:text-3xl leading-tight">Loading your next objective…</h2><p id="dashboard-next-outcome" class="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed">Your curriculum assignment will appear here.</p><div id="dashboard-next-mode" class="text-xs font-semibold text-blue-200">New learning objective</div></div>
             <div class="flex flex-wrap items-center gap-3"><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)" class="px-6 py-3.5 rounded-xl bg-white text-ink font-heading font-extrabold hover:bg-blue-50 transition-colors">Begin training <span aria-hidden="true">→</span></button><button type="button" onclick="showCurriculumWorkspace()" class="px-5 py-3.5 rounded-xl border border-white/25 text-white text-sm font-bold hover:bg-white/10">Explore curriculum</button></div>
           </div>
           <div class="lg:col-span-4 rounded-3xl bg-card border border-hairline p-6 sm:p-7 flex flex-col justify-between gap-6">
-            <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Retention queue</div><div class="mt-3 flex items-end gap-2"><span id="dashboard-review-count" class="font-heading text-5xl font-black tracking-tight text-ink">0</span><span class="text-sm font-semibold text-slateMuted pb-1">reviews due</span></div><p id="dashboard-review-copy" class="mt-2 text-sm text-slateMuted leading-relaxed">Reviews return at spaced intervals to strengthen long-term recall.</p></div>
+            <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Review</div><div class="mt-3 flex items-end gap-2"><span id="dashboard-review-count" class="font-heading text-5xl font-black tracking-tight text-ink">0</span><span class="text-sm font-semibold text-slateMuted pb-1">reviews due</span></div><p id="dashboard-review-copy" class="mt-2 text-sm text-slateMuted leading-relaxed">A quick check to keep earlier skills fresh.</p></div>
             <div class="pt-4 border-t border-hairline"><div class="text-xs font-bold text-slateMuted">Next review</div><div id="dashboard-next-review" class="mt-1 text-sm font-extrabold text-ink">Building your schedule…</div></div>
           </div>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
-          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Repeated task evidence</div></div>
-          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Practice streak</div><div id="dashboard-streak" class="mt-2 font-heading text-3xl font-black text-ink">0 days</div><div class="text-xs text-slateMuted mt-1">Consecutive practice days</div></div>
-          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Current level</div><div id="dashboard-level" class="mt-2 font-heading text-3xl font-black text-ink">A2</div><div class="text-xs text-slateMuted mt-1">Learner-selected CEFR level</div></div>
+          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Skills you can use reliably</div></div>
+          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Practice streak</div><div id="dashboard-streak" class="mt-2 font-heading text-3xl font-black text-ink">0 days</div><div class="text-xs text-slateMuted mt-1">Days in a row</div></div>
+          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Current level</div><div id="dashboard-level" class="mt-2 font-heading text-3xl font-black text-ink">A2</div><div class="text-xs text-slateMuted mt-1">Your current pathway</div></div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 rounded-3xl border border-hairline bg-card p-6 sm:p-7 space-y-5">
-            <div class="flex items-center justify-between gap-3"><div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Competency map</div><h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">Progress by objective</h2></div><span id="dashboard-objective-total" class="text-xs font-bold text-slateMuted">0 objectives</span></div>
+            <div class="flex items-center justify-between gap-3"><div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Your skills</div><h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">Progress by skill</h2></div><span id="dashboard-objective-total" class="text-xs font-bold text-slateMuted">0 objectives</span></div>
             <div class="space-y-2"><div class="flex items-center justify-between text-sm"><span class="font-bold text-ink">Secure in <span id="dashboard-level-short">A2</span></span><span id="dashboard-progress-pct" class="font-extrabold text-cobalt">0%</span></div><div class="h-2.5 rounded-full bg-subtle overflow-hidden"><div id="dashboard-progress-bar" class="h-full rounded-full bg-cobalt transition-all" style="width:0%"></div></div></div>
             <div id="dashboard-objective-list" class="divide-y divide-hairline"><div class="py-4 text-sm text-slateMuted">Loading objective evidence…</div></div>
           </div>
           <div class="lg:col-span-5 rounded-3xl border border-hairline bg-card p-6 sm:p-7 space-y-4">
-            <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Training standard</div><h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">How progress is earned</h2></div>
-            <div class="space-y-3 text-sm text-slateMuted leading-relaxed">
-              <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">1</span><p><strong class="text-ink">Attempt:</strong> Complete a focused task tied to one curriculum objective.</p></div>
-              <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">2</span><p><strong class="text-ink">Evidence:</strong> Results are recorded against the task's stated success criteria.</p></div>
-              <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">3</span><p><strong class="text-ink">Retention:</strong> Successful objectives return later to check whether you still remember them.</p></div>
-              <div class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-blue-50 text-cobalt font-extrabold flex items-center justify-center shrink-0">4</span><p><strong class="text-ink">Mastery:</strong> Repeated evidence matters more than completing a lesson once.</p></div>
+            <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Your results</div><h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">What your scores mean</h2></div>
+            <p class="text-sm text-slateMuted leading-relaxed">Your scores show how each skill is developing. Skills become secure after successful practice over time, not from one correct answer.</p>
+            <div class="flex flex-wrap gap-2 text-xs font-bold">
+              <span class="px-3 py-2 rounded-full bg-emeraldTint text-emeraldSoft">Building</span>
+              <span class="px-3 py-2 rounded-full bg-blue-50 text-cobalt">In progress</span>
+              <span class="px-3 py-2 rounded-full bg-subtle text-slateMuted">Ready to review</span>
             </div>
-            <div class="pt-3 border-t border-hairline text-xs text-slateMuted">Speaking checks compare recognized transcript text, not pronunciation. Pragmatics and multi-turn interaction are currently recorded as provisional practice evidence; they do not qualify an objective for secure status until dedicated interaction assessment is built.</div>
           </div>
         </div>
       </section>
@@ -277,12 +294,12 @@
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Spanish audio · 1.0x playback</span>
               <span id="voice-engine-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-subtle text-slateMuted">
-                Gemini Natural Voice
+                Spanish audio
               </span>
             </div>
             <h2 class="font-heading font-extrabold text-2xl text-ink">Hear Real Spoken Cadence</h2>
             <p class="text-sm text-slateMuted">
-              Hear expressive, natural Latin American Spanish generated by Gemini. The same voice engine powers lesson playback and live conversation practice.
+              Hear natural, conversational Latin American Spanish. The same voice engine powers lesson playback and live conversation practice.
             </p>
           </div>
 
@@ -427,8 +444,8 @@
               <p class="text-sm text-slateMuted">Experience the Ñahtive training cycle with starter drills and Spanish audio playback.</p>
               <ul class="space-y-2.5 text-sm text-ink pt-2 border-t border-hairline">
                 <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Adaptive lesson formats, varied practice, and after-action review</li>
-                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Gemini-generated natural Spanish voice playback</li>
-                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Local &amp; Supabase progress tracking</li>
+                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Natural Spanish audio</li>
+                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Progress saved across devices</li>
               </ul>
             </div>
 
@@ -456,7 +473,7 @@
                 <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Curriculum-aligned training across A1–C2</li>
                 <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Objective progress based on practice evidence</li>
                 <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Independent scenario checks and targeted review</li>
-                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Full Supabase Google OAuth cloud sync across devices</li>
+                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Progress saved across devices</li>
               </ul>
             </div>
 
@@ -527,52 +544,31 @@
     <div class="bg-card border border-hairline rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-hairline pb-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-cobalt">Ñahtive.com Account &amp; Studio</span>
-          <h3 class="font-heading font-extrabold text-xl text-ink mt-0.5">Voice Engine &amp; Cloud Sync</h3>
+          <span class="text-xs font-bold uppercase tracking-wider text-cobalt">YOUR ACCOUNT</span>
+          <h3 class="font-heading font-extrabold text-xl text-ink mt-0.5">Save your progress</h3>
         </div>
         <button type="button" onclick="closeAccountModal()" class="w-9 h-9 rounded-xl bg-subtle hover:bg-zinc-200 text-ink font-bold">✕</button>
-      </div>
-
-      <!-- Single consistent Gemini neural voice -->
-      <div class="space-y-2.5">
-        <label class="block text-xs font-bold uppercase tracking-wider text-slateMuted">Ñahtive natural voice</label>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <div class="flex-1 px-3.5 py-3 rounded-xl bg-paper border border-hairline text-sm font-semibold text-ink">
-            Aoede · Warm, conversational Latin American Spanish
-          </div>
-          <button type="button" onclick="testSelectedVoicePersona()"
-            class="px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-cobalt/30 text-xs font-bold text-cobalt shrink-0 transition-colors">
-            🔊 Test Voice
-          </button>
-        </div>
-        <p id="voice-persona-feedback" class="text-xs text-slateMuted">
-          One consistent Gemini-generated voice. Device speech synthesis is disabled.
-        </p>
       </div>
 
       <!-- Supabase Sync Status & Google Sign-In -->
       <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-3">
         <div class="flex items-center justify-between text-xs font-bold">
-          <span class="text-slateMuted">Supabase Status:</span>
+          <span class="text-slateMuted">Account status</span>
           <span id="modal-sb-status" class="text-cobalt">Local Mode</span>
         </div>
         <div id="modal-user-box" class="text-xs text-slateMuted">
-          Not signed in. Progress saves locally and syncs to Supabase once connected.
+          Sign in with Google to save your lessons and progress.
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="signInWithGoogleSupabase()"
             class="flex-1 py-2.5 px-4 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold transition-colors">
             Continue with Google
           </button>
-          <button type="button" onclick="syncProgressToSupabase()"
-            class="py-2.5 px-4 rounded-xl bg-subtle hover:bg-zinc-200 text-ink text-xs sm:text-sm font-bold transition-colors">
-            Sync Now
-          </button>
         </div>
       </div>
 
       <div class="pt-1 border-t border-hairline text-xs leading-relaxed text-slateMuted">
-        Ñahtive is already connected to its learning database. Sign in with Google to save lessons, scores, speaking transcripts, and progress to your account.
+        Your lessons, scores, and progress will be saved to your account.
       </div>
     </div>
   </div>
@@ -1301,7 +1297,7 @@
     async function generatePracticalLesson(button) {
       const buttonDefaultText = 'Begin training →';
       if (!sbClient) {
-        alert('Ñahtive could not load its Supabase client. Refresh the page and try again.');
+        alert('Sign-in is temporarily unavailable. Refresh the page and try again.');
         openAccountModal();
         return;
       }
@@ -1439,7 +1435,7 @@
     // =========================================================================
     function loadSpanishVoices() {
       const badge = document.getElementById('voice-engine-badge');
-      if (badge) badge.textContent = 'Gemini Natural Voice';
+      if (badge) badge.textContent = 'Spanish audio';
     }
 
     function pickBestSpanishVoice(_personaKey) {
@@ -1504,11 +1500,11 @@
             if (!sbClient || !state.user) throw new Error('Sign in to use Ñahtive natural voice.');
             const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'Aoede' } });
             if (result.error) {
-              let message = result.error.message || 'Gemini voice request failed.';
+              let message = result.error.message || 'Audio request failed.';
               try { const detail = await result.error.context?.json(); message = detail?.error || message; } catch (_e) {}
               throw new Error(message);
             }
-            if (!result.data?.audio) throw new Error(result.data?.error || 'Gemini returned no audio.');
+            if (!result.data?.audio) throw new Error(result.data?.error || 'No audio was returned.');
             cachedAudio = result.data.audio;
             await saveCachedVoiceAudio(cacheKey, cachedAudio);
           }
@@ -1525,10 +1521,10 @@
         currentAudioObj = source;
         source.onended = () => { if (currentAudioObj === source) currentAudioObj = null; };
         source.start();
-        if (badge) badge.textContent = 'Gemini Natural Voice · Aoede';
+        if (badge) badge.textContent = 'Spanish audio · Aoede';
       } catch (error) {
-        console.error('Ñahtive Gemini voice playback failed:', error);
-        if (badge) badge.textContent = 'Gemini voice unavailable';
+        console.error('Ñahtive audio playback failed:', error);
+        if (badge) badge.textContent = 'Audio temporarily unavailable';
         const feedback = document.getElementById('voice-persona-feedback');
         if (feedback) feedback.textContent = 'Natural voice could not be generated: ' + (error.message || 'Please try again.');
       }
@@ -1542,7 +1538,7 @@
       state.voicePersona = 'Aoede';
       saveProgress();
       const labelEl = document.getElementById('active-persona-label');
-      if (labelEl) labelEl.textContent = 'Gemini voice: Warm & clear';
+      if (labelEl) labelEl.textContent = 'Spanish audio';
       const feedbackEl = document.getElementById('voice-persona-feedback');
       if (feedbackEl) feedbackEl.textContent = 'Ñahtive uses one consistent Gemini neural voice for a natural, conversational Spanish sound.';
       const selectEl = document.getElementById('voice-persona-select');
@@ -1617,7 +1613,7 @@
         stream = await navigator.mediaDevices.getUserMedia({
           audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
-        if (status) status.textContent = 'Microphone ready · Creating a secure Gemini session…';
+        if (status) status.textContent = 'Microphone ready · Getting your conversation ready…';
         const tokenResult = await sbClient.functions.invoke('create-live-token', {
           body: {
             situation: scenario.situationEn,
@@ -1632,7 +1628,7 @@
           throw new Error(message);
         }
         const token = tokenResult.data?.token;
-        if (!token) throw new Error('Gemini did not return a temporary session token.');
+        if (!token) throw new Error('The conversation could not start.');
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) throw new Error('Web Audio is not supported in this browser.');
         audioContext = new AudioContextClass();
@@ -1652,7 +1648,7 @@
         if (transcript) transcript.innerHTML = '';
 
         ws.onopen = () => {
-          if (status) status.textContent = 'Gemini connected · Waiting for secure session setup…';
+          if (status) status.textContent = 'Connected · Getting ready…';
           if (end) end.disabled = false;
           // The constrained endpoint receives its complete setup from the one-use token.
           // Sending another setup frame here can leave the session uninitialized.
@@ -1660,7 +1656,7 @@
 
         liveVoiceSession.connectionTimeout = setTimeout(() => {
           if (!liveVoiceSession || liveVoiceSession.ws !== ws || liveVoiceSession.ready) return;
-          if (status) status.textContent = 'Gemini did not finish setting up the live session. The connection was stopped; try again.';
+          if (status) status.textContent = 'The conversation could not start. The connection was stopped; try again.';
           const session = liveVoiceSession;
           liveVoiceSession = null;
           try { session.ws.close(); } catch (_e) {}
@@ -1673,11 +1669,11 @@
         ws.onmessage = (event) => {
           let message;
           try { message = JSON.parse(event.data); } catch (_e) {
-            if (status) status.textContent = 'Gemini returned an unreadable connection message.';
+            if (status) status.textContent = 'The audio connection returned an unreadable message.';
             return;
           }
           if (message.error) {
-            const detail = message.error.message || 'Gemini rejected the live session.';
+            const detail = message.error.message || 'The conversation could not start.';
             if (status) status.textContent = detail;
             console.error('Ñahtive Gemini Live server error:', message.error);
             return;
@@ -1886,10 +1882,7 @@
       if (!main || !dashboard) return;
       const targets = {
         overview: dashboard,
-        curriculum: document.getElementById('curriculum-path'),
-        method: document.getElementById('learning-method'),
-        voice: document.getElementById('voice-studio'),
-        plans: document.getElementById('membership-plans')
+        curriculum: document.getElementById('curriculum-path')
       };
       if (!targets[view]) return;
       state.activeWorkspaceView = view;
@@ -1920,10 +1913,7 @@
       if (workspaceNav) workspaceNav.classList.remove('hidden');
       const targets = {
         overview: dashboard,
-        curriculum: document.getElementById('curriculum-path'),
-        method: document.getElementById('learning-method'),
-        voice: document.getElementById('voice-studio'),
-        plans: document.getElementById('membership-plans')
+        curriculum: document.getElementById('curriculum-path')
       };
       Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[state.activeWorkspaceView]); });
       dashboard.classList.toggle('hidden', state.activeWorkspaceView !== 'overview');
@@ -1980,7 +1970,7 @@
     function renderHomeView() {
       const persona = VOICE_PERSONAS[state.voicePersona] || VOICE_PERSONAS.Aoede;
       const personaLabel = document.getElementById('active-persona-label');
-      if (personaLabel) personaLabel.textContent = 'Gemini voice: ' + persona.label;
+      if (personaLabel) personaLabel.textContent = 'Spanish audio;
 
       const skillEl = document.getElementById('home-skill-score');
       const streakEl = document.getElementById('home-streak');
@@ -2439,7 +2429,7 @@
             <!-- Blind Audio Box -->
             <div class="p-5 rounded-2xl bg-paper border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="space-y-1">
-                <div class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Gemini natural Spanish audio</div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Spanish audio</div>
                 ${
                   state.step1TranscriptUnlocked
                     ? `<div class="text-lg font-extrabold text-ink">“${escapeHtml(bl.promptEs)}”</div>
@@ -2739,7 +2729,7 @@
                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                  <div><div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Live conversation practice</div>
                  <h3 class="font-heading text-lg font-extrabold text-ink mt-1">One short exchange at a time.</h3>
-                 <p class="text-sm text-slateMuted mt-1">Gemini will speak first. Answer in Spanish with a short sentence. You can use the example above if you get stuck.</p></div>
+                 <p class="text-sm text-slateMuted mt-1">Your conversation partner will speak first. Answer in Spanish with a short sentence. You can use the example above if you get stuck.</p></div>
                  <div class="flex flex-wrap gap-2 shrink-0">
                    <button id="live-conversation-start" type="button" onclick="startLiveConversation()" class="px-4 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start live conversation</button>
                    <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">End</button>
@@ -3210,13 +3200,13 @@
       const userBox = document.getElementById('modal-user-box');
       const label = document.getElementById('account-status-label');
       if (!sbClient) {
-        if (statusEl) statusEl.textContent = 'Connection unavailable';
-        if (userBox) userBox.textContent = 'Ñahtive could not load the Supabase client library. Refresh the page.';
+        if (statusEl) statusEl.textContent = 'Unavailable';
+        if (userBox) userBox.textContent = 'Sign-in is temporarily unavailable. Refresh the page and try again.';
         if (label) label.textContent = 'Connection issue';
         return;
       }
       if (state.user) {
-        if (statusEl) statusEl.textContent = 'Connected · Signed in';
+        if (statusEl) statusEl.textContent = 'Signed in';
         if (userBox) userBox.textContent = 'Signed in as ' + (state.user.email || 'Google account') + '. Your lessons and learning results sync to your account.';
         if (label) label.textContent = state.user.email || 'Signed in';
         const workspaceNav = document.getElementById('workspace-nav-btn');
@@ -3224,9 +3214,9 @@
       } else {
         const workspaceNav = document.getElementById('workspace-nav-btn');
         if (workspaceNav) workspaceNav.classList.add('hidden');
-        if (statusEl) statusEl.textContent = 'Supabase connected';
-        if (userBox) userBox.textContent = 'Supabase is ready. Continue with Google to save generated lessons and learning progress.';
-        if (label) label.textContent = 'Sign In & Sync';
+        if (statusEl) statusEl.textContent = 'Ready';
+        if (userBox) userBox.textContent = 'Sign in with Google to save your lessons and progress.';
+        if (label) label.textContent = 'Sign in';
       }
     }
 
