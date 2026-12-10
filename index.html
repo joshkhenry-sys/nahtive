@@ -2013,7 +2013,7 @@
         pc.ontrack = event => { remoteAudio.srcObject = event.streams[0]; remoteAudio.play().catch(() => {}); };
         stream.getTracks().forEach(track => pc.addTrack(track, stream));
         const channel = pc.createDataChannel('oai-events');
-        liveVoiceSession = { pc, stream, dataChannel: channel, remoteAudio, ready: false, mode: practiceMode ? 'practice' : 'lesson', level, situation, transcriptBuffers: { You: '', 'Conversation partner': '' }, transcriptTimers: {} };
+        liveVoiceSession = { pc, stream, dataChannel: channel, remoteAudio, ready: false, closing: false, closeResolver: null, closeTimeout: null, mode: practiceMode ? 'practice' : 'lesson', level, situation, transcriptBuffers: { You: '', 'Conversation partner': '' }, transcriptTimers: {} };
         const activeSession = liveVoiceSession;
         state.liveConversation = []; state.liveConversationEvaluation = null;
         if (!practiceMode) { state.step5Passed = false; state.step5LiveTranscript = ''; state.step5ScorePct = 0; state.step5FeedbackHtml = ''; }
@@ -2042,6 +2042,9 @@
           } else if (message.type === 'session.output_transcript.delta') {
             if (liveVoiceSession === activeSession) activeSession.transcriptBuffers['Conversation partner'] += message.delta || '';
             flushTranscript('Conversation partner');
+          } else if (message.type === 'session.closed') {
+            clearTimeout(activeSession.closeTimeout);
+            activeSession.closeResolver?.(true);
           } else if (message.type === 'error' || message.type === 'session.error') {
             const detail = message.error?.message || message.message || 'The live conversation returned an error.';
             if (status) status.textContent = detail; console.error('Ñahtive GPT-Live error:', message);
@@ -2076,8 +2079,28 @@
     }
 
     async function endLiveConversation() {
-      const session = liveVoiceSession; if (!session) return;
+      const session = liveVoiceSession; if (!session || session.closing) return;
+      session.closing = true;
       const practiceMode = session.mode === 'practice';
+      const closeButton = document.getElementById(practiceMode ? 'practice-live-end' : 'live-conversation-end');
+      if (closeButton) closeButton.disabled = true;
+      const closeStatus = document.getElementById(practiceMode ? 'practice-live-status' : 'live-conversation-status');
+      if (closeStatus) closeStatus.textContent = 'Finishing the conversation…';
+      if (session.ready && session.dataChannel?.readyState === 'open') {
+        try {
+          const finalized = new Promise(resolve => {
+            session.closeResolver = resolve;
+            session.closeTimeout = setTimeout(() => resolve(false), 10000);
+          });
+          session.dataChannel.send(JSON.stringify({ type: 'session.close' }));
+          await finalized;
+        } catch (closeError) {
+          console.warn('GPT-Live session did not confirm graceful closure:', closeError);
+        } finally {
+          clearTimeout(session.closeTimeout);
+          session.closeResolver = null;
+        }
+      }
       Object.entries(session.transcriptTimers || {}).forEach(([speaker, timer]) => {
         clearTimeout(timer); const value = (session.transcriptBuffers?.[speaker] || '').trim();
         if (value) addConversationTurn(speaker, value, speaker === 'You' ? 'microphone' : 'assistant_audio');
