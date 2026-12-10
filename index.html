@@ -2075,23 +2075,6 @@
       }
     }
 
-    function sendLiveTextTurn() {
-      const session = liveVoiceSession;
-      if (!session?.ready || session.dataChannel?.readyState !== 'open') return;
-      const input = document.getElementById('live-conversation-text');
-      const phrase = input?.value?.trim();
-      if (!phrase) return;
-      addConversationTurn('You', phrase, 'typed');
-      session.dataChannel.send(JSON.stringify({
-        type: 'conversation.item.create',
-        item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: phrase }] }
-      }));
-      session.dataChannel.send(JSON.stringify({ type: 'response.create' }));
-      input.value = '';
-      const status = document.getElementById('live-conversation-status');
-      if (status) status.textContent = 'Your message was sent. Listen to your conversation partner…';
-    }
-
     async function endLiveConversation() {
       const session = liveVoiceSession; if (!session) return;
       const practiceMode = session.mode === 'practice';
@@ -3063,9 +3046,9 @@
             </div>
 
             <div class="p-5 rounded-2xl bg-cobalt/5 border border-cobalt/20 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-3"><div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Your first line · say this</div><button type="button" onclick="playNativeAudio(decodeArg('${spokenModelArg}'))" class="px-3 py-2 rounded-lg bg-white border border-hairline text-sm font-bold text-ink">🔊 Listen</button></div>
+              <div class="flex flex-wrap items-center justify-between gap-3"><div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Useful opening phrase · optional support</div><button type="button" onclick="playNativeAudio(decodeArg('${spokenModelArg}'))" class="px-3 py-2 rounded-lg bg-white border border-hairline text-sm font-bold text-ink">🔊 Listen</button></div>
               <div class="text-lg sm:text-xl font-extrabold leading-relaxed text-ink">${escapeHtml(spokenModel)}</div>
-              <div class="text-xs font-medium text-slateMuted">Listen, repeat it once, then use your own words. You do not need to memorize it.</div>
+              <div class="text-xs font-medium text-slateMuted">Use this if you need a starting point. The conversation partner will ask follow-up questions, so respond in your own words.</div>
             </div>
 
              <section id="live-conversation-panel" class="space-y-4">
@@ -3080,11 +3063,7 @@
                </div>
                <div id="live-conversation-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start a conversation when you are ready. Your browser will ask for microphone access.</div>
                <div id="live-conversation-transcript" class="space-y-2" aria-live="polite">${conversationTranscriptHtml}</div>
-               ${state.liveConversationEvaluation || state.step5FeedbackHtml ? '<div id="live-conversation-evaluation" class="p-4 rounded-xl bg-white border border-hairline text-sm text-ink">' + (state.step5FeedbackHtml || '') + '</div>' : ''}
-               <div class="flex gap-2 pt-2">
-                 <input id="live-conversation-text" type="text" placeholder="Or type your Spanish reply…" class="flex-1 min-w-0 px-4 py-3 rounded-xl bg-white border border-hairline text-sm text-ink" />
-                 <button type="button" onclick="sendLiveTextTurn()" class="px-4 py-3 rounded-xl bg-white border border-hairline text-sm font-bold text-ink">Send</button>
-               </div>
+               <p class="pt-2 text-xs text-slateMuted">Microphone responses only are included in this speaking assessment.</p>
              </section>
              <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-2">
               <div class="text-xs font-bold text-slateMuted">Speaking assessment</div>
