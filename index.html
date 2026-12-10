@@ -1343,7 +1343,8 @@
           listening: lesson.blindListening?.promptEs || '',
           corePhrase: lesson.chunkDrill?.chunkEs || '',
           scenario: lesson.opiScenario?.situationEn || '',
-          objective: lesson.curriculum?.objective || ''
+          objective: lesson.curriculum?.objective || '',
+          style: lesson.lessonStyle || ''
         }));
         const { data, error } = await sbClient.functions.invoke('generate-lesson', {
           body: {
