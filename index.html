@@ -1118,7 +1118,8 @@
       curriculumCatalog: [],
       curriculumProgress: [],
       activeWorkspaceView: 'overview',
-      liveConversation: []
+      liveConversation: [],
+      liveConversationEvaluation: null
     };
 
     let availableVoices = [];
@@ -1557,7 +1558,9 @@
         const audioContext = new AC(); await audioContext.resume();
         const ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(token));
         liveVoiceSession = { ws, audioContext, recognition: null, nextPlaybackTime: 0, playbackNodes: [], ready: false };
-        state.liveConversation = []; const transcript = document.getElementById('live-conversation-transcript'); if (transcript) transcript.innerHTML = '';
+        state.liveConversation = [];
+        state.liveConversationEvaluation = null;
+        const transcript = document.getElementById('live-conversation-transcript'); if (transcript) transcript.innerHTML = '';
         ws.onopen = () => {
           const scenario = lesson._activeOpi || lesson.opiScenario;
           const prompt = 'You are the other person in this everyday Latin American Spanish situation: ' + scenario.situationEn + '. The learner is at ' + (state.selectedLevel || lesson.level || 'A2') + '. Stay in character, never become a teacher. Speak only natural contemporary Latin American Spanish, warm and spontaneous, in short realistic turns. React to the learner and ask natural follow-up questions. Continue for at least three learner turns unless they stop. Do not lecture or translate unless asked.';
@@ -1608,8 +1611,43 @@
       try { session.recognition?.abort(); if (session.ws?.readyState === WebSocket.OPEN) session.ws.close(1000, 'Practice ended'); session.playbackNodes?.forEach(node => { try { node.stop(); } catch (_e) {} }); await session.audioContext?.close(); } catch (_e) {}
       const status = document.getElementById('live-conversation-status'); const start = document.getElementById('live-conversation-start');
       const speak = document.getElementById('live-conversation-speak'); const end = document.getElementById('live-conversation-end');
-      if (status) status.textContent = 'Conversation ended. Review the transcript above.';
-      if (start) { start.disabled = false; start.textContent = 'Start live conversation'; } if (speak) speak.disabled = true; if (end) end.disabled = true; saveActiveSession();
+      if (start) { start.disabled = false; start.textContent = 'Start live conversation'; } if (speak) speak.disabled = true; if (end) end.disabled = true;
+      if (status) status.textContent = 'Conversation ended. Assessing your exchange…';
+      const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You');
+      state.step5LiveTranscript = learnerTurns.map(turn => turn.text).join(' ');
+      if (sbClient && state.user && learnerTurns.length >= 2) {
+        try {
+          const scenario = state.activeLesson?._activeOpi || state.activeLesson?.opiScenario || {};
+          const result = await sbClient.functions.invoke('evaluate-conversation', { body: { turns: state.liveConversation, level: state.selectedLevel, scenario: scenario.situationEn || '' } });
+          if (result.error) {
+            let message = result.error.message || 'Conversation assessment failed.';
+            try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
+            throw new Error(message);
+          }
+          state.liveConversationEvaluation = result.data?.evaluation || null;
+          const evaluation = state.liveConversationEvaluation;
+          if (evaluation?.sufficientEvidence) {
+            const keys = ['taskCompletion','comprehensibility','turnTaking','languageControl','repairStrategy'];
+            const average = keys.reduce((sum, key) => sum + Number(evaluation[key] || 0), 0) / keys.length;
+            state.step5ScorePct = Math.round(average * 25);
+            state.step5Passed = state.step5ScorePct >= 70;
+            const strengths = (evaluation.strengths || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
+            const evidence = (evaluation.evidence || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
+            state.step5FeedbackHtml = '<div class="space-y-3"><div class="font-extrabold">' + (state.step5Passed ? 'Conversation objective met' : 'Keep building this skill') + ' · ' + state.step5ScorePct + '/100</div><p>' + escapeHtml(evaluation.summary || '') + '</p><div><strong>What worked</strong><ul class="list-disc pl-5">' + strengths + '</ul></div><div><strong>Transcript evidence</strong><ul class="list-disc pl-5">' + evidence + '</ul></div><div><strong>Next focus:</strong> ' + escapeHtml(evaluation.nextFocus || '') + '</div><p class="text-xs text-slateMuted">' + escapeHtml(evaluation.assessmentBasis || 'Transcript-based assessment; pronunciation is not evaluated.') + '</p></div>';
+          } else {
+            state.step5Passed = false;
+            state.step5FeedbackHtml = '<p>' + escapeHtml(evaluation?.message || 'Complete at least three learner turns for enough evidence.') + '</p>';
+          }
+        } catch (error) {
+          console.error('Conversation assessment failed:', error);
+          state.step5FeedbackHtml = '<p>' + escapeHtml(error.message || 'Conversation assessment is temporarily unavailable.') + '</p>';
+        }
+      } else {
+        state.step5Passed = false;
+        state.step5FeedbackHtml = '<p>Complete at least three learner turns before ending the conversation so Ñahtive has enough evidence to assess your exchange.</p>';
+      }
+      saveActiveSession();
+      renderLessonStep();
     }
     // =========================================================================
     // MEMBERSHIP PLAN TOGGLE (BETA PRO UNLOCKED)
@@ -2052,6 +2090,7 @@
           step2Listened: state.step2Listened,
           step2PhraseRevealed: state.step2PhraseRevealed,
           liveConversation: state.liveConversation,
+          liveConversationEvaluation: state.liveConversationEvaluation,
           step3Answer: state.step3Answer,
           step3Submitted: state.step3Submitted,
           step3Correct: state.step3Correct,
@@ -2083,6 +2122,7 @@
         state.step2Listened = Boolean(raw.step2Listened);
         state.step2PhraseRevealed = Boolean(raw.step2PhraseRevealed);
         state.liveConversation = Array.isArray(raw.liveConversation) ? raw.liveConversation : [];
+        state.liveConversationEvaluation = raw.liveConversationEvaluation || null;
         state.step3Answer = raw.step3Answer || null;
         state.step3Submitted = Boolean(raw.step3Submitted);
         state.step3Correct = Boolean(raw.step3Correct);
@@ -2472,6 +2512,7 @@
         const spokenModel = (typeof opi.targetEs === 'string' && opi.targetEs.trim())
           ? opi.targetEs.trim()
           : (lesson.assemble?.targetEs || lesson.chunkDrill?.shadowEs || '');
+        const conversationTranscriptHtml = (state.liveConversation || []).map(turn => '<div class="conversation-turn ' + (turn.speaker === 'You' ? 'user' : 'partner') + '"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1">' + escapeHtml(turn.speaker) + '</div><div class="text-sm text-ink">' + escapeHtml(turn.text) + '</div></div>').join('');
         stageCard.innerHTML = `
           <div class="fade-in space-y-6">
             <div class="flex items-center justify-between gap-2">
@@ -2505,25 +2546,11 @@
                  </div>
                </div>
                <div id="live-conversation-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start a conversation when you are ready. Your browser will ask for microphone access.</div>
-               <div id="live-conversation-transcript" class="space-y-2" aria-live="polite"></div>
+               <div id="live-conversation-transcript" class="space-y-2" aria-live="polite">${conversationTranscriptHtml}</div>
+               ${state.liveConversationEvaluation || state.step5FeedbackHtml ? '<div id="live-conversation-evaluation" class="p-4 rounded-xl bg-white border border-hairline text-sm text-ink">' + (state.step5FeedbackHtml || '') + '</div>' : ''}
              </section>
              <div class="pt-4 border-t border-hairline"><div class="text-xs font-extrabold uppercase tracking-wider text-slateMuted mb-2">Optional single-response recall check</div></div>
-             <section id="live-conversation-panel" class="space-y-4">
-               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                 <div>
-                   <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Live conversation practice</div>
-                   <h3 class="font-heading text-lg font-extrabold text-ink mt-1">Have the conversation, don't just repeat a sentence.</h3>
-                   <p class="text-sm text-slateMuted mt-1">Gemini plays the other person. Speak in Spanish, respond to follow-up questions, and build a real exchange.</p>
-                 </div>
-                 <div class="flex flex-wrap gap-2 shrink-0">
-                   <button id="live-conversation-start" type="button" onclick="startLiveConversation()" class="px-4 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start live conversation</button>
-                   <button id="live-conversation-speak" type="button" onclick="captureLiveConversationTurn()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">Speak</button>
-                   <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">End</button>
-                 </div>
-               </div>
-               <div id="live-conversation-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start a conversation when you are ready. Your browser will ask for microphone access.</div>
-               <div id="live-conversation-transcript" class="space-y-2" aria-live="polite"></div>
-             </section>
+             
              <div class="pt-4 border-t border-hairline"><div class="text-xs font-extrabold uppercase tracking-wider text-slateMuted mb-2">Optional single-response recall check</div></div>
                          <!-- Mic Controls -->
             <div class="flex flex-col sm:flex-row items-center gap-3">
@@ -3116,7 +3143,8 @@
         chunk_shadowing: state.step2Listened ? 100 : 0,
         pattern_drill: state.step3Correct ? 100 : 0,
         sentence_assembly: state.step4Correct ? 100 : 0,
-        independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
+        independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0))),
+        live_conversation_evaluation: state.liveConversationEvaluation || null
       };
       const values = Object.values(stageScores);
       const overall = Math.round(values.reduce((sum, score) => sum + score, 0) / values.length);
