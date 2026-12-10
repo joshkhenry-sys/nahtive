@@ -2466,7 +2466,7 @@
             <div class="space-y-2.5">
               ${opts.map(opt => {
                 const selected = state.step1Answer === opt;
-                const isRight = opt === bl.correct;
+                const isRight = normalizeText(opt) === normalizeText(bl.correct);
                 let style = 'bg-paper hover:bg-blue-50/60 border-hairline text-ink';
                 if (state.step1Submitted) {
                   if (isRight) style = 'bg-emeraldTint border-emeraldSoft text-ink font-bold';
@@ -2598,7 +2598,7 @@
             <div class="space-y-2.5">
               ${state.step3ShuffledOptions.map(opt => {
                 const selected = state.step3Answer === opt;
-                const isRight = opt === state.step3CorrectValue;
+                const isRight = normalizeText(opt) === normalizeText(state.step3CorrectValue);
                 let style = 'bg-paper hover:bg-blue-50/60 border-hairline text-ink';
                 if (state.step3Submitted) {
                   if (isRight) style = 'bg-emeraldTint border-emeraldSoft text-ink font-bold';
@@ -2886,7 +2886,7 @@
           }
           state.step1Submitted = true;
           state.step1TranscriptUnlocked = true;
-          state.step1Correct = state.step1Answer === bl.correct;
+          state.step1Correct = normalizeText(state.step1Answer) === normalizeText(bl.correct);
           renderLessonStep();
         } else {
           state._step1Opts = null;
@@ -2913,7 +2913,7 @@
           }
           clearReflexTimer();
           state.step3Submitted = true;
-          state.step3Correct = state.step3Answer === state.step3CorrectValue;
+          state.step3Correct = normalizeText(state.step3Answer) === normalizeText(state.step3CorrectValue);
           renderLessonStep();
         } else {
           state.step = 4;
