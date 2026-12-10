@@ -1546,51 +1546,153 @@
       const at = Math.max(ctx.currentTime + 0.03, liveVoiceSession.nextPlaybackTime || 0); source.start(at);
       liveVoiceSession.nextPlaybackTime = at + buffer.duration; liveVoiceSession.playbackNodes.push(source);
     }
+    function pcmFloatToBase64(float32, sourceRate, targetRate) {
+      const ratio = sourceRate / targetRate;
+      const length = Math.floor(float32.length / ratio);
+      const pcm = new Int16Array(length);
+      for (let i = 0; i < length; i++) {
+        const position = i * ratio;
+        const left = Math.floor(position);
+        const right = Math.min(left + 1, float32.length - 1);
+        const fraction = position - left;
+        const sample = float32[left] * (1 - fraction) + float32[right] * fraction;
+        pcm[i] = Math.max(-1, Math.min(1, sample)) * (sample < 0 ? 32768 : 32767);
+      }
+      const bytes = new Uint8Array(pcm.buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + 0x8000, bytes.length)));
+      }
+      return btoa(binary);
+    }
+
     async function startLiveConversation() {
-      const lesson = state.activeLesson; if (!lesson) return;
+      const lesson = state.activeLesson;
+      if (!lesson) return;
       if (!sbClient || !state.user) { openAccountModal(); return; }
-      const start = document.getElementById('live-conversation-start'); const status = document.getElementById('live-conversation-status');
+      if (!navigator.mediaDevices?.getUserMedia || !window.WebSocket) {
+        const status = document.getElementById('live-conversation-status');
+        if (status) status.textContent = 'Live microphone streaming is not supported in this browser. Use the text reply field below.';
+        return;
+      }
+      const start = document.getElementById('live-conversation-start');
+      const status = document.getElementById('live-conversation-status');
+      const end = document.getElementById('live-conversation-end');
       if (start) { start.disabled = true; start.textContent = 'Connecting…'; }
-      if (status) status.textContent = 'Creating a secure Gemini Live session…';
+      if (status) status.textContent = 'Requesting microphone access and connecting securely…';
+      let stream = null;
       try {
-        const result = await sbClient.functions.invoke('create-live-token', { body: {} });
-        if (result.error) { let msg = result.error.message || 'Could not create a live session.'; try { msg = (await result.error.context?.json())?.error || msg; } catch (_e) {} throw new Error(msg); }
-        const token = result.data?.token; if (!token) throw new Error('Gemini did not return a temporary session token.');
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error('Audio playback is not supported.');
-        const audioContext = new AC(); await audioContext.resume();
-        const ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(token));
-        liveVoiceSession = { ws, audioContext, recognition: null, nextPlaybackTime: 0, playbackNodes: [], ready: false };
+        const tokenPromise = sbClient.functions.invoke('create-live-token', { body: {} });
+        const micPromise = navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        const results = await Promise.all([tokenPromise, micPromise]);
+        const tokenResult = results[0];
+        stream = results[1];
+        if (tokenResult.error) {
+          let message = tokenResult.error.message || 'Could not create a live session.';
+          try { message = (await tokenResult.error.context?.json())?.error || message; } catch (_e) {}
+          throw new Error(message);
+        }
+        const token = tokenResult.data?.token;
+        if (!token) throw new Error('Gemini did not return a temporary session token.');
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) throw new Error('Web Audio is not supported in this browser.');
+        const audioContext = new AudioContextClass();
+        await audioContext.resume();
+        const ws = new WebSocket(
+          'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' +
+          encodeURIComponent(token)
+        );
+        liveVoiceSession = {
+          ws, stream, audioContext, source: null, processor: null, silentGain: null,
+          nextPlaybackTime: 0, playbackNodes: [], ready: false
+        };
         state.liveConversation = [];
         state.liveConversationEvaluation = null;
-        const transcript = document.getElementById('live-conversation-transcript'); if (transcript) transcript.innerHTML = '';
+        const transcript = document.getElementById('live-conversation-transcript');
+        if (transcript) transcript.innerHTML = '';
+
         ws.onopen = () => {
           const scenario = lesson._activeOpi || lesson.opiScenario;
-          const prompt = 'You are the other person in this everyday Latin American Spanish situation: ' + scenario.situationEn + '. The learner is at ' + (state.selectedLevel || lesson.level || 'A2') + '. Stay in character, never become a teacher. Speak only natural contemporary Latin American Spanish, warm and spontaneous, in short realistic turns. React to the learner and ask natural follow-up questions. Continue for at least three learner turns unless they stop. Do not lecture or translate unless asked.';
-          ws.send(JSON.stringify({ setup: { model: 'models/gemini-4-live', generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: pickBestSpanishVoice(state.voicePersona) } } } }, systemInstruction: { parts: [{ text: prompt }] }, outputAudioTranscription: {}, sessionResumption: {} } }));
+          const level = state.selectedLevel || lesson.level || 'A2';
+          const instruction = 'You are the other person in a real everyday Latin American Spanish conversation. Situation: ' +
+            scenario.situationEn + '. The learner is CEFR ' + level +
+            '. Stay in character; never become a teacher, tutor, narrator, or chatbot. Speak only in natural contemporary Latin American Spanish, with warm spontaneous phrasing and short realistic turns. React directly to the learner, ask relevant follow-up questions, and let the exchange evolve naturally. Do not repeat a script or force a model answer. If the learner struggles, clarify simply in Spanish. Continue for at least three learner turns unless they stop. Do not lecture or translate unless asked.';
+          ws.send(JSON.stringify({
+            setup: {
+              model: 'models/gemini-4-live',
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: pickBestSpanishVoice(state.voicePersona) } } }
+              },
+              systemInstruction: { parts: [{ text: instruction }] },
+              inputAudioTranscription: {},
+              outputAudioTranscription: {},
+              sessionResumption: {}
+            }
+          }));
         };
+
         ws.onmessage = (event) => {
-          let msg; try { msg = JSON.parse(event.data); } catch (_e) { return; }
-          if (msg.setupComplete && liveVoiceSession && liveVoiceSession.ws === ws) {
-            liveVoiceSession.ready = true; if (status) status.textContent = 'Connected. Tap Speak and answer naturally in Spanish.';
-            const speak = document.getElementById('live-conversation-speak'); if (speak) speak.disabled = false;
-            const end = document.getElementById('live-conversation-end'); if (end) end.disabled = false;
-            if (start) { start.disabled = true; start.textContent = 'Connected'; }
-            ws.send(JSON.stringify({ realtimeInput: { text: 'Begin the situation naturally with your first line in Spanish.' } }));
+          let message;
+          try { message = JSON.parse(event.data); } catch (_e) { return; }
+          if (message.setupComplete && liveVoiceSession && liveVoiceSession.ws === ws) {
+            liveVoiceSession.ready = true;
+            if (status) status.textContent = 'Live conversation active · Speak naturally. Gemini will listen and respond.';
+            if (start) { start.disabled = true; start.textContent = 'Microphone active'; }
+            if (end) end.disabled = false;
+
+            const source = audioContext.createMediaStreamSource(stream);
+            const processor = audioContext.createScriptProcessor(4096, 1, 1);
+            const silentGain = audioContext.createGain();
+            silentGain.gain.value = 0;
+            processor.onaudioprocess = (audioEvent) => {
+              if (!liveVoiceSession || liveVoiceSession.ws !== ws || ws.readyState !== WebSocket.OPEN) return;
+              const encoded = pcmFloatToBase64(audioEvent.inputBuffer.getChannelData(0), audioContext.sampleRate, 16000);
+              ws.send(JSON.stringify({
+                realtimeInput: { audio: { data: encoded, mimeType: 'audio/pcm;rate=16000' } }
+              }));
+            };
+            source.connect(processor);
+            processor.connect(silentGain);
+            silentGain.connect(audioContext.destination);
+            liveVoiceSession.source = source;
+            liveVoiceSession.processor = processor;
+            liveVoiceSession.silentGain = silentGain;
           }
-          const content = msg.serverContent;
+
+          const content = message.serverContent;
           if (content) {
+            if (content.interrupted) {
+              liveVoiceSession?.playbackNodes?.forEach(node => { try { node.stop(); } catch (_e) {} });
+              if (liveVoiceSession) { liveVoiceSession.playbackNodes = []; liveVoiceSession.nextPlaybackTime = 0; }
+            }
+            if (content.inputTranscription?.text) addConversationTurn('You', content.inputTranscription.text);
             if (content.outputTranscription?.text) addConversationTurn('Conversation partner', content.outputTranscription.text);
-            (content.modelTurn?.parts || []).forEach(part => { if (part.inlineData?.data) playLiveAudio(part.inlineData.data); });
+            (content.modelTurn?.parts || []).forEach(part => {
+              if (part.inlineData?.data) playLiveAudio(part.inlineData.data);
+            });
           }
-          if (msg.error && status) status.textContent = msg.error.message || 'Gemini Live returned an error.';
+          if (message.error && status) status.textContent = message.error.message || 'Gemini Live returned an error.';
         };
-        ws.onerror = () => { if (status) status.textContent = 'Live connection error. End the session and retry.'; };
-        ws.onclose = (event) => { if (status && liveVoiceSession && liveVoiceSession.ws === ws) status.textContent = 'Live connection closed (' + event.code + ').'; };
+        ws.onerror = () => {
+          if (status) status.textContent = 'The live connection encountered an error. End the session and try again.';
+        };
+        ws.onclose = (event) => {
+          if (status && liveVoiceSession && liveVoiceSession.ws === ws) {
+            status.textContent = 'Live connection closed (' + event.code + '). End the session and reconnect.';
+          }
+        };
       } catch (error) {
+        console.error('Ñahtive Live conversation failed:', error);
+        if (stream) stream.getTracks().forEach(track => track.stop());
         if (status) status.textContent = error.message || 'Could not start live conversation.';
-        if (start) { start.disabled = false; start.textContent = 'Start live conversation'; } liveVoiceSession = null;
+        if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
+        liveVoiceSession = null;
       }
     }
+
     function sendLiveTextTurn() {
       if (!liveVoiceSession?.ready || liveVoiceSession.ws.readyState !== WebSocket.OPEN) return;
       const input = document.getElementById('live-conversation-text');
@@ -1603,36 +1705,38 @@
       if (status) status.textContent = 'Your message was sent. Listen to your conversation partner…';
     }
 
-    function captureLiveConversationTurn() {
-      if (!liveVoiceSession || !liveVoiceSession.ready || liveVoiceSession.ws.readyState !== WebSocket.OPEN) return;
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const status = document.getElementById('live-conversation-status'); const speak = document.getElementById('live-conversation-speak');
-      if (!SpeechRec) { if (status) status.textContent = 'Speech recognition is unavailable. Use the text check below.'; return; }
-      const rec = new SpeechRec(); let finalText = ''; rec.lang = 'es-419'; rec.interimResults = true;
-      rec.onstart = () => { if (status) status.textContent = 'Listening… finish your thought, then pause.'; if (speak) speak.disabled = true; };
-      rec.onresult = (event) => { for (let i = event.resultIndex; i < event.results.length; i++) if (event.results[i].isFinal) finalText += event.results[i][0]?.transcript + ' '; };
-      rec.onerror = (event) => { if (status) status.textContent = event.error === 'not-allowed' ? 'Microphone permission was denied.' : 'Could not hear that clearly. Try again.'; };
-      rec.onend = () => {
-        const phrase = finalText.trim();
-        if (phrase && liveVoiceSession && liveVoiceSession.ready) { addConversationTurn('You', phrase); liveVoiceSession.ws.send(JSON.stringify({ realtimeInput: { text: phrase } })); if (status) status.textContent = 'Your turn was sent. Listen to your partner…'; }
-        else if (status) status.textContent = 'No speech captured. Tap Speak and try again.';
-        if (speak) speak.disabled = false;
-      };
-      liveVoiceSession.recognition = rec; try { rec.start(); } catch (_e) { if (speak) speak.disabled = false; }
-    }
     async function endLiveConversation() {
-      const session = liveVoiceSession; if (!session) return; liveVoiceSession = null;
-      try { session.recognition?.abort(); if (session.ws?.readyState === WebSocket.OPEN) session.ws.close(1000, 'Practice ended'); session.playbackNodes?.forEach(node => { try { node.stop(); } catch (_e) {} }); await session.audioContext?.close(); } catch (_e) {}
-      const status = document.getElementById('live-conversation-status'); const start = document.getElementById('live-conversation-start');
-      const speak = document.getElementById('live-conversation-speak'); const end = document.getElementById('live-conversation-end');
-      if (start) { start.disabled = false; start.textContent = 'Start live conversation'; } if (speak) speak.disabled = true; if (end) end.disabled = true;
+      const session = liveVoiceSession;
+      if (!session) return;
+      liveVoiceSession = null;
+      try {
+        if (session.ws?.readyState === WebSocket.OPEN) {
+          session.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
+          session.ws.close(1000, 'Learner ended practice');
+        }
+        session.processor?.disconnect();
+        session.source?.disconnect();
+        session.silentGain?.disconnect();
+        session.stream?.getTracks().forEach(track => track.stop());
+        session.playbackNodes?.forEach(node => { try { node.stop(); } catch (_e) {} });
+        await session.audioContext?.close();
+      } catch (_e) {}
+
+      const status = document.getElementById('live-conversation-status');
+      const start = document.getElementById('live-conversation-start');
+      const end = document.getElementById('live-conversation-end');
+      if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
+      if (end) end.disabled = true;
       if (status) status.textContent = 'Conversation ended. Assessing your exchange…';
+
       const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You');
       state.step5LiveTranscript = learnerTurns.map(turn => turn.text).join(' ');
       if (sbClient && state.user && learnerTurns.length >= 3) {
         try {
           const scenario = state.activeLesson?._activeOpi || state.activeLesson?.opiScenario || {};
-          const result = await sbClient.functions.invoke('evaluate-conversation', { body: { turns: state.liveConversation, level: state.selectedLevel, scenario: scenario.situationEn || '' } });
+          const result = await sbClient.functions.invoke('evaluate-conversation', {
+            body: { turns: state.liveConversation, level: state.selectedLevel, scenario: scenario.situationEn || '' }
+          });
           if (result.error) {
             let message = result.error.message || 'Conversation assessment failed.';
             try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
@@ -1647,7 +1751,12 @@
             state.step5Passed = state.step5ScorePct >= 70;
             const strengths = (evaluation.strengths || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
             const evidence = (evaluation.evidence || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
-            state.step5FeedbackHtml = '<div class="space-y-3"><div class="font-extrabold">' + (state.step5Passed ? 'Conversation objective met' : 'Keep building this skill') + ' · ' + state.step5ScorePct + '/100</div><p>' + escapeHtml(evaluation.summary || '') + '</p><div><strong>What worked</strong><ul class="list-disc pl-5">' + strengths + '</ul></div><div><strong>Transcript evidence</strong><ul class="list-disc pl-5">' + evidence + '</ul></div><div><strong>Next focus:</strong> ' + escapeHtml(evaluation.nextFocus || '') + '</div><p class="text-xs text-slateMuted">' + escapeHtml(evaluation.assessmentBasis || 'Transcript-based assessment; pronunciation is not evaluated.') + '</p></div>';
+            state.step5FeedbackHtml = '<div class="space-y-3"><div class="font-extrabold">' +
+              (state.step5Passed ? 'Conversation objective met' : 'Keep building this skill') + ' · ' + state.step5ScorePct +
+              '/100</div><p>' + escapeHtml(evaluation.summary || '') + '</p><div><strong>What worked</strong><ul class="list-disc pl-5">' +
+              strengths + '</ul></div><div><strong>Transcript evidence</strong><ul class="list-disc pl-5">' + evidence +
+              '</ul></div><div><strong>Next focus:</strong> ' + escapeHtml(evaluation.nextFocus || '') +
+              '</div><p class="text-xs text-slateMuted">' + escapeHtml(evaluation.assessmentBasis || 'Transcript-based assessment; pronunciation is not evaluated.') + '</p></div>';
           } else {
             state.step5Passed = false;
             state.step5FeedbackHtml = '<p>' + escapeHtml(evaluation?.message || 'Complete at least three learner turns for enough evidence.') + '</p>';
@@ -1663,6 +1772,7 @@
       saveActiveSession();
       renderLessonStep();
     }
+
     // =========================================================================
     // MEMBERSHIP PLAN TOGGLE (BETA PRO UNLOCKED)
     // =========================================================================
@@ -2560,7 +2670,6 @@
                  <p class="text-sm text-slateMuted mt-1">Gemini plays the other person. Speak in Spanish, respond to follow-up questions, and build a real exchange.</p></div>
                  <div class="flex flex-wrap gap-2 shrink-0">
                    <button id="live-conversation-start" type="button" onclick="startLiveConversation()" class="px-4 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start live conversation</button>
-                   <button id="live-conversation-speak" type="button" onclick="captureLiveConversationTurn()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">Speak</button>
                    <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">End</button>
                  </div>
                </div>
