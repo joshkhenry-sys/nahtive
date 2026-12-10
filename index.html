@@ -1581,11 +1581,22 @@
       if (start) { start.disabled = true; start.textContent = 'Connecting…'; }
       if (status) status.textContent = 'Requesting microphone access and connecting securely…';
       let stream = null;
+      let audioContext = null;
+      let ws = null;
       try {
+        const scenario = lesson._activeOpi || lesson.opiScenario;
+        if (!scenario?.situationEn) throw new Error('This lesson is missing its live conversation scenario. Generate the lesson again.');
         stream = await navigator.mediaDevices.getUserMedia({
           audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
-        const tokenResult = await sbClient.functions.invoke('create-live-token', { body: {} });
+        if (status) status.textContent = 'Microphone ready · Creating a secure Gemini session…';
+        const tokenResult = await sbClient.functions.invoke('create-live-token', {
+          body: {
+            situation: scenario.situationEn,
+            level: state.selectedLevel || lesson.level || 'A2',
+            voiceName: pickBestSpanishVoice(state.voicePersona)
+          }
+        });
         if (tokenResult.error) {
           let message = tokenResult.error.message || 'Could not create a live session.';
           try { message = (await tokenResult.error.context?.json())?.error || message; } catch (_e) {}
@@ -1595,15 +1606,16 @@
         if (!token) throw new Error('Gemini did not return a temporary session token.');
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) throw new Error('Web Audio is not supported in this browser.');
-        const audioContext = new AudioContextClass();
+        audioContext = new AudioContextClass();
         await audioContext.resume();
-        const ws = new WebSocket(
+        if (status) status.textContent = 'Secure session created · Opening Gemini audio connection…';
+        ws = new WebSocket(
           'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' +
           encodeURIComponent(token)
         );
         liveVoiceSession = {
           ws, stream, audioContext, source: null, processor: null, silentGain: null,
-          nextPlaybackTime: 0, playbackNodes: [], ready: false
+          nextPlaybackTime: 0, playbackNodes: [], ready: false, connectionTimeout: null
         };
         state.liveConversation = [];
         state.liveConversationEvaluation = null;
@@ -1611,31 +1623,38 @@
         if (transcript) transcript.innerHTML = '';
 
         ws.onopen = () => {
+          if (status) status.textContent = 'Gemini connected · Waiting for secure session setup…';
           if (end) end.disabled = false;
-          const scenario = lesson._activeOpi || lesson.opiScenario;
-          const level = state.selectedLevel || lesson.level || 'A2';
-          const instruction = 'You are the other person in a real everyday Latin American Spanish conversation. Situation: ' +
-            scenario.situationEn + '. The learner is CEFR ' + level +
-            '. Stay in character; never become a teacher, tutor, narrator, or chatbot. Speak only in natural contemporary Latin American Spanish, with warm spontaneous phrasing and short realistic turns. React directly to the learner, ask relevant follow-up questions, and let the exchange evolve naturally. Do not repeat a script or force a model answer. If the learner struggles, clarify simply in Spanish. Continue for at least three learner turns unless they stop. Do not lecture or translate unless asked.';
-          ws.send(JSON.stringify({
-            setup: {
-              model: 'models/gemini-4-live',
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: pickBestSpanishVoice(state.voicePersona) } } }
-              },
-              systemInstruction: { parts: [{ text: instruction }] },
-              inputAudioTranscription: {},
-              outputAudioTranscription: {},
-              sessionResumption: {}
-            }
-          }));
+          // The constrained endpoint receives its complete setup from the one-use token.
+          // Sending another setup frame here can leave the session uninitialized.
         };
+
+        liveVoiceSession.connectionTimeout = setTimeout(() => {
+          if (!liveVoiceSession || liveVoiceSession.ws !== ws || liveVoiceSession.ready) return;
+          if (status) status.textContent = 'Gemini did not finish setting up the live session. The connection was stopped; try again.';
+          const session = liveVoiceSession;
+          liveVoiceSession = null;
+          try { session.ws.close(); } catch (_e) {}
+          session.stream?.getTracks().forEach(track => track.stop());
+          session.audioContext?.close().catch(() => {});
+          if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
+          if (end) end.disabled = true;
+        }, 15000);
 
         ws.onmessage = (event) => {
           let message;
-          try { message = JSON.parse(event.data); } catch (_e) { return; }
+          try { message = JSON.parse(event.data); } catch (_e) {
+            if (status) status.textContent = 'Gemini returned an unreadable connection message.';
+            return;
+          }
+          if (message.error) {
+            const detail = message.error.message || 'Gemini rejected the live session.';
+            if (status) status.textContent = detail;
+            console.error('Ñahtive Gemini Live server error:', message.error);
+            return;
+          }
           if (message.setupComplete && liveVoiceSession && liveVoiceSession.ws === ws) {
+            clearTimeout(liveVoiceSession.connectionTimeout);
             liveVoiceSession.ready = true;
             if (status) status.textContent = 'Live conversation active · Speak naturally. Gemini will listen and respond.';
             if (start) { start.disabled = true; start.textContent = 'Microphone active'; }
@@ -1672,20 +1691,31 @@
               if (part.inlineData?.data) playLiveAudio(part.inlineData.data);
             });
           }
-          if (message.error && status) status.textContent = message.error.message || 'Gemini Live returned an error.';
         };
         ws.onerror = () => {
-          if (status) status.textContent = 'The live connection encountered an error. End the session and try again.';
+          if (status) status.textContent = 'The Gemini Live WebSocket failed. Check the connection and retry.';
         };
         ws.onclose = (event) => {
-          if (liveVoiceSession && liveVoiceSession.ws === ws) {
-            if (status) status.textContent = 'Live connection closed (' + event.code + '). Cleaning up the microphone…';
-            endLiveConversation();
+          const session = liveVoiceSession;
+          if (!session || session.ws !== ws) return;
+          clearTimeout(session.connectionTimeout);
+          if (!session.ready) {
+            liveVoiceSession = null;
+            session.stream?.getTracks().forEach(track => track.stop());
+            session.audioContext?.close().catch(() => {});
+            if (status) status.textContent = 'Gemini closed the connection before setup completed (code ' + event.code + '). Try again.';
+            if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
+            if (end) end.disabled = true;
+            return;
           }
+          if (status) status.textContent = 'Live connection closed (' + event.code + '). Cleaning up the microphone…';
+          endLiveConversation();
         };
       } catch (error) {
         console.error('Ñahtive Live conversation failed:', error);
+        if (ws) { try { ws.close(); } catch (_e) {} }
         if (stream) stream.getTracks().forEach(track => track.stop());
+        if (audioContext) audioContext.close().catch(() => {});
         if (status) status.textContent = error.message || 'Could not start live conversation.';
         if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
         liveVoiceSession = null;
