@@ -867,6 +867,29 @@
         </div>
       </div>
 
+      <section id="learning-intelligence-settings" class="hidden rounded-2xl border border-hairline bg-subtle/50 p-4 space-y-4">
+        <div>
+          <div class="text-sm font-extrabold text-ink">Learning intelligence</div>
+          <p class="text-xs text-slateMuted mt-1">Choose how Ñahtive uses your learning activity to improve your experience.</p>
+        </div>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input id="personalization-enabled" type="checkbox" class="mt-1 h-4 w-4 accent-[#2AB7A9]" checked onchange="saveLearningPreferences()" />
+          <span class="min-w-0">
+            <span class="block text-sm font-bold text-ink">Personal learning memory</span>
+            <span class="block text-xs leading-relaxed text-slateMuted mt-0.5">Remember your strengths, recurring language errors, review needs, and progress to shape future lessons. You can turn this off and clear the stored learning memory.</span>
+          </span>
+        </label>
+        <div class="border-t border-hairline"></div>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input id="collective-learning-opt-in" type="checkbox" class="mt-1 h-4 w-4 accent-[#2AB7A9]" onchange="saveLearningPreferences()" />
+          <span class="min-w-0">
+            <span class="block text-sm font-bold text-ink">Contribute anonymized learning patterns</span>
+            <span class="block text-xs leading-relaxed text-slateMuted mt-0.5">Allow de-identified skill and error patterns—not your name, email, or raw conversation—to help improve lessons for everyone. Shared patterns are used only after at least five learners contribute.</span>
+          </span>
+        </label>
+        <div id="learning-preferences-status" class="text-xs text-slateMuted" aria-live="polite">Personal memory is on. Collective contribution is off until you opt in.</div>
+      </section>
+
       <div class="pt-1 border-t border-hairline text-xs leading-relaxed text-slateMuted">
         Your lessons, scores, and progress will be saved to your account.
       </div>
@@ -1366,7 +1389,7 @@
     let allLessons = []; // Active classroom contains generated lessons only; fixed samples are archived below.
 
     let state = {
-      selectedLevel: 'B1',
+      selectedLevel: 'A1',
       activeMethodStage: 0,
       completedIds: [],
       skillScore: 50,
@@ -1404,7 +1427,9 @@
       curriculumProgress: [],
       activeWorkspaceView: 'overview',
       liveConversation: [],
-      liveConversationEvaluation: null
+      liveConversationEvaluation: null,
+      personalizationEnabled: true,
+      collectiveLearningOptIn: false
     };
 
     let availableVoices = [];
@@ -1728,7 +1753,7 @@
         if (typeof saved.skillScore === 'number') state.skillScore = saved.skillScore;
         if (typeof saved.streak === 'number') state.streak = saved.streak;
         if (saved.lastPracticeDate) state.lastPracticeDate = saved.lastPracticeDate;
-        if (saved.selectedLevel) state.selectedLevel = saved.selectedLevel === 'A2' ? 'B1' : saved.selectedLevel;
+        if (saved.selectedLevel) state.selectedLevel = saved.selectedLevel;
 
         const savedPlan = localStorage.getItem(KEYS.PLAN);
         if (savedPlan === 'free' || savedPlan === 'pro') state.plan = savedPlan;
@@ -3468,6 +3493,12 @@
         console.error('Ñahtive completion tracking failed:', error);
         alert('Lesson completed, but cloud tracking could not sync: ' + (error.message || 'unknown error'));
       }
+      // Learning analysis is non-blocking: an AI service outage must never prevent lesson completion.
+      try {
+        await updateLearningIntelligence(lesson);
+      } catch (error) {
+        console.warn('Ñahtive learning intelligence could not update this attempt:', error);
+      }
       exitLessonToHome();
     }
 
@@ -3510,6 +3541,90 @@
         if (userBox) userBox.textContent = 'Sign in with Google to save your lessons and progress.';
         if (label) label.textContent = 'Sign in';
       }
+      const intelligenceSettings = document.getElementById('learning-intelligence-settings');
+      if (intelligenceSettings) intelligenceSettings.classList.toggle('hidden', !state.user);
+      const personalizationToggle = document.getElementById('personalization-enabled');
+      const collectiveToggle = document.getElementById('collective-learning-opt-in');
+      if (personalizationToggle) personalizationToggle.checked = state.personalizationEnabled !== false;
+      if (collectiveToggle) collectiveToggle.checked = state.collectiveLearningOptIn === true;
+    }
+
+    async function saveLearningPreferences() {
+      if (!sbClient || !state.user) return;
+      const personalToggle = document.getElementById('personalization-enabled');
+      const collectiveToggle = document.getElementById('collective-learning-opt-in');
+      const status = document.getElementById('learning-preferences-status');
+      const nextPersonal = personalToggle ? personalToggle.checked : state.personalizationEnabled;
+      const nextCollective = collectiveToggle ? collectiveToggle.checked : state.collectiveLearningOptIn;
+      const previousPersonal = state.personalizationEnabled !== false;
+      const previousCollective = state.collectiveLearningOptIn === true;
+      state.personalizationEnabled = nextPersonal;
+      state.collectiveLearningOptIn = nextCollective;
+      if (status) status.textContent = 'Saving your preferences…';
+      try {
+        const { error } = await sbClient.from('learner_profiles').upsert({
+          user_id: state.user.id,
+          selected_level: state.selectedLevel,
+          skill_score: state.skillScore,
+          streak: state.streak,
+          completed_ids: state.completedIds,
+          last_practice_date: state.lastPracticeDate || null,
+          personalization_enabled: nextPersonal,
+          collective_learning_opt_in: nextCollective,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+        if (error) throw error;
+
+        const cleanupActions = [];
+        if (previousPersonal && !nextPersonal) {
+          cleanupActions.push(sbClient.functions.invoke('learning-intelligence', { body: { action: 'clear_personal_memory' } }));
+        }
+        if (previousCollective && !nextCollective) {
+          cleanupActions.push(sbClient.functions.invoke('learning-intelligence', { body: { action: 'revoke_collective' } }));
+        }
+        const cleanupResults = await Promise.all(cleanupActions);
+        const cleanupFailed = cleanupResults.some(result => result.error || result.data?.error);
+        if (status) {
+          status.textContent = cleanupFailed
+            ? 'Preferences saved. Privacy cleanup needs another attempt; please contact support if this persists.'
+            : (nextPersonal ? 'Personal learning memory is on.' : 'Personal learning memory is off and stored memory was cleared.') +
+              ' ' + (nextCollective ? 'You are contributing anonymized patterns.' : 'Collective contribution is off.');
+        }
+      } catch (error) {
+        state.personalizationEnabled = previousPersonal;
+        state.collectiveLearningOptIn = previousCollective;
+        if (personalToggle) personalToggle.checked = previousPersonal;
+        if (collectiveToggle) collectiveToggle.checked = previousCollective;
+        if (status) status.textContent = 'Could not save these settings: ' + (error.message || 'Please try again.');
+      }
+    }
+
+    async function updateLearningIntelligence(lesson) {
+      if (!sbClient || !state.user || !lesson?.generated) return;
+      const learnerTurns = (state.liveConversation || [])
+        .filter(turn => turn && turn.speaker === 'You' && typeof turn.text === 'string')
+        .map(turn => turn.text.trim()).filter(Boolean);
+      const transcript = (learnerTurns.length ? learnerTurns.join(' ') : state.step5LiveTranscript || '').slice(0, 2200);
+      const { data, error } = await sbClient.functions.invoke('learning-intelligence', {
+        body: {
+          eventId: lesson.id,
+          level: lesson.level || state.selectedLevel,
+          lessonTitle: lesson.title || '',
+          lessonStyle: lesson.lessonStyle || 'mixed',
+          objectiveType: lesson.curriculum?.objectiveType || 'mixed',
+          objective: lesson.curriculum?.objective || lesson.summary || '',
+          scores: {
+            listening: state.step1Correct ? 100 : 0,
+            grammar: state.step3Correct ? 100 : 0,
+            assembly: state.step4Correct ? 100 : 0,
+            speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
+          },
+          transcript
+        }
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
     }
 
     async function initSupabase() {
@@ -3591,7 +3706,9 @@
           state.skillScore = Math.max(state.skillScore, Number(profile.skill_score || 0));
           state.streak = Math.max(state.streak, Number(profile.streak || 0));
           state.lastPracticeDate = profile.last_practice_date || state.lastPracticeDate;
-          state.selectedLevel = profile.selected_level === 'A2' ? 'B1' : (profile.selected_level || state.selectedLevel);
+          state.selectedLevel = profile.selected_level || state.selectedLevel;
+          state.personalizationEnabled = profile.personalization_enabled !== false;
+          state.collectiveLearningOptIn = profile.collective_learning_opt_in === true;
         }
         const { data: curriculumProgress, error: curriculumProgressError } = await sbClient
           .from('learner_competency_progress')
@@ -3737,6 +3854,8 @@
           streak: state.streak,
           completed_ids: state.completedIds,
           last_practice_date: state.lastPracticeDate || null,
+          personalization_enabled: state.personalizationEnabled,
+          collective_learning_opt_in: state.collectiveLearningOptIn,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' });
         if (error) throw error;
