@@ -174,7 +174,7 @@
 
       <div class="flex items-center gap-2 sm:gap-3">
         <span id="plan-badge-text" class="inline-flex items-center px-3.5 py-2 rounded-full bg-blue-50 border border-cobalt/20 text-xs font-bold text-cobalt">Private beta · No charge</span>
-        <button type="button" onclick="renderHomeView()" id="workspace-nav-btn" class="hidden px-3.5 py-2 rounded-full bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition-colors">My workspace</button>
+        <button type="button" onclick="showWorkspacePanel('overview')" id="workspace-nav-btn" class="hidden px-3.5 py-2 rounded-full bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition-colors">My workspace</button>
 
         <button type="button" onclick="openAccountModal()" id="home-account-btn"
           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card hover:bg-subtle border border-hairline text-xs sm:text-sm font-semibold text-ink transition-colors">
@@ -185,6 +185,13 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12">
+      <nav id="workspace-tab-nav" class="rounded-2xl p-2 flex flex-wrap gap-2" aria-label="Workspace sections">
+          <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Overview</button>
+          <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Curriculum &amp; lessons</button>
+          <button type="button" onclick="showWorkspacePanel('method')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Learning approach</button>
+          <button type="button" onclick="showWorkspacePanel('voice')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Voice studio</button>
+          <button type="button" onclick="showWorkspacePanel('plans')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Membership preview</button>
+        </nav>
       <section id="workspace-dashboard" class="hidden space-y-7 pt-5 sm:pt-8">
         <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
           <div class="space-y-2">
@@ -197,13 +204,7 @@
             <button type="button" onclick="openAccountModal()" class="px-4 py-2.5 rounded-xl border border-hairline bg-card text-sm font-bold text-ink hover:bg-subtle">Account settings</button>
           </div>
         </div>
-        <nav id="workspace-tab-nav" class="rounded-2xl p-2 flex flex-wrap gap-2" aria-label="Workspace sections">
-          <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Overview</button>
-          <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Curriculum &amp; lessons</button>
-          <button type="button" onclick="showWorkspacePanel('method')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Learning approach</button>
-          <button type="button" onclick="showWorkspacePanel('voice')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Voice studio</button>
-          <button type="button" onclick="showWorkspacePanel('plans')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Membership preview</button>
-        </nav>
+        
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-8 rounded-3xl bg-ink text-white p-6 sm:p-8 flex flex-col justify-between gap-7 shadow-sm">
             <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-blue-200">Your next training assignment</span><span id="dashboard-next-code" class="text-xs font-bold text-white/65">A2 · Unit 01</span></div>
@@ -1696,7 +1697,7 @@
       };
       if (!targets[view]) return;
       state.activeWorkspaceView = view;
-      Array.from(main.children).forEach(el => el.classList.toggle('hidden', el !== targets[view]));
+      Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[view]); });
       dashboard.classList.toggle('hidden', view !== 'overview');
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
         const active = button.getAttribute('onclick') === "showWorkspacePanel('" + view + "')";
@@ -1713,11 +1714,14 @@
       const dashboard = document.getElementById('workspace-dashboard');
       if (!main || !dashboard) return;
       const signedIn = Boolean(state.user);
+      const workspaceNav = document.getElementById('workspace-tab-nav');
       if (!signedIn) {
         dashboard.classList.add('hidden');
-        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-dashboard') el.classList.remove('hidden'); });
+        if (workspaceNav) workspaceNav.classList.add('hidden');
+        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav') el.classList.remove('hidden'); });
         return;
       }
+      if (workspaceNav) workspaceNav.classList.remove('hidden');
       const targets = {
         overview: dashboard,
         curriculum: document.getElementById('curriculum-path'),
@@ -1725,7 +1729,7 @@
         voice: document.getElementById('voice-studio'),
         plans: document.getElementById('membership-plans')
       };
-      Array.from(main.children).forEach(el => el.classList.toggle('hidden', el !== targets[state.activeWorkspaceView]));
+      Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[state.activeWorkspaceView]); });
       dashboard.classList.toggle('hidden', state.activeWorkspaceView !== 'overview');
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
         const active = button.getAttribute('onclick') === "showWorkspacePanel('" + state.activeWorkspaceView + "')";
