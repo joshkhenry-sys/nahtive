@@ -1097,6 +1097,7 @@
       step1TranscriptUnlocked: false,
       step1Correct: false,
       step2Listened: false,
+      step2PhraseRevealed: false,
       step3Answer: null,
       step3Submitted: false,
       step3Correct: false,
@@ -2004,6 +2005,7 @@
       state.step1TranscriptUnlocked = false;
       state.step1Correct = false;
       state.step2Listened = false;
+      state.step2PhraseRevealed = false;
 
       state.step3Answer = null;
       state.step3Submitted = false;
@@ -2167,6 +2169,8 @@
       // STAGE 1: BLIND EAR DECODING
       if (state.step === 1) {
         const bl = lesson._activeBlind || lesson.blindListening;
+        const listeningLabels = { gist: 'Main idea', detail: 'Key details', intent: 'Speaker intention', attitude: 'Speaker attitude', sequence: 'Order of events' };
+        const listeningTask = listeningLabels[bl.activityType || lesson.blindListening?.activityType] || 'Listening comprehension';
         if (!state._step1Opts) state._step1Opts = shuffleArray(bl.options);
         const opts = state._step1Opts;
 
@@ -2174,7 +2178,7 @@
           <div class="fade-in space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-cobalt">
-                Stage 1 · Blind Ear Decoding
+                Stage 1 · ${escapeHtml(listeningTask)}
               </span>
               <span class="text-xs font-semibold text-slateMuted">Listen first before unlocking text</span>
             </div>
@@ -2190,7 +2194,7 @@
             <!-- Blind Audio Box -->
             <div class="p-5 rounded-2xl bg-paper border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="space-y-1">
-                <div class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">1.0x Native Audio</div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Gemini natural Spanish audio</div>
                 ${
                   state.step1TranscriptUnlocked
                     ? `<div class="text-lg font-extrabold text-ink">“${escapeHtml(bl.promptEs)}”</div>
@@ -2255,19 +2259,23 @@
       // STAGE 2: SPOKEN CHUNK & SHADOWING
       else if (state.step === 2) {
         const ch = lesson.chunkDrill;
+        const phraseMode = ch.practiceMode || 'shadow';
+        const phraseModeLabels = { shadow: 'Listen and shadow', recall: 'Retrieve from meaning', register: 'Register and context', contrast: 'Meaning contrast' };
+        const phraseIsVisible = phraseMode !== 'recall' || state.step2PhraseRevealed;
         stageCard.innerHTML = `
           <div class="fade-in space-y-6">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldTint text-emeraldSoft">
-                Stage 2 · Spoken Chunk &amp; Shadowing
+                Stage 2 · ${escapeHtml(phraseModeLabels[phraseMode] || 'Phrase practice')}
               </span>
-              <span class="text-xs font-semibold text-slateMuted">Repeat aloud with the speaker</span>
+              <span class="text-xs font-semibold text-slateMuted">${phraseMode === 'recall' ? 'Retrieve first, then reveal' : phraseMode === 'register' ? 'Notice who you would say this to' : phraseMode === 'contrast' ? 'Notice the difference in meaning' : 'Practice natural rhythm and linking'}</span>
             </div>
 
             <div class="p-6 rounded-2xl bg-paper border border-hairline space-y-3">
               <div class="text-xs font-bold uppercase tracking-wider text-cobalt">High-Frequency Core Frame</div>
-              <div class="font-heading font-black text-2xl sm:text-3xl text-ink">${escapeHtml(ch.chunkEs)}</div>
+              <div class="font-heading font-black text-2xl sm:text-3xl text-ink">${phraseIsVisible ? escapeHtml(ch.chunkEs) : 'Spanish phrase hidden — retrieve it first'}</div>
               <div class="text-sm text-slateMuted">${escapeHtml(ch.meaningEn)}</div>
+              ${!phraseIsVisible ? '<button type="button" onclick="revealStage2Phrase()" class="px-4 py-2.5 rounded-xl bg-cobalt text-white text-sm font-bold">Reveal Spanish phrase</button>' : ''}
             </div>
 
             ${Array.isArray(ch.vocabulary) && ch.vocabulary.length ? `
@@ -2307,16 +2315,18 @@
         primaryBtn.textContent = 'Next: Reflex Drill →';
       }
 
-      // STAGE 3: TIMED PATTERN SUBSTITUTION REFLEX DRILL
+      // STAGE 3: ADAPTIVE PATTERN PRACTICE
       else if (state.step === 3) {
         const pd = lesson._activePattern || lesson.patternDrill;
+        const patternLabels = { transform: 'Pattern transformation', error_correction: 'Find and repair the error', register_shift: 'Change the register', completion: 'Complete the thought' };
+        const patternTask = patternLabels[pd.activityType || lesson.patternDrill?.activityType] || 'Pattern practice';
         if (!state.step3Submitted) startReflexTimer();
 
         stageCard.innerHTML = `
           <div class="fade-in space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-cobalt">
-                Stage 3 · Pattern Transformation
+                Stage 3 · ${escapeHtml(patternTask)}
               </span>
               <span id="reflex-clock-label" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amberWarm border border-amber-200">
                 Reflex Clock: ${state.step3TimerSeconds}s
@@ -2381,11 +2391,13 @@
       // STAGE 4: RAPID SENTENCE ASSEMBLY
       else if (state.step === 4) {
         const asm = lesson.assemble;
+        const tileInstruction = asm.tileMode === 'phrase' ? 'Rebuild the response by arranging meaningful language chunks.' : 'Tap the word blocks in order to construct the Spanish response.';
+        const tileHeading = asm.tileMode === 'phrase' ? 'Phrase-block reconstruction' : 'Sentence assembly';
         stageCard.innerHTML = `
           <div class="fade-in space-y-6">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-cobalt">
-                Stage 4 · Rapid Syntax Assembly
+                Stage 4 · ${escapeHtml(tileHeading)}
               </span>
               <button type="button" onclick="resetStage4Tiles()"
                 class="text-xs font-bold text-slateMuted hover:text-cobalt underline">
@@ -2397,7 +2409,7 @@
               <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-ink">
                 ${escapeHtml(asm.promptEn)}
               </h2>
-              <p class="text-xs text-slateMuted mt-1">Tap the word blocks in order to construct the Spanish response.</p>
+              <p class="text-xs text-slateMuted mt-1">${escapeHtml(tileInstruction)}</p>
             </div>
 
             <!-- Answer Drop Zone -->
@@ -2558,6 +2570,12 @@
       if (!state.activeLesson) return;
       state.step2Listened = true;
       playNativeAudio(state.activeLesson.chunkDrill.shadowEs);
+    }
+
+    function revealStage2Phrase() {
+      state.step2PhraseRevealed = true;
+      saveActiveSession();
+      renderLessonStep();
     }
 
     function selectStage3Option(opt) {
