@@ -1605,7 +1605,7 @@
     }
 
     // =========================================================================
-    // GEMINI NATURAL VOICE ENGINE — server-side TTS, never expose the API key.
+    // OPENAI NATURAL VOICE ENGINE — server-side TTS, never expose the API key.
     // =========================================================================
     function loadSpanishVoices() {
       const badge = document.getElementById('voice-engine-badge');
@@ -1613,8 +1613,8 @@
     }
 
     function pickBestSpanishVoice(_personaKey) {
-      // Ñahtive uses one consistent Gemini neural voice. Never use device speech synthesis.
-      return 'Aoede';
+      // Ñahtive uses one consistent OpenAI neural voice. Never use device speech synthesis.
+      return 'marin';
     }
 
     const VOICE_AUDIO_DB = 'nahtive-voice-cache';
@@ -1853,7 +1853,7 @@
         await pc.setLocalDescription(offer);
         await new Promise((resolve, reject) => {
           if (pc.iceGatheringState === 'complete') return resolve(true);
-          const timeout = setTimeout(() => resolve(true), 5000);
+          const timeout = setTimeout(() => reject(new Error('The secure audio connection timed out while gathering network details. Please try again.')), 12000);
           pc.addEventListener('icegatheringstatechange', () => {
             if (pc.iceGatheringState === 'complete') { clearTimeout(timeout); resolve(true); }
           });
