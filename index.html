@@ -1652,7 +1652,7 @@
           request.onerror = () => reject(request.error);
         });
         db.close();
-      } catch (error) { console.warn('Could not persist Gemini audio cache:', error); }
+      } catch (error) { console.warn('Could not persist OpenAI audio cache:', error); }
     }
 
     async function playNativeAudio(text) {
@@ -1666,13 +1666,13 @@
         if (!AudioContextClass) throw new Error('Web Audio is unavailable in this browser.');
         if (!voiceAudioContext || voiceAudioContext.state === 'closed') voiceAudioContext = new AudioContextClass();
         await voiceAudioContext.resume();
-        const cacheKey = 'Aoede:' + cleanText;
+        const cacheKey = 'marin:' + cleanText;
         let audioBuffer = voiceAudioCache.get(cacheKey);
         if (!audioBuffer) {
           let cachedAudio = await readCachedVoiceAudio(cacheKey);
           if (!cachedAudio) {
             if (!sbClient || !state.user) throw new Error('Sign in to use Ñahtive natural voice.');
-            const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'Aoede' } });
+            const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'marin' } });
             if (result.error) {
               let message = result.error.message || 'Audio request failed.';
               try { const detail = await result.error.context?.json(); message = detail?.error || message; } catch (_e) {}
@@ -1770,9 +1770,9 @@
       const lesson = state.activeLesson;
       if (!lesson) return;
       if (!sbClient || !state.user) { openAccountModal(); return; }
-      if (!navigator.mediaDevices?.getUserMedia || !window.WebSocket) {
+      if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
         const status = document.getElementById('live-conversation-status');
-        if (status) status.textContent = 'Live microphone streaming is not supported in this browser. Use the text reply field below.';
+        if (status) status.textContent = 'Live audio is not supported in this browser. Use the text reply field below.';
         return;
       }
       const start = document.getElementById('live-conversation-start');
@@ -1781,167 +1781,124 @@
       if (start) { start.disabled = true; start.textContent = 'Connecting…'; }
       if (status) status.textContent = 'Requesting microphone access and connecting securely…';
       let stream = null;
-      let audioContext = null;
-      let ws = null;
+      let pc = null;
       try {
         const scenario = lesson._activeOpi || lesson.opiScenario;
         if (!scenario?.situationEn) throw new Error('This lesson is missing its live conversation scenario. Generate the lesson again.');
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-        });
-        if (status) status.textContent = 'Microphone ready · Getting your conversation ready…';
-        const tokenResult = await sbClient.functions.invoke('create-live-token', {
-          body: {
-            situation: scenario.situationEn,
-            level: state.selectedLevel || lesson.level || 'A2',
-            learnerTurnsRequired: ['A1','A2'].includes(state.selectedLevel || lesson.level || 'A2') ? 2 : 3,
-            voiceName: pickBestSpanishVoice(state.voicePersona)
-          }
-        });
-        if (tokenResult.error) {
-          let message = tokenResult.error.message || 'Could not create a live session.';
-          try { message = (await tokenResult.error.context?.json())?.error || message; } catch (_e) {}
-          throw new Error(message);
-        }
-        const token = tokenResult.data?.token;
-        if (!token) throw new Error('The conversation could not start.');
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) throw new Error('Web Audio is not supported in this browser.');
-        audioContext = new AudioContextClass();
-        await audioContext.resume();
-        if (status) status.textContent = 'Connecting…';
-        ws = new WebSocket(
-          'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' +
-          encodeURIComponent(token)
-        );
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        pc = new RTCPeerConnection();
+        const remoteAudio = document.createElement('audio');
+        remoteAudio.autoplay = true;
+        remoteAudio.playsInline = true;
+        remoteAudio.id = 'nahtive-live-audio';
+        remoteAudio.style.display = 'none';
+        document.body.appendChild(remoteAudio);
+        pc.ontrack = (event) => {
+          remoteAudio.srcObject = event.streams[0];
+          remoteAudio.play().catch(() => {});
+        };
+        stream.getTracks().forEach(track => pc.addTrack(track, stream));
+        const channel = pc.createDataChannel('oai-events');
         liveVoiceSession = {
-          ws, stream, audioContext, source: null, processor: null, silentGain: null,
-          nextPlaybackTime: 0, playbackNodes: [], ready: false, connectionTimeout: null
+          pc, stream, dataChannel: channel, remoteAudio, ready: false,
+          transcriptBuffers: { You: '', 'Conversation partner': '' },
+          transcriptTimers: {}
         };
         state.liveConversation = [];
         state.liveConversationEvaluation = null;
         const transcript = document.getElementById('live-conversation-transcript');
         if (transcript) transcript.innerHTML = '';
-
-        ws.onopen = () => {
-          if (status) status.textContent = 'Connected · Getting ready…';
-          if (end) end.disabled = false;
-          // The constrained endpoint receives its complete setup from the one-use token.
-          // Sending another setup frame here can leave the session uninitialized.
-        };
-
-        liveVoiceSession.connectionTimeout = setTimeout(() => {
-          if (!liveVoiceSession || liveVoiceSession.ws !== ws || liveVoiceSession.ready) return;
-          if (status) status.textContent = 'The conversation could not start. The connection was stopped; try again.';
+        const flushTranscript = (speaker) => {
           const session = liveVoiceSession;
-          liveVoiceSession = null;
-          try { session.ws.close(); } catch (_e) {}
-          session.stream?.getTracks().forEach(track => track.stop());
-          session.audioContext?.close().catch(() => {});
-          if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
-          if (end) end.disabled = true;
-        }, 15000);
-
-        ws.onmessage = (event) => {
+          if (!session) return;
+          clearTimeout(session.transcriptTimers[speaker]);
+          session.transcriptTimers[speaker] = setTimeout(() => {
+            if (!liveVoiceSession) return;
+            const value = session.transcriptBuffers[speaker].trim();
+            session.transcriptBuffers[speaker] = '';
+            if (value) addConversationTurn(speaker, value);
+          }, 950);
+        };
+        channel.onopen = () => {
+          if (status) status.textContent = 'Connected · Getting your conversation ready…';
+          if (end) end.disabled = false;
+        };
+        channel.onmessage = (event) => {
           let message;
-          try { message = JSON.parse(event.data); } catch (_e) {
-            if (status) status.textContent = 'The audio connection returned an unreadable message.';
-            return;
-          }
-          if (message.error) {
-            const detail = message.error.message || 'The conversation could not start.';
-            if (status) status.textContent = detail;
-            console.error('Ñahtive conversation error:', message.error);
-            return;
-          }
-          if (message.setupComplete && liveVoiceSession && liveVoiceSession.ws === ws) {
-            clearTimeout(liveVoiceSession.connectionTimeout);
-            liveVoiceSession.ready = true;
-            if (status) status.textContent = 'Live conversation active · Your partner is starting. Listen, then answer in Spanish.';
+          try { message = JSON.parse(event.data); } catch { return; }
+          if (message.type === 'session.started') {
+            if (liveVoiceSession) liveVoiceSession.ready = true;
+            if (status) status.textContent = 'Live conversation active · Listen, then answer naturally in Spanish.';
             if (start) { start.disabled = true; start.textContent = 'Microphone active'; }
             if (end) end.disabled = false;
-            // Give the learner an actual opening turn instead of leaving them to guess how to begin.
-            ws.send(JSON.stringify({ realtimeInput: { text: 'Begin the role-play now. You speak first. Start with a short, friendly, level-appropriate Spanish greeting and ask one simple question related to the situation. Keep your first turn brief, then wait for the learner.' } }));
-
-            const source = audioContext.createMediaStreamSource(stream);
-            const processor = audioContext.createScriptProcessor(4096, 1, 1);
-            const silentGain = audioContext.createGain();
-            silentGain.gain.value = 0;
-            processor.onaudioprocess = (audioEvent) => {
-              if (!liveVoiceSession || liveVoiceSession.ws !== ws || ws.readyState !== WebSocket.OPEN) return;
-              const encoded = pcmFloatToBase64(audioEvent.inputBuffer.getChannelData(0), audioContext.sampleRate, 16000);
-              ws.send(JSON.stringify({
-                realtimeInput: { audio: { data: encoded, mimeType: 'audio/pcm;rate=16000' } }
-              }));
-            };
-            source.connect(processor);
-            processor.connect(silentGain);
-            silentGain.connect(audioContext.destination);
-            liveVoiceSession.source = source;
-            liveVoiceSession.processor = processor;
-            liveVoiceSession.silentGain = silentGain;
-          }
-
-          const content = message.serverContent;
-          if (content) {
-            if (content.interrupted) {
-              liveVoiceSession?.playbackNodes?.forEach(node => { try { node.stop(); } catch (_e) {} });
-              if (liveVoiceSession) { liveVoiceSession.playbackNodes = []; liveVoiceSession.nextPlaybackTime = 0; }
-            }
-            if (content.inputTranscription?.text) addConversationTurn('You', content.inputTranscription.text);
-            if (content.outputTranscription?.text) addConversationTurn('Conversation partner', content.outputTranscription.text);
-            (content.modelTurn?.parts || []).forEach(part => {
-              if (part.inlineData?.data) playLiveAudio(part.inlineData.data);
-            });
+          } else if (message.type === 'session.input_transcript.delta') {
+            if (liveVoiceSession) liveVoiceSession.transcriptBuffers.You += message.delta || '';
+            flushTranscript('You');
+          } else if (message.type === 'session.output_transcript.delta') {
+            if (liveVoiceSession) liveVoiceSession.transcriptBuffers['Conversation partner'] += message.delta || '';
+            flushTranscript('Conversation partner');
+          } else if (message.type === 'error' || message.type === 'session.error') {
+            const detail = message.error?.message || message.message || 'The live conversation returned an error.';
+            if (status) status.textContent = detail;
+            console.error('Ñahtive GPT-Live error:', message);
           }
         };
-        ws.onerror = () => {
-          const session = liveVoiceSession;
-          if (status) status.textContent = 'The live audio connection failed. You can still use the typed reply below; tap Start live conversation to retry.';
-          if (session && session.ws === ws) {
-            liveVoiceSession = null;
-            clearTimeout(session.connectionTimeout);
-            session.processor?.disconnect(); session.source?.disconnect(); session.silentGain?.disconnect();
-            session.stream?.getTracks().forEach(track => track.stop());
-            session.audioContext?.close().catch(() => {});
-            if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
-            if (end) end.disabled = true;
+        pc.onconnectionstatechange = () => {
+          if (['failed','disconnected'].includes(pc.connectionState) && liveVoiceSession?.pc === pc) {
+            if (status) status.textContent = 'The live connection was interrupted. You can end this attempt or reconnect.';
           }
         };
-        ws.onclose = (event) => {
-          const session = liveVoiceSession;
-          if (!session || session.ws !== ws) return;
-          clearTimeout(session.connectionTimeout);
-          if (!session.ready) {
-            liveVoiceSession = null;
-            session.stream?.getTracks().forEach(track => track.stop());
-            session.audioContext?.close().catch(() => {});
-            if (status) status.textContent = 'The conversation ended before it was ready. Please try again.';
-            if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
-            if (end) end.disabled = true;
-            return;
+        if (status) status.textContent = 'Preparing the secure voice connection…';
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await new Promise((resolve, reject) => {
+          if (pc.iceGatheringState === 'complete') return resolve(true);
+          const timeout = setTimeout(() => resolve(true), 5000);
+          pc.addEventListener('icegatheringstatechange', () => {
+            if (pc.iceGatheringState === 'complete') { clearTimeout(timeout); resolve(true); }
+          });
+        });
+        const result = await sbClient.functions.invoke('create-live-token', {
+          body: {
+            situation: scenario.situationEn,
+            level: state.selectedLevel || lesson.level || 'A2',
+            learnerTurnsRequired: ['A1','A2'].includes(state.selectedLevel || lesson.level || 'A2') ? 2 : 3,
+            sdp: pc.localDescription?.sdp || ''
           }
-          if (status) status.textContent = 'Live connection closed (' + event.code + '). Cleaning up the microphone…';
-          endLiveConversation();
-        };
+        });
+        if (result.error) {
+          let message = result.error.message || 'Could not create a live session.';
+          try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
+          throw new Error(message);
+        }
+        if (!result.data?.sdp) throw new Error(result.data?.error || 'OpenAI did not return a live audio connection.');
+        await pc.setRemoteDescription({ type: 'answer', sdp: result.data.sdp });
+        if (status) status.textContent = 'Connecting to your conversation partner…';
+        if (end) end.disabled = false;
       } catch (error) {
-        console.error('Ñahtive Live conversation failed:', error);
-        if (ws) { try { ws.close(); } catch (_e) {} }
-        if (stream) stream.getTracks().forEach(track => track.stop());
-        if (audioContext) audioContext.close().catch(() => {});
-        if (status) status.textContent = error.message || 'Could not start live conversation.';
-        if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
+        console.error('Ñahtive GPT-Live connection failed:', error);
+        try { pc?.close(); } catch {}
+        stream?.getTracks().forEach(track => track.stop());
+        document.getElementById('nahtive-live-audio')?.remove();
         liveVoiceSession = null;
+        if (status) status.textContent = error.message || 'Could not start the live conversation.';
+        if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
+        if (end) end.disabled = true;
       }
     }
 
     function sendLiveTextTurn() {
-      if (!liveVoiceSession?.ready || liveVoiceSession.ws.readyState !== WebSocket.OPEN) return;
+      const session = liveVoiceSession;
+      if (!session?.ready || session.dataChannel?.readyState !== 'open') return;
       const input = document.getElementById('live-conversation-text');
       const phrase = input?.value?.trim();
       if (!phrase) return;
       addConversationTurn('You', phrase);
-      liveVoiceSession.ws.send(JSON.stringify({ realtimeInput: { text: phrase } }));
+      session.dataChannel.send(JSON.stringify({
+        type: 'conversation.item.create',
+        item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: phrase }] }
+      }));
+      session.dataChannel.send(JSON.stringify({ type: 'response.create' }));
       input.value = '';
       const status = document.getElementById('live-conversation-status');
       if (status) status.textContent = 'Your message was sent. Listen to your conversation partner…';
@@ -1950,22 +1907,17 @@
     async function endLiveConversation() {
       const session = liveVoiceSession;
       if (!session) return;
+      Object.entries(session.transcriptTimers || {}).forEach(([speaker, timer]) => {
+        clearTimeout(timer);
+        const textValue = (session.transcriptBuffers?.[speaker] || '').trim();
+        if (textValue) addConversationTurn(speaker, textValue);
+      });
       liveVoiceSession = null;
       try {
-        session.processor?.disconnect();
-        session.source?.disconnect();
-        session.silentGain?.disconnect();
         session.stream?.getTracks().forEach(track => track.stop());
-        if (session.ws?.readyState === WebSocket.OPEN) {
-          session.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
-          // Allow the final speech transcription and response to arrive after the microphone stops.
-          await new Promise(resolve => setTimeout(resolve, 1200));
-          if (session.ws.readyState === WebSocket.OPEN) session.ws.close(1000, 'Learner ended practice');
-        }
-        session.playbackNodes?.forEach(node => { try { node.stop(); } catch (_e) {} });
-        await session.audioContext?.close();
+        session.pc?.close();
+        session.remoteAudio?.remove();
       } catch (_e) {}
-
       const status = document.getElementById('live-conversation-status');
       const start = document.getElementById('live-conversation-start');
       const end = document.getElementById('live-conversation-end');
