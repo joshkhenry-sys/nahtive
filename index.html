@@ -452,6 +452,26 @@
     #view-home .border-cobalt\/20, #view-home .border-cobalt\/15 { border-color: rgba(232,93,63,.35) !important; }
     #view-home .text-slateMuted { color: #8E95A2 !important; }
     #view-home .rounded-2xl, #view-home .rounded-3xl { border-color: #343A46; }
+
+    /* Warning / grammar feedback: never pair bone-white text with legacy pale amber fills. */
+    .bg-amber-50, .bg-amber-100, .bg-yellow-50,
+    #lesson-stage-card .bg-amber-50, #workspace-dashboard .bg-amber-50 {
+      background-color: #3A3022 !important;
+      color: #F7DCA8 !important;
+    }
+    .bg-amber-50.text-ink, .bg-amber-50 .text-ink,
+    .bg-amber-100.text-ink, .bg-amber-100 .text-ink {
+      color: #F7DCA8 !important;
+    }
+    .text-amber-700, .text-amber-800, .text-amberWarm {
+      color: #F2C879 !important;
+    }
+    .border-amber-200, .border-amber-300, .border-amber-400 {
+      border-color: #8F6B35 !important;
+    }
+    #lesson-stage-card .bg-amber-50 {
+      box-shadow: inset 3px 0 0 #D9A441;
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
