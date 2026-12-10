@@ -13,17 +13,17 @@
       theme: {
         extend: {
           colors: {
-            paper: '#F7F3EC',
-            card: '#FFFFFF',
-            subtle: '#F1E9DF',
-            hairline: '#E5D8CA',
-            ink: '#243536',
-            slateMuted: '#647372',
-            cobalt: '#D45A3D',
-            cobaltHover: '#B9472E',
-            emeraldSoft: '#287D74',
-            emeraldTint: '#E4F2ED',
-            amberWarm: '#C17B25'
+            paper: '#0F1115',
+            card: '#1A1D24',
+            subtle: '#222630',
+            hairline: '#343A46',
+            ink: '#F4F5F7',
+            slateMuted: '#8E95A2',
+            cobalt: '#E85D3F',
+            cobaltHover: '#F07155',
+            emeraldSoft: '#2AB7A9',
+            emeraldTint: '#173B3A',
+            amberWarm: '#D9A441'
           },
           fontFamily: {
             heading: ['"Manrope"', 'sans-serif'],
@@ -341,6 +341,121 @@
     #lesson-stage-card .answer-marker-selected { width:auto; height:auto; padding:6px 9px; border-radius:7px; background:#FFFFFF; color:#244543; font-size:10px; letter-spacing:.09em; }
     #lesson-stage-card .answer-choice:focus-visible { outline:3px solid #D45A3D; outline-offset:3px; }
     @media (prefers-reduced-motion:reduce) { #lesson-stage-card .answer-choice { transition:none; } }
+
+    /* Ñahtive dark studio system — 60/30/10 palette */
+    :root {
+      color-scheme: dark;
+      --nahtive-paper: #0F1115;
+      --nahtive-surface: #1A1D24;
+      --nahtive-surface-raised: #222630;
+      --nahtive-line: #343A46;
+      --nahtive-ink: #F4F5F7;
+      --nahtive-muted: #8E95A2;
+      --nahtive-ember: #E85D3F;
+      --nahtive-ember-hover: #F07155;
+      --nahtive-agave: #2AB7A9;
+      --nahtive-shadow: 0 16px 40px rgba(0,0,0,.28);
+    }
+    html, body { background: #0F1115 !important; color: #F4F5F7 !important; }
+    body { color-scheme: dark; }
+    #view-home, #view-dashboard, #view-lesson, #workspace-dashboard,
+    #account-modal, #curriculum-view { background-color: #0F1115; color: #F4F5F7; }
+    #view-home { background: #0F1115; }
+    #workspace-dashboard, #view-lesson { color: #F4F5F7; }
+    /* Surfaces: graphite, not flat black. */
+    .bg-white, .bg-card, .bg-paper, .bg-subtle,
+    #workspace-tab-nav, #lesson-stage-card,
+    #workspace-dashboard .bg-card, #account-modal .bg-card,
+    #view-lesson .bg-card {
+      background-color: #1A1D24 !important;
+      color: #F4F5F7;
+    }
+    #lesson-stage-card { border-color: #343A46 !important; box-shadow: var(--nahtive-shadow); }
+    #workspace-tab-nav { border-color: #343A46 !important; box-shadow: 0 10px 28px rgba(0,0,0,.22); }
+    .bg-blue-50, .bg-blue-50\/40, .bg-blue-50\/50,
+    .bg-emeraldTint, .bg-emerald-50, .bg-green-50,
+    #workspace-dashboard .bg-blue-50, #lesson-stage-card .bg-blue-50 {
+      background-color: #173B3A !important;
+    }
+    .bg-ink, #workspace-dashboard .bg-ink { background-color: #222630 !important; color: #F4F5F7; }
+    .bg-cobalt, button.bg-cobalt, #lesson-primary-btn,
+    #dashboard-generate-btn, #account-modal .bg-cobalt {
+      background-color: #E85D3F !important;
+      color: #FFFFFF !important;
+      border-color: #E85D3F !important;
+    }
+    .bg-cobalt:hover, button.bg-cobalt:hover, #lesson-primary-btn:hover,
+    #dashboard-generate-btn:hover, #account-modal .bg-cobalt:hover {
+      background-color: #F07155 !important;
+      border-color: #F07155 !important;
+    }
+    .text-ink, .text-gray-900, .text-gray-800, .text-slate-900,
+    #workspace-dashboard, #lesson-stage-card, #view-lesson,
+    #view-home h1, #view-home h2, #view-home h3,
+    #workspace-dashboard h1, #workspace-dashboard h2, #workspace-dashboard h3 {
+      color: #F4F5F7 !important;
+    }
+    .text-slateMuted, .text-gray-600, .text-gray-500, .text-gray-400,
+    .text-muted, #voice-persona-feedback, #lesson-dock-status {
+      color: #8E95A2 !important;
+    }
+    .text-cobalt, #workspace-dashboard .text-cobalt,
+    #account-modal .text-cobalt, #lesson-stage-card .text-cobalt { color: #F07155 !important; }
+    .text-emeraldSoft, .text-emerald-700, .text-green-700 { color: #2AB7A9 !important; }
+    .border-hairline, .border-gray-100, .border-gray-200, .border-gray-300,
+    #workspace-tab-nav, #lesson-stage-card, #view-lesson > header {
+      border-color: #343A46 !important;
+    }
+    input, textarea, select,
+    #lesson-stage-card input, #lesson-stage-card textarea, #lesson-stage-card select {
+      background-color: #14171D !important;
+      color: #F4F5F7 !important;
+      border-color: #454C59 !important;
+    }
+    input::placeholder, textarea::placeholder { color: #8E95A2 !important; opacity: 1; }
+    button:not(.bg-cobalt):not(#lesson-primary-btn):not(#dashboard-generate-btn),
+    a { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible,
+    textarea:focus-visible, select:focus-visible {
+      outline: 3px solid #2AB7A9 !important; outline-offset: 3px;
+    }
+    #workspace-tab-nav button[aria-current="page"] {
+      background: #2AB7A9 !important; color: #0F1115 !important; border-color: #2AB7A9 !important;
+    }
+    #workspace-tab-nav button:not([aria-current="page"]):hover { background: #252B34 !important; color: #F4F5F7 !important; }
+    /* Active audio, playback and progress use Agave; action remains Ember. */
+    #lesson-progress-bar, .progress-bar, [role="progressbar"] > div { background-color: #2AB7A9 !important; }
+    .mic-pulse { animation-name: pulseMic; }
+    #lesson-stage-card .answer-choice {
+      background: #222630 !important; color: #F4F5F7 !important; border-color: #454C59 !important;
+    }
+    #lesson-stage-card .answer-choice[data-answer-state="selected"] {
+      background: #173B3A !important; border-color: #2AB7A9 !important; color: #F4F5F7 !important;
+      box-shadow: 0 0 0 3px rgba(42,183,169,.2), inset 4px 0 0 #2AB7A9 !important;
+    }
+    #lesson-stage-card .answer-choice[data-answer-state="correct"] {
+      background: #173B3A !important; border-color: #2AB7A9 !important; color: #D9FFF9 !important;
+      box-shadow: inset 4px 0 0 #2AB7A9 !important;
+    }
+    #lesson-stage-card .answer-choice[data-answer-state="incorrect"] {
+      background: #3A2426 !important; border-color: #D96A62 !important; color: #FFE8E6 !important;
+      box-shadow: inset 4px 0 0 #D96A62 !important;
+    }
+    #lesson-stage-card .answer-choice[data-answer-state="neutral"] {
+      background: #1A1D24 !important; border-color: #343A46 !important; color: #8E95A2 !important;
+    }
+    #lesson-stage-card .answer-marker-selected { background: #2AB7A9 !important; color: #0F1115 !important; }
+    #lesson-stage-card .answer-choice:focus-visible { outline-color: #2AB7A9 !important; }
+    #live-conversation-panel, .conversation-turn.partner { background: #1A1D24 !important; border-color: #343A46 !important; }
+    .conversation-turn.user { background: #173B3A !important; color: #F4F5F7 !important; }
+    #view-home .bg-blue-50, #view-home .bg-subtle { background: #1A1D24 !important; }
+    #view-home .border-cobalt\/20, #view-home .border-cobalt\/15 { border-color: rgba(232,93,63,.35) !important; }
+    #view-home .text-slateMuted { color: #8E95A2 !important; }
+    #view-home .rounded-2xl, #view-home .rounded-3xl { border-color: #343A46; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
