@@ -512,6 +512,7 @@
       <nav id="workspace-tab-nav" class="hidden rounded-2xl p-2 flex flex-wrap gap-2" aria-label="Workspace sections">
           <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Overview</button>
           <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Curriculum &amp; lessons</button>
+          <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">AI conversation</button>
 
         </nav>
       <section id="workspace-dashboard" class="hidden space-y-7 pt-5 sm:pt-8">
@@ -538,6 +539,12 @@
             <div class="pt-4 border-t border-hairline"><div class="text-xs font-bold text-slateMuted">Next review</div><div id="dashboard-next-review" class="mt-1 text-sm font-extrabold text-ink">Building your schedule…</div></div>
           </div>
         </div>
+        <section class="rounded-3xl border border-hairline bg-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Open practice</div>
+            <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Talk with AI in Spanish.</h2>
+            <p class="text-sm text-slateMuted max-w-2xl">Start an unscripted voice conversation whenever you want. No lesson, fixed script, or score required.</p></div>
+          <button type="button" onclick="showWorkspacePanel('conversation')" class="shrink-0 px-5 py-3.5 rounded-xl bg-cobalt text-white font-bold hover:bg-cobaltHover">Start a conversation →</button>
+        </section>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
           <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Skills you can use reliably</div></div>
@@ -560,6 +567,29 @@
               <span class="px-3 py-2 rounded-full bg-subtle text-slateMuted">Ready to review</span>
             </div>
           </div>
+        </div>
+      </section>
+      <section id="conversation-workspace" class="hidden pt-5 sm:pt-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">OPEN SPEAKING PRACTICE</div>
+            <h1 class="font-heading font-black text-3xl sm:text-4xl text-ink tracking-tight">Conversation, on your terms.</h1>
+            <p class="text-sm sm:text-base text-slateMuted max-w-2xl">Talk about everyday life, ideas, travel, culture, or whatever comes to mind. Your AI conversation partner responds naturally in Spanish and adapts to your selected level.</p></div>
+          <div class="px-3 py-2 rounded-xl border border-hairline bg-card text-sm font-bold text-ink">Your level: <span id="practice-live-level">A2</span></div>
+        </div>
+        <div class="rounded-3xl border border-hairline bg-card p-5 sm:p-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"><div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Live voice conversation</div>
+            <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">Speak naturally. Follow the conversation.</h2>
+            <p class="text-sm text-slateMuted mt-1">Use your microphone. The conversation is open-ended—not a scripted lesson.</p></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="practice-live-start" type="button" onclick="startLiveConversation('practice')" class="px-5 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start talking</button>
+              <button id="practice-live-end" type="button" onclick="endLiveConversation()" disabled class="px-5 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">End conversation</button>
+            </div>
+          </div>
+          <div id="practice-live-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start whenever you're ready. Ñahtive will greet you in Spanish.</div>
+          <div id="practice-live-transcript" class="min-h-40 max-h-[520px] overflow-y-auto rounded-2xl bg-paper border border-hairline p-4 sm:p-5 space-y-3" aria-live="polite"><p class="text-sm text-slateMuted">Your conversation will appear here.</p></div>
+          <div id="practice-live-feedback" class="hidden rounded-2xl border border-hairline bg-paper p-4 text-sm text-ink" aria-live="polite"></div>
+          <p class="text-xs text-slateMuted">This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.</p>
         </div>
       </section>
       <!-- HERO: CLEAR, HUMAN COPY -->
@@ -1907,11 +1937,13 @@
       setVoicePersona('Aoede', true);
     }
 
-    function addConversationTurn(speaker, text) {
+    function addConversationTurn(speaker, text, source) {
       if (!text || !text.trim()) return;
       state.liveConversation = state.liveConversation || [];
-      state.liveConversation.push({ speaker, text: text.trim(), at: new Date().toISOString() });
-      const root = document.getElementById('live-conversation-transcript');
+      const origin = source || (speaker === 'You' ? 'typed' : 'assistant_audio');
+      state.liveConversation.push({ speaker, text: text.trim(), source: origin, at: new Date().toISOString() });
+      const practiceMode = liveVoiceSession?.mode === 'practice';
+      const root = document.getElementById(practiceMode ? 'practice-live-transcript' : 'live-conversation-transcript');
       if (!root) return;
       const row = document.createElement('div'); row.className = 'conversation-turn ' + (speaker === 'You' ? 'user' : 'partner');
       const label = document.createElement('div'); label.className = 'text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1'; label.textContent = speaker;
@@ -1948,106 +1980,84 @@
       return btoa(binary);
     }
 
-    async function startLiveConversation() {
+    async function startLiveConversation(mode = 'lesson') {
+      const practiceMode = mode === 'practice';
       const lesson = state.activeLesson;
-      if (!lesson) return;
+      if (!practiceMode && !lesson) return;
       if (!sbClient || !state.user) { openAccountModal(); return; }
+      const startId = practiceMode ? 'practice-live-start' : 'live-conversation-start';
+      const statusId = practiceMode ? 'practice-live-status' : 'live-conversation-status';
+      const endId = practiceMode ? 'practice-live-end' : 'live-conversation-end';
+      const transcriptId = practiceMode ? 'practice-live-transcript' : 'live-conversation-transcript';
       if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
-        const status = document.getElementById('live-conversation-status');
-        if (status) status.textContent = 'Live audio is not supported in this browser. Use the text reply field below.';
+        const el = document.getElementById(statusId);
+        if (el) el.textContent = 'Live audio is not supported in this browser. Use a browser with microphone and WebRTC support.';
         return;
       }
-      const start = document.getElementById('live-conversation-start');
-      const status = document.getElementById('live-conversation-status');
-      const end = document.getElementById('live-conversation-end');
+      const start = document.getElementById(startId), status = document.getElementById(statusId), end = document.getElementById(endId);
       if (start) { start.disabled = true; start.textContent = 'Connecting…'; }
       if (status) status.textContent = 'Requesting microphone access and connecting securely…';
-      let stream = null;
-      let pc = null;
+      let stream = null, pc = null;
       try {
-        const scenario = lesson._activeOpi || lesson.opiScenario;
-        if (!scenario?.situationEn) throw new Error('This lesson is missing its live conversation scenario. Generate the lesson again.');
+        const level = state.selectedLevel || lesson?.level || 'A2';
+        const lessonScenario = lesson?._activeOpi || lesson?.opiScenario;
+        const situation = practiceMode
+          ? 'Open-ended Spanish conversation. Greet the learner naturally and ask what they would like to talk about. If they are unsure, offer one everyday topic such as plans, food, travel, culture, a recent experience, or an interesting opinion. Follow their interests, respond to what they actually say, ask one question at a time, and invite them to explain, clarify, compare, or give an example. Keep it spontaneous. Do not turn this into a lesson, quiz, or scripted role-play.'
+          : lessonScenario?.situationEn;
+        if (!situation) throw new Error('This lesson is missing its live conversation scenario. Generate the lesson again.');
         stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         pc = new RTCPeerConnection();
         const remoteAudio = document.createElement('audio');
-        remoteAudio.autoplay = true;
-        remoteAudio.playsInline = true;
-        remoteAudio.id = 'nahtive-live-audio';
-        remoteAudio.style.display = 'none';
+        remoteAudio.autoplay = true; remoteAudio.playsInline = true; remoteAudio.id = 'nahtive-live-audio'; remoteAudio.style.display = 'none';
         document.body.appendChild(remoteAudio);
-        pc.ontrack = (event) => {
-          remoteAudio.srcObject = event.streams[0];
-          remoteAudio.play().catch(() => {});
-        };
+        pc.ontrack = event => { remoteAudio.srcObject = event.streams[0]; remoteAudio.play().catch(() => {}); };
         stream.getTracks().forEach(track => pc.addTrack(track, stream));
         const channel = pc.createDataChannel('oai-events');
-        liveVoiceSession = {
-          pc, stream, dataChannel: channel, remoteAudio, ready: false,
-          transcriptBuffers: { You: '', 'Conversation partner': '' },
-          transcriptTimers: {}
-        };
-        state.liveConversation = [];
-        state.liveConversationEvaluation = null;
-        const transcript = document.getElementById('live-conversation-transcript');
-        if (transcript) transcript.innerHTML = '';
-        const flushTranscript = (speaker) => {
-          const session = liveVoiceSession;
-          if (!session) return;
-          clearTimeout(session.transcriptTimers[speaker]);
-          session.transcriptTimers[speaker] = setTimeout(() => {
-            if (!liveVoiceSession) return;
-            const value = session.transcriptBuffers[speaker].trim();
-            session.transcriptBuffers[speaker] = '';
-            if (value) addConversationTurn(speaker, value);
+        liveVoiceSession = { pc, stream, dataChannel: channel, remoteAudio, ready: false, mode: practiceMode ? 'practice' : 'lesson', level, situation, transcriptBuffers: { You: '', 'Conversation partner': '' }, transcriptTimers: {} };
+        const activeSession = liveVoiceSession;
+        state.liveConversation = []; state.liveConversationEvaluation = null;
+        if (!practiceMode) { state.step5Passed = false; state.step5LiveTranscript = ''; state.step5ScorePct = 0; state.step5FeedbackHtml = ''; }
+        const transcript = document.getElementById(transcriptId); if (transcript) transcript.innerHTML = '';
+        const feedback = document.getElementById('practice-live-feedback');
+        if (practiceMode && feedback) { feedback.classList.add('hidden'); feedback.innerHTML = ''; }
+        const flushTranscript = speaker => {
+          if (liveVoiceSession !== activeSession) return;
+          clearTimeout(activeSession.transcriptTimers[speaker]);
+          activeSession.transcriptTimers[speaker] = setTimeout(() => {
+            if (liveVoiceSession !== activeSession) return;
+            const value = activeSession.transcriptBuffers[speaker].trim(); activeSession.transcriptBuffers[speaker] = '';
+            if (value) addConversationTurn(speaker, value, speaker === 'You' ? 'microphone' : 'assistant_audio');
           }, 950);
         };
-        channel.onopen = () => {
-          if (status) status.textContent = 'Connected · Getting your conversation ready…';
-          if (end) end.disabled = false;
-        };
-        channel.onmessage = (event) => {
-          let message;
-          try { message = JSON.parse(event.data); } catch { return; }
+        channel.onopen = () => { if (status) status.textContent = 'Connected · Getting your conversation ready…'; if (end) end.disabled = false; };
+        channel.onmessage = event => {
+          let message; try { message = JSON.parse(event.data); } catch { return; }
           if (message.type === 'session.started') {
-            if (liveVoiceSession) liveVoiceSession.ready = true;
-            if (status) status.textContent = 'Live conversation active · Listen, then answer naturally in Spanish.';
-            if (start) { start.disabled = true; start.textContent = 'Microphone active'; }
-            if (end) end.disabled = false;
+            if (liveVoiceSession === activeSession) activeSession.ready = true;
+            if (status) status.textContent = practiceMode ? 'Connected. Speak naturally in Spanish; your conversation partner will follow your lead.' : 'Live conversation active · Listen, then answer naturally in Spanish.';
+            if (start) { start.disabled = true; start.textContent = 'Microphone active'; } if (end) end.disabled = false;
           } else if (message.type === 'session.input_transcript.delta') {
-            if (liveVoiceSession) liveVoiceSession.transcriptBuffers.You += message.delta || '';
+            if (liveVoiceSession === activeSession) activeSession.transcriptBuffers.You += message.delta || '';
             flushTranscript('You');
           } else if (message.type === 'session.output_transcript.delta') {
-            if (liveVoiceSession) liveVoiceSession.transcriptBuffers['Conversation partner'] += message.delta || '';
+            if (liveVoiceSession === activeSession) activeSession.transcriptBuffers['Conversation partner'] += message.delta || '';
             flushTranscript('Conversation partner');
           } else if (message.type === 'error' || message.type === 'session.error') {
             const detail = message.error?.message || message.message || 'The live conversation returned an error.';
-            if (status) status.textContent = detail;
-            console.error('Ñahtive GPT-Live error:', message);
+            if (status) status.textContent = detail; console.error('Ñahtive GPT-Live error:', message);
           }
         };
         pc.onconnectionstatechange = () => {
-          if (['failed','disconnected'].includes(pc.connectionState) && liveVoiceSession?.pc === pc) {
-            if (status) status.textContent = 'The live connection was interrupted. You can end this attempt or reconnect.';
-          }
+          if (['failed','disconnected'].includes(pc.connectionState) && liveVoiceSession?.pc === pc && status) status.textContent = 'The live connection was interrupted. You can end this attempt or reconnect.';
         };
         if (status) status.textContent = 'Preparing the secure voice connection…';
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
+        const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
         await new Promise((resolve, reject) => {
           if (pc.iceGatheringState === 'complete') return resolve(true);
-          const timeout = setTimeout(() => reject(new Error('The secure audio connection timed out while gathering network details. Please try again.')), 12000);
-          pc.addEventListener('icegatheringstatechange', () => {
-            if (pc.iceGatheringState === 'complete') { clearTimeout(timeout); resolve(true); }
-          });
+          const timeout = setTimeout(() => reject(new Error('The secure audio connection timed out. Please try again.')), 12000);
+          pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(timeout); resolve(true); } });
         });
-        const result = await sbClient.functions.invoke('create-live-token', {
-          body: {
-            situation: scenario.situationEn,
-            level: state.selectedLevel || lesson.level || 'A2',
-            learnerTurnsRequired: ['A1','A2'].includes(state.selectedLevel || lesson.level || 'A2') ? 2 : 3,
-            sdp: pc.localDescription?.sdp || ''
-          }
-        });
+        const result = await sbClient.functions.invoke('create-live-token', { body: { situation, mode: practiceMode ? 'practice' : 'lesson', level, sdp: pc.localDescription?.sdp || '' } });
         if (result.error) {
           let message = result.error.message || 'Could not create a live session.';
           try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
@@ -2055,17 +2065,13 @@
         }
         if (!result.data?.sdp) throw new Error(result.data?.error || 'OpenAI did not return a live audio connection.');
         await pc.setRemoteDescription({ type: 'answer', sdp: result.data.sdp });
-        if (status) status.textContent = 'Connecting to your conversation partner…';
-        if (end) end.disabled = false;
+        if (status) status.textContent = 'Connecting to your conversation partner…'; if (end) end.disabled = false;
       } catch (error) {
         console.error('Ñahtive GPT-Live connection failed:', error);
-        try { pc?.close(); } catch {}
-        stream?.getTracks().forEach(track => track.stop());
-        document.getElementById('nahtive-live-audio')?.remove();
-        liveVoiceSession = null;
+        try { pc?.close(); } catch {} stream?.getTracks().forEach(track => track.stop());
+        document.getElementById('nahtive-live-audio')?.remove(); liveVoiceSession = null;
         if (status) status.textContent = error.message || 'Could not start the live conversation.';
-        if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
-        if (end) end.disabled = true;
+        if (start) { start.disabled = false; start.textContent = practiceMode ? 'Start talking' : 'Start live conversation'; } if (end) end.disabled = true;
       }
     }
 
@@ -2075,7 +2081,7 @@
       const input = document.getElementById('live-conversation-text');
       const phrase = input?.value?.trim();
       if (!phrase) return;
-      addConversationTurn('You', phrase);
+      addConversationTurn('You', phrase, 'typed');
       session.dataChannel.send(JSON.stringify({
         type: 'conversation.item.create',
         item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: phrase }] }
@@ -2087,69 +2093,84 @@
     }
 
     async function endLiveConversation() {
-      const session = liveVoiceSession;
-      if (!session) return;
+      const session = liveVoiceSession; if (!session) return;
+      const practiceMode = session.mode === 'practice';
       Object.entries(session.transcriptTimers || {}).forEach(([speaker, timer]) => {
-        clearTimeout(timer);
-        const textValue = (session.transcriptBuffers?.[speaker] || '').trim();
-        if (textValue) addConversationTurn(speaker, textValue);
+        clearTimeout(timer); const value = (session.transcriptBuffers?.[speaker] || '').trim();
+        if (value) addConversationTurn(speaker, value, speaker === 'You' ? 'microphone' : 'assistant_audio');
       });
+      const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You' && turn.source === 'microphone');
+      const level = session.level || state.selectedLevel || 'A2';
+      const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
+      const scenario = session.situation || 'Open Spanish conversation';
       liveVoiceSession = null;
-      try {
-        session.stream?.getTracks().forEach(track => track.stop());
-        session.pc?.close();
-        session.remoteAudio?.remove();
-      } catch (_e) {}
-      const status = document.getElementById('live-conversation-status');
-      const start = document.getElementById('live-conversation-start');
-      const end = document.getElementById('live-conversation-end');
-      if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
+      try { session.stream?.getTracks().forEach(track => track.stop()); session.pc?.close(); session.remoteAudio?.remove(); } catch (_e) {}
+      const statusId = practiceMode ? 'practice-live-status' : 'live-conversation-status';
+      const start = document.getElementById(practiceMode ? 'practice-live-start' : 'live-conversation-start');
+      const end = document.getElementById(practiceMode ? 'practice-live-end' : 'live-conversation-end');
+      const status = document.getElementById(statusId);
+      if (start) { start.disabled = false; start.textContent = practiceMode ? 'Start a new conversation' : 'Start live conversation'; }
       if (end) end.disabled = true;
-      if (status) status.textContent = 'Conversation ended. Assessing your exchange…';
-
-      const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You');
-      state.step5LiveTranscript = learnerTurns.map(turn => turn.text).join(' ');
-      const requiredTurns = ['A1','A2'].includes(state.selectedLevel || state.activeLesson?.level || 'A2') ? 2 : 3;
-      if (sbClient && state.user && learnerTurns.length >= requiredTurns) {
+      if (status) status.textContent = 'Conversation ended. Reviewing your exchange…';
+      const learnerText = learnerTurns.map(turn => turn.text).join(' ');
+      if (!practiceMode) state.step5LiveTranscript = learnerText;
+      const words = learnerText.trim().split(/\s+/).filter(Boolean);
+      const uniqueWords = new Set(words.map(word => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).filter(word => word.length > 1));
+      const minWords = ['A1','A2'].includes(level) ? 5 : 9;
+      const enoughSpeech = learnerTurns.length >= requiredTurns && words.length >= minWords && uniqueWords.size >= Math.min(4, minWords);
+      if (sbClient && state.user && enoughSpeech) {
         try {
-          const scenario = state.activeLesson?._activeOpi || state.activeLesson?.opiScenario || {};
-          const result = await sbClient.functions.invoke('evaluate-conversation', {
-            body: { turns: state.liveConversation, level: state.selectedLevel, learnerTurnsRequired: requiredTurns, scenario: scenario.situationEn || '' }
-          });
+          const turns = (state.liveConversation || []).filter(turn => turn.speaker !== 'You' || turn.source === 'microphone');
+          const result = await sbClient.functions.invoke('evaluate-conversation', { body: { turns, level, learnerTurnsRequired: requiredTurns, scenario, mode: practiceMode ? 'open_practice' : 'lesson_assessment' } });
           if (result.error) {
             let message = result.error.message || 'Conversation assessment failed.';
             try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
             throw new Error(message);
           }
-          state.liveConversationEvaluation = result.data?.evaluation || null;
-          const evaluation = state.liveConversationEvaluation;
+          const evaluation = result.data?.evaluation || null; state.liveConversationEvaluation = evaluation;
           if (evaluation?.sufficientEvidence) {
             const keys = ['taskCompletion','comprehensibility','turnTaking','languageControl','repairStrategy'];
-            const average = keys.reduce((sum, key) => sum + Number(evaluation[key] || 0), 0) / keys.length;
-            state.step5ScorePct = Math.round(average * 25);
-            state.step5Passed = state.step5ScorePct >= 70;
+            const score = Math.round(keys.reduce((sum,key)=>sum+Number(evaluation[key]||0),0) / keys.length * 25);
             const strengths = (evaluation.strengths || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
             const evidence = (evaluation.evidence || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
-            state.step5FeedbackHtml = '<div class="space-y-3"><div class="font-extrabold">' +
-              (state.step5Passed ? 'Conversation objective met' : 'Keep building this skill') + ' · ' + state.step5ScorePct +
-              '/100</div><p>' + escapeHtml(evaluation.summary || '') + '</p><div><strong>What worked</strong><ul class="list-disc pl-5">' +
-              strengths + '</ul></div><div><strong>Transcript evidence</strong><ul class="list-disc pl-5">' + evidence +
+            const feedback = '<div class="space-y-3"><div class="font-extrabold">' + (score >= 70 ? 'Conversation objective met' : 'Keep building this skill') + ' · ' + score +
+              '/100</div><p>' + escapeHtml(evaluation.summary || '') + '</p><div><strong>What worked</strong><ul class="list-disc pl-5">' + strengths +
+              '</ul></div><div><strong>Evidence from your spoken turns</strong><ul class="list-disc pl-5">' + evidence +
               '</ul></div><div><strong>Next focus:</strong> ' + escapeHtml(evaluation.nextFocus || '') +
-              '</div><p class="text-xs text-slateMuted">' + escapeHtml(evaluation.assessmentBasis || 'Transcript-based assessment; pronunciation is not evaluated.') + '</p></div>';
+              '</div><p class="text-xs text-slateMuted">' + escapeHtml(evaluation.assessmentBasis || 'Microphone-transcribed conversation; pronunciation and accent are not acoustically scored.') + '</p></div>';
+            if (practiceMode) {
+              const box = document.getElementById('practice-live-feedback');
+              if (box) { box.innerHTML = feedback; box.classList.remove('hidden'); }
+              if (status) status.textContent = 'Your conversation review is ready.';
+              try {
+                await sbClient.functions.invoke('learning-intelligence', { body: {
+                  eventId: 'conversation-' + crypto.randomUUID(), level,
+                  lessonTitle: 'Open conversation practice', lessonStyle: 'free_conversation',
+                  objectiveType: 'conversation', objective: 'Unscripted Spanish conversation and spontaneous responses.',
+                  scores: { conversation: score, speaking: Number(evaluation.comprehensibility || 0) * 25, interaction: Number(evaluation.turnTaking || 0) * 25 },
+                  transcript: learnerText.slice(0,2200)
+                }});
+              } catch (memoryError) { console.warn('Conversation learning memory update skipped:', memoryError); }
+            } else {
+              state.step5ScorePct = score; state.step5Passed = score >= 70; state.step5FeedbackHtml = feedback;
+              if (status) status.textContent = state.step5Passed ? 'Speaking check passed. You can complete the lesson.' : 'Speaking check not passed yet. Review the feedback and try again.';
+              saveActiveSession(); renderLessonStep();
+            }
           } else {
-            state.step5Passed = false;
-            state.step5FeedbackHtml = '<p>' + escapeHtml(evaluation?.message || 'Complete at least ' + requiredTurns + ' learner turns for enough evidence.') + '</p>';
+            const message = evaluation?.message || 'Please have a longer conversation with at least ' + requiredTurns + ' spoken turns.';
+            if (practiceMode) { if (status) status.textContent = message; }
+            else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
           }
         } catch (error) {
-          console.error('Conversation assessment failed:', error);
-          state.step5FeedbackHtml = '<p>' + escapeHtml(error.message || 'Conversation assessment is temporarily unavailable.') + '</p>';
+          const message = error.message || 'Conversation assessment is temporarily unavailable.';
+          if (practiceMode) { if (status) status.textContent = message; }
+          else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
         }
       } else {
-        state.step5Passed = false;
-        state.step5FeedbackHtml = '<p>Complete at least ' + requiredTurns + ' learner turns before ending the conversation so Ñahtive has enough evidence to assess your exchange.</p>';
+        const message = 'Not enough spoken conversation yet. Use your microphone for at least ' + requiredTurns + ' turns and say a few complete thoughts. Typed text does not count.';
+        if (practiceMode) { if (status) status.textContent = message; }
+        else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
       }
-      saveActiveSession();
-      renderLessonStep();
     }
 
     // =========================================================================
@@ -2192,7 +2213,8 @@
       if (!main || !dashboard) return;
       const targets = {
         overview: dashboard,
-        curriculum: document.getElementById('curriculum-path')
+        curriculum: document.getElementById('curriculum-path'),
+        conversation: document.getElementById('conversation-workspace')
       };
       if (!targets[view]) return;
       state.activeWorkspaceView = view;
@@ -2223,7 +2245,8 @@
       if (workspaceNav) workspaceNav.classList.remove('hidden');
       const targets = {
         overview: dashboard,
-        curriculum: document.getElementById('curriculum-path')
+        curriculum: document.getElementById('curriculum-path'),
+        conversation: document.getElementById('conversation-workspace')
       };
       Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[state.activeWorkspaceView]); });
       dashboard.classList.toggle('hidden', state.activeWorkspaceView !== 'overview');
@@ -2232,6 +2255,8 @@
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
+      const practiceLevel = document.getElementById('practice-live-level');
+      if (practiceLevel) practiceLevel.textContent = state.selectedLevel || 'A2';
       if (state.activeWorkspaceView !== 'overview') return;
 
       const metadata = state.user.user_metadata || {};
@@ -3060,64 +3085,26 @@
                  <button type="button" onclick="sendLiveTextTurn()" class="px-4 py-3 rounded-xl bg-white border border-hairline text-sm font-bold text-ink">Send</button>
                </div>
              </section>
-             <div class="pt-4 border-t border-hairline"><div class="text-xs font-extrabold uppercase tracking-wider text-slateMuted mb-2">Optional single-response recall check</div></div>
-                         <!-- Mic Controls -->
-            <div class="flex flex-col sm:flex-row items-center gap-3">
-              <button type="button" onclick="toggleSpeakingCheck()"
-                class="w-full sm:w-auto flex-1 py-4 px-6 rounded-2xl font-heading font-extrabold text-base text-white transition-all flex items-center justify-center gap-2.5 ${
-                  state.step5IsListening
-                    ? 'bg-red-600 hover:bg-red-700 mic-pulse'
-                    : 'bg-cobalt hover:bg-cobaltHover'
-                }">
-                <span>${state.step5IsListening ? '⏹ Stop & Grade Speech' : '🎙 Speak Response Aloud'}</span>
-              </button>
-
-              <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(spokenModel)}'))"
-                class="w-full sm:w-auto py-4 px-5 rounded-2xl bg-paper hover:bg-subtle border border-hairline font-heading font-bold text-sm text-ink transition-colors">
-                🔊 Hear Model Answer
-              </button>
-            </div>
-
-            <!-- Live Transcript Box -->
-            <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-2">
-              <div class="text-xs font-bold text-slateMuted">
-                ${state.step5IsListening ? 'Listening live...' : 'Captured Speech / Word-by-Word Grade:'}
-              </div>
-              <div id="live-speech-transcript" class="text-base font-bold text-ink min-h-[24px]">
-                ${state.step5LiveTranscript ? `“${escapeHtml(state.step5LiveTranscript)}”` : 'Tap “Speak Response Aloud” and say the Spanish phrase.'}
-              </div>
-              ${state.step5FeedbackHtml ? `<div class="pt-2 border-t border-hairline">${state.step5FeedbackHtml}</div>` : ''}
-              ${state.step5Passed ? `<div class="pt-3 border-t border-hairline space-y-1"><div class="text-[11px] font-extrabold uppercase tracking-wider text-cobalt">After-action review</div><div class="text-sm font-bold text-ink">${evaluateCurriculumObjective(lesson).criterionMet ? 'The current objective practice criterion was met.' : 'This objective needs another focused attempt.'}</div><div class="text-xs text-slateMuted">This is task evidence, not a CEFR proficiency rating. The speaking score uses text alignment and does not measure pronunciation.</div></div>` : ''}
-            </div>
-
-            <!-- Typed Fallback -->
-            <div class="pt-2 border-t border-hairline space-y-2">
-              <label for="typed-recall-input" class="block text-xs font-bold text-slateMuted">
-                Or type your Spanish response from memory (if mic is unavailable):
-              </label>
-              <div class="flex gap-2">
-                <input id="typed-recall-input" type="text" placeholder="Type the Spanish response..."
-                  class="flex-1 px-4 py-2.5 rounded-xl bg-paper border border-hairline text-sm font-semibold text-ink outline-none focus:border-cobalt" />
-                <button type="button" onclick="submitTypedRecall()"
-                  class="px-4 py-2.5 rounded-xl bg-subtle hover:bg-zinc-200 text-xs sm:text-sm font-bold text-ink">
-                  Grade Text
-                </button>
-              </div>
+             <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-2">
+              <div class="text-xs font-bold text-slateMuted">Speaking assessment</div>
+              <p class="text-sm text-ink">Use the live microphone conversation above. Ñahtive needs multiple spoken turns and relevant responses—not a copied or typed sentence.</p>
+              ${state.step5FeedbackHtml ? '<div class="pt-2 border-t border-hairline">' + state.step5FeedbackHtml + '</div>' : ''}
+              ${state.step5Passed ? '<div class="pt-3 border-t border-hairline text-sm font-bold text-cobalt">Speaking check passed · ' + state.step5ScorePct + '%</div>' : ''}
             </div>
           </div>
         `;
 
         const stage5Attempted = hasStage5Attempt();
         dockStatus.textContent = state.step5Passed
-          ? `Speaking objective met · ${state.step5ScorePct}%`
+          ? 'Speaking objective met · ' + state.step5ScorePct + '%'
           : stage5Attempted
-            ? 'Speaking attempt recorded. You can complete the lesson; this score will remain part of your progress.'
-            : 'Complete one spoken exchange or submit a typed Spanish response to finish.';
+            ? 'Spoken attempt recorded. Reach 70% to complete this lesson; you can retry the conversation.'
+            : 'Use the microphone for a real conversation. Typed replies do not count.';
         primaryBtn.textContent = state.step5Passed
           ? 'Complete Lesson ✓'
           : stage5Attempted
-            ? 'Complete Lesson · Save Progress'
-            : 'Finish Speaking Check →';
+            ? 'Try Speaking Check Again →'
+            : 'Start Speaking Check →';
       }
     }
 
@@ -3175,10 +3162,11 @@
     }
 
     function hasStage5Attempt() {
-      const learnerTurns = (state.liveConversation || []).some(turn =>
-        turn && turn.speaker === 'You' && typeof turn.text === 'string' && turn.text.trim()
-      );
-      return learnerTurns || Boolean(String(state.step5LiveTranscript || '').trim());
+      const level = state.selectedLevel || state.activeLesson?.level || 'A2';
+      const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
+      const turns = (state.liveConversation || []).filter(turn => turn && turn.speaker === 'You' && turn.source === 'microphone' && typeof turn.text === 'string' && turn.text.trim());
+      const spokenWords = turns.map(turn => turn.text).join(' ').trim().split(/\s+/).filter(Boolean);
+      return turns.length >= requiredTurns && spokenWords.length >= (['A1','A2'].includes(level) ? 5 : 9);
     }
 
     function handlePrimaryLessonAction() {
@@ -3252,11 +3240,14 @@
       if (state.step === 5) {
         if (!hasStage5Attempt()) {
           const dock = document.getElementById('lesson-dock-status');
-          if (dock) dock.textContent = 'Complete one spoken or typed Spanish response before finishing this lesson.';
+          if (dock) dock.textContent = 'Use the microphone for a real conversation with multiple spoken turns. Typed replies do not count.';
           return;
         }
-        // A lesson can be completed after a genuine Stage 5 attempt even when
-        // the formative score is below 70%. The score still determines mastery evidence.
+        if (!state.step5Passed) {
+          const dock = document.getElementById('lesson-dock-status');
+          if (dock) dock.textContent = 'Reach at least 70% on the speaking check before completing this lesson. Start another conversation to try again.';
+          return;
+        }
         completeCurrentLesson();
       }
     }
