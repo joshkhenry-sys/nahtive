@@ -1568,6 +1568,8 @@
           if (msg.setupComplete && liveVoiceSession && liveVoiceSession.ws === ws) {
             liveVoiceSession.ready = true; if (status) status.textContent = 'Connected. Tap Speak and answer naturally in Spanish.';
             const speak = document.getElementById('live-conversation-speak'); if (speak) speak.disabled = false;
+            const end = document.getElementById('live-conversation-end'); if (end) end.disabled = false;
+            if (start) { start.disabled = false; start.textContent = 'Connected'; }
             ws.send(JSON.stringify({ realtimeInput: { text: 'Begin the situation naturally with your first line in Spanish.' } }));
           }
           const content = msg.serverContent;
@@ -2048,6 +2050,8 @@
           step1TranscriptUnlocked: state.step1TranscriptUnlocked,
           step1Correct: state.step1Correct,
           step2Listened: state.step2Listened,
+          step2PhraseRevealed: state.step2PhraseRevealed,
+          liveConversation: state.liveConversation,
           step3Answer: state.step3Answer,
           step3Submitted: state.step3Submitted,
           step3Correct: state.step3Correct,
@@ -2077,6 +2081,8 @@
         state.step1TranscriptUnlocked = Boolean(raw.step1TranscriptUnlocked);
         state.step1Correct = Boolean(raw.step1Correct);
         state.step2Listened = Boolean(raw.step2Listened);
+        state.step2PhraseRevealed = Boolean(raw.step2PhraseRevealed);
+        state.liveConversation = Array.isArray(raw.liveConversation) ? raw.liveConversation : [];
         state.step3Answer = raw.step3Answer || null;
         state.step3Submitted = Boolean(raw.step3Submitted);
         state.step3Correct = Boolean(raw.step3Correct);
@@ -2492,6 +2498,23 @@
                  <div><div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Live conversation practice</div>
                  <h3 class="font-heading text-lg font-extrabold text-ink mt-1">Have the conversation, don't just repeat a sentence.</h3>
                  <p class="text-sm text-slateMuted mt-1">Gemini plays the other person. Speak in Spanish, respond to follow-up questions, and build a real exchange.</p></div>
+                 <div class="flex flex-wrap gap-2 shrink-0">
+                   <button id="live-conversation-start" type="button" onclick="startLiveConversation()" class="px-4 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start live conversation</button>
+                   <button id="live-conversation-speak" type="button" onclick="captureLiveConversationTurn()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">Speak</button>
+                   <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">End</button>
+                 </div>
+               </div>
+               <div id="live-conversation-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start a conversation when you are ready. Your browser will ask for microphone access.</div>
+               <div id="live-conversation-transcript" class="space-y-2" aria-live="polite"></div>
+             </section>
+             <div class="pt-4 border-t border-hairline"><div class="text-xs font-extrabold uppercase tracking-wider text-slateMuted mb-2">Optional single-response recall check</div></div>
+             <section id="live-conversation-panel" class="space-y-4">
+               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                 <div>
+                   <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Live conversation practice</div>
+                   <h3 class="font-heading text-lg font-extrabold text-ink mt-1">Have the conversation, don't just repeat a sentence.</h3>
+                   <p class="text-sm text-slateMuted mt-1">Gemini plays the other person. Speak in Spanish, respond to follow-up questions, and build a real exchange.</p>
+                 </div>
                  <div class="flex flex-wrap gap-2 shrink-0">
                    <button id="live-conversation-start" type="button" onclick="startLiveConversation()" class="px-4 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start live conversation</button>
                    <button id="live-conversation-speak" type="button" onclick="captureLiveConversationTurn()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">Speak</button>
