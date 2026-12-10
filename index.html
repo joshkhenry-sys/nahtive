@@ -328,7 +328,20 @@
     #account-modal .bg-cobalt:hover{background:#B9472E}
     #account-modal .bg-paper{background:#F7F3EC}
     #account-modal .bg-card{background:#FFFFFF}
-</style>
+    /* Answer feedback: explicit semantic states, not subtle tint-only changes. */
+    #lesson-stage-card .answer-choice { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:64px; padding:16px 18px; text-align:left; border:2px solid #D7CFC4; background:#FFFCF7; color:#243536; box-shadow:0 1px 2px rgba(36,53,54,.04); transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease; }
+    #lesson-stage-card .answer-choice[data-answer-state="default"]:hover { background:#F3EAE0; border-color:#A99A89; box-shadow:0 3px 9px rgba(36,53,54,.07); }
+    #lesson-stage-card .answer-choice[data-answer-state="selected"] { background:#244543; border-color:#244543; color:#FFFFFF; box-shadow:0 0 0 3px rgba(36,69,67,.16),0 5px 14px rgba(36,69,67,.13); }
+    #lesson-stage-card .answer-choice[data-answer-state="correct"] { background:#DDF3E7; border-color:#21845A; color:#14532D; box-shadow:inset 4px 0 0 #21845A; }
+    #lesson-stage-card .answer-choice[data-answer-state="incorrect"] { background:#FCE4E2; border-color:#C33D35; color:#842B25; box-shadow:inset 4px 0 0 #C33D35; }
+    #lesson-stage-card .answer-choice[data-answer-state="neutral"] { background:#F4F0EA; border-color:#DED6CB; color:#77766F; }
+    #lesson-stage-card .answer-choice-copy { flex:1; min-width:0; }
+    #lesson-stage-card .answer-marker { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:999px; font-size:18px; font-weight:900; background:#21845A; color:#FFFFFF; }
+    #lesson-stage-card .answer-choice[data-answer-state="incorrect"] .answer-marker { background:#C33D35; color:#FFFFFF; }
+    #lesson-stage-card .answer-marker-selected { width:auto; height:auto; padding:6px 9px; border-radius:7px; background:#FFFFFF; color:#244543; font-size:10px; letter-spacing:.09em; }
+    #lesson-stage-card .answer-choice:focus-visible { outline:3px solid #D45A3D; outline-offset:3px; }
+    @media (prefers-reduced-motion:reduce) { #lesson-stage-card .answer-choice { transition:none; } }
+  </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -2601,20 +2614,16 @@
               ${opts.map(opt => {
                 const selected = state.step1Answer === opt;
                 const isRight = normalizeText(opt) === normalizeText(bl.correct);
-                let style = 'bg-paper hover:bg-blue-50/60 border-hairline text-ink';
-                if (state.step1Submitted) {
-                  if (isRight) style = 'bg-emeraldTint border-emeraldSoft text-ink font-bold';
-                  else if (selected) style = 'bg-red-50 border-red-400 text-ink';
-                } else if (selected) {
-                  style = 'bg-blue-50 border-cobalt text-ink font-bold';
-                }
+                const answerState = state.step1Submitted ? (isRight ? 'correct' : (selected ? 'incorrect' : 'neutral')) : (selected ? 'selected' : 'default');
+                const marker = answerState === 'correct' ? '<span class="answer-marker" aria-label="Correct answer">✓</span>' : answerState === 'incorrect' ? '<span class="answer-marker" aria-label="Your answer was incorrect">×</span>' : answerState === 'selected' ? '<span class="answer-marker answer-marker-selected">SELECTED</span>' : '';
                 return `
-                  <button type="button" onclick="selectStage1Option(decodeArg('${encodeArg(opt)}'))"
-                    class="w-full text-left p-4 rounded-2xl border-2 transition-all text-sm sm:text-base ${style}">
-                    ${escapeHtml(opt)}
+                  <button type="button" aria-pressed="${selected}" data-answer-state="${answerState}"
+                    onclick="selectStage1Option(decodeArg('${encodeArg(opt)}'))"
+                    class="answer-choice w-full text-left p-4 rounded-2xl border-2 transition-all text-sm sm:text-base">
+                    <span class="answer-choice-copy">${escapeHtml(opt)}</span>${marker}
                   </button>
                 `;
-              }).join('')}
+              }).join('')}              }).join('')}
             </div>
 
             ${
@@ -2733,20 +2742,16 @@
               ${state.step3ShuffledOptions.map(opt => {
                 const selected = state.step3Answer === opt;
                 const isRight = normalizeText(opt) === normalizeText(state.step3CorrectValue);
-                let style = 'bg-paper hover:bg-blue-50/60 border-hairline text-ink';
-                if (state.step3Submitted) {
-                  if (isRight) style = 'bg-emeraldTint border-emeraldSoft text-ink font-bold';
-                  else if (selected) style = 'bg-red-50 border-red-400 text-ink';
-                } else if (selected) {
-                  style = 'bg-blue-50 border-cobalt text-ink font-bold';
-                }
+                const answerState = state.step3Submitted ? (isRight ? 'correct' : (selected ? 'incorrect' : 'neutral')) : (selected ? 'selected' : 'default');
+                const marker = answerState === 'correct' ? '<span class="answer-marker" aria-label="Correct answer">✓</span>' : answerState === 'incorrect' ? '<span class="answer-marker" aria-label="Your answer was incorrect">×</span>' : answerState === 'selected' ? '<span class="answer-marker answer-marker-selected">SELECTED</span>' : '';
                 return `
-                  <button type="button" onclick="selectStage3Option(decodeArg('${encodeArg(opt)}'))"
-                    class="w-full text-left p-4 rounded-2xl border-2 transition-all text-base ${style}">
-                    ${escapeHtml(opt)}
+                  <button type="button" aria-pressed="${selected}" data-answer-state="${answerState}"
+                    onclick="selectStage3Option(decodeArg('${encodeArg(opt)}'))"
+                    class="answer-choice w-full text-left p-4 rounded-2xl border-2 transition-all text-base">
+                    <span class="answer-choice-copy">${escapeHtml(opt)}</span>${marker}
                   </button>
                 `;
-              }).join('')}
+              }).join('')}              }).join('')}
             </div>
 
             ${
