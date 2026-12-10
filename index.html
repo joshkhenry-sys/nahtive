@@ -1969,7 +1969,7 @@
                   ${escapeHtml(lesson.code)}
                 </span>
                 <span class="text-xs font-semibold text-slateMuted">
-                  ${isDone ? '✓ Completed' : '5 Stages'}
+                  ${isDone ? '✓ Completed' : escapeHtml(String(lesson.lessonStyle || 'adaptive practice').replace(/_/g, ' '))}
                 </span>
               </div>
 
