@@ -2799,10 +2799,17 @@
           </div>
         `;
 
+        const stage5Attempted = hasStage5Attempt();
         dockStatus.textContent = state.step5Passed
-          ? `Cleared with ${state.step5ScorePct}% accuracy!`
-          : 'Complete a natural multi-turn exchange, or use the optional response check.';
-        primaryBtn.textContent = state.step5Passed ? 'Complete Lesson ✓' : 'Finish Lesson →';
+          ? `Speaking objective met · ${state.step5ScorePct}%`
+          : stage5Attempted
+            ? 'Speaking attempt recorded. You can complete the lesson; this score will remain part of your progress.'
+            : 'Complete one spoken exchange or submit a typed Spanish response to finish.';
+        primaryBtn.textContent = state.step5Passed
+          ? 'Complete Lesson ✓'
+          : stage5Attempted
+            ? 'Complete Lesson · Save Progress'
+            : 'Finish Speaking Check →';
       }
     }
 
@@ -2857,6 +2864,13 @@
       if (!state.activeLesson) return;
       prepareAssembleTiles(state.activeLesson);
       renderLessonStep();
+    }
+
+    function hasStage5Attempt() {
+      const learnerTurns = (state.liveConversation || []).some(turn =>
+        turn && turn.speaker === 'You' && typeof turn.text === 'string' && turn.text.trim()
+      );
+      return learnerTurns || Boolean(String(state.step5LiveTranscript || '').trim());
     }
 
     function handlePrimaryLessonAction() {
@@ -2928,10 +2942,13 @@
       }
 
       if (state.step === 5) {
-        if (!state.step5Passed) {
-          document.getElementById('lesson-dock-status').textContent = 'Speak the response aloud (or use the typed recall box) to pass.';
+        if (!hasStage5Attempt()) {
+          const dock = document.getElementById('lesson-dock-status');
+          if (dock) dock.textContent = 'Complete one spoken or typed Spanish response before finishing this lesson.';
           return;
         }
+        // A lesson can be completed after a genuine Stage 5 attempt even when
+        // the formative score is below 70%. The score still determines mastery evidence.
         completeCurrentLesson();
       }
     }
