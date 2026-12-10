@@ -1691,6 +1691,8 @@
         }
         const source = voiceAudioContext.createBufferSource();
         source.buffer = audioBuffer;
+        // Give learners more time to hear word boundaries without making speech unnaturally slow.
+        source.playbackRate.value = 0.88;
         source.connect(voiceAudioContext.destination);
         currentAudioObj = source;
         source.onended = () => { if (currentAudioObj === source) currentAudioObj = null; };
