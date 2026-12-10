@@ -1734,16 +1734,16 @@
       if (!session) return;
       liveVoiceSession = null;
       try {
-        if (session.ws?.readyState === WebSocket.OPEN) {
-          session.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
-          // Allow the final speech transcription and response to arrive before closing the socket.
-          await new Promise(resolve => setTimeout(resolve, 900));
-          if (session.ws.readyState === WebSocket.OPEN) session.ws.close(1000, 'Learner ended practice');
-        }
         session.processor?.disconnect();
         session.source?.disconnect();
         session.silentGain?.disconnect();
         session.stream?.getTracks().forEach(track => track.stop());
+        if (session.ws?.readyState === WebSocket.OPEN) {
+          session.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
+          // Allow the final speech transcription and response to arrive after the microphone stops.
+          await new Promise(resolve => setTimeout(resolve, 1200));
+          if (session.ws.readyState === WebSocket.OPEN) session.ws.close(1000, 'Learner ended practice');
+        }
         session.playbackNodes?.forEach(node => { try { node.stop(); } catch (_e) {} });
         await session.audioContext?.close();
       } catch (_e) {}
@@ -1794,7 +1794,7 @@
         }
       } else {
         state.step5Passed = false;
-        state.step5FeedbackHtml = '<p>Complete at least three learner turns before ending the conversation so Ñahtive has enough evidence to assess your exchange.</p>';
+        state.step5FeedbackHtml = '<p>Complete at least ' + requiredTurns + ' learner turns before ending the conversation so Ñahtive has enough evidence to assess your exchange.</p>';
       }
       saveActiveSession();
       renderLessonStep();
@@ -2669,7 +2669,6 @@
           : (lesson.assemble?.targetEs || lesson.chunkDrill?.shadowEs || '');
         const spokenModelArg = encodeArg(spokenModel);
         const learnerLevel = state.selectedLevel || lesson.level || 'A2';
-        const minimumLearnerTurns = ['A1','A2'].includes(learnerLevel) ? 2 : 3;
         const conversationTranscriptHtml = (state.liveConversation || []).map(turn => '<div class="conversation-turn ' + (turn.speaker === 'You' ? 'user' : 'partner') + '"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1">' + escapeHtml(turn.speaker) + '</div><div class="text-sm text-ink">' + escapeHtml(turn.text) + '</div></div>').join('');
         stageCard.innerHTML = `
           <div class="fade-in space-y-6">
