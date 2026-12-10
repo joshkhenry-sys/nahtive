@@ -538,27 +538,20 @@
         <button type="button" onclick="closeAccountModal()" class="w-9 h-9 rounded-xl bg-subtle hover:bg-zinc-200 text-ink font-bold">✕</button>
       </div>
 
-      <!-- Voice Persona Selector -->
+      <!-- Single consistent Gemini neural voice -->
       <div class="space-y-2.5">
-        <label for="voice-persona-select" class="block text-xs font-bold uppercase tracking-wider text-slateMuted">
-          Gemini voice profile
-        </label>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slateMuted">Ñahtive natural voice</label>
         <div class="flex flex-col sm:flex-row gap-2">
-          <select id="voice-persona-select" onchange="setVoicePersona(this.value, true)"
-            class="flex-1 px-3.5 py-2.5 rounded-xl bg-paper border border-hairline text-sm font-semibold text-ink outline-none focus:border-cobalt">
-            <option value="Aoede">Aoede — Warm &amp; clear (Recommended)</option>
-            <option value="Puck">Puck — Bright &amp; upbeat</option>
-            <option value="Kore">Kore — Grounded &amp; firm</option>
-            <option value="Charon">Charon — Calm &amp; deeper tone</option>
-            <option value="Sulafat">Sulafat — Smooth &amp; conversational</option>
-          </select>
+          <div class="flex-1 px-3.5 py-3 rounded-xl bg-paper border border-hairline text-sm font-semibold text-ink">
+            Aoede · Warm, conversational Latin American Spanish
+          </div>
           <button type="button" onclick="testSelectedVoicePersona()"
             class="px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-cobalt/30 text-xs font-bold text-cobalt shrink-0 transition-colors">
             🔊 Test Voice
           </button>
         </div>
         <p id="voice-persona-feedback" class="text-xs text-slateMuted">
-          Choose a Gemini speaker and preview its natural Spanish delivery.
+          One consistent Gemini-generated voice. Device speech synthesis is disabled.
         </p>
       </div>
 
@@ -1446,39 +1439,27 @@
       if (badge) badge.textContent = 'Gemini Natural Voice';
     }
 
-    function pickBestSpanishVoice(personaKey) {
-      return VOICE_PERSONAS[personaKey] ? personaKey : 'Kore';
-    }
-
-    function playNativeFallback(cleanText) {
-      if (!('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(cleanText);
-        utter.lang = 'es-419';
-        utter.rate = 0.96;
-        window.speechSynthesis.speak(utter);
-        const badge = document.getElementById('voice-engine-badge');
-        if (badge) badge.textContent = 'Device fallback';
-      } catch (_e) {}
+    function pickBestSpanishVoice(_personaKey) {
+      // Ñahtive uses one consistent Gemini neural voice. Never use device speech synthesis.
+      return 'Aoede';
     }
 
     async function playNativeAudio(text) {
       const cleanText = String(text || '').trim();
       if (!cleanText || liveVoiceSession) return;
       state.lastSpokenText = cleanText;
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       if (currentAudioObj) { try { currentAudioObj.stop?.(); currentAudioObj.pause?.(); } catch (_e) {} currentAudioObj = null; }
+      const badge = document.getElementById('voice-engine-badge');
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) throw new Error('Web Audio is unavailable.');
+        if (!AudioContextClass) throw new Error('Web Audio is unavailable in this browser.');
         if (!voiceAudioContext || voiceAudioContext.state === 'closed') voiceAudioContext = new AudioContextClass();
         await voiceAudioContext.resume();
-        const cacheKey = state.voicePersona + ':' + cleanText;
+        const cacheKey = 'Aoede:' + cleanText;
         let audioBuffer = voiceAudioCache.get(cacheKey);
         if (!audioBuffer) {
-          if (!sbClient || !state.user) throw new Error('Sign in to use Gemini voice.');
-          const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: pickBestSpanishVoice(state.voicePersona) } });
+          if (!sbClient || !state.user) throw new Error('Sign in to use Ñahtive natural voice.');
+          const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'Aoede' } });
           if (result.error) {
             let message = result.error.message || 'Gemini voice request failed.';
             try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
@@ -1493,17 +1474,17 @@
           if (voiceAudioCache.size > 36) voiceAudioCache.delete(voiceAudioCache.keys().next().value);
         }
         const source = voiceAudioContext.createBufferSource();
-        source.buffer = audioBuffer; source.connect(voiceAudioContext.destination);
+        source.buffer = audioBuffer;
+        source.connect(voiceAudioContext.destination);
         currentAudioObj = source;
         source.onended = () => { if (currentAudioObj === source) currentAudioObj = null; };
         source.start();
-        const badge = document.getElementById('voice-engine-badge');
-        if (badge) badge.textContent = 'Gemini Natural Voice';
+        if (badge) badge.textContent = 'Gemini Natural Voice · Aoede';
       } catch (error) {
-        console.warn('Gemini voice playback failed:', error);
-        const badge = document.getElementById('voice-engine-badge');
-        if (badge) badge.textContent = 'Voice fallback';
-        playNativeFallback(cleanText);
+        console.error('Ñahtive Gemini voice playback failed:', error);
+        if (badge) badge.textContent = 'Gemini voice unavailable';
+        const feedback = document.getElementById('voice-persona-feedback');
+        if (feedback) feedback.textContent = 'Natural voice could not be generated: ' + (error.message || 'Please try again.');
       }
     }
 
@@ -1511,18 +1492,19 @@
     function prewarmTextList(_list) { loadSpanishVoices(); }
     function prewarmLessonAudio(lesson) { if (lesson) { state.lastSpokenText = lesson.blindListening.promptEs; loadSpanishVoices(); } }
 
-    function setVoicePersona(personaKey, shouldSpeakSample) {
-      if (!VOICE_PERSONAS[personaKey]) return;
-      state.voicePersona = personaKey; saveProgress();
+        function setVoicePersona(_personaKey, shouldSpeakSample) {
+      state.voicePersona = 'Aoede';
+      saveProgress();
       const labelEl = document.getElementById('active-persona-label');
-      if (labelEl) labelEl.textContent = 'Gemini voice: ' + VOICE_PERSONAS[personaKey].label;
+      if (labelEl) labelEl.textContent = 'Gemini voice: Warm & clear';
       const feedbackEl = document.getElementById('voice-persona-feedback');
-      if (feedbackEl) feedbackEl.textContent = 'Gemini speaker selected: ' + VOICE_PERSONAS[personaKey].label;
-      if (shouldSpeakSample) playNativeAudio(VOICE_PERSONAS[personaKey].sample);
+      if (feedbackEl) feedbackEl.textContent = 'Ñahtive uses one consistent Gemini neural voice for a natural, conversational Spanish sound.';
+      const selectEl = document.getElementById('voice-persona-select');
+      if (selectEl) selectEl.value = 'Aoede';
+      if (shouldSpeakSample) playNativeAudio(VOICE_PERSONAS.Aoede.sample);
     }
     function testSelectedVoicePersona() {
-      const selectEl = document.getElementById('voice-persona-select');
-      setVoicePersona(selectEl ? selectEl.value : state.voicePersona, true);
+      setVoicePersona('Aoede', true);
     }
 
     function addConversationTurn(speaker, text) {
