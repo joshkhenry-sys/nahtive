@@ -462,7 +462,7 @@
         <div class="lg:col-span-5 bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col justify-between space-y-5">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Spanish audio · 1.0x playback</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Spanish audio · 0.88x playback</span>
               <span id="voice-engine-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-subtle text-slateMuted">
                 Spanish audio
               </span>
@@ -1672,50 +1672,59 @@
       const cleanText = String(text || '').trim();
       if (!cleanText || liveVoiceSession) return;
       state.lastSpokenText = cleanText;
-      if (currentAudioObj) { try { currentAudioObj.stop?.(); currentAudioObj.pause?.(); } catch (_e) {} currentAudioObj = null; }
+      if (currentAudioObj) {
+        try {
+          currentAudioObj.pause?.();
+          currentAudioObj.currentTime = 0;
+          if (currentAudioObj._nahtiveObjectUrl) URL.revokeObjectURL(currentAudioObj._nahtiveObjectUrl);
+        } catch (_e) {}
+        currentAudioObj = null;
+      }
       const badge = document.getElementById('voice-engine-badge');
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) throw new Error('Web Audio is unavailable in this browser.');
-        if (!voiceAudioContext || voiceAudioContext.state === 'closed') voiceAudioContext = new AudioContextClass();
-        await voiceAudioContext.resume();
         const cacheKey = 'marin:' + cleanText;
-        let audioBuffer = voiceAudioCache.get(cacheKey);
-        if (!audioBuffer) {
-          let cachedAudio = await readCachedVoiceAudio(cacheKey);
-          if (!cachedAudio) {
-            if (!sbClient || !state.user) throw new Error('Sign in to use Ñahtive natural voice.');
-            const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'marin' } });
-            if (result.error) {
-              let message = result.error.message || 'Audio request failed.';
-              try { const detail = await result.error.context?.json(); message = detail?.error || message; } catch (_e) {}
-              throw new Error(message);
-            }
-            if (!result.data?.audio) throw new Error(result.data?.error || 'No audio was returned.');
-            cachedAudio = result.data.audio;
-            await saveCachedVoiceAudio(cacheKey, cachedAudio);
+        let encodedAudio = voiceAudioCache.get(cacheKey) || await readCachedVoiceAudio(cacheKey);
+        if (!encodedAudio) {
+          if (!sbClient || !state.user) throw new Error('Sign in to use Ñahtive natural voice.');
+          const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'marin' } });
+          if (result.error) {
+            let message = result.error.message || 'Audio request failed.';
+            try { const detail = await result.error.context?.json(); message = detail?.error || message; } catch (_e) {}
+            throw new Error(message);
           }
-          const binary = atob(cachedAudio);
-          const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          audioBuffer = await voiceAudioContext.decodeAudioData(bytes.buffer);
-          voiceAudioCache.set(cacheKey, audioBuffer);
-          if (voiceAudioCache.size > 36) voiceAudioCache.delete(voiceAudioCache.keys().next().value);
+          if (!result.data?.audio) throw new Error(result.data?.error || 'No audio was returned.');
+          encodedAudio = result.data.audio;
+          await saveCachedVoiceAudio(cacheKey, encodedAudio);
         }
-        const source = voiceAudioContext.createBufferSource();
-        source.buffer = audioBuffer;
-        // Give learners more time to hear word boundaries without making speech unnaturally slow.
-        source.playbackRate.value = 0.88;
-        source.connect(voiceAudioContext.destination);
-        currentAudioObj = source;
-        source.onended = () => { if (currentAudioObj === source) currentAudioObj = null; };
-        source.start();
-        if (badge) badge.textContent = 'Spanish audio · Aoede';
+        voiceAudioCache.set(cacheKey, encodedAudio);
+        if (voiceAudioCache.size > 36) voiceAudioCache.delete(voiceAudioCache.keys().next().value);
+
+        // Play the returned WAV through the browser's native audio element. This avoids
+        // Safari/WebAudio decodeAudioData incompatibilities seen with generated WAV clips.
+        const binary = atob(encodedAudio);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const audioUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+        const player = new Audio(audioUrl);
+        player._nahtiveObjectUrl = audioUrl;
+        player.preload = 'auto';
+        player.playbackRate = 0.88;
+        currentAudioObj = player;
+        player.onended = () => {
+          URL.revokeObjectURL(audioUrl);
+          if (currentAudioObj === player) currentAudioObj = null;
+        };
+        player.onerror = () => {
+          URL.revokeObjectURL(audioUrl);
+          if (currentAudioObj === player) currentAudioObj = null;
+        };
+        await player.play();
+        if (badge) badge.textContent = 'OpenAI voice · Marin';
       } catch (error) {
         console.error('Ñahtive audio playback failed:', error);
-        if (badge) badge.textContent = 'Audio temporarily unavailable';
+        if (badge) badge.textContent = 'Audio unavailable · Retry';
         const feedback = document.getElementById('voice-persona-feedback');
-        if (feedback) feedback.textContent = 'Natural voice could not be generated: ' + (error.message || 'Please try again.');
+        if (feedback) feedback.textContent = 'Audio playback failed: ' + (error.message || 'Please try again.');
       }
     }
 
@@ -2221,7 +2230,7 @@
           </div>
           <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(current.demoEs)}'))"
             class="px-4 py-3 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold shrink-0 transition-colors">
-            🔊 Listen 1.0x
+            🔊 Listen 0.88x
           </button>
         </div>
       `;
