@@ -2678,7 +2678,8 @@
           prepareAssembleTiles(found);
         }
 
-        state.step5Passed = Boolean(raw.step5Passed);
+        state.step5Passed = Boolean(raw.step5Passed && Array.isArray(raw.liveConversation) &&
+          raw.liveConversation.some(turn => turn && turn.speaker === 'You' && turn.source === 'microphone'));
         state.step5LiveTranscript = raw.step5LiveTranscript || '';
         state.step5ScorePct = raw.step5ScorePct || 0;
         state.step5FeedbackHtml = raw.step5FeedbackHtml || '';
@@ -3238,14 +3239,13 @@
       }
 
       if (state.step === 5) {
-        if (!hasStage5Attempt()) {
-          const dock = document.getElementById('lesson-dock-status');
-          if (dock) dock.textContent = 'Use the microphone for a real conversation with multiple spoken turns. Typed replies do not count.';
-          return;
-        }
-        if (!state.step5Passed) {
-          const dock = document.getElementById('lesson-dock-status');
-          if (dock) dock.textContent = 'Reach at least 70% on the speaking check before completing this lesson. Start another conversation to try again.';
+        if (!state.step5Passed || !hasStage5Attempt()) {
+          if (liveVoiceSession) {
+            const dock = document.getElementById('lesson-dock-status');
+            if (dock) dock.textContent = 'Finish the live microphone conversation first.';
+            return;
+          }
+          startLiveConversation('lesson');
           return;
         }
         completeCurrentLesson();
