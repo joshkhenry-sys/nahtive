@@ -332,12 +332,7 @@
             </button>
           </div>
 
-          <div class="pt-3 border-t border-hairline flex items-center justify-between text-xs text-slateMuted">
-            <span id="active-persona-label">Voice profile: Warm &amp; Clear</span>
-            <button type="button" onclick="openAccountModal()" class="font-bold text-cobalt hover:underline">
-              Change Voice &amp; Sync
-            </button>
-          </div>
+
         </div>
       </section>
 
@@ -550,7 +545,7 @@
         <button type="button" onclick="closeAccountModal()" class="w-9 h-9 rounded-xl bg-subtle hover:bg-zinc-200 text-ink font-bold">✕</button>
       </div>
 
-      <!-- Supabase Sync Status & Google Sign-In -->
+      <!-- Account status & Google sign-in -->
       <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-3">
         <div class="flex items-center justify-between text-xs font-bold">
           <span class="text-slateMuted">Account status</span>
@@ -1740,7 +1735,7 @@
             liveVoiceSession = null;
             session.stream?.getTracks().forEach(track => track.stop());
             session.audioContext?.close().catch(() => {});
-            if (status) status.textContent = 'Gemini closed the connection before setup completed (code ' + event.code + '). Try again.';
+            if (status) status.textContent = 'The conversation ended before it was ready. Please try again.';
             if (start) { start.disabled = false; start.textContent = 'Start live conversation'; }
             if (end) end.disabled = true;
             return;
@@ -3224,7 +3219,7 @@
       const url = 'https://vhjnjajxfvpxvvdfxzmo.supabase.co';
       const key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZoam5qYWp4ZnZweHZ2ZGZ4em1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NzA3NTMsImV4cCI6MjExMjM0Njc1M30.VDSJQzBZKsDJWfQ7t8BZ6QnX1xStDt9MD4nx5fAmPME';
       if (!window.supabase?.createClient) {
-        console.error('Supabase JavaScript library did not load.');
+        console.error('Account services did not load.');
         updateAccountUi();
         return;
       }
@@ -3258,11 +3253,11 @@
         updateAccountUi();
         if (state.user) await restoreCloudLearningData();
       } catch (error) {
-        console.error('Ñahtive Supabase initialization failed:', error);
+        console.error('Ñahtive account initialization failed:', error);
         const statusEl = document.getElementById('modal-sb-status');
         if (statusEl) statusEl.textContent = 'Connection error';
         const userBox = document.getElementById('modal-user-box');
-        if (userBox) userBox.textContent = error.message || 'Unable to connect to Supabase.';
+        if (userBox) userBox.textContent = error.message || 'Unable to connect right now.';
       }
     }
 
