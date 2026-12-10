@@ -1582,13 +1582,10 @@
       if (status) status.textContent = 'Requesting microphone access and connecting securely…';
       let stream = null;
       try {
-        const tokenPromise = sbClient.functions.invoke('create-live-token', { body: {} });
-        const micPromise = navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
           audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
-        const results = await Promise.all([tokenPromise, micPromise]);
-        const tokenResult = results[0];
-        stream = results[1];
+        const tokenResult = await sbClient.functions.invoke('create-live-token', { body: {} });
         if (tokenResult.error) {
           let message = tokenResult.error.message || 'Could not create a live session.';
           try { message = (await tokenResult.error.context?.json())?.error || message; } catch (_e) {}
@@ -1614,6 +1611,7 @@
         if (transcript) transcript.innerHTML = '';
 
         ws.onopen = () => {
+          if (end) end.disabled = false;
           const scenario = lesson._activeOpi || lesson.opiScenario;
           const level = state.selectedLevel || lesson.level || 'A2';
           const instruction = 'You are the other person in a real everyday Latin American Spanish conversation. Situation: ' +
@@ -1680,8 +1678,9 @@
           if (status) status.textContent = 'The live connection encountered an error. End the session and try again.';
         };
         ws.onclose = (event) => {
-          if (status && liveVoiceSession && liveVoiceSession.ws === ws) {
-            status.textContent = 'Live connection closed (' + event.code + '). End the session and reconnect.';
+          if (liveVoiceSession && liveVoiceSession.ws === ws) {
+            if (status) status.textContent = 'Live connection closed (' + event.code + '). Cleaning up the microphone…';
+            endLiveConversation();
           }
         };
       } catch (error) {
