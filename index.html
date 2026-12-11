@@ -1006,6 +1006,50 @@
       }
     }
 
+ 
+    /* True card-free learner dashboard: layout is expressed with spacing and rules. */
+    #workspace-dashboard > .grid:first-of-type,
+    #workspace-dashboard > .grid:last-of-type { gap:0 !important; }
+    #workspace-dashboard > .grid:first-of-type > div,
+    #workspace-dashboard > .grid:last-of-type > div {
+      background:transparent !important; border-radius:0 !important; box-shadow:none !important;
+    }
+    #workspace-dashboard > .grid:first-of-type > div:first-child,
+    #workspace-dashboard > .grid:last-of-type > div:first-child { border:0 !important; }
+    #workspace-dashboard > .grid:first-of-type > div:last-child,
+    #workspace-dashboard > .grid:last-of-type > div:last-child {
+      border-top:0 !important; border-right:0 !important; border-bottom:0 !important;
+      border-left:1px solid #343A46 !important;
+    }
+    #workspace-dashboard > section {
+      border-radius:0 !important; box-shadow:none !important;
+      background:transparent !important;
+    }
+    #workspace-dashboard > .grid:nth-of-type(2) {
+      display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+      gap:0 !important; border-top:1px solid #343A46; border-bottom:1px solid #343A46;
+    }
+    #workspace-dashboard > .grid:nth-of-type(2) > div {
+      background:transparent !important; border:0 !important; border-right:1px solid #343A46 !important;
+      border-radius:0 !important; box-shadow:none !important; padding:20px 18px !important;
+    }
+    #workspace-dashboard > .grid:nth-of-type(2) > div:first-child { padding-left:0 !important; }
+    #workspace-dashboard > .grid:nth-of-type(2) > div:last-child { border-right:0 !important; }
+    @media(max-width:760px) {
+      #workspace-dashboard > .grid:first-of-type,
+      #workspace-dashboard > .grid:last-of-type { grid-template-columns:minmax(0,1fr) !important; }
+      #workspace-dashboard > .grid:first-of-type > div:last-child,
+      #workspace-dashboard > .grid:last-of-type > div:last-child {
+        border-left:0 !important; border-top:1px solid #343A46 !important;
+        padding:22px 0 0 !important; margin-top:22px;
+      }
+      #workspace-dashboard > .grid:nth-of-type(2) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+      #workspace-dashboard > .grid:nth-of-type(2) > div { padding:15px 12px !important; }
+      #workspace-dashboard > .grid:nth-of-type(2) > div:nth-child(odd) { padding-left:0 !important; }
+      #workspace-dashboard > .grid:nth-of-type(2) > div:nth-child(even) { border-right:0 !important; }
+      #workspace-dashboard > .grid:nth-of-type(2) > div:last-child { border-top:1px solid #343A46 !important; }
+    }
+
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
@@ -1059,36 +1103,36 @@
         </div>
         
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-8 rounded-3xl bg-ink text-white p-6 sm:p-8 flex flex-col justify-between gap-7 shadow-sm">
+          <div class="lg:col-span-8 bg-transparent text-white p-0 sm:pr-10 sm:py-2 flex flex-col justify-between gap-7 shadow-none">
             <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-blue-200">Up next</span><span id="dashboard-next-code" class="text-xs font-bold text-white/65">A2 · Unit 01</span></div>
             <div class="space-y-3"><h2 id="dashboard-next-title" class="font-heading font-extrabold text-2xl sm:text-3xl leading-tight">Loading your next objective…</h2><p id="dashboard-next-outcome" class="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed">Your curriculum assignment will appear here.</p><div id="dashboard-next-mode" class="text-xs font-semibold text-blue-200">New learning objective</div></div>
             <div class="flex flex-wrap items-center gap-3"><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)" class="px-6 py-3.5 rounded-xl bg-white text-ink font-heading font-extrabold hover:bg-blue-50 transition-colors">Generate next lesson <span aria-hidden="true">→</span></button><button type="button" onclick="showCurriculumWorkspace()" class="px-5 py-3.5 rounded-xl border border-white/25 text-white text-sm font-bold hover:bg-white/10">Explore curriculum</button><p id="dashboard-generate-status" class="w-full text-xs text-white/65">A new lesson is created for this objective when you click.</p></div>
           </div>
-          <div class="lg:col-span-4 rounded-3xl bg-card border border-hairline p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div class="lg:col-span-4 bg-transparent border-0 border-l border-hairline p-0 sm:pl-8 sm:py-2 flex flex-col justify-between gap-6 rounded-none shadow-none">
             <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Review</div><div class="mt-3 flex items-end gap-2"><span id="dashboard-review-count" class="font-heading text-5xl font-black tracking-tight text-ink">0</span><span class="text-sm font-semibold text-slateMuted pb-1">reviews due</span></div><p id="dashboard-review-copy" class="mt-2 text-sm text-slateMuted leading-relaxed">A quick check to keep earlier skills fresh.</p></div>
             <div class="pt-4 border-t border-hairline"><div class="text-xs font-bold text-slateMuted">Next review</div><div id="dashboard-next-review" class="mt-1 text-sm font-extrabold text-ink">Building your schedule…</div></div>
           </div>
         </div>
-        <section class="rounded-3xl border border-hairline bg-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <section class="border-0 border-y border-hairline bg-transparent rounded-none py-6 px-0 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-none">
           <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Open practice</div>
             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Practice Spanish in conversation.</h2>
             <p class="text-sm text-slateMuted max-w-2xl">Start an unscripted voice conversation whenever you want. No lesson, fixed script, or score required.</p></div>
           <button type="button" onclick="showWorkspacePanel('conversation')" class="shrink-0 px-5 py-3.5 rounded-xl bg-cobalt text-white font-bold hover:bg-cobaltHover">Start a conversation →</button>
         </section>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
-          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Skills you can use reliably</div></div>
-          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Practice streak</div><div id="dashboard-streak" class="mt-2 font-heading text-3xl font-black text-ink">0 days</div><div class="text-xs text-slateMuted mt-1">Days in a row</div></div>
-          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Average score</div><div id="dashboard-average-score" class="mt-2 font-heading text-3xl font-black text-ink">—</div><div class="text-xs text-slateMuted mt-1">Across scored objectives</div></div>
-          <div class="rounded-2xl border border-hairline bg-card p-4 sm:p-5"><div class="text-xs font-bold text-slateMuted">Current level</div><div id="dashboard-level" class="mt-2 font-heading text-3xl font-black text-ink">A2</div><div class="text-xs text-slateMuted mt-1">Your current pathway</div></div>
+          <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
+          <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Skills you can use reliably</div></div>
+          <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Practice streak</div><div id="dashboard-streak" class="mt-2 font-heading text-3xl font-black text-ink">0 days</div><div class="text-xs text-slateMuted mt-1">Days in a row</div></div>
+          <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Average score</div><div id="dashboard-average-score" class="mt-2 font-heading text-3xl font-black text-ink">—</div><div class="text-xs text-slateMuted mt-1">Across scored objectives</div></div>
+          <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Current level</div><div id="dashboard-level" class="mt-2 font-heading text-3xl font-black text-ink">A2</div><div class="text-xs text-slateMuted mt-1">Your current pathway</div></div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-7 rounded-3xl border border-hairline bg-card p-6 sm:p-7 space-y-5">
+          <div class="lg:col-span-7 bg-transparent border-0 rounded-none p-0 sm:pr-10 space-y-5 shadow-none">
             <div class="flex items-center justify-between gap-3"><div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Your skills</div><h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">Progress by skill</h2></div><span id="dashboard-objective-total" class="text-xs font-bold text-slateMuted">0 objectives</span></div>
             <div class="space-y-2"><div class="flex items-center justify-between text-sm"><span class="font-bold text-ink">Secure in <span id="dashboard-level-short">A2</span></span><span id="dashboard-progress-pct" class="font-extrabold text-cobalt">0%</span></div><div class="h-2.5 rounded-full bg-subtle overflow-hidden"><div id="dashboard-progress-bar" class="h-full rounded-full bg-cobalt transition-all" style="width:0%"></div></div></div>
             <div id="dashboard-objective-list" class="divide-y divide-hairline"><div class="py-4 text-sm text-slateMuted">Loading objective evidence…</div></div>
           </div>
-          <div class="lg:col-span-5 rounded-3xl border border-hairline bg-card p-6 sm:p-7 space-y-4">
+          <div class="lg:col-span-5 bg-transparent border-0 border-l border-hairline rounded-none p-0 sm:pl-8 space-y-4 shadow-none">
             <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Your results</div><h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">What your scores mean</h2></div>
             <p class="text-sm text-slateMuted leading-relaxed">Your scores show how each skill is developing. Skills become secure after successful practice over time, not from one correct answer.</p>
             <div class="flex flex-wrap gap-2 text-xs font-bold">
