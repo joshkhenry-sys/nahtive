@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ñahtive — Speak Spanish Naturally</title>
-  <meta name="theme-color" content="#101318" />
+  <meta name="theme-color" content="#FAF8F5" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="shortcut icon" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,17 +16,17 @@
       theme: {
         extend: {
           colors: {
-            paper: '#0F1115',
-            card: '#1A1D24',
-            subtle: '#222630',
-            hairline: '#343A46',
-            ink: '#F4F5F7',
-            slateMuted: '#8E95A2',
-            cobalt: '#E85D3F',
-            cobaltHover: '#F07155',
-            emeraldSoft: '#2AB7A9',
-            emeraldTint: '#173B3A',
-            amberWarm: '#D9A441'
+            paper: '#FAF8F5',
+            card: '#FFFDF9',
+            subtle: '#F3F0EA',
+            hairline: '#DED8CE',
+            ink: '#0F172A',
+            slateMuted: '#334155',
+            cobalt: '#F5B800',
+            cobaltHover: '#E0A800',
+            emeraldSoft: '#0D9488',
+            emeraldTint: '#E1F3F0',
+            amberWarm: '#F5B800'
           },
           fontFamily: {
             heading: ['"Manrope"', 'sans-serif'],
@@ -646,6 +646,11 @@
     0%,100% { transform:scale(1);box-shadow:0 0 0 0 rgba(13,148,136,.25); }
     50% { transform:scale(1.03);box-shadow:0 0 0 10px rgba(13,148,136,0); }
   }
+
+  .bg-cobalt .text-white,.bg-cobaltHover .text-white,
+  button.bg-cobalt .text-white,button.bg-cobaltHover .text-white {
+    color:#0F172A!important;
+  }
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -840,7 +845,7 @@
               <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
             </button>
           </div>
-          <p class="text-xs leading-relaxed text-slateMuted border-t border-[#D8D2C8] pt-4">Spanish-first audio · Natural cadence · Practical regional language</p><p id="voice-preview-status" class="min-h-5 text-xs font-semibold text-slateMuted" aria-live="polite">Select a Spanish line to hear the natural voice.</p>
+          <p class="text-xs leading-relaxed text-slateMuted border-t border-[#DED8CE] pt-4">Spanish-first audio · Natural cadence · Practical regional language</p><p id="voice-preview-status" class="min-h-5 text-xs font-semibold text-slateMuted" aria-live="polite">Select a Spanish line to hear the natural voice.</p>
         </div>
       </section>
 
@@ -1897,7 +1902,7 @@
         statuses.forEach(status => {
           status.textContent = message;
           status.dataset.error = isError ? 'true' : '';
-          status.style.color = isError ? '#FFD0C5' : '';
+          status.style.color = isError ? '#B42318' : '';
         });
       };
       if (button && !button.dataset.defaultLabel) button.dataset.defaultLabel = buttonDefaultText;
@@ -2727,7 +2732,7 @@
           <button type="button" onclick="selectMethodStage(${idx})"
             class="text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
               active
-                ? 'bg-[#243536] border-[#243536] text-white shadow-md'
+                ? 'bg-[#FFF9E6] border-[#F5B800] text-[#0F172A] shadow-md'
                 : 'bg-paper hover:bg-subtle/70 border-hairline text-ink'
             }">
             <div class="flex items-center gap-3.5">
@@ -4284,7 +4289,7 @@
         if(!feedback) return;
         const correct=built.join(' ')===target.join(' ');
         feedback.textContent=correct?'Correct. That is a natural sentence. Listen once more, then say it aloud.':'Not quite yet. Check the word order and try again.';
-        feedback.style.color=correct?'#087E76':'#A33B2B';
+        feedback.style.color=correct?'#0D9488':'#B42318';
       };
       window.nsShowDrill = mode => {
         const assemble=mode==='assemble';
