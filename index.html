@@ -1050,6 +1050,103 @@
     }
 
   </style>
+
+  <style id="nahtive-open-layout-overrides">
+    /* Editorial, open layout: no decorative cards or drop shadows. */
+    :root {
+      --nahtive-paper: #0F1115;
+      --nahtive-surface: #0F1115;
+      --nahtive-line: #343A46;
+      --nahtive-ink: #F4F5F7;
+      --nahtive-muted: #A1A8B4;
+      --nahtive-olive: #E85D3F;
+      --nahtive-shadow: none;
+    }
+    body, #view-home { background:#0F1115 !important; color:#F4F5F7 !important; }
+    #view-home .bg-card, #view-home .bg-paper { background:transparent !important; }
+    #view-home .shadow, #view-home .shadow-xs, #view-home [class*="shadow-"] { box-shadow:none !important; }
+
+    /* Header navigation should sit directly on the page. */
+    #workspace-tab-nav {
+      background:transparent !important; border:0 !important; box-shadow:none !important;
+      border-bottom:1px solid #343A46 !important; border-radius:0 !important;
+      backdrop-filter:none !important; padding:0 0 12px !important;
+    }
+    #workspace-tab-nav button { border-radius:7px !important; box-shadow:none !important; }
+    #workspace-tab-nav button[aria-current="page"] {
+      background:#E85D3F !important; color:#0F1115 !important; border-color:#E85D3F !important;
+    }
+
+    /* Public homepage hero: two open columns separated by a rule, never two cards. */
+    #voice-studio { gap:0 !important; align-items:stretch !important; }
+    #voice-studio > div {
+      background:transparent !important; border:0 !important; border-radius:0 !important;
+      box-shadow:none !important; padding:8px 0 30px !important;
+    }
+    #voice-studio > div:first-child { padding-right:clamp(24px,4vw,64px) !important; }
+    #voice-studio > div:last-child {
+      border-left:1px solid #343A46 !important;
+      padding-left:clamp(24px,4vw,64px) !important;
+    }
+    #voice-studio button, #voice-studio a { box-shadow:none !important; }
+
+    /* Method, curriculum and membership are full-width sections, not containers. */
+    #learning-method, #curriculum-path, #membership-plans {
+      background:transparent !important; border:0 !important; border-radius:0 !important;
+      box-shadow:none !important; padding:30px 0 !important;
+      border-top:1px solid #343A46 !important;
+    }
+    #method-stage-preview {
+      background:transparent !important; border:0 !important; border-left:1px solid #343A46 !important;
+      border-radius:0 !important; box-shadow:none !important;
+    }
+    #curriculum-path > div:first-child { border-color:#343A46 !important; }
+    #curriculum-path > div:nth-of-type(2),
+    #curriculum-path > div:nth-of-type(3) {
+      background:transparent !important; border:0 !important; border-radius:0 !important;
+    }
+    #curriculum-current-unit {
+      background:transparent !important; border:0 !important; border-left:2px solid #E85D3F !important;
+      border-radius:0 !important;
+    }
+    #lessons-grid { gap:0 !important; }
+    #lessons-grid > * {
+      background:transparent !important; border:0 !important; border-bottom:1px solid #343A46 !important;
+      border-radius:0 !important; box-shadow:none !important;
+    }
+    #tier-card-free, #tier-card-pro {
+      background:transparent !important; border:0 !important; border-radius:0 !important;
+      box-shadow:none !important; padding:24px 0 !important;
+    }
+    #tier-card-pro { border-left:1px solid #343A46 !important; padding-left:clamp(20px,3vw,42px) !important; }
+
+    /* Practice is an open section, not a large inset panel. */
+    #conversation-workspace > div.rounded-3xl,
+    #conversation-workspace > div > .rounded-3xl {
+      background:transparent !important; border:0 !important; border-radius:0 !important;
+      box-shadow:none !important; padding:22px 0 !important;
+    }
+    #practice-live-transcript, #practice-live-feedback {
+      border-radius:8px !important; box-shadow:none !important;
+    }
+
+    /* Remove residual panel shadows on the dashboard while retaining controls. */
+    #workspace-dashboard .rounded-3xl, #workspace-dashboard .rounded-2xl,
+    #workspace-dashboard .shadow, #workspace-dashboard [class*="shadow-"] { box-shadow:none !important; }
+    #workspace-dashboard .bg-card, #workspace-dashboard .bg-paper { background:transparent !important; }
+
+    @media(max-width:760px) {
+      #voice-studio { gap:24px !important; }
+      #voice-studio > div:first-child { padding-right:0 !important; }
+      #voice-studio > div:last-child {
+        border-left:0 !important; border-top:1px solid #343A46 !important;
+        padding:24px 0 0 !important;
+      }
+      #method-stage-preview { border-left:0 !important; border-top:1px solid #343A46 !important; }
+      #tier-card-pro { border-left:0 !important; border-top:1px solid #343A46 !important; padding-left:0 !important; }
+    }
+  </style>
+
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
