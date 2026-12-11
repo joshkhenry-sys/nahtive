@@ -2016,7 +2016,7 @@
       if (status) status.textContent = 'Requesting microphone access and connecting securely…';
       let stream = null, pc = null;
       try {
-        const level = state.selectedLevel || lesson?.level || 'A2';
+        const level = state.selectedLevel || lesson?.level || 'A1';
         const lessonScenario = lesson?._activeOpi || lesson?.opiScenario;
         const situation = practiceMode
           ? 'Open-ended Spanish conversation. Greet the learner naturally and ask what they would like to talk about. If they are unsure, offer one everyday topic such as plans, food, travel, culture, a recent experience, or an interesting opinion. Follow their interests, respond to what they actually say, ask one question at a time, and invite them to explain, clarify, compare, or give an example. Keep it spontaneous. Do not turn this into a lesson, quiz, or scripted role-play.'
@@ -2125,7 +2125,7 @@
         if (value) addConversationTurn(speaker, value, speaker === 'You' ? 'microphone' : 'assistant_audio');
       });
       const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You' && turn.source === 'microphone');
-      const level = session.level || state.selectedLevel || 'A2';
+      const level = session.level || state.selectedLevel || 'A1';
       const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
       const scenario = session.situation || 'Open Spanish conversation';
       liveVoiceSession = null;
@@ -2292,7 +2292,7 @@
       const learnerName = metadata.full_name || metadata.name || (state.user.email || 'learner').split('@')[0] || 'learner';
       const nameEl = document.getElementById('dashboard-learner-name');
       if (nameEl) nameEl.textContent = learnerName.split(/[ ._-]/)[0];
-      const level = state.selectedLevel || 'A2';
+      const level = state.selectedLevel || 'A1';
       const units = state.curriculumCatalog.filter(unit => unit.level_code === level);
       const objectives = units.flatMap(unit => unit.objectives || []);
       const progressById = new Map((state.curriculumProgress || []).map(row => [row.competency_id, row]));
@@ -3092,7 +3092,7 @@
           ? opi.targetEs.trim()
           : (lesson.assemble?.targetEs || lesson.chunkDrill?.shadowEs || '');
         const spokenModelArg = encodeArg(spokenModel);
-        const learnerLevel = state.selectedLevel || lesson.level || 'A2';
+        const learnerLevel = state.selectedLevel || lesson.level || 'A1';
         const conversationTranscriptHtml = (state.liveConversation || []).filter(turn => turn.speaker !== 'You' || turn.source === 'microphone').map(turn => '<div class="conversation-turn ' + (turn.speaker === 'You' ? 'user' : 'partner') + '"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1">' + escapeHtml(turn.speaker) + '</div><div class="text-sm text-ink">' + escapeHtml(turn.text) + '</div></div>').join('');
         stageCard.innerHTML = `
           <div class="fade-in space-y-6">
@@ -3206,7 +3206,7 @@
     }
 
     function hasStage5Attempt() {
-      const level = state.selectedLevel || state.activeLesson?.level || 'A2';
+      const level = state.selectedLevel || state.activeLesson?.level || 'A1';
       const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
       const turns = (state.liveConversation || []).filter(turn => turn && turn.speaker === 'You' && turn.source === 'microphone' && typeof turn.text === 'string' && turn.text.trim());
       const spokenWords = turns.map(turn => turn.text).join(' ').trim().split(/\s+/).filter(Boolean);
