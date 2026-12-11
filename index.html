@@ -744,6 +744,29 @@
       #workspace-dashboard .grid { grid-template-columns:minmax(0,1fr); }
     }
 
+
+    /* Final responsive and plan-layout corrections from the full UX pass. */
+    #membership-plans #tier-card-free { display:none !important; }
+    #membership-plans .grid { grid-template-columns:minmax(0,1fr) !important; }
+    #membership-plans #tier-card-pro { width:100%; max-width:900px; }
+    #membership-plans #tier-card-pro .text-emeraldSoft { color:#55CFC2 !important; }
+    #workspace-dashboard #dashboard-generate-btn:hover { background:#F2765D !important; }
+    #lesson-stage-card button.bg-cobalt:hover,
+    #lesson-stage-card button[class*="bg-blue-600"]:hover,
+    #lesson-stage-card button[class*="bg-indigo-600"]:hover,
+    #lesson-stage-card button[class*="bg-violet-600"]:hover,
+    #lesson-stage-card button[class*="bg-purple-600"]:hover {
+      background:#F2765D !important; color:#101216 !important;
+    }
+    #view-lesson #lesson-primary-btn:hover { background:#F2765D !important; }
+    @media (max-width:760px) {
+      #workspace-dashboard > div:nth-of-type(3) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #workspace-dashboard > div:nth-of-type(2) { grid-template-columns:minmax(0,1fr); }
+    }
+    @media (max-width:420px) {
+      #workspace-dashboard > div:nth-of-type(3) { grid-template-columns:minmax(0,1fr); }
+    }
+
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
@@ -1022,8 +1045,8 @@
       <section id="membership-plans" class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Beta Testing Mode</span>
-            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Full Pro Access Unlocked for Beta ($0)</h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Private beta</span>
+            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Full access during private beta</h2>
             <p class="text-sm text-slateMuted mt-1">
               All current training features are unlocked during beta. Curriculum-aligned sessions, objective tracking, speaking practice, and cloud progress are available while you test.
             </p>
@@ -1058,10 +1081,10 @@
               <div class="flex items-center justify-between">
                 <div>
                   <span class="text-[11px] font-bold uppercase tracking-wider text-cobalt block">Unlocked Free for Beta</span>
-                  <span class="font-heading font-extrabold text-xl text-ink">Ñahtive Pro Linguist</span>
+                  <span class="font-heading font-extrabold text-xl text-ink">Ñahtive Full Access</span>
                 </div>
                 <div class="text-right">
-                  <span class="font-heading font-black text-2xl text-emeraldSoft">$0 Beta</span>
+                  <span class="font-heading font-black text-2xl text-emeraldSoft">$0 during beta</span>
                   <span class="text-xs text-slateMuted line-through block">$19.99/mo later</span>
                 </div>
               </div>
