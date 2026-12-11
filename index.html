@@ -201,7 +201,7 @@
   #view-home .ns-demo-answer button {background:var(--surface-3);color:var(--text);padding:10px 13px;border-radius:4px;font-weight:800}
   #view-home .ns-clear {font-size:12px;color:var(--teal);font-weight:800;margin-top:10px}
   #view-home .ns-demo-tiles {display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 24px}
-  #view-home .ns-demo-tiles button {padding:12px 16px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--text);font-weight:800}
+  #view-home .ns-demo-tiles button {display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;margin:0 3px 3px 0;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--text);font-size:15px;font-weight:800;white-space:nowrap}
   #view-home .ns-demo-tiles button:hover:not(:disabled) {border-color:var(--teal);color:var(--teal)}
   #view-home .ns-demo-tiles button:disabled {opacity:.35;text-decoration:line-through}
   #view-home .ns-drill-footer {display:flex;align-items:center;justify-content:space-between;gap:18px;border-top:1px solid var(--line);padding-top:18px}
@@ -618,13 +618,13 @@
             <button type="button" class="ns-clear" onclick="nsResetDrill()">Clear selection</button>
           </div>
           <div class="ns-drill-label">SPANISH WORD TILES</div>
-          <div id="ns-demo-tiles" class="ns-demo-tiles">
-            <button type="button" onclick="nsPickTile(this,'la')">la</button>
-            <button type="button" onclick="nsPickTile(this,'Ahora')">Ahora</button>
-            <button type="button" onclick="nsPickTile(this,'estación.')">estación.</button>
-            <button type="button" onclick="nsPickTile(this,'hacia')">hacia</button>
-            <button type="button" onclick="nsPickTile(this,'mismo')">mismo</button>
-            <button type="button" onclick="nsPickTile(this,'salimos')">salimos</button>
+          <div id="ns-demo-tiles" class="ns-demo-tiles" aria-label="Spanish word tiles">
+            <button type="button" onclick="nsPickTile(this,'hacia')" aria-label="Add hacia">hacia</button>
+            <button type="button" onclick="nsPickTile(this,'la')" aria-label="Add la">la</button>
+            <button type="button" onclick="nsPickTile(this,'Ahora')" aria-label="Add Ahora">Ahora</button>
+            <button type="button" onclick="nsPickTile(this,'estación.')" aria-label="Add estación">estación.</button>
+            <button type="button" onclick="nsPickTile(this,'mismo')" aria-label="Add mismo">mismo</button>
+            <button type="button" onclick="nsPickTile(this,'salimos')" aria-label="Add salimos">salimos</button>
           </div>
           <div class="ns-drill-footer">
             <p id="ns-demo-feedback" aria-live="polite">Tap the tiles in order, then check your sentence.</p>
