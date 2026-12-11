@@ -2539,8 +2539,9 @@
       if (!practiceMode) state.step5LiveTranscript = learnerText;
       const words = learnerText.trim().split(/\s+/).filter(Boolean);
       const uniqueWords = new Set(words.map(word => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).filter(word => word.length > 1));
-      const minWords = ['A1','A2'].includes(level) ? 5 : 9;
-      const enoughSpeech = learnerTurns.length >= requiredTurns && words.length >= minWords && uniqueWords.size >= Math.min(4, minWords);
+      const minWords = level === 'A1' ? 3 : level === 'A2' ? 5 : 9;
+      const minUniqueWords = level === 'A1' ? 2 : level === 'A2' ? 3 : 4;
+      const enoughSpeech = learnerTurns.length >= requiredTurns && words.length >= minWords && uniqueWords.size >= minUniqueWords;
       if (sbClient && state.user && enoughSpeech) {
         try {
           const turns = (state.liveConversation || []).filter(turn => turn.speaker !== 'You' || turn.source === 'microphone');
@@ -4194,13 +4195,15 @@
       await syncGeneratedLesson(lesson);
       const stageScores = {
         listening: state.step1Correct ? 100 : 0,
-        chunk_shadowing: state.step2Listened ? 100 : 0,
+        phrase_exposure: state.step2Listened ? 100 : 0,
         pattern_drill: state.step3Correct ? 100 : 0,
         sentence_assembly: state.step4Correct ? 100 : 0,
         independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
       };
-      const values = Object.values(stageScores);
-      const overall = Math.round(values.reduce((sum, score) => sum + score, 0) / values.length);
+      // Listening to the phrase is exposure, not proof of shadowing mastery.
+      // Keep it visible in the evidence record but exclude it from the assessed mean.
+      const assessedValues = [stageScores.listening, stageScores.pattern_drill, stageScores.sentence_assembly, stageScores.independent_speaking];
+      const overall = Math.round(assessedValues.reduce((sum, score) => sum + score, 0) / assessedValues.length);
       const { error } = await sbClient.from('learner_generated_attempts').upsert({
         user_id: state.user.id,
         lesson_id: lesson.id,
