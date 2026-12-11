@@ -1147,6 +1147,48 @@
     }
   </style>
 
+
+  <style id="nahtive-teal-nav-pricing-refinement">
+    /* Agave teal is a navigation accent, not a competing primary CTA. */
+    #workspace-tab-nav { border-bottom-color:rgba(42,183,169,.55) !important; }
+    #workspace-tab-nav button { color:#A1A8B4 !important; transition:color .18s ease, background .18s ease; }
+    #workspace-tab-nav button:hover { color:#2AB7A9 !important; background:rgba(42,183,169,.08) !important; }
+    #workspace-tab-nav button[aria-current="page"] {
+      color:#2AB7A9 !important; background:rgba(42,183,169,.10) !important;
+      border:0 !important; border-bottom:2px solid #2AB7A9 !important;
+      border-radius:0 !important; box-shadow:none !important;
+    }
+    #home-account-btn { border-color:rgba(42,183,169,.35) !important; }
+    #account-status-dot { background:#2AB7A9 !important; }
+
+    /* Remove the oversized empty pricing frame; align the beta offer as one compact editorial block. */
+    #membership-plans { padding:26px 0 12px !important; }
+    #membership-plans > div:first-child { margin-bottom:8px !important; }
+    #membership-plans > div:nth-child(2) {
+      display:grid !important; grid-template-columns:minmax(0,1fr) !important;
+      gap:0 !important; max-width:820px;
+    }
+    #tier-card-free { display:none !important; }
+    #tier-card-pro {
+      display:flex !important; width:100% !important; max-width:none !important;
+      margin:0 !important; padding:0 !important; gap:16px !important;
+      background:transparent !important; border:0 !important;
+      border-radius:0 !important; box-shadow:none !important;
+    }
+    #tier-card-pro > div { gap:12px !important; }
+    #tier-card-pro ul { margin-top:8px !important; padding-top:12px !important; }
+    #tier-card-pro button {
+      width:auto !important; align-self:flex-start !important;
+      padding:12px 18px !important; border-radius:8px !important;
+      box-shadow:none !important;
+    }
+    #tier-card-pro .text-cobalt { color:#2AB7A9 !important; }
+    #tier-card-pro .text-emeraldSoft { color:#2AB7A9 !important; }
+    @media(max-width:640px) {
+      #tier-card-pro button { width:100% !important; align-self:stretch !important; }
+    }
+  </style>
+
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
