@@ -1190,162 +1190,180 @@
   </style>
 
 
-  <style id="nahtive-warm-editorial-home">
-    /* Public marketing experience: warm ivory, ink navy, gold and restrained teal.
-       Scoped to marketing sections so the signed-in workspace and lesson player remain untouched. */
-    #view-home { background:#FAF8F5 !important; color:#17233B !important; }
-    #view-home > header { max-width:1240px; padding-top:24px; padding-bottom:20px; }
+  <style id="nahtive-editorial-reference">
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    /* Editorial Spanish-learning identity inspired by the supplied concept.
+       Existing application behavior and all functional IDs remain unchanged. */
+    #view-home { background:#FAF8F5 !important; color:#0F172A !important; font-family:'Plus Jakarta Sans',sans-serif; }
+    #view-home > header {
+      position:sticky; top:0; z-index:30; max-width:none; width:100%;
+      padding:13px max(24px,calc((100vw - 1240px)/2)); min-height:76px;
+      background:rgba(255,255,255,.96); border-bottom:1px solid #E5E1D9;
+      backdrop-filter:blur(14px);
+    }
     #view-home > header > div:first-child > div:first-child {
-      background:#E9B83F !important; color:#14213A !important;
-      border-radius:13px !important; box-shadow:none !important;
+      width:42px;height:42px;border-radius:12px!important;background:#F5B800!important;
+      color:#0F172A!important;box-shadow:0 4px 12px rgba(15,23,42,.10)!important;
     }
-    #view-home > header .text-ink { color:#17233B !important; }
-    #view-home > header .text-slateMuted { color:#657083 !important; }
+    #view-home > header .font-heading {font-family:'Fraunces',serif!important;}
+    #view-home > header .text-ink {color:#0F172A!important;}
+    #view-home > header .text-slateMuted {color:#64748B!important;}
     #view-home #home-account-btn {
-      background:transparent !important; color:#17233B !important;
-      border:1px solid #D8D4CC !important; border-radius:999px !important;
+      background:#fff!important;color:#0F172A!important;border:1px solid #D8D4CC!important;
+      border-radius:10px!important;padding:10px 16px!important;font-weight:700;
     }
-    #view-home #home-account-btn:hover { background:#F0ECE4 !important; }
+    #view-home #home-account-btn:hover {background:#FFF9E6!important;border-color:#E2B83F!important;}
     #view-home #plan-badge-text {
-      background:#FFF5D9 !important; color:#72500A !important;
-      border-color:#EAD79D !important;
+      background:#FFF9E6!important;color:#775500!important;border:1px solid #F0D98F!important;
+      border-radius:6px!important;font-size:11px;letter-spacing:.02em;
     }
-    #view-home #workspace-nav-btn { background:#17233B !important; color:#fff !important; }
-
-    #view-home > main { max-width:1240px; padding-bottom:88px; }
-    #view-home #voice-studio { padding-top:26px; gap:0; }
+    #view-home #workspace-nav-btn {background:#0F172A!important;color:#fff!important;border-radius:10px!important;}
+    #view-home > main {max-width:1240px;padding:0 24px 88px;gap:0!important;}
+    #view-home #workspace-dashboard {padding-top:42px;}
+    #view-home #voice-studio {
+      padding:58px 0 76px!important;gap:0!important;align-items:stretch;
+      grid-template-columns:repeat(12,minmax(0,1fr));
+    }
     #view-home #voice-studio > div:first-child {
-      background:#14213A !important; color:#F8F7F3 !important;
-      border:0 !important; border-radius:24px 0 0 24px !important;
-      box-shadow:none !important; padding:clamp(30px,5vw,64px) !important;
-      min-height:470px;
+      grid-column:span 7;background:#0F172A!important;color:#fff!important;
+      border:0!important;border-radius:22px 0 0 22px!important;
+      box-shadow:none!important;padding:clamp(30px,4.5vw,58px)!important;
+      min-height:500px;justify-content:space-between;position:relative;overflow:hidden;
     }
-    #view-home #voice-studio > div:first-child h1,
-    #view-home #voice-studio > div:first-child .text-ink { color:#F8F7F3 !important; }
-    #view-home #voice-studio > div:first-child p { color:#D3D9E3 !important; max-width:610px; }
+    #view-home #voice-studio > div:first-child:after {
+      content:"";position:absolute;width:310px;height:310px;border:1px solid rgba(245,184,0,.2);
+      border-radius:50%;right:-150px;top:-155px;box-shadow:0 0 0 34px rgba(245,184,0,.035),0 0 0 70px rgba(245,184,0,.025);
+      pointer-events:none;
+    }
+    #view-home #voice-studio > div:first-child h1 {
+      font-family:'Fraunces',serif!important;font-size:clamp(42px,5vw,66px)!important;
+      line-height:1.04!important;letter-spacing:-.045em!important;font-weight:700!important;
+      color:#fff!important;max-width:680px;
+    }
+    #view-home #voice-studio > div:first-child .text-ink {color:#fff!important;}
+    #view-home #voice-studio > div:first-child p {color:#D5DCE8!important;max-width:590px;line-height:1.8;}
     #view-home #voice-studio > div:first-child .bg-blue-50 {
-      background:rgba(233,184,63,.13) !important; color:#F4D88B !important;
+      background:rgba(245,184,0,.13)!important;color:#FFE18A!important;
+      border:1px solid rgba(245,184,0,.28);border-radius:999px!important;
     }
-    #view-home #voice-studio > div:first-child .text-cobalt { color:#F0C65C !important; }
+    #view-home #voice-studio > div:first-child .text-cobalt {color:#F5B800!important;}
     #view-home #voice-studio > div:first-child button {
-      background:#E9B83F !important; color:#14213A !important;
-      border:1px solid #E9B83F !important; border-radius:10px !important;
-      box-shadow:none !important;
+      background:#F5B800!important;color:#0F172A!important;border:1px solid #F5B800!important;
+      border-radius:11px!important;padding:15px 23px!important;box-shadow:none!important;
+      font-weight:800;transition:transform .2s,background .2s;
     }
-    #view-home #voice-studio > div:first-child button:hover { background:#F3CC68 !important; }
+    #view-home #voice-studio > div:first-child button:hover {background:#FFD04D!important;transform:translateY(-2px);}
     #view-home #voice-studio > div:first-child a {
-      background:transparent !important; color:#F8F7F3 !important;
-      border:1px solid rgba(255,255,255,.34) !important; border-radius:10px !important;
+      background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;
+      border-radius:11px!important;padding:15px 20px!important;
     }
-    #view-home #voice-studio > div:first-child a:hover { background:rgba(255,255,255,.09) !important; }
+    #view-home #voice-studio > div:first-child a:hover {background:rgba(255,255,255,.09)!important;}
     #view-home #voice-studio > div:last-child {
-      background:#F0EDE6 !important; color:#17233B !important;
-      border:0 !important; border-radius:0 24px 24px 0 !important;
-      box-shadow:none !important; padding:clamp(26px,4vw,46px) !important;
+      grid-column:span 5;background:#F0EDE6!important;color:#0F172A!important;
+      border:0!important;border-radius:0 22px 22px 0!important;
+      box-shadow:none!important;padding:clamp(25px,3.4vw,42px)!important;
+      justify-content:center;gap:22px;position:relative;
     }
-    #view-home #voice-studio > div:last-child .text-ink { color:#17233B !important; }
-    #view-home #voice-studio > div:last-child .text-slateMuted { color:#5D6879 !important; }
-    #view-home #voice-studio > div:last-child .text-emeraldSoft { color:#087E76 !important; }
+    #view-home #voice-studio > div:last-child .text-ink {color:#0F172A!important;}
+    #view-home #voice-studio > div:last-child .text-slateMuted {color:#526074!important;}
+    #view-home #voice-studio > div:last-child .text-emeraldSoft {color:#087E76!important;}
     #view-home #voice-studio > div:last-child button {
-      background:#FAF8F5 !important; border:1px solid #D9D5CC !important;
-      border-radius:12px !important; padding:16px !important;
+      background:#fff!important;border:1px solid #DED9CF!important;border-radius:13px!important;
+      padding:17px!important;transition:transform .2s,border-color .2s,background .2s;
     }
     #view-home #voice-studio > div:last-child button:hover {
-      background:#FFF7E3 !important; border-color:#D5AE4A !important;
+      background:#FFF9E6!important;border-color:#D8A900!important;transform:translateX(3px);
     }
-    #view-home #voice-studio > div:last-child button .text-cobalt { color:#087E76 !important; }
-
-    #view-home #learning-method,
-    #view-home #curriculum-path,
-    #view-home #membership-plans {
-      background:transparent !important; color:#17233B !important;
-      border:0 !important; border-top:1px solid #DCD8D0 !important;
-      border-radius:0 !important; box-shadow:none !important;
-      padding:42px 0 !important;
+    #view-home #voice-studio > div:last-child button .text-cobalt {color:#0D9488!important;}
+    #view-home #voice-studio > div:last-child button span {font-size:21px;}
+    #view-home #learning-method,#view-home #curriculum-path,#view-home #membership-plans {
+      position:relative;margin:0 0 70px!important;padding:54px clamp(22px,4vw,48px)!important;
+      border:1px solid #E5E1D9!important;border-radius:22px!important;
+      background:#fff!important;color:#0F172A!important;box-shadow:0 12px 35px rgba(15,23,42,.035)!important;
     }
-    #view-home #learning-method .text-ink,
-    #view-home #curriculum-path .text-ink,
-    #view-home #membership-plans .text-ink { color:#17233B !important; }
-    #view-home #learning-method .text-slateMuted,
-    #view-home #curriculum-path .text-slateMuted,
-    #view-home #membership-plans .text-slateMuted { color:#667184 !important; }
-    #view-home #learning-method .text-cobalt,
-    #view-home #curriculum-path .text-cobalt,
-    #view-home #membership-plans .text-cobalt { color:#946A0B !important; }
-    #view-home #learning-method .bg-paper,
-    #view-home #curriculum-path .bg-paper,
-    #view-home #membership-plans .bg-paper {
-      background:#F0EDE6 !important; border-color:#DCD8D0 !important;
-    }
-    #view-home #learning-method #method-stage-preview {
-      background:#14213A !important; color:#F8F7F3 !important;
-      border:0 !important; border-radius:16px !important;
-    }
-    #view-home #learning-method #method-stage-preview * { color:inherit; }
+    #view-home #learning-method .font-heading,
+    #view-home #curriculum-path .font-heading,
+    #view-home #membership-plans .font-heading {font-family:'Fraunces',serif!important;letter-spacing:-.025em;}
+    #view-home #learning-method .text-ink,#view-home #curriculum-path .text-ink,
+    #view-home #membership-plans .text-ink {color:#0F172A!important;}
+    #view-home #learning-method .text-slateMuted,#view-home #curriculum-path .text-slateMuted,
+    #view-home #membership-plans .text-slateMuted {color:#64748B!important;}
+    #view-home #learning-method .text-cobalt,#view-home #curriculum-path .text-cobalt,
+    #view-home #membership-plans .text-cobalt {color:#0D9488!important;}
+    #view-home #learning-method .bg-paper,#view-home #curriculum-path .bg-paper,
+    #view-home #membership-plans .bg-paper {background:#F7F5F0!important;border-color:#E6E1D8!important;}
     #view-home #learning-method #method-stage-tabs button {
-      border-radius:9px !important; border:0 !important;
-      border-bottom:1px solid #DCD8D0 !important; background:transparent !important;
-      color:#344158 !important; text-align:left;
+      text-align:left;border-radius:12px!important;padding:17px 18px!important;
+      border:1px solid #E4E0D8!important;background:#FAF8F5!important;color:#334155!important;
+      font-weight:700;transition:all .2s;
     }
     #view-home #learning-method #method-stage-tabs button[aria-pressed="true"],
     #view-home #learning-method #method-stage-tabs button.active {
-      background:#FFF3D2 !important; color:#17233B !important;
-      border-left:4px solid #D5A82F !important;
+      background:#0F172A!important;color:#fff!important;border-color:#0F172A!important;
+      box-shadow:inset 4px 0 #F5B800!important;
     }
+    #view-home #learning-method #method-stage-preview {
+      background:#FFF9E6!important;border:1px solid #F0D98F!important;
+      border-radius:16px!important;color:#0F172A!important;
+    }
+    #view-home #learning-method #method-stage-preview * {color:inherit;}
     #view-home #curriculum-path #level-tabs-container button {
-      border-radius:999px !important; border:1px solid #D7D3CA !important;
-      background:transparent !important; color:#344158 !important;
+      border-radius:999px!important;border:1px solid #DCD7CE!important;
+      background:#fff!important;color:#334155!important;padding:10px 18px!important;
+      font-weight:800;
     }
     #view-home #curriculum-path #level-tabs-container button[aria-pressed="true"],
     #view-home #curriculum-path #level-tabs-container button.active {
-      background:#17233B !important; border-color:#17233B !important; color:#fff !important;
+      background:#0F172A!important;border-color:#0F172A!important;color:#fff!important;
     }
     #view-home #curriculum-path #curriculum-current-unit {
-      background:#FFF5D9 !important; border-color:#E8D69F !important;
+      background:#FFF9E6!important;border-color:#F0D98F!important;
     }
-    #view-home #curriculum-path #curriculum-current-unit .text-cobalt { color:#76540D !important; }
     #view-home #curriculum-path #lessons-grid > * {
-      background:transparent !important; border:0 !important;
-      border-top:1px solid #DCD8D0 !important; border-radius:0 !important;
-      box-shadow:none !important; padding:20px 12px !important;
+      background:#FAF8F5!important;border:1px solid #E5E1D9!important;
+      border-radius:15px!important;box-shadow:none!important;transition:transform .2s,border-color .2s;
     }
+    #view-home #curriculum-path #lessons-grid > *:hover {transform:translateY(-3px);border-color:#D5AE37!important;}
+    #view-home #membership-plans {
+      background:#0F172A!important;color:#fff!important;border:0!important;
+      box-shadow:none!important;
+    }
+    #view-home #membership-plans .text-ink {color:#fff!important;}
+    #view-home #membership-plans .text-slateMuted {color:#C5CEDB!important;}
+    #view-home #membership-plans .bg-paper {background:#17243B!important;border-color:#344158!important;}
     #view-home #membership-plans #tier-card-free,
     #view-home #membership-plans #tier-card-pro {
-      background:transparent !important; border:0 !important;
-      border-top:2px solid #DCD8D0 !important; border-radius:0 !important;
-      box-shadow:none !important; padding:24px 12px !important;
+      background:#17243B!important;border:1px solid #344158!important;
+      border-radius:18px!important;box-shadow:none!important;
     }
-    #view-home #membership-plans #tier-card-pro { border-top-color:#D5A82F !important; }
-    #view-home #membership-plans button {
-      border-radius:10px !important; box-shadow:none !important;
-    }
-    #view-home #membership-plans #btn-activate-pro {
-      background:#E9B83F !important; color:#17233B !important;
-    }
-    #view-home #membership-plans #btn-activate-free {
-      background:#17233B !important; color:#fff !important;
-    }
+    #view-home #membership-plans #tier-card-pro {border:2px solid #F5B800!important;background:#1B2A43!important;}
+    #view-home #membership-plans #tier-card-free .text-ink,
+    #view-home #membership-plans #tier-card-pro .text-ink {color:#fff!important;}
+    #view-home #membership-plans #tier-card-free .text-slateMuted,
+    #view-home #membership-plans #tier-card-pro .text-slateMuted {color:#C5CEDB!important;}
+    #view-home #membership-plans #btn-activate-pro {background:#F5B800!important;color:#0F172A!important;}
+    #view-home #membership-plans #btn-activate-free {background:transparent!important;color:#fff!important;border-color:#66758C!important;}
+    #view-home #membership-plans button {border-radius:10px!important;box-shadow:none!important;}
+    #view-home #membership-plans .text-emeraldSoft {color:#F5B800!important;}
     @media(max-width:1023px) {
-      #view-home #voice-studio > div:first-child { border-radius:22px 22px 0 0 !important; min-height:0; }
-      #view-home #voice-studio > div:last-child { border-radius:0 0 22px 22px !important; }
+      #view-home #voice-studio {padding:36px 0 52px!important;}
+      #view-home #voice-studio > div:first-child {grid-column:span 12;border-radius:20px 20px 0 0!important;min-height:0;}
+      #view-home #voice-studio > div:last-child {grid-column:span 12;border-radius:0 0 20px 20px!important;}
+      #view-home #learning-method,#view-home #curriculum-path,#view-home #membership-plans {margin-bottom:42px!important;padding:36px 25px!important;}
     }
     @media(max-width:640px) {
-      #view-home > header { padding-top:16px; }
-      #view-home > header #plan-badge-text { display:none; }
-      #view-home #voice-studio { padding-top:12px; }
-      #view-home #voice-studio > div:first-child { padding:28px 23px !important; }
-      #view-home #voice-studio > div:last-child { padding:24px 20px !important; }
-      #view-home #learning-method,
-      #view-home #curriculum-path,
-      #view-home #membership-plans { padding:30px 0 !important; }
+      #view-home > header {padding:12px 16px;min-height:68px;}
+      #view-home > header #plan-badge-text {display:none;}
+      #view-home > main {padding-left:16px;padding-right:16px;}
+      #view-home #voice-studio > div:first-child {padding:30px 23px!important;}
+      #view-home #voice-studio > div:first-child h1 {font-size:42px!important;}
+      #view-home #voice-studio > div:last-child {padding:26px 20px!important;}
+      #view-home #learning-method,#view-home #curriculum-path,#view-home #membership-plans {padding:30px 20px!important;border-radius:17px!important;}
     }
     @media(prefers-reduced-motion:no-preference) {
-      #view-home #voice-studio > div { animation:nahtiveEditorialRise .65s ease both; }
-      #view-home #voice-studio > div:last-child { animation-delay:.12s; }
-      @keyframes nahtiveEditorialRise {
-        from { opacity:0; transform:translateY(12px); }
-        to { opacity:1; transform:translateY(0); }
-      }
+      #view-home #voice-studio > div:first-child {animation:nahtiveHeroIn .65s ease both;}
+      #view-home #voice-studio > div:last-child {animation:nahtiveHeroIn .75s .1s ease both;}
+      @keyframes nahtiveHeroIn {from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
     }
   </style>
 
@@ -1356,6 +1374,7 @@
   <!-- HOME VIEW: EDITORIAL LANDING + METHODOLOGY + A1-C2 PATH + PLANS       -->
   <!-- ===================================================================== -->
   <div id="view-home" class="flex-1">
+  <div class="w-full bg-[#0F172A] text-white text-center px-4 py-2.5 text-xs sm:text-sm font-semibold tracking-wide">SPANISH FOR REAL LIFE <span class="text-[#F5B800] mx-2">•</span> Listen closely. Speak naturally. Build lasting fluency.</div>
     <!-- Minimal In-Flow Header -->
     <header class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-4 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -1368,6 +1387,12 @@
         </div>
       </div>
 
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-bold text-slate-600 mr-auto ml-10" aria-label="Main navigation">
+        <a href="#voice-studio" class="hover:text-teal-700 transition-colors">Overview</a>
+        <a href="#learning-method" class="hover:text-teal-700 transition-colors">Method</a>
+        <a href="#curriculum-path" class="hover:text-teal-700 transition-colors">Curriculum</a>
+        <a href="#membership-plans" class="hover:text-teal-700 transition-colors">Access</a>
+      </nav>
       <div class="flex items-center gap-2 sm:gap-3">
         <span id="plan-badge-text" class="inline-flex items-center px-3.5 py-2 rounded-full bg-blue-50 border border-cobalt/20 text-xs font-bold text-cobalt">Private beta · No charge</span>
         <button type="button" onclick="showWorkspacePanel('overview')" id="workspace-nav-btn" class="hidden px-3.5 py-2 rounded-full bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition-colors">My workspace</button>
