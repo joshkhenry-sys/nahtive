@@ -2102,7 +2102,7 @@
           try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
           throw new Error(message);
         }
-        if (!result.data?.sdp) throw new Error(result.data?.error || 'The conversation connection couldn't be started. Please try again.');
+        if (!result.data?.sdp) throw new Error(result.data?.error || "The conversation connection couldn't be started. Please try again.");
         await pc.setRemoteDescription({ type: 'answer', sdp: result.data.sdp });
         if (status) status.textContent = 'Connecting to your conversation partner…'; if (end) end.disabled = false;
       } catch (error) {
