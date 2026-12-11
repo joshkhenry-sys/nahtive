@@ -512,7 +512,7 @@
       <nav id="workspace-tab-nav" class="hidden rounded-2xl p-2 flex flex-wrap gap-2" aria-label="Workspace sections">
           <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Overview</button>
           <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Curriculum &amp; lessons</button>
-          <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">AI conversation</button>
+          <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Conversation Practice</button>
 
         </nav>
       <section id="workspace-dashboard" class="hidden space-y-7 pt-5 sm:pt-8">
@@ -541,7 +541,7 @@
         </div>
         <section class="rounded-3xl border border-hairline bg-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Open practice</div>
-            <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Talk with AI in Spanish.</h2>
+            <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Practice Spanish in conversation.</h2>
             <p class="text-sm text-slateMuted max-w-2xl">Start an unscripted voice conversation whenever you want. No lesson, fixed script, or score required.</p></div>
           <button type="button" onclick="showWorkspacePanel('conversation')" class="shrink-0 px-5 py-3.5 rounded-xl bg-cobalt text-white font-bold hover:bg-cobaltHover">Start a conversation →</button>
         </section>
@@ -573,7 +573,7 @@
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">OPEN SPEAKING PRACTICE</div>
             <h1 class="font-heading font-black text-3xl sm:text-4xl text-ink tracking-tight">Conversation, on your terms.</h1>
-            <p class="text-sm sm:text-base text-slateMuted max-w-2xl">Talk about everyday life, ideas, travel, culture, or whatever comes to mind. Your AI conversation partner responds naturally in Spanish and adapts to your selected level.</p></div>
+            <p class="text-sm sm:text-base text-slateMuted max-w-2xl">Talk about everyday life, ideas, travel, culture, or whatever comes to mind. Your Conversation Practice partner responds naturally in Spanish and adapts to your selected level.</p></div>
           <div class="px-3 py-2 rounded-xl border border-hairline bg-card text-sm font-bold text-ink">Your level: <span id="practice-live-level">A2</span></div>
         </div>
         <div class="rounded-3xl border border-hairline bg-card p-5 sm:p-8 space-y-5">
@@ -666,8 +666,7 @@
               <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
             </button>
           </div>
-
-
+          <p id="voice-preview-status" class="min-h-5 text-xs font-semibold text-slateMuted" aria-live="polite">Select a Spanish line to hear the natural voice.</p>
         </div>
       </section>
 
@@ -1687,7 +1686,8 @@
           const loaded = await loadCurriculumCatalog();
           if (!loaded) throw new Error(state.curriculumLoadError || 'The curriculum could not be loaded. Please refresh and try again.');
         }
-        const assignment = getNextCurriculumAssignment(state.selectedLevel);
+        const requestedLevel = state.selectedLevel;
+        const assignment = getNextCurriculumAssignment(requestedLevel);
         if (!assignment) throw new Error('No next objective is available for this level. Check your selected level or review schedule.');
         const { unit, objective, reviewMode } = assignment;
         // Resume the unfinished lesson for this exact objective instead of
@@ -1711,7 +1711,7 @@
         }));
         const { data, error } = await sbClient.functions.invoke('generate-lesson', {
           body: {
-            level: state.selectedLevel,
+            level: requestedLevel,
             curriculumUnit: {
               id: unit.id, code: unit.unit_code, title: unit.title,
               domain: unit.real_world_domain, outcome: unit.communicative_outcome,
@@ -1737,6 +1737,9 @@
           throw new Error(message);
         }
         const lesson = data?.lesson;
+        if (lesson?.level !== requestedLevel) {
+          throw new Error(`Ñahtive returned a ${lesson?.level || 'missing-level'} lesson when ${requestedLevel} was selected. Your level was not changed; please retry.`);
+        }
         if (!isValidLesson(lesson)) {
           throw new Error(data?.error || 'The generator returned an incomplete lesson. Please try again.');
         }
@@ -1753,7 +1756,6 @@
         lesson.summary = lesson.summary || 'A structured Spanish training session aligned to your curriculum.';
         allLessons.push(lesson);
         persistGeneratedLessons();
-        state.selectedLevel = lesson.level;
         renderHomeView();
         startLesson(lesson.id);
         // A cloud-save hiccup must not prevent the learner from opening a
@@ -1871,11 +1873,16 @@
         currentAudioObj = null;
       }
       const badge = document.getElementById('voice-engine-badge');
+      const previewStatus = document.getElementById('voice-preview-status');
+      if (previewStatus) previewStatus.textContent = 'Preparing audio…';
       try {
         const cacheKey = 'marin:' + cleanText;
         let encodedAudio = voiceAudioCache.get(cacheKey) || await readCachedVoiceAudio(cacheKey);
         if (!encodedAudio) {
-          if (!sbClient || !state.user) throw new Error('Sign in to use Ñahtive natural voice.');
+          if (!sbClient) throw new Error('Voice services are still connecting. Refresh the page and try again.');
+          if (!state.user && !HERO_SAMPLES.includes(cleanText)) throw new Error('Sign in to use lesson audio. The homepage preview is available without an account.');
+          const previewStatus = document.getElementById('voice-preview-status');
+          if (previewStatus) previewStatus.textContent = 'Generating natural Spanish audio…';
           const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'marin' } });
           if (result.error) {
             let message = result.error.message || 'Audio request failed.';
@@ -1909,10 +1916,20 @@
           if (currentAudioObj === player) currentAudioObj = null;
         };
         await player.play();
+        const playbackStatus = document.getElementById('voice-preview-status');
+        if (playbackStatus) playbackStatus.textContent = 'Playing natural Latin American Spanish…';
+        player.onended = () => {
+          URL.revokeObjectURL(audioUrl);
+          if (currentAudioObj === player) currentAudioObj = null;
+          const status = document.getElementById('voice-preview-status');
+          if (status) status.textContent = 'Audio ready. Select another line to listen again.';
+        };
         if (badge) badge.textContent = 'OpenAI voice · Marin';
       } catch (error) {
         console.error('Ñahtive audio playback failed:', error);
         if (badge) badge.textContent = 'Audio unavailable · Retry';
+        const previewStatus = document.getElementById('voice-preview-status');
+        if (previewStatus) previewStatus.textContent = 'Audio unavailable: ' + (error.message || 'Please try again.');
         const feedback = document.getElementById('voice-persona-feedback');
         if (feedback) feedback.textContent = 'Audio playback failed: ' + (error.message || 'Please try again.');
       }
@@ -2384,8 +2401,8 @@
           <button type="button" onclick="selectMethodStage(${idx})"
             class="text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
               active
-                ? 'bg-blue-50/70 border-cobalt text-ink shadow-2xs'
-                : 'bg-paper hover:bg-subtle/70 border-hairline text-slateMuted'
+                ? 'bg-[#243536] border-[#243536] text-white shadow-md'
+                : 'bg-paper hover:bg-subtle/70 border-hairline text-ink'
             }">
             <div class="flex items-center gap-3.5">
               <span class="w-9 h-9 rounded-xl font-heading font-extrabold text-xs flex items-center justify-center shrink-0 ${
@@ -2394,8 +2411,8 @@
                 ${st.num}
               </span>
               <div>
-                <div class="font-heading font-extrabold text-sm sm:text-base text-ink">${st.tabTitle}</div>
-                <div class="text-xs text-slateMuted">${st.tabSub}</div>
+                <div class="font-heading font-extrabold text-sm sm:text-base ${active ? 'text-white' : 'text-ink'}">${st.tabTitle}</div>
+                <div class="text-xs ${active ? 'text-white/75' : 'text-slateMuted'}">${st.tabSub}</div>
               </div>
             </div>
             <span class="text-sm font-bold ${active ? 'text-cobalt' : 'text-slateMuted'}">→</span>
@@ -2468,11 +2485,23 @@
       if (descEl) descEl.textContent = activeLvl.desc;
     }
 
-    function selectLevel(levelCode) {
+    async function selectLevel(levelCode) {
+      if (!LEVELS.some(level => level.code === levelCode)) return;
       state.selectedLevel = levelCode;
       saveProgress();
       renderLevelTabs();
       renderLessonsGrid();
+      renderWorkspaceDashboard();
+      const levelLabel = document.getElementById('practice-live-level');
+      if (levelLabel) levelLabel.textContent = levelCode;
+      if (sbClient && state.user) {
+        const { error } = await sbClient.from('learner_profiles').upsert({
+          user_id: state.user.id,
+          selected_level: levelCode,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+        if (error) console.error('Could not sync selected CEFR level:', error);
+      }
     }
 
     function renderLessonsGrid() {
@@ -2485,8 +2514,8 @@
           <div class="col-span-full p-8 sm:p-10 rounded-3xl bg-paper border border-hairline text-center space-y-3">
             <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Your ${escapeHtml(state.selectedLevel)} classroom</div>
             <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-ink">No generated lessons yet</h3>
-            <p class="text-sm text-slateMuted max-w-xl mx-auto">Generate a fresh lesson built around a practical communication task. Previous fixed sample lessons are no longer part of the active curriculum.</p>
-            <p class="text-sm font-semibold text-cobalt">Use “Begin training” in Overview to create your first curriculum-aligned lesson.</p>
+            <p class="text-sm text-slateMuted max-w-xl mx-auto">This level has its own curriculum and lesson generator. Create a first ${escapeHtml(state.selectedLevel)} session to test its difficulty, language, and assessment.</p>
+            <button type="button" onclick="generatePracticalLesson(this)" class="mx-auto inline-flex items-center justify-center px-5 py-3 rounded-xl bg-cobalt text-white font-bold text-sm hover:bg-cobaltHover">Generate first ${escapeHtml(state.selectedLevel)} lesson →</button>
           </div>`;
         return;
       }
