@@ -479,6 +479,65 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
 
+  
+    /* Premium UX refinement — consistent hierarchy, spacing, and interaction states. */
+    #view-home > header { max-width: 1280px; padding: 24px 28px 18px; }
+    #view-home > main { max-width: 1280px; padding-left: 28px; padding-right: 28px; padding-bottom: 88px; }
+    #view-home > main > section { scroll-margin-top: 28px; }
+    #voice-studio { gap: 22px; padding-top: 28px; }
+    #voice-studio > div { border-radius: 26px; }
+    #voice-studio h1 { max-width: 15ch; font-size: clamp(2.25rem, 4.5vw, 4.15rem); line-height: 1.08; letter-spacing: -.055em; }
+    #voice-studio p { max-width: 62ch; }
+    #voice-studio button, #voice-studio a { min-height: 50px; }
+    #learning-method, #curriculum-path, #membership-plans { border-radius: 26px; }
+    #learning-method h2, #curriculum-path h2, #membership-plans h2 { letter-spacing: -.04em; }
+    #workspace-tab-nav { border-radius: 18px; padding: 7px; gap: 7px; }
+    #workspace-tab-nav button { min-height: 44px; padding: 11px 17px; border-radius: 12px; }
+    #workspace-dashboard { gap: 26px; }
+    #workspace-dashboard > div:first-child h1 { max-width: 18ch; font-size: clamp(2rem, 4vw, 3.35rem); }
+    #workspace-dashboard .rounded-3xl,
+    #workspace-dashboard .rounded-2xl,
+    #conversation-workspace > div { border-radius: 22px; }
+    #workspace-dashboard .grid > div,
+    #conversation-workspace > div { min-width: 0; }
+    #dashboard-generate-btn, #lesson-primary-btn,
+    #live-conversation-start, #practice-live-start { min-height: 52px; font-weight: 800; }
+    #view-lesson > header { border-bottom-color: #343A46; }
+    #view-lesson #lesson-step-counter { font-variant-numeric: tabular-nums; }
+    #lesson-stage-card { max-width: 920px; }
+    #lesson-stage-card p, #lesson-stage-card li { max-width: 72ch; }
+    #lesson-stage-card button:disabled,
+    #view-home button:disabled { cursor: not-allowed; opacity: .48; transform: none; box-shadow: none; }
+    #view-home button:not(:disabled):hover,
+    #view-lesson button:not(:disabled):hover { filter: brightness(1.06); }
+    #view-home a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    #view-home :focus-visible, #view-lesson :focus-visible {
+      outline: 3px solid #2AB7A9 !important; outline-offset: 3px;
+    }
+    #view-home [aria-live], #view-lesson [aria-live] { overflow-wrap: anywhere; }
+    @media (min-width: 1440px) {
+      #view-home > main { max-width: 1360px; }
+      #voice-studio { gap: 26px; }
+    }
+    @media (max-width: 760px) {
+      #view-home > header { padding: 16px 16px 12px; }
+      #view-home > main { padding-left: 16px; padding-right: 16px; padding-bottom: 56px; gap: 30px; }
+      #voice-studio { padding-top: 12px; }
+      #voice-studio h1 { max-width: 17ch; font-size: clamp(2rem, 8vw, 3rem); }
+      #workspace-tab-nav { position: sticky; top: 6px; overflow-x: auto; flex-wrap: nowrap; }
+      #workspace-tab-nav button { flex: 0 0 auto; white-space: nowrap; }
+      #workspace-dashboard { padding-top: 18px; gap: 20px; }
+      #workspace-dashboard > div:first-child h1 { font-size: clamp(1.9rem, 7vw, 2.55rem); }
+      #lesson-stage-card { padding: 22px 18px; }
+    }
+    @media (max-width: 420px) {
+      #plan-badge-text { display: none; }
+      #home-account-btn { min-height: 42px; }
+      #view-lesson #lesson-header-title { max-width: 145px; }
+      #view-lesson > header > button:last-child { font-size: 0; }
+      #view-lesson > header > button:last-child::after { content: "Replay"; font-size: 12px; }
+    }
+
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
