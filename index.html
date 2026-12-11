@@ -883,6 +883,44 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
 
+  
+    /* Mobile workspace navigation: three balanced destinations, one deliberate row. */
+    @media (max-width: 640px) {
+      #workspace-tab-nav {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 6px;
+        padding: 6px;
+        width: 100%;
+        border-radius: 16px;
+        background: #171A21 !important;
+        border: 1px solid #343A46 !important;
+        box-shadow: 0 8px 22px rgba(0,0,0,.18);
+      }
+      #workspace-tab-nav button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 42px;
+        width: 100%;
+        padding: 9px 4px;
+        border-radius: 11px;
+        white-space: nowrap;
+        text-align: center;
+        font-size: 11px;
+        line-height: 1.15;
+        letter-spacing: -.01em;
+      }
+      #workspace-tab-nav button[aria-current="page"] {
+        background: #2AB7A9 !important;
+        color: #0F1115 !important;
+        border-color: #2AB7A9 !important;
+        box-shadow: 0 3px 10px rgba(42,183,169,.18);
+      }
+    }
+
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
@@ -918,8 +956,8 @@
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12">
       <nav id="workspace-tab-nav" class="hidden rounded-2xl p-2 flex flex-wrap gap-2" aria-label="Workspace sections">
           <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Overview</button>
-          <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Curriculum &amp; lessons</button>
-          <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Conversation Practice</button>
+          <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Lessons</button>
+          <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Practice</button>
 
         </nav>
       <section id="workspace-dashboard" class="hidden space-y-7 pt-5 sm:pt-8">
@@ -2599,12 +2637,13 @@
           }
           const evaluation = result.data?.evaluation || null; state.liveConversationEvaluation = evaluation;
           if (evaluation?.sufficientEvidence) {
-            const keys = ['taskCompletion','comprehensibility','turnTaking','languageControl','repairStrategy'];
-            const score = Math.round(keys.reduce((sum,key)=>sum+Number(evaluation[key]||0),0) / keys.length * 25);
+            const score = Math.round((Number(evaluation.taskCompletion||0)*0.30 + Number(evaluation.comprehensibility||0)*0.25 + Number(evaluation.turnTaking||0)*0.20 + Number(evaluation.languageControl||0)*0.20 + Number(evaluation.repairStrategy||0)*0.05) * 25);
             const strengths = (evaluation.strengths || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
             const evidence = (evaluation.evidence || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
+            const aboveTarget = (evaluation.aboveTargetEvidence || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
+            const aboveTargetSection = aboveTarget ? '<div><strong>Skills showing beyond this lesson level</strong><ul class="list-disc pl-5">' + aboveTarget + '</ul><p class="text-xs text-slateMuted">These show range, not automatic next-level mastery. We also check consistency and accuracy.</p></div>' : '';
             const feedback = '<div class="space-y-3"><div class="font-extrabold">' + (score >= 70 ? 'Conversation objective met' : 'Keep building this skill') + ' · ' + score +
-              '/100</div><p>' + escapeHtml(evaluation.summary || '') + '</p><div><strong>What worked</strong><ul class="list-disc pl-5">' + strengths +
+              '/100</div><p>' + escapeHtml(evaluation.summary || '') + '</p>' + aboveTargetSection + '<div><strong>What worked</strong><ul class="list-disc pl-5">' + strengths +
               '</ul></div><div><strong>Evidence from your spoken turns</strong><ul class="list-disc pl-5">' + evidence +
               '</ul></div><div><strong>Next focus:</strong> ' + escapeHtml(evaluation.nextFocus || '') +
               '</div><p class="text-xs text-slateMuted">' + escapeHtml(evaluation.assessmentBasis || 'Microphone-transcribed conversation; pronunciation and accent are not acoustically scored.') + '</p></div>';
