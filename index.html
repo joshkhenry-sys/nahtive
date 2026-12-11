@@ -921,6 +921,91 @@
       }
     }
 
+
+    /* Ñahtive workspace: editorial layout, open sections, no dashboard card grid. */
+    #workspace-dashboard { gap: 38px !important; padding-top: 30px !important; }
+    #workspace-dashboard > div:first-child { padding-bottom: 12px; }
+    #workspace-dashboard > div:first-child h1 { color:#F4F5F7 !important; }
+    #workspace-dashboard > div:first-child .text-cobalt { color:#E85D3F !important; }
+
+    /* Continue learning and review become open columns, not boxed panels. */
+    #workspace-dashboard > .grid:first-of-type { gap:0 !important; align-items:stretch; }
+    #workspace-dashboard > .grid:first-of-type > div:first-child {
+      background:transparent !important; color:#F4F5F7 !important;
+      border:0 !important; border-radius:0 !important; box-shadow:none !important;
+      padding:8px 42px 26px 0 !important; min-height:250px;
+    }
+    #workspace-dashboard > .grid:first-of-type > div:first-child .text-white\/70,
+    #workspace-dashboard > .grid:first-of-type > div:first-child .text-white\/65 { color:#A8AFBA !important; }
+    #workspace-dashboard > .grid:first-of-type > div:first-child .text-blue-200 { color:#2AB7A9 !important; }
+    #workspace-dashboard > .grid:first-of-type > div:first-child h2 {
+      color:#F4F5F7 !important; font-size:clamp(2rem,4vw,3.15rem) !important;
+      line-height:1.08 !important; max-width:19ch; letter-spacing:-.045em;
+    }
+    #workspace-dashboard > .grid:first-of-type > div:first-child button:first-child {
+      background:#E85D3F !important; color:#101216 !important; border:0 !important;
+      border-radius:10px !important; min-height:50px; padding:14px 22px !important;
+    }
+    #workspace-dashboard > .grid:first-of-type > div:first-child button:last-of-type {
+      border:1px solid #49515F !important; border-radius:10px !important;
+    }
+    #workspace-dashboard > .grid:first-of-type > div:last-child {
+      background:transparent !important; border:0 !important; border-left:1px solid #343A46 !important;
+      border-radius:0 !important; box-shadow:none !important; padding:12px 0 24px 30px !important;
+    }
+    #workspace-dashboard > .grid:first-of-type > div:last-child .border-t { border-color:#343A46 !important; }
+
+    /* Practice is a simple editorial callout with rules, not a card. */
+    #workspace-dashboard > section {
+      background:transparent !important; border:0 !important; border-top:1px solid #343A46 !important;
+      border-bottom:1px solid #343A46 !important; border-radius:0 !important;
+      box-shadow:none !important; padding:25px 0 !important;
+    }
+    #workspace-dashboard > section button { border-radius:10px !important; }
+
+    /* Compact performance metrics: one aligned row separated by fine rules. */
+    #workspace-dashboard > .grid:nth-of-type(2) {
+      grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+      gap:0 !important; border-top:1px solid #343A46; border-bottom:1px solid #343A46;
+    }
+    #workspace-dashboard > .grid:nth-of-type(2) > div {
+      background:transparent !important; border:0 !important; border-right:1px solid #343A46 !important;
+      border-radius:0 !important; box-shadow:none !important; padding:20px 18px !important;
+    }
+    #workspace-dashboard > .grid:nth-of-type(2) > div:first-child { padding-left:0 !important; }
+    #workspace-dashboard > .grid:nth-of-type(2) > div:last-child { border-right:0 !important; }
+
+    /* Skill evidence and score guidance sit on the page, not inside panels. */
+    #workspace-dashboard > .grid:last-of-type { gap:0 !important; }
+    #workspace-dashboard > .grid:last-of-type > div {
+      background:transparent !important; border:0 !important; border-radius:0 !important;
+      box-shadow:none !important; padding:24px 30px 24px 0 !important;
+    }
+    #workspace-dashboard > .grid:last-of-type > div:last-child {
+      border-left:1px solid #343A46 !important; padding:24px 0 24px 30px !important;
+    }
+    #workspace-dashboard .divide-hairline > :not([hidden]) ~ :not([hidden]) { border-color:#343A46 !important; }
+
+    @media (max-width:760px) {
+      #workspace-dashboard { gap:26px !important; }
+      #workspace-dashboard > .grid:first-of-type { grid-template-columns:minmax(0,1fr) !important; }
+      #workspace-dashboard > .grid:first-of-type > div:first-child { padding:8px 0 24px !important; min-height:0; }
+      #workspace-dashboard > .grid:first-of-type > div:last-child {
+        border-left:0 !important; border-top:1px solid #343A46 !important;
+        padding:20px 0 !important;
+      }
+      #workspace-dashboard > .grid:nth-of-type(2) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+      #workspace-dashboard > .grid:nth-of-type(2) > div { padding:15px 12px !important; }
+      #workspace-dashboard > .grid:nth-of-type(2) > div:nth-child(odd) { padding-left:0 !important; }
+      #workspace-dashboard > .grid:nth-of-type(2) > div:nth-child(even) { border-right:0 !important; }
+      #workspace-dashboard > .grid:nth-of-type(2) > div:last-child { border-top:1px solid #343A46 !important; }
+      #workspace-dashboard > .grid:last-of-type { grid-template-columns:minmax(0,1fr) !important; }
+      #workspace-dashboard > .grid:last-of-type > div { padding:22px 0 !important; }
+      #workspace-dashboard > .grid:last-of-type > div:last-child {
+        border-left:0 !important; border-top:1px solid #343A46 !important;
+      }
+    }
+
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
