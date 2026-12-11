@@ -1007,47 +1007,46 @@
     }
 
  
-    /* True card-free learner dashboard: layout is expressed with spacing and rules. */
-    #workspace-dashboard > .grid:first-of-type,
-    #workspace-dashboard > .grid:last-of-type { gap:0 !important; }
-    #workspace-dashboard > .grid:first-of-type > div,
-    #workspace-dashboard > .grid:last-of-type > div {
+    /* Card-free dashboard layout, using the actual child order in the workspace markup. */
+    #workspace-dashboard > div.grid:nth-child(2),
+    #workspace-dashboard > div.grid:nth-child(5) { gap:0 !important; }
+    #workspace-dashboard > div.grid:nth-child(2) > div,
+    #workspace-dashboard > div.grid:nth-child(5) > div {
       background:transparent !important; border-radius:0 !important; box-shadow:none !important;
     }
-    #workspace-dashboard > .grid:first-of-type > div:first-child,
-    #workspace-dashboard > .grid:last-of-type > div:first-child { border:0 !important; }
-    #workspace-dashboard > .grid:first-of-type > div:last-child,
-    #workspace-dashboard > .grid:last-of-type > div:last-child {
+    #workspace-dashboard > div.grid:nth-child(2) > div:first-child,
+    #workspace-dashboard > div.grid:nth-child(5) > div:first-child { border:0 !important; }
+    #workspace-dashboard > div.grid:nth-child(2) > div:last-child,
+    #workspace-dashboard > div.grid:nth-child(5) > div:last-child {
       border-top:0 !important; border-right:0 !important; border-bottom:0 !important;
       border-left:1px solid #343A46 !important;
     }
-    #workspace-dashboard > section {
-      border-radius:0 !important; box-shadow:none !important;
-      background:transparent !important;
+    #workspace-dashboard > section:nth-child(3) {
+      border-radius:0 !important; box-shadow:none !important; background:transparent !important;
     }
-    #workspace-dashboard > .grid:nth-of-type(2) {
+    #workspace-dashboard > div.grid:nth-child(4) {
       display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important;
       gap:0 !important; border-top:1px solid #343A46; border-bottom:1px solid #343A46;
     }
-    #workspace-dashboard > .grid:nth-of-type(2) > div {
+    #workspace-dashboard > div.grid:nth-child(4) > div {
       background:transparent !important; border:0 !important; border-right:1px solid #343A46 !important;
       border-radius:0 !important; box-shadow:none !important; padding:20px 18px !important;
     }
-    #workspace-dashboard > .grid:nth-of-type(2) > div:first-child { padding-left:0 !important; }
-    #workspace-dashboard > .grid:nth-of-type(2) > div:last-child { border-right:0 !important; }
+    #workspace-dashboard > div.grid:nth-child(4) > div:first-child { padding-left:0 !important; }
+    #workspace-dashboard > div.grid:nth-child(4) > div:last-child { border-right:0 !important; }
     @media(max-width:760px) {
-      #workspace-dashboard > .grid:first-of-type,
-      #workspace-dashboard > .grid:last-of-type { grid-template-columns:minmax(0,1fr) !important; }
-      #workspace-dashboard > .grid:first-of-type > div:last-child,
-      #workspace-dashboard > .grid:last-of-type > div:last-child {
+      #workspace-dashboard > div.grid:nth-child(2),
+      #workspace-dashboard > div.grid:nth-child(5) { grid-template-columns:minmax(0,1fr) !important; }
+      #workspace-dashboard > div.grid:nth-child(2) > div:last-child,
+      #workspace-dashboard > div.grid:nth-child(5) > div:last-child {
         border-left:0 !important; border-top:1px solid #343A46 !important;
         padding:22px 0 0 !important; margin-top:22px;
       }
-      #workspace-dashboard > .grid:nth-of-type(2) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
-      #workspace-dashboard > .grid:nth-of-type(2) > div { padding:15px 12px !important; }
-      #workspace-dashboard > .grid:nth-of-type(2) > div:nth-child(odd) { padding-left:0 !important; }
-      #workspace-dashboard > .grid:nth-of-type(2) > div:nth-child(even) { border-right:0 !important; }
-      #workspace-dashboard > .grid:nth-of-type(2) > div:last-child { border-top:1px solid #343A46 !important; }
+      #workspace-dashboard > div.grid:nth-child(4) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+      #workspace-dashboard > div.grid:nth-child(4) > div { padding:15px 12px !important; }
+      #workspace-dashboard > div.grid:nth-child(4) > div:nth-child(odd) { padding-left:0 !important; }
+      #workspace-dashboard > div.grid:nth-child(4) > div:nth-child(even) { border-right:0 !important; }
+      #workspace-dashboard > div.grid:nth-child(4) > div:last-child { border-top:1px solid #343A46 !important; }
     }
 
   </style>
