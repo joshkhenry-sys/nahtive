@@ -1149,6 +1149,42 @@
     }
     #view-home #voice-studio > div:last-child button .text-cobalt {color:var(--ns-teal)!important;}
     #view-home #voice-studio > div:last-child button span {font-size:21px;}
+    #view-home #spanish-drill-studio {
+      margin:0 0 70px!important;padding:42px clamp(22px,4vw,48px)!important;
+      background:#fff!important;border:1px solid var(--ns-line)!important;
+      border-radius:14px!important;color:var(--ns-navy)!important;box-shadow:0 12px 35px rgba(15,23,42,.045)!important;
+    }
+    #view-home .ns-drill-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:28px;}
+    #view-home .ns-kicker {display:block;color:var(--ns-teal);font-size:11px;font-weight:900;letter-spacing:.16em;}
+    #view-home .ns-drill-heading h2 {font:700 clamp(30px,4vw,44px)/1.05 'Fraunces',serif!important;letter-spacing:-.03em;margin:9px 0;}
+    #view-home .ns-drill-heading p {color:var(--ns-muted);max-width:610px;line-height:1.65;}
+    #view-home .ns-drill-count {font-size:10px;font-weight:900;letter-spacing:.12em;color:var(--ns-muted);white-space:nowrap;}
+    #view-home .ns-drill-count b {display:block;color:var(--ns-navy);font-size:14px;margin-top:5px;}
+    #view-home .ns-drill-tabs {display:flex;gap:8px;border-bottom:1px solid var(--ns-line);margin-bottom:26px;}
+    #view-home .ns-drill-tabs button {padding:13px 18px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ns-muted);font-weight:800;}
+    #view-home .ns-drill-tabs button.active {color:var(--ns-navy);border-bottom-color:var(--ns-gold);}
+    #view-home .ns-drill-panel {background:#F5F2EC;padding:clamp(20px,3vw,34px);border-radius:10px;}
+    #view-home .ns-drill-context {display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px;}
+    #view-home .ns-drill-context h3 {font:700 26px/1.15 'Fraunces',serif!important;margin:7px 0;color:var(--ns-navy);}
+    #view-home .ns-drill-context p {color:#526074;font-size:14px;}
+    #view-home .ns-audio-button {white-space:nowrap;padding:12px 16px;border:1px solid #CFC9BE;border-radius:8px;background:#fff;color:var(--ns-navy);font-weight:800;}
+    #view-home .ns-audio-button span {color:var(--ns-teal);margin-right:7px;}
+    #view-home .ns-drill-answer {background:#fff;border:1px solid #DED9CF;border-radius:9px;padding:18px;margin-bottom:20px;}
+    #view-home .ns-drill-label {font-size:10px;font-weight:900;letter-spacing:.15em;color:var(--ns-muted);margin-bottom:12px;}
+    #view-home .ns-demo-answer {display:flex;flex-wrap:wrap;gap:8px;min-height:54px;align-items:center;color:#7A8493;font-size:14px;}
+    #view-home .ns-demo-answer button {background:var(--ns-navy);color:#fff;padding:10px 13px;border-radius:6px;font-weight:800;}
+    #view-home .ns-clear {font-size:12px;color:var(--ns-teal);font-weight:800;margin-top:10px;}
+    #view-home .ns-demo-tiles {display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 24px;}
+    #view-home .ns-demo-tiles button {padding:12px 16px;border:1px solid #D8D2C8;border-radius:7px;background:#fff;color:var(--ns-navy);font-weight:800;}
+    #view-home .ns-demo-tiles button:disabled {opacity:.35;text-decoration:line-through;}
+    #view-home .ns-drill-footer {display:flex;align-items:center;justify-content:space-between;gap:18px;border-top:1px solid #D8D2C8;padding-top:18px;}
+    #view-home .ns-drill-footer p,#view-home .ns-reply-feedback {font-size:13px;color:#526074;}
+    #view-home .ns-check {background:var(--ns-gold);color:var(--ns-navy);padding:13px 19px;border-radius:7px;font-weight:900;white-space:nowrap;}
+    #view-home .ns-reply-options {display:grid;gap:10px;}
+    #view-home .ns-reply-options button {padding:17px;text-align:left;background:#fff;border:1px solid #D8D2C8;border-radius:8px;color:var(--ns-navy);font-weight:700;}
+    #view-home .ns-reply-options button[data-correct="true"] {background:#E2F3EF;border-color:var(--ns-teal);color:#075E57;}
+    #view-home .ns-reply-options button[data-correct="false"] {background:#FBE9E5;border-color:#D45A3D;color:#8F3022;}
+    #view-home .ns-reply-feedback {margin-top:16px;font-weight:700;}
     #view-home #learning-method,#view-home #curriculum-path,#view-home #membership-plans {
       margin:0 0 68px!important;padding:52px clamp(22px,4vw,48px)!important;
       border:0!important;border-top:1px solid var(--ns-line)!important;border-radius:0!important;
@@ -1430,6 +1466,58 @@
             </button>
           </div>
           <p class="text-xs leading-relaxed text-slateMuted border-t border-[#D8D2C8] pt-4">Spanish-first audio · Natural cadence · Practical regional language</p><p id="voice-preview-status" class="min-h-5 text-xs font-semibold text-slateMuted" aria-live="polite">Select a Spanish line to hear the natural voice.</p>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE SPANISH DRILL STUDIO: TEXT + AUDIO, NO DECORATIVE IMAGERY -->
+      <section id="spanish-drill-studio" class="ns-drill-studio" aria-labelledby="ns-drill-title">
+        <div class="ns-drill-heading">
+          <div>
+            <span class="ns-kicker">INTERACTIVE SPANISH DRILL STUDIO</span>
+            <h2 id="ns-drill-title">Build it. Say it. Make it yours.</h2>
+            <p>Practice a useful Spanish phrase through listening, sentence construction, and conversational choice.</p>
+          </div>
+          <span class="ns-drill-count">QUICK PRACTICE <b>01 / 02</b></span>
+        </div>
+        <div class="ns-drill-tabs" role="tablist" aria-label="Practice type">
+          <button type="button" class="active" id="ns-tab-assemble" role="tab" aria-selected="true" aria-controls="ns-panel-assemble" onclick="nsShowDrill('assemble')">Sentence Assembly</button>
+          <button type="button" id="ns-tab-reply" role="tab" aria-selected="false" aria-controls="ns-panel-reply" onclick="nsShowDrill('reply')">Conversational Reply</button>
+        </div>
+        <div id="ns-panel-assemble" class="ns-drill-panel" role="tabpanel" aria-labelledby="ns-tab-assemble">
+          <div class="ns-drill-context">
+            <div><span class="ns-kicker">EVERYDAY PLANS</span><h3>Listen &amp; assemble</h3><p>Meaning cue: “Right now we're heading toward the station.”</p></div>
+            <button type="button" class="ns-audio-button" onclick="playNativeAudio('Ahora mismo salimos hacia la estación.')"><span aria-hidden="true">▶</span> Hear Spanish</button>
+          </div>
+          <div class="ns-drill-answer">
+            <div class="ns-drill-label">YOUR SPANISH SENTENCE</div>
+            <div id="ns-demo-answer" class="ns-demo-answer" aria-live="polite"><span>Tap the word tiles below to build the sentence…</span></div>
+            <button type="button" class="ns-clear" onclick="nsResetDrill()">Clear selection</button>
+          </div>
+          <div class="ns-drill-label">SPANISH WORD TILES</div>
+          <div id="ns-demo-tiles" class="ns-demo-tiles">
+            <button type="button" onclick="nsPickTile(this,'la')">la</button>
+            <button type="button" onclick="nsPickTile(this,'Ahora')">Ahora</button>
+            <button type="button" onclick="nsPickTile(this,'estación.')">estación.</button>
+            <button type="button" onclick="nsPickTile(this,'hacia')">hacia</button>
+            <button type="button" onclick="nsPickTile(this,'mismo')">mismo</button>
+            <button type="button" onclick="nsPickTile(this,'salimos')">salimos</button>
+          </div>
+          <div class="ns-drill-footer">
+            <p id="ns-demo-feedback" aria-live="polite">Tap the tiles in order, then check your sentence.</p>
+            <button type="button" class="ns-check" onclick="nsCheckDrill()">Check sentence <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div id="ns-panel-reply" class="ns-drill-panel" role="tabpanel" aria-labelledby="ns-tab-reply" hidden>
+          <div class="ns-drill-context">
+            <div><span class="ns-kicker">AT A CAFÉ</span><h3>Choose a natural response</h3><p>Someone asks: “¿Qué me recomiendas de aquí?”</p></div>
+            <button type="button" class="ns-audio-button" onclick="playNativeAudio('¿Qué me recomiendas de aquí?')"><span aria-hidden="true">▶</span> Hear Spanish</button>
+          </div>
+          <div class="ns-reply-options">
+            <button type="button" onclick="nsChooseReply(this,false)">Estoy aprendiendo español desde hace dos años.</button>
+            <button type="button" onclick="nsChooseReply(this,true)">La sopa del día está muy buena.</button>
+            <button type="button" onclick="nsChooseReply(this,false)">Ayer fui a la estación con mi amigo.</button>
+          </div>
+          <p id="ns-reply-feedback" class="ns-reply-feedback" aria-live="polite">Choose the response that best fits the conversation.</p>
         </div>
       </section>
 
@@ -4731,6 +4819,59 @@
         renderHomeView();
       }
     });
+  </script>
+  <script>
+    (() => {
+      const target = ['Ahora','mismo','salimos','hacia','la','estación.'];
+      let built = [];
+      window.nsPickTile = (button, word) => {
+        if (button.disabled) return;
+        built.push(word); button.disabled = true; nsRenderBuilt();
+      };
+      window.nsRenderBuilt = () => {
+        const zone=document.getElementById('ns-demo-answer');
+        if(!zone) return;
+        zone.innerHTML = built.length ? '' : '<span>Tap the word tiles below to build the sentence…</span>';
+        built.forEach((word,index) => {
+          const chip=document.createElement('button'); chip.type='button'; chip.textContent=word;
+          chip.setAttribute('aria-label','Remove '+word);
+          chip.addEventListener('click',()=>{built.splice(index,1);nsSyncTiles();nsRenderBuilt();});
+          zone.appendChild(chip);
+        });
+      };
+      window.nsSyncTiles = () => {
+        document.querySelectorAll('#ns-demo-tiles button').forEach(btn=>btn.disabled=built.includes(btn.textContent));
+      };
+      window.nsResetDrill = () => {
+        built=[];nsSyncTiles();nsRenderBuilt();
+        const feedback=document.getElementById('ns-demo-feedback');
+        if(feedback) feedback.textContent='Tap the tiles in order, then check your sentence.';
+      };
+      window.nsCheckDrill = () => {
+        const feedback=document.getElementById('ns-demo-feedback');
+        if(!feedback) return;
+        const correct=built.join(' ')===target.join(' ');
+        feedback.textContent=correct?'Correct. That is a natural sentence. Listen once more, then say it aloud.':'Not quite yet. Check the word order and try again.';
+        feedback.style.color=correct?'#087E76':'#A33B2B';
+      };
+      window.nsShowDrill = mode => {
+        const assemble=mode==='assemble';
+        document.getElementById('ns-panel-assemble').hidden=!assemble;
+        document.getElementById('ns-panel-reply').hidden=assemble;
+        document.getElementById('ns-tab-assemble').classList.toggle('active',assemble);
+        document.getElementById('ns-tab-reply').classList.toggle('active',!assemble);
+        document.getElementById('ns-tab-assemble').setAttribute('aria-selected',String(assemble));
+        document.getElementById('ns-tab-reply').setAttribute('aria-selected',String(!assemble));
+      };
+      window.nsChooseReply = (button, correct) => {
+        document.querySelectorAll('.ns-reply-options button').forEach(option=>{
+          option.removeAttribute('data-correct'); option.disabled=true;
+        });
+        button.dataset.correct=String(correct);
+        const feedback=document.getElementById('ns-reply-feedback');
+        feedback.textContent=correct?'Exactly. It answers the recommendation question naturally.':'That response may be grammatical, but it does not answer the question. Try the café recommendation.';
+      };
+    })();
   </script>
 </body>
 </html>
