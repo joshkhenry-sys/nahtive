@@ -2500,6 +2500,12 @@
         const { error } = await sbClient.from('learner_profiles').upsert({
           user_id: state.user.id,
           selected_level: levelCode,
+          skill_score: state.skillScore,
+          streak: state.streak,
+          completed_ids: state.completedIds,
+          last_practice_date: state.lastPracticeDate || null,
+          personalization_enabled: state.personalizationEnabled,
+          collective_learning_opt_in: state.collectiveLearningOptIn,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' });
         if (error) console.error('Could not sync selected CEFR level:', error);
