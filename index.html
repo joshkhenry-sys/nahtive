@@ -741,7 +741,7 @@
               </div>
             </div>
           </div>
-          <div class="shrink-0 text-sm font-semibold text-slateMuted">Choose a lesson below, or use <strong class="text-ink">Begin training</strong> in Overview for your next assignment.</div>
+          <div class="shrink-0 text-sm font-semibold text-slateMuted">Generate a lesson for the selected objective above, or open an existing lesson below.</div>
         </div>
 
         <!-- Lessons Grid for Selected Level -->
@@ -1649,18 +1649,25 @@
         <div class="font-extrabold text-ink mt-1">${escapeHtml(unit.title)}</div>
         <div class="text-sm text-slateMuted mt-1">${escapeHtml(objective.objective)}</div>
         <div class="text-xs text-slateMuted mt-2"><strong>Evidence:</strong> ${escapeHtml(objective.evidence_of_learning)}</div>
+        <div class="pt-3 flex flex-wrap items-center gap-3">
+          <button type="button" onclick="generatePracticalLesson(this)" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-cobalt text-white font-bold text-sm hover:bg-cobaltHover">Generate this lesson →</button>
+          <span id="curriculum-generate-status" class="text-xs text-slateMuted" aria-live="polite">Creates a new lesson for this objective.</span>
+        </div>
       `;
     }
 
     async function generatePracticalLesson(button) {
-      const buttonDefaultText = 'Generate next lesson →';
-      const status = document.getElementById('dashboard-generate-status');
+      const buttonDefaultText = button?.dataset?.defaultLabel || button?.textContent?.trim() || 'Generate lesson →';
+      const statuses = ['dashboard-generate-status', 'curriculum-generate-status']
+        .map(id => document.getElementById(id)).filter(Boolean);
       const setStatus = (message, isError = false) => {
-        if (!status) return;
-        status.textContent = message;
-        status.dataset.error = isError ? 'true' : '';
-        status.style.color = isError ? '#FFD0C5' : '';
+        statuses.forEach(status => {
+          status.textContent = message;
+          status.dataset.error = isError ? 'true' : '';
+          status.style.color = isError ? '#FFD0C5' : '';
+        });
       };
+      if (button && !button.dataset.defaultLabel) button.dataset.defaultLabel = buttonDefaultText;
       if (!sbClient) {
         setStatus('Account services are still connecting. Refresh the page and try again.', true);
         openAccountModal();
@@ -2493,6 +2500,8 @@
       saveProgress();
       renderLevelTabs();
       renderLessonsGrid();
+      renderCurrentCurriculumUnit();
+      renderLevelReadinessMeter();
       renderWorkspaceDashboard();
       const levelLabel = document.getElementById('practice-live-level');
       if (levelLabel) levelLabel.textContent = levelCode;
