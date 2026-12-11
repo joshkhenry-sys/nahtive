@@ -3521,7 +3521,7 @@
                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                  <div><div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Live conversation practice</div>
                  <h3 class="font-heading text-lg font-extrabold text-ink mt-1">One short exchange at a time.</h3>
-                 <p class="text-sm text-slateMuted mt-1">Your conversation partner will speak first. Answer in Spanish with a short sentence. You can use the example above if you get stuck.</p></div>
+                 <p class="text-sm text-slateMuted mt-1">Your conversation partner will speak first. ${learnerLevel === "A1" ? "Answer with a word or short phrase. Your partner will keep the exchange simple and help you continue." : learnerLevel === "A2" ? "Answer in a short sentence and add a simple detail when you can." : "Respond naturally, develop your ideas, and use follow-up questions to keep the exchange moving."} You can use the example above if you need a starting point.</p></div>
                  <div class="flex flex-wrap gap-2 shrink-0">
                    <button id="live-conversation-start" type="button" onclick="startLiveConversation()" class="px-4 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start live conversation</button>
                    <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">End</button>
