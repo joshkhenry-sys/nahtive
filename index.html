@@ -523,7 +523,7 @@
             <p class="text-base sm:text-lg text-slateMuted max-w-2xl"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-2 rounded-xl bg-blue-50 border border-cobalt/15 text-cobalt text-xs font-bold"></span>
+            <span class="px-3 py-2 rounded-xl bg-blue-50 border border-cobalt/15 text-cobalt text-xs font-bold">Selected level · <strong id="dashboard-selected-level">A1</strong></span>
             <button type="button" onclick="openAccountModal()" class="px-4 py-2.5 rounded-xl border border-hairline bg-card text-sm font-bold text-ink hover:bg-subtle">Account settings</button>
           </div>
         </div>
@@ -2283,7 +2283,9 @@
         else button.removeAttribute('aria-current');
       });
       const practiceLevel = document.getElementById('practice-live-level');
-      if (practiceLevel) practiceLevel.textContent = state.selectedLevel || 'A2';
+      if (practiceLevel) practiceLevel.textContent = state.selectedLevel || 'A1';
+      const dashboardLevel = document.getElementById('dashboard-selected-level');
+      if (dashboardLevel) dashboardLevel.textContent = state.selectedLevel || 'A1';
       if (state.activeWorkspaceView !== 'overview') return;
 
       const metadata = state.user.user_metadata || {};
