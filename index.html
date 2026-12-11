@@ -767,6 +767,76 @@
       #workspace-dashboard > div:nth-of-type(3) { grid-template-columns:minmax(0,1fr); }
     }
 
+  
+    /* Mobile-first refinement: compact navigation, readable layouts, thumb-friendly controls. */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { min-width: 320px; overflow-x: hidden; }
+    img, video, canvas, svg { max-width: 100%; }
+    button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button, [role="button"], a { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid #2AB7A9; outline-offset: 3px; }
+    @media (max-width: 768px) {
+      #view-home header { padding: 16px 18px 12px !important; }
+      #view-home main { padding-left: 18px !important; padding-right: 18px !important; }
+      #view-home h1 { font-size: clamp(2.35rem, 10vw, 4rem) !important; line-height: 1.02 !important; }
+      #view-home h2 { font-size: clamp(1.65rem, 7vw, 2.35rem) !important; line-height: 1.12 !important; }
+      #workspace-dashboard { padding: 16px 16px 28px !important; gap: 18px !important; }
+      #workspace-dashboard > div:first-child h1 { font-size: clamp(1.9rem, 8vw, 2.5rem) !important; }
+      #workspace-dashboard .grid { grid-template-columns: minmax(0, 1fr) !important; }
+      #workspace-dashboard .grid:has(> *:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      #workspace-dashboard .rounded-3xl, #workspace-dashboard .rounded-2xl { border-radius: 20px !important; }
+      #workspace-tab-nav {
+        top: 0 !important; margin: 0 -2px !important; padding: 7px !important;
+        display: flex !important; flex-wrap: nowrap !important; gap: 7px !important;
+        overflow-x: auto !important; overflow-y: hidden !important;
+        scrollbar-width: none; border-radius: 16px !important;
+        max-width: 100%; overscroll-behavior-x: contain;
+      }
+      #workspace-tab-nav::-webkit-scrollbar { display: none; }
+      #workspace-tab-nav button { flex: 0 0 auto !important; min-height: 42px !important; padding: 10px 13px !important; white-space: nowrap !important; font-size: 13px !important; }
+      #view-lesson > header {
+        position: sticky; top: 0; z-index: 30; display: flex; align-items: center;
+        gap: 9px !important; padding: 10px 12px !important;
+        background: rgba(15,17,21,.96) !important; backdrop-filter: blur(16px);
+      }
+      #view-lesson > header > button:first-child { width: 42px !important; height: 42px !important; flex: 0 0 42px; }
+      #view-lesson > header > button:last-child { min-height: 42px !important; padding: 9px 11px !important; white-space: nowrap; font-size: 12px !important; }
+      #view-lesson #lesson-header-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px !important; }
+      #view-lesson > main { padding: 14px 12px 20px !important; }
+      #lesson-stage-card { padding: 20px 16px !important; border-radius: 20px !important; width: 100%; min-width: 0; overflow-wrap: anywhere; }
+      #lesson-stage-card h2 { font-size: clamp(1.45rem, 6.5vw, 1.9rem) !important; }
+      #lesson-stage-card .text-sm { font-size: 15px !important; line-height: 1.6 !important; }
+      #lesson-stage-card .text-xs { font-size: 13px !important; }
+      #lesson-stage-card button, #lesson-stage-card .answer-choice { min-height: 52px !important; padding: 13px 14px !important; }
+      #lesson-stage-card .answer-choice { gap: 10px !important; }
+      #lesson-stage-card input, #lesson-stage-card textarea, #lesson-stage-card select { min-height: 50px !important; font-size: 16px !important; }
+      #view-lesson > footer {
+        position: sticky; bottom: 0; z-index: 25;
+        padding: 10px 10px max(10px, env(safe-area-inset-bottom)) !important;
+        background: linear-gradient(to top, rgba(15,17,21,.98), rgba(15,17,21,.88)) !important;
+        backdrop-filter: blur(14px);
+      }
+      #view-lesson > footer > div { padding: 12px !important; border-radius: 17px !important; display: flex; flex-wrap: wrap; gap: 10px !important; }
+      #view-lesson #lesson-primary-btn { min-height: 50px !important; }
+      #live-conversation-panel { padding: 14px !important; border-radius: 18px !important; }
+      #live-conversation-transcript { max-height: 38vh !important; }
+      .conversation-turn { max-width: 94%; margin-left: 0 !important; margin-right: 0 !important; }
+      #account-modal { padding: 12px !important; }
+      #account-modal > div { width: 100% !important; max-width: 100% !important; max-height: 90dvh; overflow-y: auto; }
+    }
+    @media (max-width: 420px) {
+      #view-home header, #view-home main { padding-left: 14px !important; padding-right: 14px !important; }
+      #workspace-dashboard { padding-left: 12px !important; padding-right: 12px !important; }
+      #workspace-dashboard .grid:has(> *:nth-child(2):last-child) { gap: 9px !important; }
+      #workspace-dashboard .grid:has(> *:nth-child(2):last-child) > * { padding: 12px !important; }
+      #view-lesson > header { gap: 7px !important; }
+      #view-lesson > header > button:last-child { font-size: 11px !important; padding: 8px !important; }
+      #lesson-stage-card { padding: 18px 14px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
