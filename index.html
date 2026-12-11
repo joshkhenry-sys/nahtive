@@ -480,62 +480,268 @@
     }
 
   
-    /* Premium UX refinement — consistent hierarchy, spacing, and interaction states. */
-    #view-home > header { max-width: 1280px; padding: 24px 28px 18px; }
-    #view-home > main { max-width: 1280px; padding-left: 28px; padding-right: 28px; padding-bottom: 88px; }
-    #view-home > main > section { scroll-margin-top: 28px; }
-    #voice-studio { gap: 22px; padding-top: 28px; }
-    #voice-studio > div { border-radius: 26px; }
-    #voice-studio h1 { max-width: 15ch; font-size: clamp(2.25rem, 4.5vw, 4.15rem); line-height: 1.08; letter-spacing: -.055em; }
-    #voice-studio p { max-width: 62ch; }
-    #voice-studio button, #voice-studio a { min-height: 50px; }
-    #learning-method, #curriculum-path, #membership-plans { border-radius: 26px; }
-    #learning-method h2, #curriculum-path h2, #membership-plans h2 { letter-spacing: -.04em; }
-    #workspace-tab-nav { border-radius: 18px; padding: 7px; gap: 7px; }
-    #workspace-tab-nav button { min-height: 44px; padding: 11px 17px; border-radius: 12px; }
-    #workspace-dashboard { gap: 26px; }
-    #workspace-dashboard > div:first-child h1 { max-width: 18ch; font-size: clamp(2rem, 4vw, 3.35rem); }
-    #workspace-dashboard .rounded-3xl,
-    #workspace-dashboard .rounded-2xl,
-    #conversation-workspace > div { border-radius: 22px; }
-    #workspace-dashboard .grid > div,
-    #conversation-workspace > div { min-width: 0; }
-    #dashboard-generate-btn, #lesson-primary-btn,
-    #live-conversation-start, #practice-live-start { min-height: 52px; font-weight: 800; }
-    #view-lesson > header { border-bottom-color: #343A46; }
-    #view-lesson #lesson-step-counter { font-variant-numeric: tabular-nums; }
-    #lesson-stage-card { max-width: 920px; }
-    #lesson-stage-card p, #lesson-stage-card li { max-width: 72ch; }
+
+    /* Ñahtive 2026 product design system: one coherent dark interface across every view. */
+    :root {
+      color-scheme: dark;
+      --nahtive-paper: #0F1115;
+      --nahtive-surface: #1A1D24;
+      --nahtive-line: #343A46;
+      --nahtive-ink: #F4F5F7;
+      --nahtive-muted: #A8AFBA;
+      --nahtive-sage: #2AB7A9;
+      --nahtive-olive: #E85D3F;
+      --nahtive-shadow: 0 16px 42px rgba(0,0,0,.22);
+      --nahtive-focus: #2AB7A9;
+    }
+    html { background:#0F1115; scroll-behavior:smooth; }
+    body {
+      background:#0F1115 !important;
+      color:#F4F5F7 !important;
+      font-family:'Inter',sans-serif;
+      line-height:1.55;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+    #view-home, #view-lesson { background:#0F1115 !important; color:#F4F5F7 !important; }
+    #view-home > header {
+      max-width:1360px; padding:22px 32px 18px;
+      border-bottom:1px solid #292E38;
+    }
+    #view-home > header > div:first-child > div:first-child {
+      background:#E85D3F !important; color:#0F1115 !important;
+      border-radius:14px; box-shadow:0 8px 24px rgba(232,93,63,.18);
+    }
+    #view-home > main { max-width:1360px; padding:34px 32px 88px; gap:44px; }
+    #view-home .bg-card, #view-lesson .bg-card { background:#1A1D24 !important; }
+    #view-home .bg-paper, #view-lesson .bg-paper { background:#0F1115 !important; }
+    #view-home .bg-subtle, #view-lesson .bg-subtle { background:#252A34 !important; }
+    #view-home .border-hairline, #view-lesson .border-hairline { border-color:#343A46 !important; }
+    #view-home .text-ink, #view-lesson .text-ink { color:#F4F5F7 !important; }
+    #view-home .text-slateMuted, #view-lesson .text-slateMuted { color:#A8AFBA !important; }
+    #view-home .text-cobalt, #view-lesson .text-cobalt { color:#FF866D !important; }
+    #view-home .bg-cobalt, #view-lesson .bg-cobalt { background:#E85D3F !important; color:#0F1115 !important; }
+    #view-home .bg-blue-50, #view-home .bg-blue-50\/40, #view-home .bg-blue-50\/70,
+    #view-lesson .bg-blue-50, #view-lesson .bg-blue-50\/40, #view-lesson .bg-blue-50\/50 {
+      background:#203432 !important;
+    }
+    #view-home .text-blue-200, #view-lesson .text-blue-200 { color:#8BD9D0 !important; }
+    #view-home .text-emeraldSoft, #view-lesson .text-emeraldSoft { color:#55CFC2 !important; }
+    #view-home .bg-emeraldTint, #view-lesson .bg-emeraldTint { background:#183633 !important; }
+    #view-home .bg-white, #view-lesson .bg-white { background:#252A34 !important; }
+    #view-home .text-white, #view-lesson .text-white { color:#F4F5F7 !important; }
+    #view-home .bg-cobalt.text-white, #view-lesson .bg-cobalt.text-white { color:#101216 !important; }
+    #view-home a, #view-lesson a { text-underline-offset:4px; }
+    #voice-studio { gap:22px; padding-top:12px; }
+    #voice-studio > div {
+      border:1px solid #343A46 !important; border-radius:26px;
+      background:linear-gradient(145deg,#20242D,#191C23) !important;
+      box-shadow:var(--nahtive-shadow);
+    }
+    #voice-studio > div:first-child { min-height:390px; }
+    #voice-studio h1 {
+      max-width:15ch; font-size:clamp(2.6rem,5.2vw,4.8rem);
+      line-height:1.04; letter-spacing:-.065em;
+    }
+    #voice-studio h1 .text-cobalt { color:#FF8065 !important; }
+    #voice-studio p { max-width:60ch; font-size:1.02rem; line-height:1.75; }
+    #voice-studio button, #voice-studio a { min-height:52px; }
+    #voice-studio button.bg-cobalt, #voice-studio a.bg-cobalt {
+      background:#E85D3F !important; color:#101216 !important;
+      box-shadow:0 8px 22px rgba(232,93,63,.20);
+    }
+    #voice-studio button.bg-cobalt:hover { background:#F2765D !important; }
+    #voice-studio button:not(.bg-cobalt) {
+      background:#252A34 !important; border-color:#3B424F !important;
+    }
+    #voice-studio button:not(.bg-cobalt):hover { background:#303744 !important; }
+    #voice-studio button .text-cobalt, #voice-studio button span.text-cobalt { color:#FF866D !important; }
+    #learning-method, #curriculum-path, #membership-plans {
+      background:#1A1D24 !important; border:1px solid #343A46 !important;
+      border-radius:26px; padding:clamp(22px,3.4vw,38px);
+      box-shadow:var(--nahtive-shadow);
+    }
+    #learning-method h2, #curriculum-path h2, #membership-plans h2 {
+      color:#F4F5F7 !important; letter-spacing:-.045em;
+    }
+    #curriculum-path #curriculum-current-unit {
+      background:#20252E !important; border-color:#3A414D !important;
+    }
+    #curriculum-path .bg-white { background:#252A34 !important; }
+    #curriculum-path .bg-blue-50\/40, #curriculum-path .bg-blue-50 { background:#203432 !important; }
+    #membership-plans #tier-card-free, #membership-plans #tier-card-pro {
+      background:#20252E !important; border-color:#3A414D !important;
+    }
+    #membership-plans #tier-card-pro { border-color:#E85D3F !important; }
+    #membership-plans .text-emeraldSoft { color:#55CFC2 !important; }
+    #workspace-tab-nav {
+      position:sticky; top:10px; z-index:20;
+      background:rgba(26,29,36,.94) !important;
+      border:1px solid #343A46; border-radius:18px;
+      padding:7px; gap:7px; backdrop-filter:blur(16px);
+      box-shadow:0 10px 28px rgba(0,0,0,.22);
+    }
+    #workspace-tab-nav button {
+      min-height:46px; padding:11px 18px; border-radius:12px;
+      color:#B7BEC8 !important; background:transparent !important;
+    }
+    #workspace-tab-nav button[aria-current="page"],
+    #workspace-tab-nav button.active {
+      background:#343A46 !important; color:#F4F5F7 !important;
+    }
+    #workspace-dashboard { gap:26px; }
+    #workspace-dashboard > div:first-child h1 {
+      max-width:19ch; font-size:clamp(2.2rem,4vw,3.5rem);
+      line-height:1.08; letter-spacing:-.055em;
+    }
+    #workspace-dashboard .bg-ink {
+      background:linear-gradient(135deg,#252B35 0%,#1A1D24 72%) !important;
+      border:1px solid #414957;
+    }
+    #workspace-dashboard .bg-ink .text-white { color:#F4F5F7 !important; }
+    #workspace-dashboard .bg-ink .text-white\/70,
+    #workspace-dashboard .bg-ink .text-white\/65 { color:#B5BDC8 !important; }
+    #workspace-dashboard #dashboard-generate-btn {
+      background:#E85D3F !important; color:#101216 !important;
+      min-height:54px; padding:15px 24px; border-radius:14px;
+      box-shadow:0 8px 22px rgba(232,93,63,.18);
+    }
+    #workspace-dashboard #dashboard-generate-btn:hover { background:#F2765D !important; }
+    #workspace-dashboard .rounded-3xl, #workspace-dashboard .rounded-2xl,
+    #conversation-workspace > div {
+      border-color:#343A46 !important; box-shadow:var(--nahtive-shadow);
+    }
+    #workspace-dashboard .grid > div, #conversation-workspace > div { min-width:0; }
+    #workspace-dashboard .text-xs { line-height:1.55; }
+    #workspace-dashboard button, #view-home button, #view-lesson button {
+      min-height:44px;
+    }
+    #view-lesson {
+      background:
+        radial-gradient(ellipse at 50% -15%,rgba(232,93,63,.10),transparent 48%),
+        #0F1115 !important;
+    }
+    #view-lesson > header, #view-lesson > main, #view-lesson > footer {
+      max-width:1120px;
+    }
+    #view-lesson > header {
+      padding:22px 28px 18px; border-bottom:1px solid #343A46;
+    }
+    #view-lesson > header > button:first-child,
+    #view-lesson > header > button:last-child {
+      background:#1A1D24 !important; border-color:#343A46 !important;
+      color:#F4F5F7 !important; border-radius:14px;
+    }
+    #view-lesson > main { padding:30px 28px 34px; }
+    #lesson-stage-card {
+      max-width:920px; width:100%; margin:0 auto;
+      background:#1A1D24 !important; color:#F4F5F7 !important;
+      border:1px solid #3A414D !important; border-radius:26px;
+      padding:clamp(24px,4.5vw,52px);
+      box-shadow:0 22px 60px rgba(0,0,0,.28);
+      line-height:1.7;
+    }
+    #lesson-stage-card h2, #lesson-stage-card h3,
+    #lesson-stage-card .text-ink { color:#F4F5F7 !important; }
+    #lesson-stage-card p, #lesson-stage-card li,
+    #lesson-stage-card label { color:#D6DAE0; }
+    #lesson-stage-card .text-slateMuted,
+    #lesson-stage-card .text-gray-500,
+    #lesson-stage-card .text-gray-600 { color:#A8AFBA !important; }
+    #lesson-stage-card [class*="bg-blue-"],
+    #lesson-stage-card [class*="bg-indigo-"],
+    #lesson-stage-card [class*="bg-violet-"],
+    #lesson-stage-card [class*="bg-purple-"],
+    #lesson-stage-card [class*="bg-gray-"],
+    #lesson-stage-card [class*="bg-slate-"],
+    #lesson-stage-card .bg-paper, #lesson-stage-card .bg-white {
+      background:#252A34 !important; color:#F4F5F7 !important;
+      border-color:#414957 !important;
+    }
+    #lesson-stage-card [class*="bg-emerald-"],
+    #lesson-stage-card [class*="bg-green-"],
+    #lesson-stage-card .bg-emeraldTint { background:#183633 !important; }
+    #lesson-stage-card [class*="bg-amber-"],
+    #lesson-stage-card [class*="bg-yellow-"] { background:#3A3022 !important; }
+    #lesson-stage-card [class*="text-blue-"],
+    #lesson-stage-card [class*="text-indigo-"],
+    #lesson-stage-card [class*="text-violet-"],
+    #lesson-stage-card [class*="text-purple-"] { color:#8BD9D0 !important; }
+    #lesson-stage-card [class*="text-emerald-"],
+    #lesson-stage-card [class*="text-green-"] { color:#55CFC2 !important; }
+    #lesson-stage-card [class*="text-amber-"],
+    #lesson-stage-card [class*="text-yellow-"] { color:#F0C77A !important; }
+    #lesson-stage-card button {
+      min-height:48px; border-radius:14px; font-weight:700;
+      border:1px solid #414957; transition:background .16s ease,border-color .16s ease,transform .16s ease;
+    }
+    #lesson-stage-card button[class*="bg-blue-"],
+    #lesson-stage-card button[class*="bg-indigo-"],
+    #lesson-stage-card button[class*="bg-violet-"],
+    #lesson-stage-card button[class*="bg-purple-"],
+    #lesson-stage-card button.bg-cobalt {
+      background:#E85D3F !important; color:#101216 !important;
+      border-color:#E85D3F !important;
+    }
     #lesson-stage-card button:disabled,
-    #view-home button:disabled { cursor: not-allowed; opacity: .48; transform: none; box-shadow: none; }
-    #view-home button:not(:disabled):hover,
-    #view-lesson button:not(:disabled):hover { filter: brightness(1.06); }
-    #view-home a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    #view-home button:disabled, #view-lesson button:disabled {
+      opacity:.48 !important; cursor:not-allowed !important;
+      transform:none !important; box-shadow:none !important;
+    }
+    #lesson-stage-card input, #lesson-stage-card textarea,
+    #lesson-stage-card select {
+      width:100%; min-height:48px; padding:12px 15px;
+      border:1px solid #49515F !important; border-radius:12px;
+      background:#11151B !important; color:#F4F5F7 !important;
+      font:500 16px/1.5 'Inter',sans-serif;
+    }
+    #lesson-stage-card input::placeholder,
+    #lesson-stage-card textarea::placeholder { color:#929AA6; }
+    #view-lesson > footer > div {
+      background:#1A1D24 !important; border:1px solid #343A46 !important;
+      border-radius:18px; box-shadow:var(--nahtive-shadow);
+    }
+    #view-lesson #lesson-primary-btn {
+      min-height:54px; background:#E85D3F !important; color:#101216 !important;
+      border-radius:14px; font-weight:800;
+    }
     #view-home :focus-visible, #view-lesson :focus-visible {
-      outline: 3px solid #2AB7A9 !important; outline-offset: 3px;
+      outline:3px solid #2AB7A9 !important; outline-offset:3px;
     }
-    #view-home [aria-live], #view-lesson [aria-live] { overflow-wrap: anywhere; }
-    @media (min-width: 1440px) {
-      #view-home > main { max-width: 1360px; }
-      #voice-studio { gap: 26px; }
+    #view-home [aria-live], #view-lesson [aria-live] { overflow-wrap:anywhere; }
+    button, a, input, textarea, select { touch-action:manipulation; }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
-    @media (max-width: 760px) {
-      #view-home > header { padding: 16px 16px 12px; }
-      #view-home > main { padding-left: 16px; padding-right: 16px; padding-bottom: 56px; gap: 30px; }
-      #voice-studio { padding-top: 12px; }
-      #voice-studio h1 { max-width: 17ch; font-size: clamp(2rem, 8vw, 3rem); }
-      #workspace-tab-nav { position: sticky; top: 6px; overflow-x: auto; flex-wrap: nowrap; }
-      #workspace-tab-nav button { flex: 0 0 auto; white-space: nowrap; }
-      #workspace-dashboard { padding-top: 18px; gap: 20px; }
-      #workspace-dashboard > div:first-child h1 { font-size: clamp(1.9rem, 7vw, 2.55rem); }
-      #lesson-stage-card { padding: 22px 18px; }
+    @media (min-width:1440px) {
+      #view-home > main { max-width:1420px; }
+      #voice-studio { gap:26px; }
     }
-    @media (max-width: 420px) {
-      #plan-badge-text { display: none; }
-      #home-account-btn { min-height: 42px; }
-      #view-lesson #lesson-header-title { max-width: 145px; }
-      #view-lesson > header > button:last-child { font-size: 0; }
-      #view-lesson > header > button:last-child::after { content: "Replay"; font-size: 12px; }
+    @media (max-width:760px) {
+      #view-home > header { padding:15px 16px 12px; }
+      #view-home > main { padding:22px 16px 58px; gap:28px; }
+      #voice-studio { padding-top:4px; gap:14px; }
+      #voice-studio > div:first-child { min-height:0; }
+      #voice-studio h1 { max-width:17ch; font-size:clamp(2.2rem,9vw,3.25rem); }
+      #voice-studio p { font-size:.98rem; }
+      #workspace-tab-nav { top:5px; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:thin; }
+      #workspace-tab-nav button { flex:0 0 auto; white-space:nowrap; }
+      #workspace-dashboard { padding-top:18px; gap:20px; }
+      #workspace-dashboard > div:first-child h1 { font-size:clamp(2rem,7.4vw,2.7rem); }
+      #workspace-dashboard .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #view-lesson > header { padding:14px 14px 12px; gap:10px; }
+      #view-lesson > main { padding:18px 14px 22px; }
+      #lesson-stage-card { padding:22px 18px; border-radius:20px; }
+      #view-lesson > footer { padding:0 14px 16px; }
+      #view-lesson > footer > div { padding:14px; }
+    }
+    @media (max-width:420px) {
+      #plan-badge-text { display:none; }
+      #home-account-btn { min-height:42px; }
+      #view-lesson #lesson-header-title { max-width:145px; }
+      #view-lesson > header > button:last-child { font-size:0; }
+      #view-lesson > header > button:last-child::after { content:"Replay"; font-size:12px; }
+      #workspace-dashboard .grid { grid-template-columns:minmax(0,1fr); }
     }
 
   </style>
@@ -659,17 +865,17 @@
         <div class="lg:col-span-7 bg-card border border-hairline rounded-3xl p-6 sm:p-9 shadow-xs flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-cobalt text-xs font-bold">
-              <span>Real-Speed Ear &amp; Speech Training</span>
+              <span>Real-world Spanish · Listening, speaking &amp; recall</span>
               <span>•</span>
               <span>CEFR A1 – C2</span>
             </div>
 
             <h1 class="font-heading font-black text-3xl sm:text-5xl text-ink leading-[1.12] tracking-tight">
-              Understand native Spanish at full speed <span class="text-cobalt">and answer without freezing.</span>
+              Understand real Spanish. <span class="text-cobalt">Respond with confidence.</span>
             </h1>
 
             <p class="text-base sm:text-lg text-slateMuted leading-relaxed">
-              Ñahtive applies the structure of intensive language training to practical Spanish: authentic listening, deliberate drills, scenario-based performance, and measurable review. Build language you can retrieve and use beyond the lesson.
+              Build practical Latin American Spanish through natural-speed listening, focused practice, real-world scenarios, and measurable progress. Learn to understand what people say—and respond naturally.
             </p>
           </div>
 
@@ -759,8 +965,8 @@
       <section id="curriculum-path" class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-hairline">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-cobalt">Step-by-Step Modules</span>
-            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Choose Your Level &amp; Lesson</h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-cobalt">A clear path from A1 to C2</span>
+            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Choose your level. Build real ability.</h2>
           </div>
 
           <!-- Progress & Streak Summary -->
@@ -803,7 +1009,7 @@
               </div>
             </div>
           </div>
-          <div class="shrink-0 text-sm font-semibold text-slateMuted">Open an existing lesson below, or return to Overview and select Generate next lesson.</div>
+          <div class="shrink-0 text-sm font-semibold text-slateMuted">Choose a lesson to continue, or generate your next curriculum-aligned session from Overview.</div>
         </div>
 
         <!-- Lessons Grid for Selected Level -->
