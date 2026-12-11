@@ -25,7 +25,7 @@ const publicDemoSamples = [
   "¿Me podrías dar un poco más de contexto antes de decidir?",
   "Si hubiéramos salido diez minutos antes, no habría tráfico.",
   "Entiendo tu postura; sin embargo, conviene revisar los datos.",
-  "Ahora mismo salimos hacia la estación.",
+  "Ahora mismo vamos hacia la estación.",
   "¿Qué me recomiendas de aquí?",
   "Oye, ¿sabes si todavía tienen espacio para mañana?",
   "Lo tengo complicado. ¿Te parece si lo dejamos para el viernes?",
