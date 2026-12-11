@@ -1189,6 +1189,166 @@
     }
   </style>
 
+
+  <style id="nahtive-warm-editorial-home">
+    /* Public marketing experience: warm ivory, ink navy, gold and restrained teal.
+       Scoped to marketing sections so the signed-in workspace and lesson player remain untouched. */
+    #view-home { background:#FAF8F5 !important; color:#17233B !important; }
+    #view-home > header { max-width:1240px; padding-top:24px; padding-bottom:20px; }
+    #view-home > header > div:first-child > div:first-child {
+      background:#E9B83F !important; color:#14213A !important;
+      border-radius:13px !important; box-shadow:none !important;
+    }
+    #view-home > header .text-ink { color:#17233B !important; }
+    #view-home > header .text-slateMuted { color:#657083 !important; }
+    #view-home #home-account-btn {
+      background:transparent !important; color:#17233B !important;
+      border:1px solid #D8D4CC !important; border-radius:999px !important;
+    }
+    #view-home #home-account-btn:hover { background:#F0ECE4 !important; }
+    #view-home #plan-badge-text {
+      background:#FFF5D9 !important; color:#72500A !important;
+      border-color:#EAD79D !important;
+    }
+    #view-home #workspace-nav-btn { background:#17233B !important; color:#fff !important; }
+
+    #view-home > main { max-width:1240px; padding-bottom:88px; }
+    #view-home #voice-studio { padding-top:26px; gap:0; }
+    #view-home #voice-studio > div:first-child {
+      background:#14213A !important; color:#F8F7F3 !important;
+      border:0 !important; border-radius:24px 0 0 24px !important;
+      box-shadow:none !important; padding:clamp(30px,5vw,64px) !important;
+      min-height:470px;
+    }
+    #view-home #voice-studio > div:first-child h1,
+    #view-home #voice-studio > div:first-child .text-ink { color:#F8F7F3 !important; }
+    #view-home #voice-studio > div:first-child p { color:#D3D9E3 !important; max-width:610px; }
+    #view-home #voice-studio > div:first-child .bg-blue-50 {
+      background:rgba(233,184,63,.13) !important; color:#F4D88B !important;
+    }
+    #view-home #voice-studio > div:first-child .text-cobalt { color:#F0C65C !important; }
+    #view-home #voice-studio > div:first-child button {
+      background:#E9B83F !important; color:#14213A !important;
+      border:1px solid #E9B83F !important; border-radius:10px !important;
+      box-shadow:none !important;
+    }
+    #view-home #voice-studio > div:first-child button:hover { background:#F3CC68 !important; }
+    #view-home #voice-studio > div:first-child a {
+      background:transparent !important; color:#F8F7F3 !important;
+      border:1px solid rgba(255,255,255,.34) !important; border-radius:10px !important;
+    }
+    #view-home #voice-studio > div:first-child a:hover { background:rgba(255,255,255,.09) !important; }
+    #view-home #voice-studio > div:last-child {
+      background:#F0EDE6 !important; color:#17233B !important;
+      border:0 !important; border-radius:0 24px 24px 0 !important;
+      box-shadow:none !important; padding:clamp(26px,4vw,46px) !important;
+    }
+    #view-home #voice-studio > div:last-child .text-ink { color:#17233B !important; }
+    #view-home #voice-studio > div:last-child .text-slateMuted { color:#5D6879 !important; }
+    #view-home #voice-studio > div:last-child .text-emeraldSoft { color:#087E76 !important; }
+    #view-home #voice-studio > div:last-child button {
+      background:#FAF8F5 !important; border:1px solid #D9D5CC !important;
+      border-radius:12px !important; padding:16px !important;
+    }
+    #view-home #voice-studio > div:last-child button:hover {
+      background:#FFF7E3 !important; border-color:#D5AE4A !important;
+    }
+    #view-home #voice-studio > div:last-child button .text-cobalt { color:#087E76 !important; }
+
+    #view-home #learning-method,
+    #view-home #curriculum-path,
+    #view-home #membership-plans {
+      background:transparent !important; color:#17233B !important;
+      border:0 !important; border-top:1px solid #DCD8D0 !important;
+      border-radius:0 !important; box-shadow:none !important;
+      padding:42px 0 !important;
+    }
+    #view-home #learning-method .text-ink,
+    #view-home #curriculum-path .text-ink,
+    #view-home #membership-plans .text-ink { color:#17233B !important; }
+    #view-home #learning-method .text-slateMuted,
+    #view-home #curriculum-path .text-slateMuted,
+    #view-home #membership-plans .text-slateMuted { color:#667184 !important; }
+    #view-home #learning-method .text-cobalt,
+    #view-home #curriculum-path .text-cobalt,
+    #view-home #membership-plans .text-cobalt { color:#946A0B !important; }
+    #view-home #learning-method .bg-paper,
+    #view-home #curriculum-path .bg-paper,
+    #view-home #membership-plans .bg-paper {
+      background:#F0EDE6 !important; border-color:#DCD8D0 !important;
+    }
+    #view-home #learning-method #method-stage-preview {
+      background:#14213A !important; color:#F8F7F3 !important;
+      border:0 !important; border-radius:16px !important;
+    }
+    #view-home #learning-method #method-stage-preview * { color:inherit; }
+    #view-home #learning-method #method-stage-tabs button {
+      border-radius:9px !important; border:0 !important;
+      border-bottom:1px solid #DCD8D0 !important; background:transparent !important;
+      color:#344158 !important; text-align:left;
+    }
+    #view-home #learning-method #method-stage-tabs button[aria-pressed="true"],
+    #view-home #learning-method #method-stage-tabs button.active {
+      background:#FFF3D2 !important; color:#17233B !important;
+      border-left:4px solid #D5A82F !important;
+    }
+    #view-home #curriculum-path #level-tabs-container button {
+      border-radius:999px !important; border:1px solid #D7D3CA !important;
+      background:transparent !important; color:#344158 !important;
+    }
+    #view-home #curriculum-path #level-tabs-container button[aria-pressed="true"],
+    #view-home #curriculum-path #level-tabs-container button.active {
+      background:#17233B !important; border-color:#17233B !important; color:#fff !important;
+    }
+    #view-home #curriculum-path #curriculum-current-unit {
+      background:#FFF5D9 !important; border-color:#E8D69F !important;
+    }
+    #view-home #curriculum-path #curriculum-current-unit .text-cobalt { color:#76540D !important; }
+    #view-home #curriculum-path #lessons-grid > * {
+      background:transparent !important; border:0 !important;
+      border-top:1px solid #DCD8D0 !important; border-radius:0 !important;
+      box-shadow:none !important; padding:20px 12px !important;
+    }
+    #view-home #membership-plans #tier-card-free,
+    #view-home #membership-plans #tier-card-pro {
+      background:transparent !important; border:0 !important;
+      border-top:2px solid #DCD8D0 !important; border-radius:0 !important;
+      box-shadow:none !important; padding:24px 12px !important;
+    }
+    #view-home #membership-plans #tier-card-pro { border-top-color:#D5A82F !important; }
+    #view-home #membership-plans button {
+      border-radius:10px !important; box-shadow:none !important;
+    }
+    #view-home #membership-plans #btn-activate-pro {
+      background:#E9B83F !important; color:#17233B !important;
+    }
+    #view-home #membership-plans #btn-activate-free {
+      background:#17233B !important; color:#fff !important;
+    }
+    @media(max-width:1023px) {
+      #view-home #voice-studio > div:first-child { border-radius:22px 22px 0 0 !important; min-height:0; }
+      #view-home #voice-studio > div:last-child { border-radius:0 0 22px 22px !important; }
+    }
+    @media(max-width:640px) {
+      #view-home > header { padding-top:16px; }
+      #view-home > header #plan-badge-text { display:none; }
+      #view-home #voice-studio { padding-top:12px; }
+      #view-home #voice-studio > div:first-child { padding:28px 23px !important; }
+      #view-home #voice-studio > div:last-child { padding:24px 20px !important; }
+      #view-home #learning-method,
+      #view-home #curriculum-path,
+      #view-home #membership-plans { padding:30px 0 !important; }
+    }
+    @media(prefers-reduced-motion:no-preference) {
+      #view-home #voice-studio > div { animation:nahtiveEditorialRise .65s ease both; }
+      #view-home #voice-studio > div:last-child { animation-delay:.12s; }
+      @keyframes nahtiveEditorialRise {
+        from { opacity:0; transform:translateY(12px); }
+        to { opacity:1; transform:translateY(0); }
+      }
+    }
+  </style>
+
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
