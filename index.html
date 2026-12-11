@@ -2252,6 +2252,8 @@
       state.activeWorkspaceView = view;
       Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[view]); });
       dashboard.classList.toggle('hidden', view !== 'overview');
+      // Refresh the Overview's selected-level assignment whenever the learner returns.
+      if (view === 'overview') renderWorkspaceDashboard();
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
         const active = button.getAttribute('onclick') === "showWorkspacePanel('" + view + "')";
         if (active) button.setAttribute('aria-current', 'page');
