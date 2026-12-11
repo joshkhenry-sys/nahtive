@@ -3611,7 +3611,8 @@
       const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
       const turns = (state.liveConversation || []).filter(turn => turn && turn.speaker === 'You' && turn.source === 'microphone' && typeof turn.text === 'string' && turn.text.trim());
       const spokenWords = turns.map(turn => turn.text).join(' ').trim().split(/\s+/).filter(Boolean);
-      return turns.length >= requiredTurns && spokenWords.length >= (['A1','A2'].includes(level) ? 5 : 9);
+      const minimumWords = level === 'A1' ? 3 : level === 'A2' ? 5 : 9;
+      return turns.length >= requiredTurns && spokenWords.length >= minimumWords;
     }
 
     function handlePrimaryLessonAction() {
