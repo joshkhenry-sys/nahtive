@@ -1745,6 +1745,11 @@
             const details = await error.context?.json();
             if (details?.error) message = details.error;
           } catch (_e) {}
+          // Provider and infrastructure details stay in diagnostics, never in learner-facing UI.
+          message = String(message)
+            .replace(/OpenAI/gi, 'lesson service')
+            .replace(/check the (?:lesson service|project key) and model access/gi, 'please try again in a moment')
+            .replace(/gpt-[a-z0-9.-]+/gi, 'lesson service');
           throw new Error(message);
         }
         const lesson = data?.lesson;
@@ -1936,7 +1941,7 @@
           const status = document.getElementById('voice-preview-status');
           if (status) status.textContent = 'Audio ready. Select another line to listen again.';
         };
-        if (badge) badge.textContent = 'OpenAI voice · Marin';
+        if (badge) badge.textContent = 'Natural Spanish voice';
       } catch (error) {
         console.error('Ñahtive audio playback failed:', error);
         if (badge) badge.textContent = 'Audio unavailable · Retry';
@@ -2097,7 +2102,7 @@
           try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
           throw new Error(message);
         }
-        if (!result.data?.sdp) throw new Error(result.data?.error || 'OpenAI did not return a live audio connection.');
+        if (!result.data?.sdp) throw new Error(result.data?.error || 'The conversation connection couldn't be started. Please try again.');
         await pc.setRemoteDescription({ type: 'answer', sdp: result.data.sdp });
         if (status) status.textContent = 'Connecting to your conversation partner…'; if (end) end.disabled = false;
       } catch (error) {
