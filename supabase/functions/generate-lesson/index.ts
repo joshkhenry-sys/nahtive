@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { getA1Scope, validateA1Scope } from "./a1-curriculum-scope.ts";
+import { getA2Scope, validateA2Scope } from "./a2-curriculum-scope.ts";
 import { getCEFRScope, validateCEFRScope } from "./cefr-curriculum-scope.ts";
 
 const corsHeaders = {
@@ -509,6 +510,7 @@ Deno.serve(async (req: Request) => {
   } : null;
   const reviewMode = Boolean(input?.reviewMode);
   const a1Scope = getA1Scope(level, learningObjective);
+  const a2Scope = getA2Scope(level, learningObjective);
   const cefrScope = getCEFRScope(level, curriculumUnit, learningObjective);
   const adaptiveContext = await loadAdaptiveContext(authenticatedUserId, level);
 
@@ -640,6 +642,7 @@ ${JSON.stringify(cefrScope)}
 The learner assumptions, listening design, interaction demand, production demand, scaffolding, complexity and stretch rules above are mandatory. The unit focus, outcome and boundary narrow the task further. Do not increase difficulty merely to make the lesson feel impressive. Do not lower the intellectual or language demand below the assigned level. Use the objective and evidence as the measurable target. Teach all essential new language before asking the learner to use it independently.
 ` : ""}
 ${a1Scope ? `A1 PILOT SCOPE — HARD CURRICULUM BOUNDARY\nLesson code: ${a1Scope.code}\nLesson title: ${a1Scope.title}\nExact objective: ${a1Scope.objective}\nNew language allowed: ${JSON.stringify(a1Scope.newLanguage)}\nPreviously taught language allowed: ${JSON.stringify(a1Scope.reviewLanguage)}\nGrammar scope: ${JSON.stringify(a1Scope.grammarScope)}\nMust not require: ${JSON.stringify(a1Scope.mustNotRequire)}\nListening limit: ${a1Scope.listeningLimit}\nSpeaking limit: ${a1Scope.speakingLimit}\nUse only this lesson scope in every stage. Do not pull in other topics from the broader database objective. Do not put prohibited language in distractors, model answers, accepted answers, or assembly tiles.\n` : ""}
+${a2Scope ? `A2 PILOT SCOPE — HARD CURRICULUM BOUNDARY\nLesson code: ${a2Scope.code}\nLesson title: ${a2Scope.title}\nExact objective: ${a2Scope.objective}\nNew language allowed: ${JSON.stringify(a2Scope.newLanguage)}\nPreviously taught language allowed: ${JSON.stringify(a2Scope.reviewLanguage)}\nGrammar scope: ${JSON.stringify(a2Scope.grammarScope)}\nMust not require: ${JSON.stringify(a2Scope.mustNotRequire)}\nListening limit: ${a2Scope.listeningLimit}\nSpeaking limit: ${a2Scope.speakingLimit}\nTeach only the selected objective. Keep one principal new pattern or discourse move per segment; do not import neighboring unit objectives. Do not put prohibited language in distractors, model answers, accepted answers, or assembly tiles. Regional expressions must be labeled and must not be required unless explicitly taught.\n` : ""}
 
 ${curriculumUnit && learningObjective ? `Assigned unit: ${JSON.stringify(curriculumUnit)}
 Assigned learning objective: ${JSON.stringify(learningObjective)}
@@ -695,18 +698,18 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
   try {
     let lesson = await requestLesson(apiKey, model, prompt, schema);
     shuffleAssemblyIfOrdered(lesson);
-    let validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope)];
+    let validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateA2Scope(lesson, a2Scope), ...validateCEFRScope(lesson, cefrScope)];
 
     // Deterministic schema/content checks remain the hard gate.
     if (validationErrors.length) {
       console.warn("Generated lesson needs repair:", validationErrors);
       const repairPrompt = "The lesson failed these deterministic checks:\n" +
         validationErrors.map((item: string) => "- " + item).join("\n") +
-        "\n\nRepair the complete lesson. Preserve the assigned curriculum objective, ordinary-life scenario, selected CEFR level, natural Latin American Spanish, and five-stage instructional sequence. " + (cefrScope ? "MANDATORY CEFR/UNIT SCOPE: " + JSON.stringify(cefrScope) + ". Repair within these exact boundaries; do not add untaught language or increase the task demand. " : "") + (a1Scope ? "A1 PILOT MICRO-SCOPE: " + JSON.stringify({code:a1Scope.code, objective:a1Scope.objective, newLanguage:a1Scope.newLanguage, reviewLanguage:a1Scope.reviewLanguage, mustNotRequire:a1Scope.mustNotRequire, listeningLimit:a1Scope.listeningLimit, speakingLimit:a1Scope.speakingLimit}) + ". " : "") + "Return only the complete corrected JSON object.\n\nPrevious lesson:\n" +
+        "\n\nRepair the complete lesson. Preserve the assigned curriculum objective, ordinary-life scenario, selected CEFR level, natural Latin American Spanish, and five-stage instructional sequence. " + (cefrScope ? "MANDATORY CEFR/UNIT SCOPE: " + JSON.stringify(cefrScope) + ". Repair within these exact boundaries; do not add untaught language or increase the task demand. " : "") + (a1Scope ? "A1 PILOT MICRO-SCOPE: " + JSON.stringify({code:a1Scope.code, objective:a1Scope.objective, newLanguage:a1Scope.newLanguage, reviewLanguage:a1Scope.reviewLanguage, mustNotRequire:a1Scope.mustNotRequire, listeningLimit:a1Scope.listeningLimit, speakingLimit:a1Scope.speakingLimit}) + ". " : "") + (a2Scope ? "A2 PILOT MICRO-SCOPE: " + JSON.stringify({code:a2Scope.code, objective:a2Scope.objective, newLanguage:a2Scope.newLanguage, reviewLanguage:a2Scope.reviewLanguage, grammarScope:a2Scope.grammarScope, mustNotRequire:a2Scope.mustNotRequire, listeningLimit:a2Scope.listeningLimit, speakingLimit:a2Scope.speakingLimit}) + ". " : "") + "Return only the complete corrected JSON object.\n\nPrevious lesson:\n" +
         JSON.stringify(lesson);
       lesson = await requestLesson(apiKey, model, repairPrompt, schema);
       shuffleAssemblyIfOrdered(lesson);
-      validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope)];
+      validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateA2Scope(lesson, a2Scope), ...validateCEFRScope(lesson, cefrScope)];
     }
 
     if (validationErrors.length) {
