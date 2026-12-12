@@ -67,7 +67,7 @@ const A1_OBJECTIVE_SCOPES: Record<string, A1Scope> = {
     prohibitedPatterns: [/\b(?:me|te)\s+gusta\b/i, /\bgustar\b/i]
   },
   "A1-U01-OBJ4": {
-    code: "A1.01.00",
+    code: "A1.01.PRG",
     title: "Choose a suitable greeting and closing",
     objective: "Choose a simple greeting and closing that fit a first interaction.",
     newLanguage: ["hola", "buenos días", "buenas tardes", "gracias", "adiós", "hasta luego"],
@@ -751,7 +751,7 @@ Design each lesson as a compact, deliberate training cycle, not a content page o
 3) NOTICE: the learner identifies a reusable phrase/chunk, its meaning, collocation, register, and pronunciation/rhythm. Teach useful language in complete context.
 4) CONTROL: isolate ONE high-value grammatical or discourse pattern. Explain its form, meaning, use, and one likely transfer error in plain English; then require accurate manipulation.
 5) RETRIEVE: require reconstruction from shuffled material without copying a fully ordered answer. Use retrieval, not recognition alone.
-6) TRANSFER: Stage 5 must require the learner to use the same skill in a slightly changed but realistic situation, respond to the other speaker, and sustain the exchange. The learner must make at least one choice that cannot be solved by parroting the model.
+6) TRANSFER: Stage 5 must require the learner to use the same skill in a slightly changed but realistic situation. For A1.01 pilot lessons, one short learner response and at most one predictable follow-up are sufficient; do not require a sustained conversation. For A2 and above, increase interaction length gradually.
 7) DEBRIEF: explanations and feedback must tell the learner what was successful, what needs correction, and what to try again. Never praise an incorrect response as correct.
 
 TRAINING DESIGN RULES
@@ -762,7 +762,7 @@ TRAINING DESIGN RULES
 - Listening scripts must contain enough information to test the assigned listening skill. Distractors must be plausible but contradicted by the audio; never make the answer obvious through length or wording.
 - Grammar distractors must represent realistic learner errors, not nonsense Spanish. Explanations must explain why the correct form works and why the most tempting error does not.
 - Sentence assembly must train word order or phrase sequencing. Tiles must include every required target element exactly once, with no missing required words and no accidental duplicate answer tokens.
-- Stage 5 is a live performance, not a read-aloud test. The partner must listen to the learner's actual answer, respond to its meaning, ask one relevant follow-up at a time, and create a natural reason for the learner to adapt, clarify, ask, or make a choice. Continue for at least three learner turns unless the learner clearly ends the exchange.
+- Stage 5 is a live performance, not a read-aloud test. The partner must listen to the learner's actual answer and respond to its meaning. For A1, use one short learner turn and at most one predictable follow-up; for A2+, extend interaction progressively, never imposing a three-turn minimum on a first-time beginner.
 - Do not grade accent identity. Prioritize task completion, intelligibility, comprehensibility, appropriate language, and successful interaction.
 - Difficulty must be calibrated to the selected CEFR level in both input and expected output. A1 success may be a relevant word or short phrase; higher levels require increasingly independent, connected, nuanced performance. Never use sentence length alone as a proxy for proficiency.
 - Every stage must contribute evidence toward the SAME objective. If a task does not train or assess that objective, remove it.
@@ -776,7 +776,7 @@ LESSON FORMAT VARIETY
 2. Phrase work: select practiceMode shadow, recall, register, or contrast. Recall asks the learner to retrieve Spanish from English meaning; register teaches when the phrase sounds polite or casual; contrast distinguishes a plausible near-equivalent; shadow focuses on natural rhythm.
 3. Pattern work: select activityType transform, error_correction, register_shift, or completion. Make the prompt, base sentence, cue, and distractors reflect that activity.
 4. Retrieval: select tileMode word or phrase. Word tiles are individual tokens; phrase tiles are meaningful chunks in a natural but shuffled order. Never pre-order the complete answer.
-5. Independent performance: design a real-world exchange that can naturally continue for at least three turns with a live conversation partner. Give one model response and 1–3 meaningfully different acceptable alternatives, but copying the model must not be the only way to succeed.
+5. Independent performance: match the interaction length to the objective. A1.01 pilot lessons require only the specific short response named in the scope, not an extended exchange. Give one model response and 1–3 meaningfully different acceptable alternatives, but copying the model must not be the only way to succeed.
 
 Return only JSON matching the supplied schema. Set level to exactly ${level}. Spanish should be idiomatic and concise. Do not include teacher/instructor directions or speak as an instructor.
 `;
@@ -791,7 +791,7 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
       console.warn("Generated lesson needs repair:", validationErrors);
       const repairPrompt = "The lesson failed these deterministic checks:\n" +
         validationErrors.map((item: string) => "- " + item).join("\n") +
-        "\n\nRepair the complete lesson. Preserve the assigned curriculum objective, ordinary-life scenario, selected CEFR level, natural Latin American Spanish, and five-stage instructional sequence. Return only the complete corrected JSON object.\n\nPrevious lesson:\n" +
+        "\n\nRepair the complete lesson. Preserve the assigned curriculum objective, ordinary-life scenario, selected CEFR level, natural Latin American Spanish, and five-stage instructional sequence. " + (a1Scope ? "A1 PILOT SCOPE: " + JSON.stringify({code:a1Scope.code, objective:a1Scope.objective, newLanguage:a1Scope.newLanguage, reviewLanguage:a1Scope.reviewLanguage, mustNotRequire:a1Scope.mustNotRequire, listeningLimit:a1Scope.listeningLimit, speakingLimit:a1Scope.speakingLimit}) + ". Do not add language outside this scope. " : "") + "Return only the complete corrected JSON object.\n\nPrevious lesson:\n" +
         JSON.stringify(lesson);
       lesson = await requestLesson(apiKey, model, repairPrompt, schema);
       shuffleAssemblyIfOrdered(lesson);
