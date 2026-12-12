@@ -1,0 +1,357 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "proposed_pilot",
+  "level": "A1",
+  "learnerProfile": {
+    "priorSpanish": "none_assumed",
+    "grammarTerminology": "none_assumed",
+    "instructionsLanguage": "English",
+    "learnerCanUse": "replay_audio_and_request_supported_help",
+    "placementTestRequired": false
+  },
+  "defaultVariety": "Contemporary Latin American Spanish; broadly intelligible core; regional forms explicitly labeled.",
+  "principles": [
+    "Teach before testing.",
+    "One principal new language pattern per instructional segment.",
+    "The curriculum scope, not the model, determines what may be introduced.",
+    "Natural equivalent answers are accepted when they meet the objective.",
+    "Short supported performance precedes independent performance.",
+    "A typed response cannot satisfy a speaking requirement."
+  ],
+  "units": [
+    {
+      "unitCode": "A1.01",
+      "title": "First interactions and personal information",
+      "canDo": "Greet someone, give a name, ask another person's name and origin, give one basic personal detail, and close a short predictable first interaction.",
+      "proposedPrerequisiteUnits": [],
+      "unitsToReviewBeforePublication": [
+        "Current target structures bundle ser, llamarse, tener and basic question forms; split these into sequenced lessons.",
+        "Current lesson list has only one authored lesson record for this unit.",
+        "Do not introduce gustar or preferences in the first-meeting objective."
+      ],
+      "lessons": [
+        {
+          "lessonCode": "A1.01.01",
+          "title": "Say hello and give your name",
+          "objective": "Greet one person, say your name and ask their name.",
+          "newLanguage": [
+            {
+              "spanish": "hola",
+              "english": "hello"
+            },
+            {
+              "spanish": "adiós",
+              "english": "goodbye"
+            },
+            {
+              "spanish": "gracias",
+              "english": "thank you"
+            },
+            {
+              "spanish": "me llamo…",
+              "english": "my name is…"
+            },
+            {
+              "spanish": "¿Cómo te llamas?",
+              "english": "what is your name?"
+            }
+          ],
+          "reviewLanguage": [],
+          "optionalPreview": [],
+          "grammarScope": [
+            "Use me llamo… as a complete useful expression.",
+            "Recognize ¿Cómo te llamas? as a question; do not require grammatical analysis."
+          ],
+          "mustNotRequire": [
+            "soy de…",
+            "tengo … años",
+            "gustar",
+            "nationality adjective agreement",
+            "full present-tense conjugation",
+            "formal/informal register theory"
+          ],
+          "listening": {
+            "speakerCount": 1,
+            "turnCount": 2,
+            "utteranceStyle": "short, clear, predictable",
+            "requiredInformation": [
+              "one name"
+            ],
+            "inferenceRequired": false,
+            "unfamiliarRegionalVocabularyAllowed": false
+          },
+          "speaking": {
+            "task": "Give your name and ask one person's name.",
+            "responseLength": "one short phrase or simple question",
+            "promptSupport": "model once, then remove the model for the final attempt"
+          },
+          "scaffolding": [
+            "Hear the phrase with meaning.",
+            "Repeat or shadow the phrase.",
+            "Choose the correct phrase for a simple situation.",
+            "Substitute the learner's own name.",
+            "Complete a short exchange without a displayed answer."
+          ],
+          "successEvidence": [
+            "Learner gives their name understandably.",
+            "Learner asks the other person's name understandably."
+          ],
+          "acceptedResponsePolicy": "Accept Me llamo [name] and other taught natural equivalents. Do not require accent imitation.",
+          "estimatedNewLexicalItems": 5
+        },
+        {
+          "lessonCode": "A1.01.02",
+          "title": "Say where you are from",
+          "objective": "Ask where one person is from and say where you are from using a familiar city or country.",
+          "newLanguage": [
+            {
+              "spanish": "¿De dónde eres?",
+              "english": "where are you from?"
+            },
+            {
+              "spanish": "soy de…",
+              "english": "I am from…"
+            },
+            {
+              "spanish": "¿Y tú?",
+              "english": "and you?"
+            }
+          ],
+          "reviewLanguage": [
+            "hola",
+            "me llamo…",
+            "¿Cómo te llamas?"
+          ],
+          "optionalPreview": [],
+          "grammarScope": [
+            "Use soy de + place as a complete pattern.",
+            "Do not require a full explanation of ser."
+          ],
+          "mustNotRequire": [
+            "tener for age",
+            "gustar",
+            "nationality adjective agreement",
+            "full question-word paradigm",
+            "past or future tenses"
+          ],
+          "listening": {
+            "speakerCount": 2,
+            "turnCount": 2,
+            "utteranceStyle": "short and predictable",
+            "requiredInformation": [
+              "one person's place of origin"
+            ],
+            "inferenceRequired": false,
+            "unfamiliarRegionalVocabularyAllowed": false
+          },
+          "speaking": {
+            "task": "Give your name and say where you are from.",
+            "responseLength": "two short clauses or phrases",
+            "promptSupport": "provide a place substitution model during practice; remove it in final task"
+          },
+          "scaffolding": [
+            "Review names.",
+            "Teach ¿De dónde eres?",
+            "Teach soy de… with one example.",
+            "Substitute a familiar city.",
+            "Complete a two-person exchange."
+          ],
+          "successEvidence": [
+            "Learner recognizes the origin question.",
+            "Learner responds with soy de + a place."
+          ],
+          "acceptedResponsePolicy": "Accept city or country names and natural equivalent short responses.",
+          "estimatedNewLexicalItems": 3
+        },
+        {
+          "lessonCode": "A1.01.03",
+          "title": "Give your age",
+          "objective": "Understand and give an age using tengo … años with numbers specifically taught for the task.",
+          "newLanguage": [
+            {
+              "spanish": "¿Cuántos años tienes?",
+              "english": "how old are you?"
+            },
+            {
+              "spanish": "tengo … años",
+              "english": "I am … years old"
+            }
+          ],
+          "reviewLanguage": [
+            "me llamo…",
+            "soy de…"
+          ],
+          "optionalPreview": [],
+          "grammarScope": [
+            "Teach tengo … años as a useful expression.",
+            "Explain briefly that Spanish uses tener for age; do not require a full tener conjugation table."
+          ],
+          "mustNotRequire": [
+            "all forms of tener",
+            "large untaught number ranges",
+            "gustar",
+            "past-tense narration"
+          ],
+          "listening": {
+            "speakerCount": 2,
+            "turnCount": 2,
+            "utteranceStyle": "short, clear and familiar",
+            "requiredInformation": [
+              "one stated age"
+            ],
+            "inferenceRequired": false,
+            "unfamiliarRegionalVocabularyAllowed": false
+          },
+          "speaking": {
+            "task": "Answer how old you are using a number provided or learned in the lesson.",
+            "responseLength": "one short sentence",
+            "promptSupport": "teach required numbers before asking for independent response"
+          },
+          "scaffolding": [
+            "Teach a small number set.",
+            "Model tengo … años.",
+            "Listen for one age.",
+            "Substitute a taught number.",
+            "Answer independently."
+          ],
+          "successEvidence": [
+            "Learner identifies a stated age.",
+            "Learner gives an understandable age response."
+          ],
+          "acceptedResponsePolicy": "Accept understandable number pronunciation; do not penalize minor accent differences that do not obscure meaning.",
+          "estimatedNewLexicalItems": 4
+        },
+        {
+          "lessonCode": "A1.01.04",
+          "title": "Put a first conversation together",
+          "objective": "Complete a short, predictable first-meeting exchange using previously taught name, origin and age patterns.",
+          "newLanguage": [
+            "¿Y tú? as a conversational return question, if not securely learned earlier."
+          ],
+          "reviewLanguage": [
+            "hola",
+            "me llamo…",
+            "¿Cómo te llamas?",
+            "¿De dónde eres?",
+            "soy de…",
+            "tengo … años"
+          ],
+          "optionalPreview": [],
+          "grammarScope": [
+            "No new grammar is required; integrate previously taught patterns."
+          ],
+          "mustNotRequire": [
+            "gustar",
+            "job vocabulary unless explicitly taught",
+            "long self-introduction",
+            "unfamiliar follow-up questions",
+            "unintroduced pronoun forms"
+          ],
+          "listening": {
+            "speakerCount": 2,
+            "turnCount": 4,
+            "utteranceStyle": "short, predictable and clearly articulated",
+            "requiredInformation": [
+              "name",
+              "origin",
+              "age"
+            ],
+            "inferenceRequired": false,
+            "unfamiliarRegionalVocabularyAllowed": false
+          },
+          "speaking": {
+            "task": "Complete a first-meeting exchange with a partner.",
+            "responseLength": "several short phrases across turns",
+            "promptSupport": "no full model response visible during final independent attempt"
+          },
+          "scaffolding": [
+            "Review each component separately.",
+            "Listen to a complete model exchange.",
+            "Practice each turn.",
+            "Run a guided exchange with cues.",
+            "Complete the same communicative task without sentence prompts."
+          ],
+          "successEvidence": [
+            "Learner exchanges a name.",
+            "Learner asks or answers about origin.",
+            "Learner asks or answers about age if included in the task.",
+            "Learner uses a simple return question or closing appropriately."
+          ],
+          "acceptedResponsePolicy": "Accept any understandable response that fulfills the turn's communicative purpose using taught language.",
+          "estimatedNewLexicalItems": 0
+        }
+      ]
+    },
+    {
+      "unitCode": "A1.02",
+      "title": "Everyday needs, places and simple requests",
+      "canDo": "Make a simple request, ask where a familiar place or item is, understand a short direct answer and communicate one immediate need.",
+      "proposedPrerequisiteUnits": [
+        "A1.01"
+      ],
+      "initialScope": [
+        "quiero + familiar noun",
+        "por favor / gracias",
+        "¿Dónde está…?",
+        "está aquí / allí / cerca",
+        "hay and está introduced separately and contrasted only after each is taught"
+      ],
+      "holdForLaterOrExplicitTeaching": [
+        "full imperative paradigms",
+        "multi-step directions",
+        "large preposition sets",
+        "unintroduced necesitar + infinitive"
+      ]
+    },
+    {
+      "unitCode": "A1.03",
+      "title": "Food, cafés and simple choices",
+      "canDo": "Order one familiar food or drink, state a simple preference and respond to one predictable follow-up.",
+      "proposedPrerequisiteUnits": [
+        "A1.01"
+      ],
+      "initialScope": [
+        "small menu vocabulary set",
+        "quiero + item",
+        "un/una where useful",
+        "por favor",
+        "one taught follow-up question"
+      ],
+      "holdForLaterOrExplicitTeaching": [
+        "gustar construction until explicitly taught",
+        "conditional quisiera",
+        "dense menus",
+        "regional food terms without explanation"
+      ]
+    },
+    {
+      "unitCode": "A1.04",
+      "title": "Daily life, time and familiar routines",
+      "canDo": "State a few familiar daily activities and ask or answer a basic question about when one happens.",
+      "proposedPrerequisiteUnits": [
+        "A1.01"
+      ],
+      "initialScope": [
+        "small set of common activity verbs in context",
+        "days and selected time expressions",
+        "simple present-tense statements",
+        "basic clock time taught separately"
+      ],
+      "holdForLaterOrExplicitTeaching": [
+        "broad irregular verb tables",
+        "past tense narration",
+        "extended reflexive verb system",
+        "multi-clause descriptions"
+      ]
+    }
+  ],
+  "publicationGate": {
+    "humanReviewRequired": true,
+    "trueBeginnerPilotRequired": true,
+    "structuralValidationRequired": true,
+    "curriculumScopeValidationRequired": true,
+    "languageNaturalnessReviewRequired": true,
+    "assessmentIntegrityReviewRequired": true,
+    "keepBetaUntilApproved": true
+  }
+}
