@@ -1,0 +1,33 @@
+name: CEFR curriculum scope tests
+
+on:
+  push:
+    branches: [academic/blueprint-v1]
+    paths:
+      - "supabase/functions/generate-lesson/a1-curriculum-scope.ts"
+      - "supabase/functions/generate-lesson/a1-curriculum-scope.test.ts"
+      - "supabase/functions/generate-lesson/cefr-curriculum-scope.ts"
+      - "supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts"
+      - "supabase/functions/generate-lesson/index.ts"
+      - ".github/workflows/a1-scope-tests.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/generate-lesson/a1-curriculum-scope.ts"
+      - "supabase/functions/generate-lesson/a1-curriculum-scope.test.ts"
+      - "supabase/functions/generate-lesson/cefr-curriculum-scope.ts"
+      - "supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts"
+      - "supabase/functions/generate-lesson/index.ts"
+      - ".github/workflows/a1-scope-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check lesson generator
+        run: deno check supabase/functions/generate-lesson/index.ts
+      - name: Run A1–C2 curriculum scope regression tests
+        run: deno test supabase/functions/generate-lesson/a1-curriculum-scope.test.ts supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts

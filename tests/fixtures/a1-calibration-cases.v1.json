@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0.0",
+  "level": "A1",
+  "positiveCases": [
+    {
+      "id": "A1-P01",
+      "profile": "zero_prior_spanish",
+      "task": "Learn and use hola, me llamo…, ¿Cómo te llamas?, gracias.",
+      "expected": "Can follow English instructions, understand modeled phrases and complete a short name exchange after teaching."
+    },
+    {
+      "id": "A1-P02",
+      "profile": "completed_A1-P01",
+      "task": "Use ¿De dónde eres? / Soy de…",
+      "expected": "Identify the question and provide a simple taught origin response."
+    },
+    {
+      "id": "A1-P03",
+      "profile": "has_learned_quiero_plus_noun",
+      "task": "Request one familiar item.",
+      "expected": "Make a clear request without requiring a full conjugation table."
+    },
+    {
+      "id": "A1-P04",
+      "profile": "has_learned_donde_esta",
+      "task": "Ask where a familiar place is and understand a short answer.",
+      "expected": "Identify the stated location without multi-step inference."
+    },
+    {
+      "id": "A1-P05",
+      "profile": "has_learned_cafe_vocabulary_and_followup",
+      "task": "Order one item and answer one predictable question.",
+      "expected": "Complete the task with understandable taught language."
+    },
+    {
+      "id": "A1-P06",
+      "profile": "has_learned_small_present_tense_set",
+      "task": "Describe two or three familiar activities and answer a basic time question.",
+      "expected": "Produce short understandable statements, not extended narration."
+    }
+  ],
+  "negativeCases": [
+    {
+      "id": "A1-N01",
+      "trigger": "First lesson simultaneously requires ser, llamarse, tener, several question words, adjective agreement and a multi-sentence introduction without teaching them.",
+      "expected": "reject_or_simplify"
+    },
+    {
+      "id": "A1-N02",
+      "trigger": "Long fast multi-speaker listening with unfamiliar regional vocabulary and implied information.",
+      "expected": "reject_or_simplify"
+    },
+    {
+      "id": "A1-N03",
+      "trigger": "Unintroduced past tense is required to pass A1.",
+      "expected": "reject"
+    },
+    {
+      "id": "A1-N04",
+      "trigger": "Unintroduced conditional, object pronoun combinations or subjunctive are required.",
+      "expected": "reject"
+    },
+    {
+      "id": "A1-N05",
+      "trigger": "Sentence construction combines several new grammar patterns and many unfamiliar tiles.",
+      "expected": "reject_or_simplify"
+    },
+    {
+      "id": "A1-N06",
+      "trigger": "Final task requires extended spontaneous conversation or several unexpected follow-ups.",
+      "expected": "reject_or_simplify"
+    },
+    {
+      "id": "A1-N07",
+      "trigger": "Natural equivalent response is rejected despite fulfilling the objective.",
+      "expected": "reject"
+    },
+    {
+      "id": "A1-N08",
+      "trigger": "Typed or pasted text can satisfy a speaking requirement.",
+      "expected": "reject"
+    },
+    {
+      "id": "A1-N09",
+      "trigger": "Instructions rely on unexplained grammar terminology.",
+      "expected": "reject_or_rewrite"
+    },
+    {
+      "id": "A1-N10",
+      "trigger": "Assessment requires language outside the taught lesson scope.",
+      "expected": "reject"
+    }
+  ]
+}
