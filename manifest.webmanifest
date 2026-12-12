@@ -1,0 +1,21 @@
+{
+  "name": "Ñahtive Español",
+  "short_name": "Ñahtive",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "theme_color": "#FAF8F5",
+  "background_color": "#FAF8F5",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png?v=2",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
