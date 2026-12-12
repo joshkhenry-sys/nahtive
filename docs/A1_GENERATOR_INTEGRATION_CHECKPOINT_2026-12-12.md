@@ -49,3 +49,7 @@ The Deno regression tests have been committed but were **not executed in this en
 6. Only then expand deterministic scope checks to A1.02–A1.04 and consider a production release.
 
 No Supabase database rows, Edge Function deployments, Vercel deployments, or production settings were changed during this checkpoint.
+
+## Additional frontend verification
+
+The active Stage 5 screen was traced after the backend scope work. It uses the live microphone conversation path, filters assessed learner turns to `source === "microphone"`, and explicitly states that typed replies do not count. A legacy typed-grading helper remains in the file but has no active UI call. No speaking-assessment frontend change was made.
