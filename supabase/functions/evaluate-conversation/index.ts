@@ -39,7 +39,6 @@ Deno.serve(async (req: Request) => {
   const learnerTurns = learnerMessages.length;
   const learnerText = learnerMessages.map((turn: any) => turn.text).join(" ");
   const wordList = learnerText.trim().split(/\s+/).filter(Boolean);
-  const uniqueWords = new Set(wordList.map((word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")).filter((word: string) => word.length > 1));
   const evidenceRequirements = getConversationEvidenceRequirements(level as CEFRLevel);
   const learnerTurnsRequired = evidenceRequirements.learnerTurns;
   const enoughEvidence = hasSufficientConversationEvidence(level as CEFRLevel, learnerTurns, wordList);
