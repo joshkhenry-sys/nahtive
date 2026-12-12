@@ -63,3 +63,18 @@ Deno.test("A2 scopes keep objectives distinct instead of teaching every unit ski
   assert(listening?.code !== speaking?.code, "Listening and interaction objectives must remain distinct");
   assert(listening?.speakingLimit.includes("Listening objective only"), "Listening objective must not demand speaking performance");
 });
+
+Deno.test("A2 pilot JSON contains exactly the 16 objective scopes with no duplicate lesson codes", async () => {
+  const pilotUrl = new URL("../../../curriculum/a2/a2-pilot-sequence.v1.json", import.meta.url);
+  const pilot = JSON.parse(await Deno.readTextFile(pilotUrl));
+  const lessons = pilot.units.flatMap((unit: any) => unit.lessons);
+  assert(pilot.level === "A2", "Pilot must be labeled A2");
+  assert(pilot.units.length === 4, "Pilot must contain four A2 units");
+  assert(lessons.length === 16, "Pilot must contain sixteen objective lessons");
+  assert(new Set(lessons.map((lesson: any) => lesson.objectiveId)).size === 16, "Objective IDs must be unique");
+  assert(new Set(lessons.map((lesson: any) => lesson.lessonCode)).size === 16, "Lesson codes must be unique");
+  for (const lesson of lessons) {
+    assert(getA2Scope("A2", { id: lesson.objectiveId }) !== null, `No enforced scope for pilot objective ${lesson.objectiveId}`);
+    assert(lesson.newLanguage.length >= 1 && lesson.newLanguage.length <= 4, `Uncontrolled language load in ${lesson.lessonCode}`);
+  }
+});
