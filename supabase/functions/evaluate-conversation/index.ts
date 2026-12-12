@@ -1,4 +1,5 @@
 import { formatObjectiveContext } from "./assessment.ts";
+import { getConversationEvidenceRequirements, hasSufficientConversationEvidence, type CEFRLevel } from "./assessment-policy.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -39,13 +40,12 @@ Deno.serve(async (req: Request) => {
   const learnerText = learnerMessages.map((turn: any) => turn.text).join(" ");
   const wordList = learnerText.trim().split(/\s+/).filter(Boolean);
   const uniqueWords = new Set(wordList.map((word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")).filter((word: string) => word.length > 1));
-  const learnerTurnsRequired = Number(input?.learnerTurnsRequired) === 2 || ["A1","A2"].includes(level) ? 2 : 3;
-  const minimumWords = level === "A1" ? 3 : level === "A2" ? 5 : 9;
-  const minimumUniqueWords = level === "A1" ? 2 : level === "A2" ? 3 : 4;
-  const enoughEvidence = learnerTurns >= learnerTurnsRequired && wordList.length >= minimumWords && uniqueWords.size >= minimumUniqueWords;
+  const evidenceRequirements = getConversationEvidenceRequirements(level as CEFRLevel);
+  const learnerTurnsRequired = evidenceRequirements.learnerTurns;
+  const enoughEvidence = hasSufficientConversationEvidence(level as CEFRLevel, learnerTurns, wordList);
   if (!enoughEvidence) return jsonResponse({
-    sufficientEvidence: false, learnerTurns, spokenWordCount: wordList.length,
-    message: "There is not enough microphone-based conversation yet. Use your microphone for at least " + learnerTurnsRequired + " turns and give a few complete responses. Typed messages are not included in the speaking assessment."
+    sufficientEvidence: false, learnerTurns, spokenWordCount: wordList.length, requiredLearnerTurns: learnerTurnsRequired,
+    message: "There is not enough microphone-based conversation yet. Use your microphone for at least " + learnerTurnsRequired + " turns and provide a relevant spoken response. Typed messages are not included in the speaking assessment."
   });
   const mode = input?.mode === "open_practice" ? "open-ended conversation practice" : "scenario-based speaking assessment";
   const objectiveContext = formatObjectiveContext(input);
@@ -67,7 +67,7 @@ CEFR CALIBRATION:
 - C1: expect precise register control, nuanced stance, implied meaning, and cohesive reformulation.
 - C2: expect near-native pragmatic flexibility, idiomatic precision, and control of subtle tone and implication.
 LEVEL-AWARE EVIDENCE: If the learner uses vocabulary, phrases, tense forms, connectors, or conversational strategies clearly beyond the target level, record specific examples in aboveTargetEvidence. Only include wording actually present in the transcript. Distinguish a sophisticated phrase attempted from one used accurately and independently. Above-level evidence is a strength signal, not automatic proof of next-level mastery. Do not lower the overall assessment simply because the learner attempted a more ambitious expression; assess communicative success first, then describe control issues precisely. Do not award high languageControl solely for complexity if the form is inaccurate.
-A memorized or repeated model sentence alone is not sufficient: check whether the learner responds meaningfully to follow-up questions and stays relevant. Do not confuse brevity with failure at A1. Score only what the learner was actually asked to do. Do not score accent, pronunciation, fluency speed, or acoustic quality: this is transcript-only. Never invent errors. Evidence must quote or closely reference actual learner wording. If fewer than ${learnerTurnsRequired} learner turns or no meaningful attempt, set sufficientEvidence false.`;
+Do not award a pass merely for repeating a model sentence if it does not answer the actual situation. At A1, one relevant answer to the prompt can be sufficient; do not require a follow-up. At A2 and above, assess meaningful responses to follow-up questions when a follow-up was actually asked. Do not confuse brevity with failure at A1. Score only what the learner was actually asked to do. Do not score accent, pronunciation, fluency speed, or acoustic quality: this is transcript-only. Never invent errors. Evidence must quote or closely reference actual learner wording. If fewer than ${learnerTurnsRequired} learner turns or no meaningful attempt, set sufficientEvidence false.`;
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
