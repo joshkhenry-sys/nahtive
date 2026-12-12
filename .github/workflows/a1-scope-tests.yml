@@ -2,13 +2,17 @@ name: CEFR curriculum scope tests
 
 on:
   push:
-    branches: [academic/blueprint-v1]
+    branches: [academic/blueprint-v1, fix/spoken-assessment-integrity]
     paths:
       - "supabase/functions/generate-lesson/a1-curriculum-scope.ts"
       - "supabase/functions/generate-lesson/a1-curriculum-scope.test.ts"
       - "supabase/functions/generate-lesson/cefr-curriculum-scope.ts"
       - "supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts"
       - "supabase/functions/generate-lesson/index.ts"
+      - "supabase/functions/evaluate-conversation/assessment.ts"
+      - "supabase/functions/evaluate-conversation/assessment.test.ts"
+      - "supabase/functions/evaluate-conversation/index.ts"
+      - "index.html"
       - ".github/workflows/a1-scope-tests.yml"
   pull_request:
     paths:
@@ -17,6 +21,10 @@ on:
       - "supabase/functions/generate-lesson/cefr-curriculum-scope.ts"
       - "supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts"
       - "supabase/functions/generate-lesson/index.ts"
+      - "supabase/functions/evaluate-conversation/assessment.ts"
+      - "supabase/functions/evaluate-conversation/assessment.test.ts"
+      - "supabase/functions/evaluate-conversation/index.ts"
+      - "index.html"
       - ".github/workflows/a1-scope-tests.yml"
 
 jobs:
@@ -29,5 +37,7 @@ jobs:
           deno-version: v2.x
       - name: Type-check lesson generator
         run: deno check supabase/functions/generate-lesson/index.ts
-      - name: Run A1–C2 curriculum scope regression tests
-        run: deno test supabase/functions/generate-lesson/a1-curriculum-scope.test.ts supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts
+      - name: Type-check conversation evaluator
+        run: deno check supabase/functions/evaluate-conversation/index.ts
+      - name: Run curriculum and conversation assessment tests
+        run: deno test supabase/functions/generate-lesson/a1-curriculum-scope.test.ts supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts supabase/functions/evaluate-conversation/assessment.test.ts

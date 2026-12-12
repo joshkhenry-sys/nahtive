@@ -1867,10 +1867,10 @@
       if (type === 'lexis') return { criterionMet: Boolean(state.step4Correct), score: state.step4Correct ? 100 : 0, basis: 'sentence_assembly_lexical_retrieval', masteryEligible: true };
       const score = Number(state.step5ScorePct || 0);
       const criterionMet = score >= threshold;
-      if (type === 'pragmatics' || type === 'spoken_interaction') {
-        return { criterionMet, score, basis: 'single_turn_transcript_alignment_proxy', masteryEligible: false };
-      }
-      return { criterionMet, score, basis: 'spoken_response_text_alignment', masteryEligible: true };
+      // Stage 5 now uses a multi-turn, objective-aligned conversation rubric.
+      // A single attempt can meet the objective; secure mastery still requires
+      // repeated successful evidence in syncCurriculumObjectiveProgress().
+      return { criterionMet, score, basis: 'multi_turn_conversation_rubric', masteryEligible: true };
     }
 
     function renderCurrentCurriculumUnit() {
@@ -2472,7 +2472,19 @@
       if (sbClient && state.user && enoughSpeech) {
         try {
           const turns = (state.liveConversation || []).filter(turn => turn.speaker !== 'You' || turn.source === 'microphone');
-          const result = await sbClient.functions.invoke('evaluate-conversation', { body: { turns, level, learnerTurnsRequired: requiredTurns, scenario, mode: practiceMode ? 'open_practice' : 'lesson_assessment' } });
+          const curriculum = state.activeLesson?.curriculum || {};
+          const result = await sbClient.functions.invoke('evaluate-conversation', { body: {
+            turns, level, learnerTurnsRequired: requiredTurns, scenario,
+            mode: practiceMode ? 'open_practice' : 'lesson_assessment',
+            lessonTitle: practiceMode ? 'Open conversation practice' : (state.activeLesson?.title || ''),
+            unitTitle: practiceMode ? '' : (curriculum.unitTitle || ''),
+            objective: practiceMode ? null : {
+              id: curriculum.objectiveId || '',
+              type: curriculum.objectiveType || '',
+              description: curriculum.objective || '',
+              evidence: curriculum.evidence || ''
+            }
+          } });
           if (result.error) {
             let message = result.error.message || 'Conversation assessment failed.';
             try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
