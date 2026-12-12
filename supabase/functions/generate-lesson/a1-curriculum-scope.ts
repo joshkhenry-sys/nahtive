@@ -64,12 +64,12 @@ const A1_OBJECTIVE_SCOPES: Record<string, A1Scope> = {
   }
 };
 
-function getA1Scope(level: string, learningObjective: any): A1Scope | null {
+export function getA1Scope(level: string, learningObjective: any): A1Scope | null {
   if (level !== "A1" || !learningObjective?.id) return null;
   return A1_OBJECTIVE_SCOPES[String(learningObjective.id)] || null;
 }
 
-function validateA1Scope(lesson: any, scope: A1Scope | null): string[] {
+export function validateA1Scope(lesson: any, scope: A1Scope | null): string[] {
   if (!scope) return [];
   const errors: string[] = [];
   const spanishFields = [
