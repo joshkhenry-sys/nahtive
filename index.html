@@ -3553,7 +3553,9 @@
       const turns = (state.liveConversation || []).filter(turn => turn && turn.speaker === 'You' && turn.source === 'microphone' && typeof turn.text === 'string' && turn.text.trim());
       const spokenWords = turns.map(turn => turn.text).join(' ').trim().split(/\s+/).filter(Boolean);
       const minimumWords = level === 'A1' ? 1 : level === 'A2' ? 5 : 9;
-      return turns.length >= requiredTurns && spokenWords.length >= minimumWords;
+      const minimumUniqueWords = level === 'A1' ? 1 : level === 'A2' ? 3 : 4;
+      const uniqueWords = new Set(spokenWords.map(word => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).filter(word => word.length > 1));
+      return turns.length >= requiredTurns && spokenWords.length >= minimumWords && uniqueWords.size >= minimumUniqueWords;
     }
 
     function handlePrimaryLessonAction() {
