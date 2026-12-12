@@ -13,13 +13,20 @@ const units = [
   "C2.01","C2.02","C2.03","C2.04"
 ];
 
-Deno.test("all 24 curriculum units resolve to a CEFR scope", () => {
+Deno.test("all 24 curriculum units and 96 objectives resolve to a CEFR scope", () => {
+  let objectiveCount = 0;
   for (const code of units) {
     const level = code.slice(0, 2);
-    const scope = getCEFRScope(level, { code }, { id: code + "-OBJ1", type: "listening", objective: "Test objective", evidence: "Test evidence" });
-    assert(scope !== null, `Missing CEFR scope for ${code}`);
-    assert(scope.unitCode === code, `Wrong unit mapping for ${code}`);
+    for (let objectiveNumber = 1; objectiveNumber <= 4; objectiveNumber++) {
+      const objectiveId = code.replace(".", "-U0") + "-OBJ" + objectiveNumber;
+      const scope = getCEFRScope(level, { code }, { id: objectiveId, type: "listening", objective: "Test objective", evidence: "Test evidence" });
+      assert(scope !== null, `Missing CEFR scope for ${code}`);
+      assert(scope.unitCode === code, `Wrong unit mapping for ${code}`);
+      assert(scope.assignmentValid, `Objective ${objectiveId} should match ${code}`);
+      objectiveCount++;
+    }
   }
+  assert(objectiveCount === 96, "Expected exactly 96 curriculum objective mappings");
 });
 
 Deno.test("each CEFR level has progressively broader listening and response review bands", () => {
