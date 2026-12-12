@@ -2,7 +2,7 @@ name: CEFR curriculum scope tests
 
 on:
   push:
-    branches: [academic/blueprint-v1, fix/spoken-assessment-integrity]
+    branches: [academic/blueprint-v1, fix/spoken-assessment-integrity, fix/cefr-speaking-evidence]
     paths:
       - "supabase/functions/generate-lesson/a1-curriculum-scope.ts"
       - "supabase/functions/generate-lesson/a1-curriculum-scope.test.ts"
