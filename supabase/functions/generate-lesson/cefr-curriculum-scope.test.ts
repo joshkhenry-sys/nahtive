@@ -18,7 +18,7 @@ Deno.test("all 24 curriculum units and 96 objectives resolve to a CEFR scope", (
   for (const code of units) {
     const level = code.slice(0, 2);
     for (let objectiveNumber = 1; objectiveNumber <= 4; objectiveNumber++) {
-      const objectiveId = code.replace(".", "-U0") + "-OBJ" + objectiveNumber;
+      const objectiveId = code.slice(0, 2) + "-U" + Number(code.slice(3)).toString().padStart(2, "0") + "-OBJ" + objectiveNumber;
       const scope = getCEFRScope(level, { code }, { id: objectiveId, type: "listening", objective: "Test objective", evidence: "Test evidence" });
       assert(scope !== null, `Missing CEFR scope for ${code}`);
       assert(scope.unitCode === code, `Wrong unit mapping for ${code}`);
