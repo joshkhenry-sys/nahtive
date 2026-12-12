@@ -32,13 +32,15 @@ The deployed source contains a separate `reviewLessonQuality()` function, but th
 
 **Required direction:** Do not simply re-add a second synchronous model call. Build a layered validation system: fast deterministic curriculum checks in the request path, a maintained human-reviewed benchmark suite, and optional asynchronous quality sampling where operationally reliable.
 
-### Finding 3 — The frontend allows typed text to count as the speaking check
+### Finding 3 — Active speaking assessment is microphone-only; a legacy typed grader remains
 
-In the repository's `index.html`, `submitTypedRecall()` passes typed text into `gradeSpokenAttempt()`. That function calculates token similarity against `targetEs` and `acceptedResponses`, then sets the same speaking pass state used by the speech-recognition path.
+The current Stage 5 interface uses `startLiveConversation()` and explicitly states that microphone responses only are included in the speaking assessment. Its attempt check filters learner turns to `source === "microphone"`; the screen also tells learners that typed replies do not count.
 
-**Risk:** A learner can pass a purported speaking assessment by typing or pasting a model response. Text similarity is not evidence of spoken production, pronunciation intelligibility, spontaneous response, or interaction.
+A legacy `submitTypedRecall()` helper still calls the older token-similarity grader, but repository inspection found no active UI call to that helper. It is not the current Stage 5 pass path.
 
-**Required direction:** Separate modalities and scores. Typed recall may remain as a clearly labeled writing/recall activity, but it must not satisfy a speaking requirement. A speaking result must require captured speech input; an interaction result must require responsive turns. Preserve a fair fallback when microphone or browser speech recognition is unavailable, without recording a speaking pass.
+**Risk:** The unused legacy helper is confusing dead code and could be accidentally reconnected later. The active microphone-only assessment should be preserved.
+
+**Required direction:** Do not treat the legacy helper as a live bypass. Remove or clearly quarantine it in a separate cleanup after confirming no historical UI dependency. Keep microphone provenance as a hard condition for speaking credit and continue testing the live conversation assessment with A1 learners.
 
 ### Finding 4 — Curriculum objectives do not yet encode enough language scope
 
