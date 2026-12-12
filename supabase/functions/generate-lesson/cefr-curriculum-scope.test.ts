@@ -59,3 +59,15 @@ Deno.test("unknown units do not receive guessed constraints", () => {
   assert(getCEFRScope("A2", { code: "A2.99" }, { id: "A2-U99-OBJ1" }) === null, "Unknown unit must not receive guessed scope");
   assert(getCEFRScope("A3", { code: "A3.01" }, {}) === null, "Unknown level must not receive guessed scope");
 });
+
+Deno.test("scope guard rejects mismatched unit and objective identifiers", () => {
+  const scope = getCEFRScope("A2", { code: "A2.01" }, { id: "B1-U01-OBJ1" });
+  const errors = validateCEFRScope({ level: "A2" }, scope);
+  assert(errors.some(error => error.includes("identifiers do not match")), "Mismatched objective ID must be rejected");
+});
+
+Deno.test("scope guard rejects a unit from a different selected level", () => {
+  const scope = getCEFRScope("A1", { code: "A2.01" }, { id: "A2-U01-OBJ1" });
+  const errors = validateCEFRScope({ level: "A1" }, scope);
+  assert(errors.some(error => error.includes("identifiers do not match")), "Mismatched unit level must be rejected");
+});
