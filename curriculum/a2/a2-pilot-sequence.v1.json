@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "proposed_pilot",
+  "level": "A2",
+  "learnerProfile": {
+    "priorSpanish": "A1_foundations_assumed_but_retrieval_may_be_inconsistent",
+    "instructionsLanguage": "English",
+    "defaultVariety": "Contemporary Latin American Spanish; broadly intelligible core; regional forms labeled",
+    "placementTestRequired": false
+  },
+  "principles": [
+    "Teach before testing.",
+    "A2 means routine independence, not advanced grammar density.",
+    "One principal new grammar pattern or discourse move per instructional segment.",
+    "The exact objective controls the lesson; neighboring objectives are not silently imported.",
+    "Combine familiar language before adding a new target.",
+    "Natural equivalent responses are accepted.",
+    "Listening, speaking, pragmatics and grammar are assessed with evidence appropriate to their modality.",
+    "Typed text cannot satisfy a speaking requirement."
+  ],
+  "units": [
+    {
+      "unitCode": "A2.01",
+      "title": "Making plans and adjusting them naturally",
+      "canDo": "Suggest a familiar plan, check availability, accept or decline, offer one alternative and confirm details.",
+      "lessons": [
+        {"lessonCode":"A2.01.01","objectiveId":"A2-U01-OBJ1","title":"Suggest a casual plan","focus":"One invitation frame and one availability question.","newLanguage":["¿Quieres…?","¿Te parece si…?","¿Te va bien el viernes?"],"mustNotRequire":["conditional or subjunctive paradigms","elaborate negotiation","multiple scheduling conflicts"],"independentEvidence":"Suggest one familiar activity and ask whether a proposed time works."},
+        {"lessonCode":"A2.01.02","objectiveId":"A2-U01-OBJ2","title":"Understand a plan change","focus":"Listen for the original plan, one conflict, one alternative and confirmation.","newLanguage":["No puedo el…","¿Y si lo hacemos…?","Entonces quedamos…"],"mustNotRequire":["implied reasons","rapid overlapping speech","several unresolved alternatives"],"independentEvidence":"Identify the plan, conflict, alternative and confirmation from a short exchange."},
+        {"lessonCode":"A2.01.03","objectiveId":"A2-U01-OBJ3","title":"Choose a natural response","focus":"Contrast warmth and directness in clearly labeled familiar contexts.","newLanguage":["Claro, perfecto.","Lo siento, no puedo.","¿Puede ser el sábado?"],"mustNotRequire":["subtle irony","unlabeled regional slang","formal negotiation"],"independentEvidence":"Choose and produce a context-appropriate acceptance, refusal or alternative."},
+        {"lessonCode":"A2.01.04","objectiveId":"A2-U01-OBJ4","title":"Handle a changed plan","focus":"Integrate familiar invitation, reason, alternative and confirmation frames.","newLanguage":["No puedo porque…","¿Y si…?","Entonces nos vemos…"],"mustNotRequire":["B1 negotiation","multiple tense contrasts","hypothetical reasoning"],"independentEvidence":"Complete a brief role-play with one reason, alternative and confirmation."}
+      ]
+    },
+    {
+      "unitCode": "A2.02",
+      "title": "Appointments, services and changing arrangements",
+      "canDo": "Understand or make a routine appointment, explain one simple conflict, request a service and confirm practical details.",
+      "lessons": [
+        {"lessonCode":"A2.02.01","objectiveId":"A2-U02-OBJ1","title":"Understand appointment details","focus":"Explicit dates, times, one conflict and one alternative.","newLanguage":["Tengo una cita a…","¿Hay otro horario?","El martes no puedo."],"mustNotRequire":["dense calendars","multiple date changes","specialist service vocabulary"],"independentEvidence":"Identify date, time, reason and next step in a short exchange."},
+        {"lessonCode":"A2.02.02","objectiveId":"A2-U02-OBJ2","title":"Change and confirm an appointment","focus":"One rescheduling frame, one alternative and a confirmation check.","newLanguage":["No puedo ir a…","¿Podemos cambiar la cita?","Entonces, el… a las…"],"mustNotRequire":["multi-step scheduling","formal letter conventions","conditional/subjunctive paradigms"],"independentEvidence":"Explain one change, propose an alternative and repeat the agreed details."},
+        {"lessonCode":"A2.02.03","objectiveId":"A2-U02-OBJ3","title":"Explain a scheduling problem","focus":"Teach obligation, ability and one past-time expression as separate, limited targets.","newLanguage":["Tengo que…","No puedo…","Tuve un problema…"],"mustNotRequire":["full conjugation tables","multiple past-tense contrasts","subjunctive or conditional"],"independentEvidence":"Give one short explanation and one workable option using taught forms."},
+        {"lessonCode":"A2.02.04","objectiveId":"A2-U02-OBJ4","title":"Make a courteous service request","focus":"One clear request, a brief explanation and a polite closing.","newLanguage":["¿Me puede ayudar?","Necesito cambiar…","Muchas gracias."],"mustNotRequire":["full usted paradigm","bureaucratic terminology","conditional politeness paradigm"],"independentEvidence":"Make one clear service request and close politely."}
+      ]
+    },
+    {
+      "unitCode": "A2.03",
+      "title": "Shopping, returns and everyday decisions",
+      "canDo": "Ask about a familiar product, compare two options, explain one simple issue and request a practical solution.",
+      "lessons": [
+        {"lessonCode":"A2.03.01","objectiveId":"A2-U03-OBJ1","title":"Understand a product exchange","focus":"Identify product, one price or size detail, issue and next step.","newLanguage":["¿Cuánto cuesta?","¿Tiene otra talla?","Está dañado."],"mustNotRequire":["technical specifications","complex return policies","multi-currency calculations"],"independentEvidence":"Identify the product, issue and proposed next step."},
+        {"lessonCode":"A2.03.02","objectiveId":"A2-U03-OBJ2","title":"Compare options and request a solution","focus":"One comparative frame, a simple preference and one request.","newLanguage":["Es más barato que…","Prefiero este porque…","¿Lo puedo cambiar?"],"mustNotRequire":["superlative systems","multi-factor evaluation","legal consumer arguments"],"independentEvidence":"Compare two options, state a preference or issue and make one clear request."},
+        {"lessonCode":"A2.03.03","objectiveId":"A2-U03-OBJ3","title":"Compare and explain a simple issue","focus":"Practice a comparative and a completed-event expression in separate steps.","newLanguage":["más… que","Compré…","No funcionó."],"mustNotRequire":["imperfect/preterite contrast","pluperfect","subjunctive or conditional"],"independentEvidence":"Make one comparison and/or explain one simple completed event."},
+        {"lessonCode":"A2.03.04","objectiveId":"A2-U03-OBJ4","title":"Ask for help politely","focus":"Explain one product issue and make a courteous, direct request.","newLanguage":["Disculpe, tengo un problema con…","¿Me puede ayudar?"],"mustNotRequire":["formal complaint letters","legal vocabulary","aggressive confrontation"],"independentEvidence":"Explain one issue and ask for one practical solution."}
+      ]
+    },
+    {
+      "unitCode": "A2.04",
+      "title": "Personal experiences and recent events",
+      "canDo": "Follow and give a short chronological account of a familiar recent experience, react and ask one relevant follow-up.",
+      "lessons": [
+        {"lessonCode":"A2.04.01","objectiveId":"A2-U04-OBJ1","title":"Follow a recent personal account","focus":"Identify the main event and one explicit detail or reaction.","newLanguage":["Ayer…","El fin de semana…","Primero…","Después…"],"mustNotRequire":["long autobiographical narration","imperfect/preterite contrast","implied chronology"],"independentEvidence":"Identify the main event and one relevant detail or reaction."},
+        {"lessonCode":"A2.04.02","objectiveId":"A2-U04-OBJ2","title":"Describe a recent experience","focus":"Use a small taught set of completed-past forms in a short personal account.","newLanguage":["Ayer fui a…","Comí…","Vi…","Fue divertido."],"mustNotRequire":["pluperfect","imperfect/preterite contrast","multiple time shifts"],"independentEvidence":"Give a brief account with a clear event, one detail and a reaction."},
+        {"lessonCode":"A2.04.03","objectiveId":"A2-U04-OBJ3","title":"Use common past forms and sequence markers","focus":"Sequence two or three completed events with familiar verbs.","newLanguage":["Luego…","Después…","Al final…"],"mustNotRequire":["full irregular preterite paradigm","pluperfect","subjunctive"],"independentEvidence":"Produce two or three connected statements with taught past forms and sequence markers."},
+        {"lessonCode":"A2.04.04","objectiveId":"A2-U04-OBJ4","title":"React and ask a follow-up","focus":"One natural reaction and one relevant follow-up question.","newLanguage":["¡Qué bien!","¡Qué interesante!","¿Y qué pasó después?","¿Te gustó?"],"mustNotRequire":["abstract interpretation","subtle irony","long follow-up chains"],"independentEvidence":"React to a short account and ask one relevant question."}
+      ]
+    }
+  ],
+  "releaseGates": {
+    "all16ObjectivesHaveMicroScopes": true,
+    "allObjectivesMatchDatabaseIdentifiers": true,
+    "nativeSpeakerReviewRequired": true,
+    "representativeA2LearnerPilotRequired": true,
+    "keepBetaUntilApproved": true
+  }
+}
