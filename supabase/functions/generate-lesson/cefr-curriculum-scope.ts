@@ -163,7 +163,10 @@ export function validateCEFRScope(lesson: any, scope: ReturnType<typeof getCEFRS
   if (responseWords > scope.responseReviewWords * 2) {
     errors.push(`${scope.level} independent response is a severe length overrun (${responseWords} words; review threshold ${scope.responseReviewWords}).`);
   }
-  if (!scope.assignmentValid) {\n    errors.push("The selected CEFR level, curriculum unit and learning objective identifiers do not match.");\n  }\n  if (lesson?.level && lesson.level !== scope.level) {
+  if (!scope.assignmentValid) {
+    errors.push("The selected CEFR level, curriculum unit and learning objective identifiers do not match.");
+  }
+  if (lesson?.level && lesson.level !== scope.level) {
     errors.push(`Lesson level ${lesson.level} does not match assigned curriculum level ${scope.level}.`);
   }
   return errors;
