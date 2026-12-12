@@ -25,10 +25,10 @@ All 24 unit codes resolve to a server-side instructional scope. The client alrea
 
 ## Regression and type-check status
 
-GitHub Actions run **48910921893** completed successfully:
+GitHub Actions run **48910921893** completed successfully for the generator type-check and initial scope suite. The expanded all-objective regression run **48911064675** also completed successfully:
 - Deno type-check of `supabase/functions/generate-lesson/index.ts`
 - A1 micro-scope regression tests
-- CEFR-wide tests for all 24 unit mappings, progressive level bands, severe-overrun detection, level mismatch, unit/objective mismatch and unknown units
+- CEFR-wide tests covering all 24 units and all 96 objective IDs, progressive level bands, severe-overrun detection, level mismatch, unit/objective mismatch and unknown units
 
 ## Files
 
