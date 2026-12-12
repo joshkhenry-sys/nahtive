@@ -13,6 +13,103 @@ function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
+
+type A1Scope = {
+  code: string;
+  title: string;
+  objective: string;
+  newLanguage: string[];
+  reviewLanguage: string[];
+  grammarScope: string[];
+  mustNotRequire: string[];
+  listeningLimit: string;
+  speakingLimit: string;
+  prohibitedPatterns: RegExp[];
+};
+
+// These scopes deliberately narrow the broad database objectives into teachable
+// beginner lessons. Expand only after the A1 pilot is reviewed with true beginners.
+const A1_OBJECTIVE_SCOPES: Record<string, A1Scope> = {
+  "A1-U01-OBJ1": {
+    code: "A1.01.01",
+    title: "Recognize and exchange names",
+    objective: "Understand and complete a very short first greeting/name exchange.",
+    newLanguage: ["hola", "me llamo…", "¿Cómo te llamas?", "gracias", "adiós"],
+    reviewLanguage: [],
+    grammarScope: ["Teach me llamo… as one complete useful expression.", "Recognize ¿Cómo te llamas? as a memorized question; no grammar terminology."],
+    mustNotRequire: ["origin or nationality", "age or numbers", "gustar or preferences", "full verb conjugations", "more than one new question pattern"],
+    listeningLimit: "One speaker or a two-person exchange of no more than two short turns; test one name only; no inference.",
+    speakingLimit: "One short phrase or simple question; learner gives their own name and asks one person's name.",
+    prohibitedPatterns: [/\bsoy\s+de\b/i, /\bde\s+d[oó]nde\b/i, /\b(?:tengo|tienes)\b/i, /\b(?:cu[aá]ntos|a[nñ]os)\b/i, /\b(?:me|te)\s+gusta\b/i, /\bgustar\b/i]
+  },
+  "A1-U01-OBJ2": {
+    code: "A1.01.02",
+    title: "Say where you are from",
+    objective: "Ask where one person is from and say where you are from using a familiar place.",
+    newLanguage: ["¿De dónde eres?", "soy de…", "¿Y tú?"],
+    reviewLanguage: ["hola", "me llamo…", "¿Cómo te llamas?"],
+    grammarScope: ["Use soy de + place as one complete pattern.", "Do not require a full ser conjugation table."],
+    mustNotRequire: ["age or tener for age", "gustar or preferences", "nationality adjective agreement", "past or future tenses"],
+    listeningLimit: "At most two speakers and two short turns; one clearly stated place of origin; no inference.",
+    speakingLimit: "One or two short phrases giving a familiar city or country; ask or answer the origin question.",
+    prohibitedPatterns: [/\b(?:tengo|tienes)\b/i, /\b(?:cu[aá]ntos|a[nñ]os)\b/i, /\b(?:me|te)\s+gusta\b/i, /\bgustar\b/i]
+  },
+  "A1-U01-OBJ3": {
+    code: "A1.01.03",
+    title: "Give your age",
+    objective: "Understand and give an age using tengo … años with numbers taught in the lesson.",
+    newLanguage: ["¿Cuántos años tienes?", "tengo … años"],
+    reviewLanguage: ["me llamo…", "soy de…"],
+    grammarScope: ["Teach tengo … años as a complete expression.", "Briefly explain that Spanish uses tener for age; do not require a conjugation table."],
+    mustNotRequire: ["all forms of tener", "large untaught number ranges", "gustar or preferences", "past-tense narration"],
+    listeningLimit: "At most two speakers and two short turns; one explicitly stated age; numbers required for the task must be taught.",
+    speakingLimit: "One short sentence using a number provided or taught in the lesson.",
+    prohibitedPatterns: [/\b(?:me|te)\s+gusta\b/i, /\bgustar\b/i]
+  },
+  "A1-U01-OBJ4": {
+    code: "A1.01.00",
+    title: "Choose a suitable greeting and closing",
+    objective: "Choose a simple greeting and closing that fit a first interaction.",
+    newLanguage: ["hola", "buenos días", "buenas tardes", "gracias", "adiós", "hasta luego"],
+    reviewLanguage: [],
+    grammarScope: ["No new grammar; focus on when a greeting or closing is appropriate."],
+    mustNotRequire: ["formal/informal pronoun conjugation", "origin, age or preferences", "grammar analysis"],
+    listeningLimit: "One short greeting/closing exchange; test the social situation, not implied personal details.",
+    speakingLimit: "Choose and say one suitable greeting or closing.",
+    prohibitedPatterns: [/\bsoy\s+de\b/i, /\bde\s+d[oó]nde\b/i, /\b(?:tengo|tienes)\b/i, /\b(?:cu[aá]ntos|a[nñ]os)\b/i, /\b(?:me|te)\s+gusta\b/i, /\bgustar\b/i]
+  }
+};
+
+function getA1Scope(level: string, learningObjective: any): A1Scope | null {
+  if (level !== "A1" || !learningObjective?.id) return null;
+  return A1_OBJECTIVE_SCOPES[String(learningObjective.id)] || null;
+}
+
+function validateA1Scope(lesson: any, scope: A1Scope | null): string[] {
+  if (!scope) return [];
+  const errors: string[] = [];
+  const spanishFields = [
+    lesson?.blindListening?.promptEs, lesson?.chunkDrill?.chunkEs,
+    lesson?.chunkDrill?.shadowEs, lesson?.patternDrill?.baseEs,
+    lesson?.patternDrill?.correct, ...(lesson?.patternDrill?.options || []),
+    lesson?.assemble?.targetEs, ...(lesson?.assemble?.tiles || []),
+    lesson?.opiScenario?.targetEs, ...(lesson?.opiScenario?.acceptedResponses || [])
+  ].filter((value) => typeof value === "string");
+  for (const pattern of scope.prohibitedPatterns) {
+    if (spanishFields.some((value: string) => pattern.test(value))) {
+      errors.push("A1 scope " + scope.code + " includes language outside its taught sequence (" + pattern.source + ")");
+    }
+  }
+  const targetWords = String(lesson?.opiScenario?.targetEs || "").trim().split(/\s+/).filter(Boolean);
+  if (scope.code === "A1.01.01" && targetWords.length > 7) {
+    errors.push("A1.01.01 independent response must remain a single short name phrase or question");
+  }
+  if (scope.code === "A1.01.04" && targetWords.length > 10) {
+    errors.push("A1 greeting/closing performance must remain brief");
+  }
+  return errors;
+}
+
 function isString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
@@ -505,6 +602,7 @@ Deno.serve(async (req: Request) => {
     masteryThreshold: Math.max(0, Math.min(100, Number(input.learningObjective.masteryThreshold) || 80))
   } : null;
   const reviewMode = Boolean(input?.reviewMode);
+  const a1Scope = getA1Scope(level, learningObjective);
   const adaptiveContext = await loadAdaptiveContext(authenticatedUserId, level);
 
   const model = "gpt-6-luna";
@@ -630,6 +728,8 @@ LANGUAGE QUALITY — NON-NEGOTIABLE
 PRACTICAL SUBJECT MATTER
 Choose a genuinely different ordinary-life situation the learner may actually encounter. Rotate across varied contexts: talking with friends, making plans, ordering food, returning an item, booking or changing an appointment, dealing with a delivery, describing a problem with an apartment, asking for directions, explaining a misunderstanding, making small talk, discussing a movie or event, comparing options, handling a travel disruption, talking about work, or telling a short personal story.
 CURRICULUM ALIGNMENT — SOURCE OF TRUTH
+${a1Scope ? `A1 PILOT SCOPE — HARD CURRICULUM BOUNDARY\nLesson code: ${a1Scope.code}\nLesson title: ${a1Scope.title}\nExact objective: ${a1Scope.objective}\nNew language allowed: ${JSON.stringify(a1Scope.newLanguage)}\nPreviously taught language allowed: ${JSON.stringify(a1Scope.reviewLanguage)}\nGrammar scope: ${JSON.stringify(a1Scope.grammarScope)}\nMust not require: ${JSON.stringify(a1Scope.mustNotRequire)}\nListening limit: ${a1Scope.listeningLimit}\nSpeaking limit: ${a1Scope.speakingLimit}\nUse only this lesson scope in every stage. Do not pull in other topics from the broader database objective. Do not put prohibited language in distractors, model answers, accepted answers, or assembly tiles.\n` : ""}
+
 ${curriculumUnit && learningObjective ? `Assigned unit: ${JSON.stringify(curriculumUnit)}
 Assigned learning objective: ${JSON.stringify(learningObjective)}
 Review mode: ${reviewMode ? "cumulative retrieval review" : "new objective practice"}` : "No structured curriculum assignment was supplied; use the selected CEFR level and ordinary-life communication."}
@@ -684,7 +784,7 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
   try {
     let lesson = await requestLesson(apiKey, model, prompt, schema);
     shuffleAssemblyIfOrdered(lesson);
-    let validationErrors = validateLesson(lesson, level);
+    let validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope)];
 
     // Deterministic schema/content checks remain the hard gate.
     if (validationErrors.length) {
@@ -695,7 +795,7 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
         JSON.stringify(lesson);
       lesson = await requestLesson(apiKey, model, repairPrompt, schema);
       shuffleAssemblyIfOrdered(lesson);
-      validationErrors = validateLesson(lesson, level);
+      validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope)];
     }
 
     if (validationErrors.length) {
