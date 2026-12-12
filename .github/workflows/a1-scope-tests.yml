@@ -22,4 +22,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run A1 scope regression tests
-        run: deno test --no-check supabase/functions/generate-lesson/a1-curriculum-scope.test.ts
+        run: deno test supabase/functions/generate-lesson/a1-curriculum-scope.test.ts
