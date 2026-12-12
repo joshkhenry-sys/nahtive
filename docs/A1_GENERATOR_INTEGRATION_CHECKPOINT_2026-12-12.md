@@ -37,7 +37,7 @@ The generator now:
 
 This is a first deterministic guardrail, not a complete CEFR classifier. It does not yet prove that every vocabulary item is taught, that the listening script obeys the exact speaker/turn count, or that all grammar explanations are pedagogically correct. The model can still create a weak or unnatural lesson that passes these narrow checks.
 
-The Deno regression tests have been committed but were **not executed in this environment** because the Deno runtime is unavailable and external package downloads are blocked. They must be run in the project environment before merge.
+The Deno regression tests **passed in GitHub Actions** on 2026-12-12 (run `48909308770`, workflow `A1 curriculum scope tests`). They were not executed locally because the Deno runtime is unavailable in this environment. Keep the CI gate enabled for subsequent changes.
 
 ## Next validation sequence
 
