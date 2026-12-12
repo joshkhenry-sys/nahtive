@@ -119,9 +119,15 @@ export function getCEFRScope(level: string, curriculumUnit: any, learningObjecti
   if (!LEVEL_PROFILES[level as CEFRLevel] || !UNIT_PROFILES[unitCode]) return null;
   const profile = LEVEL_PROFILES[level as CEFRLevel];
   const unit = UNIT_PROFILES[unitCode];
+  const unitParts = unitCode.match(/^([A-C][12])\.(\d{2})$/);
+  const expectedObjectivePrefix = unitParts ? `${unitParts[1]}-U${Number(unitParts[2]).toString().padStart(2, "0")}-OBJ` : "";
+  const objectiveId = String(learningObjective?.id || "");
+  const assignmentValid = unitCode.slice(0, 2) === level &&
+    (!objectiveId || objectiveId.startsWith(expectedObjectivePrefix));
   return {
     level,
     unitCode,
+    assignmentValid,
     learnerAssumption: profile.learnerAssumption,
     listening: profile.listening,
     interaction: profile.interaction,
@@ -157,7 +163,7 @@ export function validateCEFRScope(lesson: any, scope: ReturnType<typeof getCEFRS
   if (responseWords > scope.responseReviewWords * 2) {
     errors.push(`${scope.level} independent response is a severe length overrun (${responseWords} words; review threshold ${scope.responseReviewWords}).`);
   }
-  if (lesson?.level && lesson.level !== scope.level) {
+  if (!scope.assignmentValid) {\n    errors.push("The selected CEFR level, curriculum unit and learning objective identifiers do not match.");\n  }\n  if (lesson?.level && lesson.level !== scope.level) {
     errors.push(`Lesson level ${lesson.level} does not match assigned curriculum level ${scope.level}.`);
   }
   return errors;
