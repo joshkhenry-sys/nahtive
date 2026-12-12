@@ -27,5 +27,7 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check lesson generator
+        run: deno check supabase/functions/generate-lesson/index.ts
       - name: Run A1–C2 curriculum scope regression tests
         run: deno test supabase/functions/generate-lesson/a1-curriculum-scope.test.ts supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts
