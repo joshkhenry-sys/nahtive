@@ -3537,7 +3537,7 @@
 
     function hasStage5Attempt() {
       const level = state.selectedLevel || state.activeLesson?.level || 'A1';
-      const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
+      const requiredTurns = level === 'A1' ? 1 : level === 'A2' ? 2 : 3;
       const turns = (state.liveConversation || []).filter(turn => turn && turn.speaker === 'You' && turn.source === 'microphone' && typeof turn.text === 'string' && turn.text.trim());
       const spokenWords = turns.map(turn => turn.text).join(' ').trim().split(/\s+/).filter(Boolean);
       const minimumWords = level === 'A1' ? 1 : level === 'A2' ? 5 : 9;
