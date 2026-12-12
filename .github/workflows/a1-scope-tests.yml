@@ -6,6 +6,10 @@ on:
     paths:
       - "supabase/functions/generate-lesson/a1-curriculum-scope.ts"
       - "supabase/functions/generate-lesson/a1-curriculum-scope.test.ts"
+      - "supabase/functions/generate-lesson/cefr-curriculum-scope.ts"
+      - "supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts"
+      - "supabase/functions/generate-lesson/cefr-curriculum-scope.ts"
+      - "supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts"
       - ".github/workflows/a1-scope-tests.yml"
   pull_request:
     paths:
@@ -22,4 +26,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run A1 scope regression tests
-        run: deno test supabase/functions/generate-lesson/a1-curriculum-scope.test.ts
+        run: deno test supabase/functions/generate-lesson/a1-curriculum-scope.test.ts supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts
