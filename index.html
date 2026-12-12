@@ -2451,7 +2451,7 @@
       });
       const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You' && turn.source === 'microphone');
       const level = session.level || state.selectedLevel || 'A1';
-      const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
+      const requiredTurns = level === 'A1' ? 1 : level === 'A2' ? 2 : 3;
       const scenario = session.situation || 'Open Spanish conversation';
       liveVoiceSession = null;
       try { session.stream?.getTracks().forEach(track => track.stop()); session.pc?.close(); session.remoteAudio?.remove(); } catch (_e) {}
@@ -2466,8 +2466,8 @@
       if (!practiceMode) state.step5LiveTranscript = learnerText;
       const words = learnerText.trim().split(/\s+/).filter(Boolean);
       const uniqueWords = new Set(words.map(word => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).filter(word => word.length > 1));
-      const minWords = level === 'A1' ? 3 : level === 'A2' ? 5 : 9;
-      const minUniqueWords = level === 'A1' ? 2 : level === 'A2' ? 3 : 4;
+      const minWords = level === 'A1' ? 1 : level === 'A2' ? 5 : 9;
+      const minUniqueWords = level === 'A1' ? 1 : level === 'A2' ? 3 : 4;
       const enoughSpeech = learnerTurns.length >= requiredTurns && words.length >= minWords && uniqueWords.size >= minUniqueWords;
       if (sbClient && state.user && enoughSpeech) {
         try {
@@ -3473,7 +3473,7 @@
              </section>
              <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-2">
               <div class="text-xs font-bold text-slateMuted">Speaking assessment</div>
-              <p class="text-sm text-ink">Use the live microphone conversation above. Ñahtive needs multiple spoken turns and relevant responses—not a copied or typed sentence.</p>
+              <p class="text-sm text-ink">Use the live microphone conversation above. The required spoken evidence matches your level: one meaningful response at A1, two turns at A2, and three turns from B1 upward. Typed replies never count.</p>
               ${state.step5FeedbackHtml ? '<div class="pt-2 border-t border-hairline">' + state.step5FeedbackHtml + '</div>' : ''}
               ${state.step5Passed ? '<div class="pt-3 border-t border-hairline text-sm font-bold text-cobalt">Speaking check passed · ' + state.step5ScorePct + '%</div>' : ''}
             </div>
@@ -3549,7 +3549,7 @@
 
     function hasStage5Attempt() {
       const level = state.selectedLevel || state.activeLesson?.level || 'A1';
-      const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
+      const requiredTurns = level === 'A1' ? 1 : level === 'A2' ? 2 : 3;
       const turns = (state.liveConversation || []).filter(turn => turn && turn.speaker === 'You' && turn.source === 'microphone' && typeof turn.text === 'string' && turn.text.trim());
       const spokenWords = turns.map(turn => turn.text).join(' ').trim().split(/\s+/).filter(Boolean);
       const minimumWords = level === 'A1' ? 3 : level === 'A2' ? 5 : 9;
@@ -3639,199 +3639,14 @@
     }
 
     // =========================================================================
-    // LIVE SPEECH RECOGNITION & WORD-BY-WORD GRADING (STAGE 5)
-    // =========================================================================
+    // Stage 5 uses the authenticated live WebRTC conversation and server-side
+    // transcript evaluation. The retired typed-recall grader has been removed:
+    // text entry must never award a speaking pass.
     function stopActiveSpeechRecognition() {
       state.step5IsListening = false;
       if (activeRecognition) {
         try { activeRecognition.abort(); } catch (_e) {}
         activeRecognition = null;
-      }
-    }
-
-    function tokenEditDistance(expected, actual) {
-      const rows = expected.length + 1;
-      const cols = actual.length + 1;
-      const dp = Array.from({ length: rows }, () => new Array(cols).fill(0));
-      for (let r = 0; r < rows; r++) dp[r][0] = r;
-      for (let c = 0; c < cols; c++) dp[0][c] = c;
-      for (let r = 1; r < rows; r++) {
-        for (let c = 1; c < cols; c++) {
-          const cost = expected[r - 1] === actual[c - 1] ? 0 : 1;
-          dp[r][c] = Math.min(
-            dp[r - 1][c] + 1,
-            dp[r][c - 1] + 1,
-            dp[r - 1][c - 1] + cost
-          );
-        }
-      }
-      return dp[rows - 1][cols - 1];
-    }
-
-    function spokenResponseScore(spokenRaw, expectedText) {
-      const expected = normalizeText(expectedText).split(' ').filter(Boolean);
-      const actual = normalizeText(spokenRaw).split(' ').filter(Boolean);
-      if (!expected.length || !actual.length) return 0;
-      const distance = tokenEditDistance(expected, actual);
-      return Math.max(0, Math.round((1 - distance / Math.max(expected.length, actual.length)) * 100));
-    }
-
-    function gradeSpokenAttempt(spokenRaw) {
-      const lesson = state.activeLesson;
-      if (!lesson) return;
-
-      const opi = lesson._activeOpi || lesson.opiScenario;
-      const accepted = [opi.targetEs, ...(Array.isArray(opi.acceptedResponses) ? opi.acceptedResponses : [])]
-        .filter(value => typeof value === 'string' && value.trim());
-      const ranked = accepted.map(response => ({
-        response,
-        score: spokenResponseScore(spokenRaw, response)
-      })).sort((a, b) => b.score - a.score);
-      const best = ranked[0] || { response: opi.targetEs, score: 0 };
-      const pct = best.score;
-      const targetWords = normalizeText(best.response).split(' ').filter(Boolean);
-      const spokenWords = normalizeText(spokenRaw).split(' ').filter(Boolean);
-      const matched = new Set();
-      const badges = targetWords.map((word, index) => {
-        let found = -1;
-        for (let j = 0; j < spokenWords.length; j++) {
-          if (!matched.has(j) && spokenWords[j] === word) { found = j; break; }
-        }
-        if (found >= 0) {
-          matched.add(found);
-          return `<span class="inline-block px-2 py-0.5 rounded-lg bg-emeraldTint text-emeraldSoft text-xs font-bold">✓ ${escapeHtml(word)}</span>`;
-        }
-        return `<span class="inline-block px-2 py-0.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">✕ ${escapeHtml(word)}</span>`;
-      });
-
-      state.step5LiveTranscript = spokenRaw;
-      state.step5ScorePct = pct;
-      state.step5Passed = pct >= 70;
-      state.step5FeedbackHtml = `
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-xs font-extrabold">
-            <span class="${state.step5Passed ? 'text-emeraldSoft' : 'text-amberWarm'}">
-              ${state.step5Passed ? `✓ Passed (${pct}% response match)` : `Keep practicing (${pct}% response match — need 70%+)`}
-            </span>
-            <span class="text-slateMuted">Closest model: “${escapeHtml(best.response)}”</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">${badges.join('')}</div>
-          <p class="text-xs text-slateMuted">This automated check compares word choice and word order against the lesson's model responses. Other correct ways to say it may score lower.</p>
-        </div>
-      `;
-
-      saveActiveSession();
-      renderLessonStep();
-    }
-
-    function submitTypedRecall() {
-      const input = document.getElementById('typed-recall-input');
-      const val = input ? input.value.trim() : '';
-      if (!val) return;
-      gradeSpokenAttempt(val);
-    }
-
-    async function toggleSpeakingCheck() {
-      if (state.step5IsListening) {
-        stopActiveSpeechRecognition();
-        if (state.step5LiveTranscript) {
-          gradeSpokenAttempt(state.step5LiveTranscript);
-        } else {
-          renderLessonStep();
-        }
-        return;
-      }
-
-      saveActiveSession();
-
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        state.step5FeedbackHtml = `
-          <div class="text-sm font-semibold text-amberWarm">
-            Browser microphone speech recognition is unavailable here. Use the text check box below to test grading.
-          </div>
-        `;
-        renderLessonStep();
-        return;
-      }
-
-      if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          stream.getTracks().forEach(track => track.stop());
-        } catch (_permErr) {
-          state.step5IsListening = false;
-          state.step5FeedbackHtml = `
-            <div class="text-sm font-semibold text-amberWarm">
-              Microphone access was blocked or dismissed. Allow mic permissions in your browser bar or type your answer below.
-            </div>
-          `;
-          renderLessonStep();
-          return;
-        }
-      }
-
-      stopActiveSpeechRecognition();
-      state.step5IsListening = true;
-      state.step5LiveTranscript = '';
-      saveActiveSession();
-      renderLessonStep();
-
-      try {
-        const rec = new SpeechRec();
-        rec.lang = 'es-419';
-        rec.interimResults = true;
-        rec.maxAlternatives = 3;
-
-        rec.onresult = (event) => {
-          let interim = '';
-          let finalText = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const transcript = event.results[i][0]?.transcript || '';
-            if (event.results[i].isFinal) {
-              finalText += transcript + ' ';
-            } else {
-              interim += transcript;
-            }
-          }
-          const combined = (finalText || interim).trim();
-          state.step5LiveTranscript = combined;
-          saveActiveSession();
-          const liveEl = document.getElementById('live-speech-transcript');
-          if (liveEl && combined) {
-            liveEl.textContent = `“${combined}”`;
-          }
-          if (finalText.trim()) {
-            stopActiveSpeechRecognition();
-            gradeSpokenAttempt(finalText.trim());
-          }
-        };
-
-        rec.onerror = (err) => {
-          stopActiveSpeechRecognition();
-          const msg = err?.error === 'not-allowed'
-            ? 'Microphone permission was blocked. Allow mic access or use the text check below.'
-            : 'Could not capture audio cleanly. Try again or use the text check below.';
-          state.step5FeedbackHtml = `<div class="text-sm font-semibold text-amberWarm">${msg}</div>`;
-          renderLessonStep();
-        };
-
-        rec.onend = () => {
-          if (state.step5IsListening) {
-            stopActiveSpeechRecognition();
-            if (state.step5LiveTranscript) {
-              gradeSpokenAttempt(state.step5LiveTranscript);
-            } else {
-              renderLessonStep();
-            }
-          }
-        };
-
-        activeRecognition = rec;
-        rec.start();
-      } catch (_e) {
-        stopActiveSpeechRecognition();
-        renderLessonStep();
       }
     }
 
