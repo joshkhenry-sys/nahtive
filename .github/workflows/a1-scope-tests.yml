@@ -2,7 +2,7 @@ name: CEFR curriculum scope tests
 
 on:
   push:
-    branches: [academic/blueprint-v1]
+    branches: [academic/blueprint-v1, academic/a2-calibration-v1]
     paths:
       - "supabase/functions/generate-lesson/a1-curriculum-scope.ts"
       - "supabase/functions/generate-lesson/a2-curriculum-scope.ts"
