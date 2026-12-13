@@ -962,6 +962,20 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.premium-public :is(.method-public,.public-pathway,.ns-drill-panel,#membership-plans)>*{min-width:0}
 #view-home.premium-public #membership-plans :is(#tier-card-free,#tier-card-pro){padding-inline:24px!important}
 @media(max-width:900px){#view-home.premium-public main.public-home>section:not(.hidden),#view-home.premium-public main.public-home #voice-studio:not(.hidden),#view-home.premium-public>header,#view-home.premium-public #public-final-cta{padding-left:20px!important;padding-right:20px!important}#view-home.premium-public #membership-plans :is(#tier-card-free,#tier-card-pro){padding-inline:0!important}}
+</style><style id="desktop-responsive-composition">
+@media(min-width:1024px){
+#view-home.premium-public main.public-home #voice-studio:not(.hidden){grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;gap:clamp(40px,5vw,80px)!important;align-items:center;justify-items:stretch;padding-top:88px!important;padding-bottom:96px!important;padding-inline:max(48px,calc((100% - 1280px)/2))!important}
+#view-home.premium-public main.public-home #voice-studio>div:first-child,#view-home.premium-public main.public-home #voice-studio>div:first-child>div:first-child{align-items:flex-start!important;text-align:left}
+#view-home.premium-public main.public-home #voice-studio>div:first-child h1{font-size:clamp(48px,4.6vw,76px)!important;max-width:650px!important}
+#view-home.premium-public main.public-home #voice-studio>div:first-child p{margin-inline:0!important;max-width:540px!important}
+#view-home.premium-public main.public-home #voice-studio>div:first-child>div:nth-child(2){justify-content:flex-start}
+#view-home.premium-public main.public-home #voice-studio>div.premium-demo{max-width:none;width:100%;box-sizing:border-box;padding:32px!important}
+#view-home.premium-public main.public-home>section:not(.hidden){padding-inline:max(48px,calc((100% - 1280px)/2))!important}
+#view-home.premium-public .editorial-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+#view-home.premium-public .pathway-levels{grid-template-columns:repeat(6,minmax(0,1fr))}
+#view-home.premium-public #membership-plans .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-home.premium-public .ns-drill-heading{flex-direction:row;align-items:center;justify-content:center}
+}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
