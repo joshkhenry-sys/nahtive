@@ -1731,6 +1731,7 @@
       step5LiveTranscript: '',
       step5ScorePct: 0,
       step5FeedbackHtml: '',
+      step5RetrySession: null,
       step5CurveballRevealed: false,
       user: null,
       curriculumCatalog: [],
@@ -2076,6 +2077,7 @@
         setStatus(error.message || 'Could not generate a lesson. Please try again.', true);
       } finally {
         state.lessonGenerationInProgress = false;
+        if (button) button.classList.remove('opacity-60','cursor-wait');
         if (button && (button.id !== 'lesson-primary-btn' || button.onclick !== handlePrimaryLessonAction)) {
           button.disabled = false;
           button.textContent = buttonDefaultText;
@@ -2495,7 +2497,8 @@
     }
 
     async function endLiveConversation() {
-      const session = liveVoiceSession; if (!session || session.closing) return;
+      const session = liveVoiceSession || state.step5RetrySession; if (!session || session.closing) return;
+      state.step5RetrySession = null;
       session.closing = true;
       if (session.mode !== 'practice') { lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
       const practiceMode = session.mode === 'practice';
@@ -2602,7 +2605,7 @@
         } catch (error) {
           const message = error.message || 'Conversation assessment is temporarily unavailable.';
           if (practiceMode) { if (status) status.textContent = message; }
-          else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
+          else { state.step5Passed = false; state.step5RetrySession = { mode: 'lesson', level, situation: scenario, ready: false }; state.step5FeedbackHtml = '<p>Assessment temporarily unavailable. Your spoken exchange is retained. Retry assessment without speaking again.</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
         }
       } else {
         const message = 'Not enough spoken conversation yet. Use your microphone for at least ' + requiredTurns + ' turns and say a few complete thoughts. Typed text does not count.';
@@ -3076,6 +3079,7 @@
       state.step5LiveTranscript = '';
       state.step5ScorePct = 0;
       state.step5FeedbackHtml = '';
+      state.step5RetrySession = null;
       state.step5CurveballRevealed = false;
       state.liveConversation = [];
       state.liveConversationEvaluation = null;
@@ -3227,6 +3231,7 @@
       const replayBtn = document.getElementById('lesson-replay-btn');
       if (replayBtn) { replayBtn.disabled = state.step === 4 && !state.step4Correct; replayBtn.classList.toggle('hidden', state.step === 4 && !state.step4Correct); }
       primaryBtn.disabled = false;
+      primaryBtn.classList.remove('opacity-60','cursor-wait');
       primaryBtn.onclick = handlePrimaryLessonAction;
       delete primaryBtn.dataset.defaultLabel;
 
@@ -3590,7 +3595,7 @@
         primaryBtn.disabled = lessonConversationBusy;
         primaryBtn.textContent = lessonConversationBusy ? 'Grading conversation…' : liveVoiceSession ? 'Finish & grade conversation →' : state.step5Passed
           ? 'Complete Lesson ✓'
-          : state.step5FeedbackHtml ? 'Continue conversation →' : 'Start conversation →';
+          : state.step5RetrySession ? 'Retry assessment →' : state.step5FeedbackHtml ? 'Continue conversation →' : 'Start conversation →';
       }
     }
 
@@ -3727,6 +3732,7 @@
       if (state.step === 5) {
         if (!state.step5Passed || !hasStage5Attempt()) {
           if (lessonConversationBusy) return;
+          if (state.step5RetrySession) { void endLiveConversation(); return; }
           if (liveVoiceSession) { endLiveConversation(); return; }
           startLiveConversation('lesson');
           return;
