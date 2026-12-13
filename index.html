@@ -1837,13 +1837,13 @@
     function persistGeneratedLessons() {
       try {
         const generated = allLessons.filter(lesson => lesson.generated === true);
-        localStorage.setItem(KEYS.GENERATED, JSON.stringify(generated));
+        localStorage.setItem(learnerStorageKey(KEYS.GENERATED), JSON.stringify(generated));
       } catch (_e) {}
     }
 
     function loadGeneratedLessons() {
       try {
-        const saved = JSON.parse(localStorage.getItem(KEYS.GENERATED) || '[]');
+        const saved = JSON.parse(localStorage.getItem(learnerStorageKey(KEYS.GENERATED)) || '[]');
         if (!Array.isArray(saved)) return;
         const valid = saved.filter(isValidLesson);
         const existingIds = new Set(allLessons.map(lesson => lesson.id));
@@ -2052,6 +2052,7 @@
         setStatus('Your lesson is already being created. Please wait for it to open.');
         return;
       }
+      const generationOwner=state.user.id;
       state.lessonGenerationInProgress = true;
 
       try {
@@ -2066,6 +2067,7 @@
           const loaded = await loadCurriculumCatalog();
           if (!loaded) throw new Error(state.curriculumLoadError || 'The curriculum could not be loaded. Please refresh and try again.');
         }
+        if(state.user?.id!==generationOwner)return;
         const requestedLevel = state.selectedLevel;
         const assignment = getNextCurriculumAssignment(requestedLevel);
         if (!assignment) throw new Error('No next objective is available for this level. Check your selected level or review schedule.');
@@ -2121,6 +2123,7 @@
             .replace(/gpt-[a-z0-9.-]+/gi, 'lesson service');
           throw new Error(message);
         }
+        if(state.user?.id!==generationOwner)return;
         const lesson = data?.lesson;
         if (lesson?.level !== requestedLevel) {
           throw new Error(`Ñahtive returned a ${lesson?.level || 'missing-level'} lesson when ${requestedLevel} was selected. Your level was not changed; please retry.`);
@@ -2167,35 +2170,45 @@
       }
     }
 
+    function learnerStorageKey(key){return key+':owner:'+(state.user?.id||'guest');}
+    function switchLearner(user){
+      if((state.user?.id||null)===(user?.id||null)){state.user=user;return;}
+      if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
+      currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
+      state.user=user;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='pro';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
+      document.getElementById('assessment-speaking')?.classList.add('hidden');document.getElementById('recall-check')?.replaceChildren();
+      document.getElementById('view-lesson')?.classList.add('hidden');document.getElementById('view-home')?.classList.remove('hidden');
+      loadProgress();
+    }
     function loadProgress() {
       loadGeneratedLessons();
       try {
-        const saved = JSON.parse(localStorage.getItem(KEYS.PROGRESS) || '{}');
+        const saved = JSON.parse(localStorage.getItem(learnerStorageKey(KEYS.PROGRESS)) || '{}');
         if (Array.isArray(saved.completedIds)) state.completedIds = saved.completedIds;
         if (typeof saved.skillScore === 'number') state.skillScore = saved.skillScore;
         if (typeof saved.streak === 'number') state.streak = saved.streak;
         if (saved.lastPracticeDate) state.lastPracticeDate = saved.lastPracticeDate;
         if (saved.selectedLevel) state.selectedLevel = saved.selectedLevel;
 
-        const savedPlan = localStorage.getItem(KEYS.PLAN);
+        const savedPlan = localStorage.getItem(learnerStorageKey(KEYS.PLAN));
         if (savedPlan === 'free' || savedPlan === 'pro') state.plan = savedPlan;
 
-        const savedPersona = localStorage.getItem(KEYS.VOICE_PERSONA);
+        const savedPersona = localStorage.getItem(learnerStorageKey(KEYS.VOICE_PERSONA));
         if (savedPersona && VOICE_PERSONAS[savedPersona]) state.voicePersona = savedPersona;
       } catch (_e) {}
     }
 
     function saveProgress() {
       try {
-        localStorage.setItem(KEYS.PROGRESS, JSON.stringify({
+        localStorage.setItem(learnerStorageKey(KEYS.PROGRESS), JSON.stringify({
           completedIds: state.completedIds,
           skillScore: state.skillScore,
           streak: state.streak,
           lastPracticeDate: state.lastPracticeDate,
           selectedLevel: state.selectedLevel
         }));
-        localStorage.setItem(KEYS.PLAN, state.plan);
-        localStorage.setItem(KEYS.VOICE_PERSONA, state.voicePersona);
+        localStorage.setItem(learnerStorageKey(KEYS.PLAN), state.plan);
+        localStorage.setItem(learnerStorageKey(KEYS.VOICE_PERSONA), state.voicePersona);
       } catch (_e) {}
     }
 
@@ -3311,10 +3324,10 @@
     function saveActiveSession() {
       try {
         if (!state.activeLesson) {
-          sessionStorage.removeItem(KEYS.ACTIVE_SESSION);
+          sessionStorage.removeItem(learnerStorageKey(KEYS.ACTIVE_SESSION));
           return;
         }
-        sessionStorage.setItem(KEYS.ACTIVE_SESSION, JSON.stringify({
+        sessionStorage.setItem(learnerStorageKey(KEYS.ACTIVE_SESSION), JSON.stringify({
           lessonId: state.activeLesson.id,
           step: state.step,
           step1Answer: state.step1Answer,
@@ -3342,7 +3355,7 @@
 
     function restoreActiveSessionIfAny() {
       try {
-        const raw = JSON.parse(sessionStorage.getItem(KEYS.ACTIVE_SESSION));
+        const raw = JSON.parse(sessionStorage.getItem(learnerStorageKey(KEYS.ACTIVE_SESSION)));
         if (!raw || !raw.lessonId) return false;
         const found = allLessons.find(l => l.id === raw.lessonId);
         if (!found) return false;
@@ -4349,7 +4362,7 @@
         });
         await loadCurriculumCatalog();
         sbClient.auth.onAuthStateChange((event, session) => {
-          state.user = session?.user || null;
+          switchLearner(session?.user || null);
           updateAccountUi();
           renderHomeView();
           if (event === 'SIGNED_IN' && session?.user) {
@@ -4364,7 +4377,7 @@
         });
         const { data, error } = await sbClient.auth.getSession();
         if (error) throw error;
-        state.user = data.session?.user || null;
+        switchLearner(data.session?.user || null);
         updateAccountUi();
         if (state.user) await restoreCloudLearningData();
       } catch (error) {
@@ -4405,7 +4418,8 @@
         await restoreAssessmentEvidence(owner);
         if(state.user?.id!==owner)return;
         const { data: profile, error: profileError } = await sbClient
-          .from('learner_profiles').select('*').eq('user_id', state.user.id).maybeSingle();
+          .from('learner_profiles').select('*').eq('user_id', owner).maybeSingle();
+        if(state.user?.id!==owner)return;
         if (profileError) throw profileError;
         if (profile) {
           state.completedIds = [...new Set([...(profile.completed_ids || []), ...state.completedIds])];
@@ -4419,12 +4433,14 @@
         const { data: curriculumProgress, error: curriculumProgressError } = await sbClient
           .from('learner_competency_progress')
           .select('competency_id,current_score,confidence,attempts,evidence,last_assessed_at,next_review_at,updated_at')
-          .eq('user_id', state.user.id);
+          .eq('user_id', owner);
+        if(state.user?.id!==owner)return;
         if (curriculumProgressError) throw curriculumProgressError;
         state.curriculumProgress = curriculumProgress || [];
         const { data: remoteLessons, error: lessonsError } = await sbClient
-          .from('generated_lessons').select('lesson_data').eq('user_id', state.user.id)
+          .from('generated_lessons').select('lesson_data').eq('user_id', owner)
           .order('created_at', { ascending: true }).limit(100);
+        if(state.user?.id!==owner)return;
         if (lessonsError) throw lessonsError;
         const ids = new Set(allLessons.map(lesson => lesson.id));
         (remoteLessons || []).forEach(row => {
@@ -4438,7 +4454,7 @@
         persistGeneratedLessons();
         saveProgress();
         renderHomeView();
-        await syncProgressToSupabase();
+        // Do not upload merged legacy browser data during account restore.
         updateAccountUi();
       } catch (error) {
         console.error('Ñahtive cloud restore failed:', error);
