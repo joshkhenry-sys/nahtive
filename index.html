@@ -1883,12 +1883,20 @@
       return futureReviews.length ? { unit: futureReviews[0].unit, objective: futureReviews[0].objective, reviewMode: true } : null;
     }
 
+    // Descriptive practice score, not a CEFR placement or mastery certificate.
+    function evidencePracticeScore(rows) {
+      const scores = (rows || []).filter(row => Number(row.attempts) > 0 && row.current_score != null)
+        .map(row => Number(row.current_score)).filter(Number.isFinite)
+        .map(score => Math.max(0, Math.min(100, score)));
+      return scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : null;
+    }
+
     function evaluateCurriculumObjective(lesson) {
       const type = lesson?.curriculum?.objectiveType;
       const threshold = Number(lesson?.curriculum?.masteryThreshold || 80);
-      if (type === 'listening') return { criterionMet: Boolean(state.step1Correct), score: state.step1Correct ? 100 : 0, basis: 'listening_comprehension_check', masteryEligible: true };
-      if (type === 'grammar') return { criterionMet: Boolean(state.step3Correct), score: state.step3Correct ? 100 : 0, basis: 'grammar_transformation_check', masteryEligible: true };
-      if (type === 'lexis') return { criterionMet: Boolean(state.step4Correct), score: state.step4Correct ? 100 : 0, basis: 'sentence_assembly_lexical_retrieval', masteryEligible: true };
+      if (type === 'listening') return { criterionMet: Boolean(state.step1Correct), score: state.step1Correct ? 100 : 0, basis: 'listening_comprehension_check', masteryEligible: false };
+      if (type === 'grammar') return { criterionMet: Boolean(state.step3Correct), score: state.step3Correct ? 100 : 0, basis: 'grammar_transformation_check', masteryEligible: false };
+      if (type === 'lexis') return { criterionMet: Boolean(state.step4Correct), score: state.step4Correct ? 100 : 0, basis: 'sentence_assembly_lexical_retrieval', masteryEligible: false };
       const score = Number(state.step5ScorePct || 0);
       const criterionMet = score >= threshold;
       // Stage 5 now uses a multi-turn, objective-aligned conversation rubric.
@@ -2753,7 +2761,7 @@
       const skillEl = document.getElementById('home-skill-score');
       const streakEl = document.getElementById('home-streak');
       const countEl = document.getElementById('home-completed-count');
-      if (skillEl) skillEl.textContent = state.skillScore;
+      if (skillEl) skillEl.textContent = evidencePracticeScore(state.curriculumProgress) ?? '—';
       if (streakEl) streakEl.textContent = `${state.streak} day${state.streak === 1 ? '' : 's'}`;
       if (countEl) countEl.textContent = `${state.completedIds.length}`;
 
@@ -3921,8 +3929,7 @@
         state.completedIds.push(lesson.id);
       }
 
-      const bonus = (state.step1Correct ? 4 : 1) + (state.step3Correct ? 4 : 1) + Math.round(state.step5ScorePct / 20);
-      state.skillScore = Math.min(100, state.skillScore + bonus);
+      const completionEpoch = accountEpoch;
 
       const practiceDate = new Date();
       state.streak = nextPracticeStreak(state.lastPracticeDate, state.streak, practiceDate);
@@ -3931,20 +3938,25 @@
       // Level advancement is learner-controlled. One generated lesson is not proof of CEFR mastery.
       saveProgress();
       try {
-        await syncProgressToSupabase();
         await syncGeneratedAttempt(lesson);
+        if (completionEpoch !== accountEpoch) return;
         await syncCurriculumObjectiveProgress(lesson);
+        if (completionEpoch !== accountEpoch) return;
+        state.skillScore = evidencePracticeScore(state.curriculumProgress) ?? 0;
+        saveProgress();
+        await syncProgressToSupabase();
       } catch (error) {
         console.error('Ñahtive completion tracking failed:', error);
         alert('Lesson completed, but cloud tracking could not sync: ' + (error.message || 'unknown error'));
       }
+      if (completionEpoch !== accountEpoch) return;
       // Learning analysis is non-blocking: an AI service outage must never prevent lesson completion.
       try {
         await updateLearningIntelligence(lesson);
       } catch (error) {
         console.warn('Ñahtive learning intelligence could not update this attempt:', error);
       }
-      exitLessonToHome();
+      if (completionEpoch === accountEpoch) exitLessonToHome();
     }
 
     // =========================================================================
@@ -4160,6 +4172,7 @@
         if (epoch !== accountEpoch) return;
         if (curriculumProgressError) throw curriculumProgressError;
         state.curriculumProgress = curriculumProgress || [];
+        state.skillScore = evidencePracticeScore(state.curriculumProgress) ?? 0;
         const { data: remoteLessons, error: lessonsError } = await sbClient
           .from('generated_lessons').select('lesson_data').eq('user_id', owner)
           .order('created_at', { ascending: true }).limit(100);
@@ -4230,6 +4243,7 @@
 
     async function syncCurriculumObjectiveProgress(lesson) {
       if (!sbClient || !state.user || !lesson?.curriculum?.objectiveId) return;
+      const epoch = accountEpoch;
       const competencyId = lesson.curriculum.objectiveId;
       const { data: existing, error: readError } = await sbClient
         .from('learner_competency_progress')
@@ -4237,6 +4251,7 @@
         .eq('user_id', state.user.id)
         .eq('competency_id', competencyId)
         .maybeSingle();
+      if (epoch !== accountEpoch) return;
       if (readError) throw readError;
       const previousEvidence = Array.isArray(existing?.evidence) ? existing.evidence : [];
       const evaluation = evaluateCurriculumObjective(lesson);
@@ -4277,6 +4292,7 @@
       };
       const { error } = await sbClient.from('learner_competency_progress')
         .upsert(row, { onConflict: 'user_id,competency_id' });
+      if (epoch !== accountEpoch) return;
       if (error) throw error;
       state.curriculumProgress = [
         ...(state.curriculumProgress || []).filter(item => item.competency_id !== competencyId),
