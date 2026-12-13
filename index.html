@@ -952,6 +952,16 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.premium-public #membership-plans :is(#tier-card-free,#tier-card-pro){text-align:left}
 #view-home.premium-public #public-final-cta{text-align:center}
 @media(max-width:767px){#view-home.premium-public main.public-home #voice-studio:not(.hidden){gap:26px!important}#view-home.premium-public main.public-home #voice-studio>div:first-child>div:nth-child(2){max-width:420px}#view-home.premium-public main.public-home #voice-studio:before{background-size:180% 35%!important}}
+</style><style id="public-desktop-gutters">
+/* Keep full-bleed section backgrounds, but constrain their content. */
+#view-home.premium-public main.public-home{width:100%!important;box-sizing:border-box}
+#view-home.premium-public main.public-home>section:not(.hidden){box-sizing:border-box;width:100%!important;padding-left:max(32px,calc((100% - 1120px)/2))!important;padding-right:max(32px,calc((100% - 1120px)/2))!important}
+#view-home.premium-public main.public-home #voice-studio:not(.hidden){padding-left:max(32px,calc((100% - 1120px)/2))!important;padding-right:max(32px,calc((100% - 1120px)/2))!important}
+#view-home.premium-public>header{box-sizing:border-box;padding-left:max(32px,calc((100% - 1200px)/2))!important;padding-right:max(32px,calc((100% - 1200px)/2))!important}
+#view-home.premium-public #public-final-cta{padding:64px max(32px,calc((100% - 1120px)/2))!important;box-sizing:border-box}
+#view-home.premium-public :is(.method-public,.public-pathway,.ns-drill-panel,#membership-plans)>*{min-width:0}
+#view-home.premium-public #membership-plans :is(#tier-card-free,#tier-card-pro){padding-inline:24px!important}
+@media(max-width:900px){#view-home.premium-public main.public-home>section:not(.hidden),#view-home.premium-public main.public-home #voice-studio:not(.hidden),#view-home.premium-public>header,#view-home.premium-public #public-final-cta{padding-left:20px!important;padding-right:20px!important}#view-home.premium-public #membership-plans :is(#tier-card-free,#tier-card-pro){padding-inline:0!important}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
