@@ -529,20 +529,7 @@
   }
   #view-home #curriculum-path #lessons-grid > * { border-top-color:#DED8CE!important; }
   #view-home #curriculum-path #lessons-grid > *:hover { border-color:#0D9488!important; }
-  #view-home #membership-plans {
-    background:#0F172A!important;color:#FAF8F5!important;
-  }
-  #view-home #membership-plans .text-ink,
-  #view-home #membership-plans .font-heading { color:#FAF8F5!important; }
-  #view-home #membership-plans .text-slateMuted { color:#D5DCE7!important; }
-  #view-home #membership-plans .bg-paper { background:transparent!important;border-color:rgba(250,248,245,.24)!important; }
-  #view-home #membership-plans #tier-card-free .text-ink,
-  #view-home #membership-plans #tier-card-pro .text-ink { color:#FAF8F5!important; }
-  #view-home #membership-plans #tier-card-free .text-slateMuted,
-  #view-home #membership-plans #tier-card-pro .text-slateMuted { color:#D5DCE7!important; }
-  #view-home #membership-plans #btn-activate-free {
-    background:transparent!important;color:#FAF8F5!important;border-color:rgba(250,248,245,.45)!important;
-  }
+
 
   /* Learner dashboard and conversation workspace */
   #workspace-dashboard { color:#0F172A!important; }
@@ -880,6 +867,19 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-lesson footer button{min-height:48px}
 #account-modal input,#account-modal select,#view-home input,#view-home textarea,#view-lesson input,#view-lesson textarea{font-size:16px!important}
 }
+</style><style id="membership-readable">
+#view-home main #membership-plans{background:#FFFFFF!important;color:#0F172A!important;color-scheme:light}
+#view-home main #membership-plans :is(#tier-card-free,#tier-card-pro){background:#FFFFFF!important;color:#0F172A!important}
+#view-home main #membership-plans :is(h2,span,p,ul,li,div,strong){color:#0F172A!important}
+#view-home main #membership-plans :is(p,.text-slateMuted){color:#334155!important}
+#view-home main #membership-plans :is(.text-cobalt,.text-emeraldSoft){color:#684B00!important}
+#view-home main #membership-plans #btn-activate-free{background:#FFFFFF!important;color:#0F172A!important;border:1px solid #64748B!important}
+#view-home main #membership-plans #btn-activate-pro{background:#F5B800!important;color:#0F172A!important;border:1px solid #B88600!important}
+#view-home main #membership-plans #btn-activate-free:hover{background:#F1F5F9!important}
+#view-home main #membership-plans #btn-activate-pro:hover{background:#E0A800!important}
+#view-home main #membership-plans li{align-items:flex-start;line-height:1.55}
+#view-home main #membership-plans li span{flex-shrink:0}
+@media(max-width:767px){#view-home main #membership-plans #tier-card-pro>div>div:first-child{flex-wrap:wrap;gap:12px}#view-home main #membership-plans #tier-card-pro>div>div:first-child>div:last-child{text-align:left}#view-home main #membership-plans p,#view-home main #membership-plans li{font-size:16px!important}#view-home main #membership-plans button{min-height:48px}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
