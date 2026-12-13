@@ -716,7 +716,26 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
 @media(max-width:767px){#view-home #voice-studio > div:first-child{min-height:0!important;padding:24px 0!important}#view-home #voice-studio > div:last-child{border-left:0!important;border-top:1px solid #DED8CE!important;padding:24px 0!important}#view-home #workspace-dashboard .border-l{border-left:0!important}#view-home #workspace-tab-nav{overflow-x:auto;scrollbar-width:thin}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
-</head>
+<style id="quiet-interface">
+.quiet-details{border-top:1px solid #DED8CE;padding:18px 0;color:#0F172A}
+.quiet-details>summary{cursor:pointer;font-weight:700;font-size:.95rem;min-height:44px;padding:10px 0}
+#view-home #voice-studio{padding:64px 0!important;align-items:center}
+#view-home #voice-studio > div:first-child{min-height:0!important;justify-content:center;gap:24px}
+#view-home #voice-studio > div:last-child{gap:12px}
+#view-home #voice-studio > div:last-child #voice-engine-badge{display:none}
+#view-home #voice-studio > div:last-child p:empty{display:none}
+#view-home #workspace-dashboard{max-width:1000px;margin-inline:auto}
+#view-home #workspace-dashboard #dashboard-generate-btn{min-height:52px}
+#view-home #workspace-dashboard #dashboard-generate-status{font-size:.8rem}
+#view-home #workspace-dashboard .quiet-details .border-l{border-left:0!important}
+#view-home #workspace-dashboard .quiet-details .border-r{border-right:0!important}
+#view-home #workspace-tab-nav button[aria-current="page"]{background:transparent!important;border:0!important;border-bottom:3px solid #F5B800!important;border-radius:0!important;color:#0F172A!important}
+#view-home #workspace-tab-nav button{white-space:nowrap}
+#view-home #workspace-tab-nav{flex-wrap:nowrap!important;overflow-x:auto}
+#view-home #workspace-dashboard button[onclick="showCurriculumWorkspace()"]{border:0!important}
+#view-home #workspace-dashboard button[onclick="showWorkspacePanel('conversation')"]{background:transparent!important;color:#0F172A!important;border:1px solid #DED8CE!important}
+@media(max-width:767px){#view-home #voice-studio{padding:28px 0!important}#view-home #workspace-dashboard #dashboard-generate-btn{width:100%}}
+</style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
@@ -779,7 +798,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
         <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
           <div class="space-y-2">
             <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">YOUR PROGRESS</div>
-            <h1 class="font-heading font-black text-3xl sm:text-5xl tracking-tight text-ink">Good to see you, <span id="dashboard-learner-name">learner</span>.</h1>
+            <h1 class="font-heading font-black text-3xl sm:text-5xl tracking-tight text-ink">Welcome, <span id="dashboard-learner-name">learner</span>.</h1>
             <p class="text-base sm:text-lg text-slateMuted max-w-2xl"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -788,7 +807,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
           </div>
         </div>
         
-        <section class="py-4 border-y border-hairline"><h2 class="text-lg font-extrabold text-ink">Today’s objective</h2><p id="daily-training-focus" class="mt-2 text-sm text-ink"></p><p id="daily-training-review" class="mt-1 text-sm text-slateMuted"></p></section>
+        <section class="py-4 border-y border-hairline"><h2 class="text-lg font-extrabold text-ink">Today’s focus</h2><p id="daily-training-focus" class="mt-2 text-sm text-ink"></p><p id="daily-training-review" class="mt-1 text-sm text-slateMuted"></p></section>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-8 bg-transparent text-white p-0 sm:pr-10 sm:py-2 flex flex-col justify-between gap-7 shadow-none">
             <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-ink">Up next</span><span id="dashboard-next-code" class="text-xs font-bold text-ink">A2 · Unit 01</span></div>
@@ -800,13 +819,13 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
             <div class="pt-4 border-t border-hairline"><div class="text-xs font-bold text-slateMuted">Next review</div><div id="dashboard-next-review" class="mt-1 text-sm font-extrabold text-ink">Building your schedule…</div></div>
           </div>
         </div>
-        <section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <section class="border-0 border-y border-hairline bg-transparent rounded-none py-6 px-0 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-none">
           <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Open practice</div>
-            <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Practice Spanish in conversation.</h2>
-            <p class="text-sm text-slateMuted max-w-2xl">Start an unscripted voice conversation whenever you want. No lesson, fixed script, or score required.</p></div>
-          <button type="button" onclick="showWorkspacePanel('conversation')" class="shrink-0 px-5 py-3.5 rounded-xl bg-cobalt text-white font-bold hover:bg-cobaltHover">Start a conversation →</button>
+            <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Conversation practice</h2>
+            <p class="text-sm text-slateMuted max-w-2xl">Practice speaking at your own pace.</p></div>
+          <button type="button" onclick="showWorkspacePanel('conversation')" class="shrink-0 px-5 py-3.5 rounded-xl bg-cobalt text-white font-bold hover:bg-cobaltHover">Practice speaking →</button>
         </section>
+        <details class="quiet-details"><summary>View your progress</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
           <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Skills you can use reliably</div></div>
@@ -830,7 +849,8 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
             </div>
           </div>
         </div>
-      </section>
+      </div></details>
+</section>
       <section id="conversation-workspace" class="hidden pt-5 sm:pt-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">OPEN SPEAKING PRACTICE</div>
@@ -859,7 +879,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
         <div class="lg:col-span-7 bg-card border border-hairline rounded-3xl p-6 sm:p-9 shadow-xs flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-cobalt text-xs font-bold">
-              <span>Spanish Immersion · Latin American Spanish</span>
+              <span>Latin American Spanish · A1–C2</span>
             </div>
 
             <h1 class="font-heading font-black text-3xl sm:text-5xl text-ink leading-[1.12] tracking-tight">
@@ -867,7 +887,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
             </h1>
 
             <p class="text-base sm:text-lg text-slateMuted leading-relaxed">
-              Structured training. Real conversations. Measurable progress. Build practical Latin American Spanish from your first words to advanced fluency.
+              Build real-world Spanish through structured lessons and natural conversation.
             </p>
           </div>
 
@@ -892,9 +912,9 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
                 Spanish audio
               </span>
             </div>
-            <h2 class="font-heading font-extrabold text-2xl text-ink">Hear how Spanish really sounds</h2>
+            <h2 class="font-heading font-extrabold text-2xl text-ink">Hear real Spanish</h2>
             <p class="text-sm text-slateMuted">
-              Listen to natural, conversational Spanish at normal speed. Then use the same language patterns in guided lessons and open speaking practice.
+              Listen to a phrase you can use in everyday life.
             </p>
           </div>
 
@@ -908,7 +928,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
               <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
             </button>
 
-            <button type="button" onclick="playNativeAudio('Si hubiéramos salido antes, no habría tráfico.')"
+            <details class="quiet-details"><summary>More audio examples</summary><button type="button" onclick="playNativeAudio('Si hubiéramos salido antes, no habría tráfico.')"
               class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
               <div>
                 <div class="text-base font-bold text-ink">“Si hubiéramos salido antes, no habría tráfico.”</div>
@@ -925,18 +945,19 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
               </div>
               <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
             </button>
-          </div>
-          <p class="text-xs leading-relaxed text-slateMuted border-t border-[#DED8CE] pt-4">Spanish-first audio · Natural cadence · Practical regional language</p><p id="voice-preview-status" class="min-h-5 text-xs font-semibold text-slateMuted" aria-live="polite">Select a Spanish line to hear the natural voice.</p>
+          </details>
+</div>
+          <p class="text-xs leading-relaxed text-slateMuted border-t border-[#DED8CE] pt-4"></p><p id="voice-preview-status" class="min-h-5 text-xs font-semibold text-slateMuted" aria-live="polite">Select a Spanish line to hear the natural voice.</p>
         </div>
       </section>
 
-      <!-- INTERACTIVE SPANISH DRILL STUDIO: TEXT + AUDIO, NO DECORATIVE IMAGERY -->
+      <!-- TRY IT YOURSELF: TEXT + AUDIO, NO DECORATIVE IMAGERY -->
       <section id="spanish-drill-studio" class="ns-drill-studio" aria-labelledby="ns-drill-title">
         <div class="ns-drill-heading">
           <div>
             <span class="ns-kicker">INTERACTIVE SPANISH DRILL STUDIO</span>
-            <h2 id="ns-drill-title">Build it. Say it. Make it yours.</h2>
-            <p>Practice a useful Spanish phrase through listening, sentence construction, and conversational choice.</p>
+            <h2 id="ns-drill-title">Try a quick lesson.</h2>
+            <p>Listen, build a sentence and respond.</p>
           </div>
           <span class="ns-drill-count">QUICK PRACTICE <b>01 / 02</b></span>
         </div>
@@ -987,9 +1008,9 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-cobalt">How Ñahtive Trains You</span>
-            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Five skill domains. Flexible lesson formats.</h2>
+            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Learn by doing.</h2>
           </div>
-          <span class="text-xs font-semibold text-slateMuted">The activity mix changes with the communication goal</span>
+          <span class="text-xs font-semibold text-slateMuted"></span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
