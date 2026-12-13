@@ -1027,6 +1027,11 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 @media(min-width:1024px){#view-home.premium-public main.public-home #voice-studio:not(.hidden){min-height:650px;padding-top:65px!important;padding-bottom:75px!important}}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){#view-home.premium-public main.public-home #voice-studio>div.premium-demo:hover,#view-home.premium-public main.public-home #voice-studio>div.premium-demo:focus-within{transform:perspective(1200px) rotateY(0deg) rotateZ(0deg) translateY(-4px)!important;box-shadow:0 0 0 2px #89919b,4px 5px 0 3px #3d454f,20px 34px 50px #0006!important}}
 @media(max-width:1023px),(prefers-reduced-motion:reduce){#view-home.premium-public main.public-home #voice-studio>div.premium-demo{transform:none!important;transition:none!important;width:min(100%,350px)!important}}
+</style><style id="hero-answer-feedback">
+#view-home.premium-public main.public-home #voice-studio #premium-demo-feedback{font-size:15px!important;line-height:1.5!important;font-weight:600!important;overflow-wrap:break-word}
+#view-home.premium-public main.public-home #voice-studio #premium-demo-feedback[data-result="correct"]{background:#DCFCE7!important;color:#14532D!important;border-left:3px solid #15803D!important;padding:12px!important;border-radius:6px!important}
+#view-home.premium-public main.public-home #voice-studio .premium-options button[data-result="correct"]{background:#DCFCE7!important;color:#14532D!important;border:2px solid #15803D!important}
+#view-home.premium-public main.public-home #voice-studio #premium-demo-feedback[data-result="retry"]{background:#FFF7ED!important;color:#9A3412!important;border-left:3px solid #C2410C!important;padding:12px!important;border-radius:6px!important}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -3534,7 +3539,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const root=button.closest('.premium-options');
       root.querySelectorAll('button').forEach(b=>{delete b.dataset.result;b.setAttribute('aria-pressed',String(b===button));});
       button.dataset.result=correct?'correct':'retry';
-      document.getElementById('premium-demo-feedback').textContent=correct?'Correct! Ahora mismo means right now.':'Not quite. Listen again and try another answer.';
+      const feedback=document.getElementById('premium-demo-feedback'); feedback.dataset.result=correct?'correct':'retry'; feedback.textContent=correct?'✓ Correct! Ahora mismo means right now.':'Try again. Listen once more and choose another answer.';
     }
     function startFocusedLesson(button) {
       // One primary action owns lesson creation and resumption.
