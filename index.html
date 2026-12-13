@@ -2340,7 +2340,9 @@
       return btoa(binary);
     }
 
+    let lessonConversationBusy = false;
     async function startLiveConversation(mode = 'lesson') {
+      if (lessonConversationBusy || liveVoiceSession) return;
       const practiceMode = mode === 'practice';
       const lesson = state.activeLesson;
       if (!practiceMode && !lesson) return;
@@ -2357,6 +2359,8 @@
       const start = document.getElementById(startId), status = document.getElementById(statusId), end = document.getElementById(endId);
       if (start) { start.disabled = true; start.textContent = 'Connecting…'; }
       if (status) status.textContent = 'Requesting microphone access and connecting securely…';
+      const primary = document.getElementById('lesson-primary-btn');
+      if (!practiceMode) { lessonConversationBusy = true; if (primary) { primary.disabled = true; primary.textContent = 'Connecting…'; } }
       let stream = null, pc = null;
       try {
         const level = state.selectedLevel || lesson?.level || 'A1';
@@ -2454,13 +2458,17 @@
         document.getElementById('nahtive-live-audio')?.remove(); liveVoiceSession = null;
         if (status) status.textContent = error.message || 'Could not start the live conversation.';
         if (start) { start.disabled = false; start.textContent = practiceMode ? 'Start talking' : 'Start live conversation'; } if (end) end.disabled = true;
+      } finally {
+        if (!practiceMode) { lessonConversationBusy = false; if (primary) { primary.disabled = false; primary.textContent = liveVoiceSession ? 'Finish & grade conversation →' : 'Start conversation →'; } }
       }
     }
 
     async function endLiveConversation() {
       const session = liveVoiceSession; if (!session || session.closing) return;
       session.closing = true;
+      if (session.mode !== 'practice') { lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
       const practiceMode = session.mode === 'practice';
+      try {
       const closeButton = document.getElementById(practiceMode ? 'practice-live-end' : 'live-conversation-end');
       if (closeButton) closeButton.disabled = true;
       const closeStatus = document.getElementById(practiceMode ? 'practice-live-status' : 'live-conversation-status');
@@ -2569,6 +2577,9 @@
         const message = 'Not enough spoken conversation yet. Use your microphone for at least ' + requiredTurns + ' turns and say a few complete thoughts. Typed text does not count.';
         if (practiceMode) { if (status) status.textContent = message; }
         else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
+      }
+      } finally {
+        if (!practiceMode) { lessonConversationBusy = false; if (state.activeLesson && state.step === 5) renderLessonStep(); }
       }
     }
 
@@ -3172,6 +3183,7 @@
       const stageCard = document.getElementById('lesson-stage-card');
       const dockStatus = document.getElementById('lesson-dock-status');
       const primaryBtn = document.getElementById('lesson-primary-btn');
+      primaryBtn.disabled = false;
 
       headerTitle.textContent = `${lesson.code} · ${lesson.title}`;
       stepCounter.textContent = `Stage ${state.step} of 5`;
@@ -3500,7 +3512,7 @@
                  <p class="text-sm text-slateMuted mt-1">Your conversation partner will speak first. ${learnerLevel === "A1" ? "Answer with a word or short phrase. Your partner will keep the exchange simple and help you continue." : learnerLevel === "A2" ? "Answer in a short sentence and add a simple detail when you can." : "Respond naturally, develop your ideas, and use follow-up questions to keep the exchange moving."} You can use the example above if you need a starting point.</p></div>
                  <div class="flex flex-wrap gap-2 shrink-0">
                    <button id="live-conversation-start" type="button" onclick="startLiveConversation()" class="px-4 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start live conversation</button>
-                   <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">End</button>
+                   <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">Finish &amp; grade</button>
                  </div>
                </div>
                <div id="live-conversation-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start a conversation when you are ready. Your browser will ask for microphone access.</div>
@@ -3522,11 +3534,10 @@
           : stage5Attempted
             ? 'Spoken attempt recorded. Reach 70% to complete this lesson; you can retry the conversation.'
             : 'Use the microphone for a real conversation. Typed replies do not count.';
-        primaryBtn.textContent = state.step5Passed
+        primaryBtn.disabled = lessonConversationBusy;
+        primaryBtn.textContent = lessonConversationBusy ? 'Grading conversation…' : liveVoiceSession ? 'Finish & grade conversation →' : state.step5Passed
           ? 'Complete Lesson ✓'
-          : stage5Attempted
-            ? 'Try Speaking Check Again →'
-            : 'Start Speaking Check →';
+          : state.step5FeedbackHtml ? 'Continue conversation →' : 'Start conversation →';
       }
     }
 
@@ -3662,11 +3673,8 @@
 
       if (state.step === 5) {
         if (!state.step5Passed || !hasStage5Attempt()) {
-          if (liveVoiceSession) {
-            const dock = document.getElementById('lesson-dock-status');
-            if (dock) dock.textContent = 'Finish the live microphone conversation first.';
-            return;
-          }
+          if (lessonConversationBusy) return;
+          if (liveVoiceSession) { endLiveConversation(); return; }
           startLiveConversation('lesson');
           return;
         }
