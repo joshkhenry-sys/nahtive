@@ -1089,6 +1089,35 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.premium-public .evolution-note,#view-home.premium-public #evolution-audio-status{color:#CBD5E1!important;font-size:12px;margin-top:16px;overflow-wrap:break-word}
 }
 @media(max-width:359px){#view-home.premium-public #curriculum-path .language-evolution{padding:20px 12px!important}#view-home.premium-public .evolution-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style><style id="membership-sales-redesign">
+#view-home.premium-public main.public-home #membership-plans{background:transparent!important;border:0!important;box-shadow:none!important}
+#view-home.premium-public #membership-plans .membership-intro{text-align:center!important;max-width:760px;margin:0 auto 32px}
+#view-home.premium-public #membership-plans .membership-intro h2{font-size:clamp(30px,4vw,52px)!important;line-height:1.12;color:#0B1D36!important;letter-spacing:-.035em;margin:12px 0 16px}
+#view-home.premium-public #membership-plans .membership-intro>p:not(.membership-kicker){color:#475569!important;font-size:17px;line-height:1.6}
+#view-home.premium-public #membership-plans .membership-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:1040px;margin:0 auto}
+#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro){padding:clamp(24px,3vw,40px)!important;border-radius:14px!important;text-align:left!important;min-width:0;box-sizing:border-box}
+#view-home.premium-public main.public-home #membership-plans #tier-card-free{background:#fff!important;border:1px solid #CBD5E1!important;color:#0B1D36!important}
+#view-home.premium-public main.public-home #membership-plans #tier-card-pro{background:#0B1D36!important;border:1px solid #0B1D36!important;color:#fff!important}
+#view-home.premium-public #membership-plans .membership-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;color:#795800!important}
+#view-home.premium-public #membership-plans :is(#tier-card-free,#tier-card-pro) h3{font-size:26px!important;font-weight:800;margin:12px 0}
+#view-home.premium-public #membership-plans .membership-price{font-size:48px!important;font-weight:800;line-height:1.15;margin:12px 0}
+#view-home.premium-public #membership-plans .membership-price small{font-size:16px;font-weight:600}
+#view-home.premium-public #membership-plans .membership-description{font-size:16px;line-height:1.6;margin:18px 0;color:#475569!important}
+#view-home.premium-public #membership-plans .membership-benefits{border-top:1px solid #CBD5E1;padding-top:20px;margin-top:24px;display:grid;gap:14px}
+#view-home.premium-public #membership-plans .membership-benefits li{display:flex;gap:12px;line-height:1.5;font-size:15px}
+#view-home.premium-public #membership-plans #tier-card-free .membership-benefits li span{color:#334155!important}
+#view-home.premium-public main.public-home #membership-plans #tier-card-pro :is(h3,p,small,li,span){color:#fff!important}
+#view-home.premium-public main.public-home #membership-plans #tier-card-pro :is(.membership-kicker,.membership-anchor,.membership-benefits li span:first-child){color:#F5B800!important}
+#view-home.premium-public main.public-home #membership-plans #tier-card-pro :is(.membership-description,.membership-footnote){color:#CBD5E1!important}
+#view-home.premium-public #membership-plans #tier-card-pro .membership-benefits{border-color:#43536A}
+#view-home.premium-public main.public-home #membership-plans :is(#btn-activate-free,#btn-activate-pro){width:100%;min-height:50px;border-radius:8px!important;font-weight:800;padding:14px!important;font-size:16px!important}
+#view-home.premium-public main.public-home #membership-plans #btn-activate-free{background:#fff!important;color:#0B1D36!important;border:1px solid #0B1D36!important}
+#view-home.premium-public main.public-home #membership-plans #btn-activate-pro{background:#F5B800!important;color:#0B1D36!important;border:1px solid #F5B800!important}
+#view-home.premium-public #membership-plans .membership-footnote{text-align:center;font-size:12px;margin-top:12px;color:#475569!important}
+#view-home.premium-public #membership-plans .membership-reassurance{text-align:center;color:#475569!important;font-size:14px;margin:24px auto!important}
+#view-home.premium-public #membership-plans .membership-closing{text-align:center;color:#0B1D36!important;font-size:20px;font-weight:700;margin:24px auto!important}
+@media(max-width:767px){#view-home.premium-public #membership-plans .membership-grid{grid-template-columns:minmax(0,1fr);gap:18px}#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro){padding:24px!important;transform:none!important}#view-home.premium-public #membership-plans .membership-price{font-size:40px!important}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){#view-home.premium-public main.public-home #membership-plans #tier-card-pro:hover{transform:perspective(1000px) translateY(-4px) rotateX(1deg)!important;box-shadow:0 16px 32px #0B1D3626!important}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1371,68 +1400,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 
       
       <!-- MEMBERSHIP PLANS: BETA FULL ACCESS ($0) -->
-      <section id="membership-plans" class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Private beta</span>
-            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Choose how you learn</h2>
-            <p class="text-sm text-slateMuted mt-1">
-              Full access during beta. No payment required.
-            </p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Free Tier -->
-          <div id="tier-card-free" class="p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="font-heading font-extrabold text-xl text-ink">Ñahtive Free</span>
-                <span class="font-heading font-black text-2xl text-ink">$0</span>
-              </div>
-              <p class="text-sm text-slateMuted">Build a daily Spanish habit.</p>
-              <ul class="space-y-2.5 text-sm text-ink pt-2 border-t border-hairline">
-                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Three new lessons per day in free preview</li><li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Unlimited review of existing lessons</li><li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> A1–C2 curriculum</li>
-                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Natural Spanish audio</li>
-                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Progress saved across devices</li>
-              </ul>
-            </div>
-
-            <button type="button" onclick="activatePlan('free')" id="btn-activate-free"
-              class="w-full py-3.5 px-5 rounded-2xl bg-card hover:bg-subtle border border-hairline font-heading font-bold text-sm sm:text-base text-ink transition-colors">
-              Preview Free Tier Layout ($0)
-            </button>
-          </div>
-
-          <!-- Pro Tier (Free During Beta) -->
-          <div id="tier-card-pro" class="p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <div>
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-cobalt block">Free during beta</span>
-                  <span class="font-heading font-extrabold text-xl text-ink">Ñahtive Premium</span>
-                </div>
-                <div class="text-right">
-                  <span class="font-heading font-black text-2xl text-emeraldSoft">$0 during beta</span>
-                  <span class="text-xs text-slateMuted block">$19.99/mo after beta</span>
-                </div>
-              </div>
-              <p class="text-sm text-slateMuted">Learn at your own pace with personalized lessons, conversation practice and detailed feedback.</p>
-              <ul class="space-y-2.5 text-sm text-ink pt-2 border-t border-hairline">
-                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Unlimited new lessons across A1–C2</li>
-                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Personalized progress and targeted review</li>
-                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Speaking, listening and writing assessments</li>
-                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Progress saved across devices</li>
-              </ul>
-            </div>
-
-            <button type="button" onclick="activatePlan('pro')" id="btn-activate-pro"
-              class="w-full py-3.5 px-5 rounded-2xl bg-cobalt hover:bg-cobaltHover font-heading font-bold text-sm sm:text-base text-white transition-colors shadow-xs">
-              ✓ Active: Full Pro Beta Unlocked ($0)
-            </button>
-          </div>
-        </div>
-      </section>
+      <section id="membership-plans" class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6"><div class="membership-intro"><p class="membership-kicker">YOUR LANGUAGE. YOUR NEXT LEVEL.</p><h2>Serious training. Real-world ability.</h2><p>Go beyond memorization. Develop the Spanish skills to understand, respond and connect in the real world.</p></div><div class="membership-grid"><div id="tier-card-free" class="p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all"><div><p class="membership-kicker">BUILD YOUR FOUNDATION</p><h3>Ñahtive Free</h3><p class="membership-price">$0</p><p class="membership-description">Develop a consistent learning habit and build practical Spanish skills.</p><ul class="membership-benefits"><li><span aria-hidden="true">✓</span><span>3 new lessons every day</span></li><li><span aria-hidden="true">✓</span><span>Structured A1–C2 curriculum</span></li><li><span aria-hidden="true">✓</span><span>Natural Spanish audio</span></li><li><span aria-hidden="true">✓</span><span>Unlimited lesson review</span></li><li><span aria-hidden="true">✓</span><span>Progress saved across devices</span></li></ul></div><div><button type="button" onclick="activatePlan('free')" id="btn-activate-free">Start learning free</button><p class="membership-footnote">Learn at your own pace.</p></div></div><div id="tier-card-pro" class="p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all"><div><p class="membership-kicker">UNLOCK YOUR POTENTIAL</p><h3>Ñahtive Premium</h3><p class="membership-price">$0 <small>during beta</small></p><p class="membership-anchor">$19.99/month after beta · About 67¢ a day</p><p class="membership-description">Develop your communication skills with the complete Spanish training experience.</p><ul class="membership-benefits"><li><span aria-hidden="true">✓</span><span>Unlimited new lessons across A1–C2</span></li><li><span aria-hidden="true">✓</span><span>Real conversation practice</span></li><li><span aria-hidden="true">✓</span><span>Speaking feedback</span></li><li><span aria-hidden="true">✓</span><span>Personalized progress and targeted review</span></li><li><span aria-hidden="true">✓</span><span>Speaking, listening and writing assessments</span></li><li><span aria-hidden="true">✓</span><span>Progress saved across devices</span></li></ul></div><div><button type="button" onclick="activatePlan('pro')" id="btn-activate-pro">Unlock Premium free</button><p class="membership-footnote">Full access during private beta.</p></div></div></div><p class="membership-reassurance">No payment or credit card required during beta.</p><p class="membership-closing">One language. A lifetime of possibilities.</p></section>
     <section id="public-final-cta" class="public-final-cta"><h2>Make Spanish part of your life.</h2><button type="button" onclick="startFocusedLesson()" class="editorial-cta">Start learning free →</button><p>No credit card required during beta.</p></section>
 </main>
   </div>
@@ -3093,8 +3061,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         proCard.className = isPro
           ? 'p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all'
           : 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all';
-        btnFree.textContent = isPro ? 'Preview free experience' : '✓ Previewing free experience';
-        btnPro.textContent = isPro ? '✓ Previewing premium experience' : 'Preview premium experience';
+        btnFree.textContent = isPro ? 'Start learning free' : '✓ Free preview active'; btnFree.setAttribute('aria-pressed',String(!isPro));
+        btnPro.textContent = isPro ? '✓ Premium beta active' : 'Unlock Premium free'; btnPro.setAttribute('aria-pressed',String(isPro));
       }
     }
 
