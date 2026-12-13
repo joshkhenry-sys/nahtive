@@ -1712,6 +1712,7 @@
       step3CorrectValue: '',
       step3TimerSeconds: 10,
       step4PoolTiles: [],
+      step4Recall: '',
       step4BuiltTiles: [],
       step4Checked: false,
       step4Correct: false,
@@ -3027,6 +3028,7 @@
         id: `tile-${idx}-${word}`,
         word
       }));
+      state.step4Recall = '';
       state.step4BuiltTiles = [];
       state.step4Checked = false;
       state.step4Correct = false;
@@ -3134,6 +3136,7 @@
           step3Correct: state.step3Correct,
           step3ShuffledOptions: state.step3ShuffledOptions,
           step3CorrectValue: state.step3CorrectValue,
+          step4Recall: state.step4Recall || '',
           step4BuiltTiles: state.step4BuiltTiles,
           step4PoolTiles: state.step4PoolTiles,
           step5Passed: state.step5Passed,
@@ -3171,6 +3174,7 @@
 
         if (Array.isArray(raw.step4PoolTiles) && raw.step4PoolTiles.length) {
           state.step4PoolTiles = raw.step4PoolTiles;
+          state.step4Recall = typeof raw.step4Recall === 'string' ? raw.step4Recall : '';
           state.step4BuiltTiles = Array.isArray(raw.step4BuiltTiles) ? raw.step4BuiltTiles : [];
         } else {
           prepareAssembleTiles(found);
@@ -3472,6 +3476,13 @@
       // STAGE 4: RAPID SENTENCE ASSEMBLY
       else if (state.step === 4) {
         const asm = lesson.assemble;
+        if (productionMode(lesson) === 'recall') {
+          stageCard.innerHTML = `<div class="space-y-5"><div class="text-xs font-bold uppercase tracking-wider text-cobalt">Independent sentence recall</div><h2 class="font-heading font-extrabold text-2xl text-ink">${escapeHtml(asm.promptEn)}</h2><label for="production-recall" class="text-sm font-bold text-ink">Write the practiced Spanish sentence from memory.</label><textarea id="production-recall" rows="3" class="w-full p-4 rounded-xl border border-hairline bg-paper text-ink" ${state.step4Correct ? 'readonly' : ''}>${escapeHtml(state.step4Recall || '')}</textarea><p class="text-sm text-slateMuted">This checks recall of the practiced wording, not every possible translation.</p>${state.step4Checked ? '<p class="text-sm text-ink">' + (state.step4Correct ? '✓ Practiced sentence recalled.' : 'Compare with the practiced model: ' + escapeHtml(asm.targetEs)) + '</p>' : ''}</div>`;
+          document.getElementById('production-recall').addEventListener('input', e => { state.step4Recall = e.target.value; saveActiveSession(); });
+          dockStatus.textContent = state.step4Correct ? 'Recall complete.' : 'Retrieve the sentence without word tiles.';
+          primaryBtn.textContent = state.step4Correct ? 'Continue →' : 'Check recall';
+          return;
+        }
         const tileInstruction = asm.tileMode === 'phrase' ? 'Rebuild the response by arranging meaningful language chunks.' : 'Tap the word blocks in order to construct the Spanish response.';
         const tileHeading = asm.tileMode === 'phrase' ? 'Phrase-block reconstruction' : 'Sentence assembly';
         stageCard.innerHTML = `
@@ -3690,6 +3701,9 @@
       if (next === 3) playNativeAudio((lesson._activePattern || lesson.patternDrill).baseEs);
     }
 
+    function productionMode(lesson) {
+      return ['B1','B2','C1','C2'].includes(lesson?.level) ? 'recall' : 'tiles';
+    }
     function handlePrimaryLessonAction() {
       const lesson = state.activeLesson;
       if (!lesson) return;
@@ -3734,6 +3748,16 @@
       }
 
       if (state.step === 4) {
+        if (productionMode(lesson) === 'recall') {
+          if (state.step4Correct) { advanceLessonActivity(); return; }
+          const answer = String(state.step4Recall || '').trim();
+          if (!answer) { document.getElementById('lesson-dock-status').textContent = 'Write your response first.'; return; }
+          state.step4Checked = true;
+          state.step4Correct = normalizeText(answer) === normalizeText(lesson.assemble.targetEs);
+          renderLessonStep();
+          if (state.step4Correct) playNativeAudio(lesson.assemble.targetEs);
+          return;
+        }
         const builtStr = state.step4BuiltTiles.map(t => t.word).join(' ');
         const isMatch = normalizeText(builtStr) === normalizeText(lesson.assemble.targetEs);
         if (!state.step4Correct) {
