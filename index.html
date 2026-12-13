@@ -2715,7 +2715,19 @@
       if(!check.questions.length){line('Complete a lesson at this level first.','text-slateMuted');return;}
       if(check.index===check.questions.length){
         line('Written assessment complete','text-2xl font-black text-ink');
+        line(check.results.length+' of '+check.questions.length+' situations assessed','text-sm font-bold text-slateMuted');
+        const track=document.createElement('div');track.className='h-2 rounded-full bg-[#F5B800]';track.setAttribute('role','progressbar');track.setAttribute('aria-label','Assessment completion');track.setAttribute('aria-valuenow','100');root.append(track);
+        const scores=check.results.map(r=>{const m=r.feedback.match(/(?:^|\b)(100|[0-9]{1,2})\s*\/\s*100\b/);return m?Number(m[1]):null;});
+        if(scores.every(x=>x!==null))line('Written assessment score: '+Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'/100','text-xl font-bold text-ink');
+        else line('Individual feedback is available below. An overall score was not returned for every response.','text-sm text-slateMuted');
         for(const r of check.results)line(r.en+' — Your response: '+r.answer+' · '+r.feedback,'py-3 border-b border-hairline text-ink');
+        const actions=document.createElement('div');actions.className='flex flex-wrap gap-3 pt-5';
+        for(const [label,primary,action] of [
+          ['Continue learning →',true,()=>generatePracticalLesson(document.getElementById('assessment-continue'))],
+          ['Practice speaking',false,()=>showWorkspacePanel('conversation')],
+          ['Return to dashboard',false,()=>showWorkspacePanel('overview')]
+        ]){const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.className=primary?'px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold':'px-5 py-3 rounded-lg border border-hairline text-ink font-bold';if(primary)btn.id='assessment-continue';btn.onclick=()=>{if(check.owner===state.user?.id)action();};actions.append(btn);}
+        root.append(actions);
         return;
       }
       const q=check.questions[check.index];
