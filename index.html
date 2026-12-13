@@ -1666,7 +1666,7 @@
       activeMethodStage: 0,
       completedIds: [],
       skillScore: 50,
-      streak: 1,
+      streak: 0,
       lastPracticeDate: null,
       plan: 'pro',
       voicePersona: 'Aoede',
@@ -3838,6 +3838,18 @@
       }
     }
 
+    // Calendar-day arithmetic avoids UTC midnight and daylight-saving errors.
+    function localPracticeDay(date = new Date()) {
+      return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    }
+
+    function nextPracticeStreak(previousDay, previousStreak, date = new Date()) {
+      const today = localPracticeDay(date);
+      const yesterday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
+      if (previousDay === today) return Math.max(1, Number(previousStreak) || 0);
+      return previousDay === localPracticeDay(yesterday) ? Math.max(0, Number(previousStreak) || 0) + 1 : 1;
+    }
+
     async function completeCurrentLesson() {
       const lesson = state.activeLesson;
       if (!lesson) return;
@@ -3857,11 +3869,9 @@
       const bonus = (state.step1Correct ? 4 : 1) + (state.step3Correct ? 4 : 1) + Math.round(state.step5ScorePct / 20);
       state.skillScore = Math.min(100, state.skillScore + bonus);
 
-      const today = new Date().toISOString().split('T')[0];
-      if (state.lastPracticeDate !== today) {
-        state.streak = state.lastPracticeDate ? state.streak + 1 : 1;
-        state.lastPracticeDate = today;
-      }
+      const practiceDate = new Date();
+      state.streak = nextPracticeStreak(state.lastPracticeDate, state.streak, practiceDate);
+      state.lastPracticeDate = localPracticeDay(practiceDate);
 
       // Level advancement is learner-controlled. One generated lesson is not proof of CEFR mastery.
       saveProgress();
@@ -4183,9 +4193,14 @@
         assessmentBasis: evaluation.basis,
         recordedAt: new Date().toISOString()
       }];
-      const successfulAttempts = previousEvidence.filter(item => item && item.criterionMet === true).length + (evaluation.criterionMet ? 1 : 0);
-      const priorMasteryEligiblePasses = previousEvidence.filter(item => item && item.criterionMet === true && item.masteryEligible !== false).length;
-      const masteryPasses = priorMasteryEligiblePasses + (evaluation.criterionMet && evaluation.masteryEligible !== false ? 1 : 0);
+      // Repeating one lesson cannot establish independent mastery.
+      const latestByLesson = new Map();
+      for (const item of evidence) {
+        if (item?.lessonId) latestByLesson.set(item.lessonId, item);
+      }
+      const distinctEvidence = [...latestByLesson.values()];
+      const successfulAttempts = distinctEvidence.filter(item => item.criterionMet === true).length;
+      const masteryPasses = distinctEvidence.filter(item => item.criterionMet === true && item.masteryEligible !== false).length;
       const confidence = evaluation.criterionMet
         ? (evaluation.masteryEligible !== false && masteryPasses >= 2 ? 'secure' : 'developing')
         : evaluation.score >= 50 ? 'developing' : 'emerging';
