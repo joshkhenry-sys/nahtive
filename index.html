@@ -1032,6 +1032,41 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.premium-public main.public-home #voice-studio #premium-demo-feedback[data-result="correct"]{background:#DCFCE7!important;color:#14532D!important;border-left:3px solid #15803D!important;padding:12px!important;border-radius:6px!important}
 #view-home.premium-public main.public-home #voice-studio .premium-options button[data-result="correct"]{background:#DCFCE7!important;color:#14532D!important;border:2px solid #15803D!important}
 #view-home.premium-public main.public-home #voice-studio #premium-demo-feedback[data-result="retry"]{background:#FFF7ED!important;color:#9A3412!important;border-left:3px solid #C2410C!important;padding:12px!important;border-radius:6px!important}
+</style><style id="desktop-editorial-depth">
+#public-product-showcase{display:none!important}
+@media(min-width:1024px){
+#view-home.premium-public main.public-home #spanish-drill-studio{display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:clamp(40px,6vw,90px);row-gap:12px;align-items:start;padding-block:90px!important}
+#view-home.premium-public #spanish-drill-studio .ns-drill-heading{grid-column:1;grid-row:1 / 3;display:block!important;text-align:left!important;margin:0!important}
+#view-home.premium-public #spanish-drill-studio .ns-drill-heading h2{font-size:clamp(40px,4vw,60px)!important;line-height:1.08!important}
+#view-home.premium-public #spanish-drill-studio .ns-drill-heading p{font-size:19px!important;line-height:1.6!important}
+#view-home.premium-public #spanish-drill-studio .ns-drill-tabs,#view-home.premium-public #spanish-drill-studio .ns-drill-panel{grid-column:2;min-width:0}
+#view-home.premium-public #spanish-drill-studio .ns-drill-panel[hidden]{display:none!important}
+#view-home.premium-public main.public-home #learning-method{background:#0B1D36!important;width:100%!important;max-width:none!important;padding:88px max(48px,calc((100% - 1280px)/2))!important}
+#view-home.premium-public #learning-method .method-public{text-align:left!important}
+#view-home.premium-public #learning-method .method-public>p{margin-inline:0!important}
+#view-home.premium-public #learning-method .method-public h2{color:#fff!important;font-size:clamp(42px,4.5vw,66px)!important;line-height:1.1!important}
+#view-home.premium-public #learning-method .method-public p{color:#DCE5F1!important}
+#view-home.premium-public #learning-method .method-public .editorial-kicker,#view-home.premium-public #learning-method .editorial-number{color:#F5B800!important}
+#view-home.premium-public #learning-method .editorial-steps>div{text-align:left!important;border-top:2px solid #F5B800!important;padding:24px 0!important}
+#view-home.premium-public #learning-method .editorial-steps h3{color:#fff!important}
+#view-home.premium-public #curriculum-path{padding-block:90px!important}
+#view-home.premium-public #curriculum-path .pathway-levels{align-items:end;gap:18px!important;margin-top:44px!important}
+#view-home.premium-public #curriculum-path .pathway-levels>div{position:relative;padding-top:20px!important;border-top:3px solid #D5A000!important;min-height:110px}
+#view-home.premium-public #curriculum-path .pathway-levels>div:nth-child(2n){border-top-color:#F5B800!important}
+#view-home.premium-public main.public-home #public-product-showcase{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:64px;width:calc(100% - 96px)!important;max-width:1280px!important;margin:0 auto!important;padding:72px 0!important;box-sizing:border-box}
+#public-product-showcase .showcase-copy h2{font-size:clamp(38px,4vw,58px);line-height:1.1;letter-spacing:-.04em;font-weight:800;color:#0F172A}
+#public-product-showcase .showcase-copy p{color:#475569;line-height:1.7;margin:16px 0}
+#public-product-showcase .showcase-copy a{color:#795800;font-weight:700;text-decoration:underline}
+#public-product-showcase .showcase-preview{background:#F8FAFC;border:1px solid #CBD5E1;border-radius:16px;padding:32px;color:#0F172A;min-width:0;box-shadow:0 18px 40px #0F172A12}
+#public-product-showcase .showcase-top{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #CBD5E1;padding-bottom:16px;margin-bottom:24px}
+#public-product-showcase .showcase-top span,#public-product-showcase .showcase-label{font-size:12px;color:#475569}
+#public-product-showcase h3{font-size:23px;font-weight:800;color:#0F172A;margin:8px 0}
+#public-product-showcase .showcase-progress{height:6px;background:#E2E8F0;margin:16px 0 24px;border-radius:8px}
+#public-product-showcase .showcase-progress span{display:block;width:40%;height:100%;background:#D5A000;border-radius:8px}
+#public-product-showcase .showcase-feedback{border-left:3px solid #D5A000;padding:12px 16px;margin-top:24px;background:#FFF9E6;color:#0F172A}
+#view-home:not(.premium-public) #public-product-showcase{display:none!important}
+}
+@media(min-width:1024px) and (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){#view-home.premium-public :is(.editorial-steps,.pathway-levels,.showcase-preview){animation:editorial-enter linear both;animation-timeline:view();animation-range:entry 0% entry 35%}@keyframes editorial-enter{from{opacity:.65;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1312,6 +1347,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         </div>
       </div></section>
 
+      <section id="public-product-showcase" aria-label="Inside Ñahtive"><div class="showcase-copy"><p class="editorial-kicker">INSIDE ÑAHTIVE</p><h2>See what you're building.</h2><p>Follow a structured curriculum, practice speaking and understand where to improve with personalized feedback.</p><a href="#membership-plans">Explore access →</a></div><div class="showcase-preview" aria-label="Illustrative learner dashboard preview"><div class="showcase-top"><strong>Ñahtive</strong><span>Example dashboard</span></div><p class="showcase-label">YOUR LEARNING PATH</p><h3>A2 · Everyday Spanish</h3><div class="showcase-progress"><span></span></div><p class="showcase-label">NEXT TRAINING SESSION</p><h3>Making plans naturally</h3><p>Listening · Sentence construction · Conversation</p><div class="showcase-feedback"><strong>Speaking feedback</strong><p>Practice expressing your plans clearly and responding to follow-up questions.</p></div></div></section>
       <!-- MEMBERSHIP PLANS: BETA FULL ACCESS ($0) -->
       <section id="membership-plans" class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
