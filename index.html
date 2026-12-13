@@ -734,7 +734,14 @@
           <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Lessons</button>
           <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Practice</button>
           <button type="button" onclick="showWorkspacePanel('notebook')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Notebook</button>
+          <button type="button" onclick="showWorkspacePanel('assessment')" class="px-4 py-2.5 rounded-xl text-sm font-bold">Assessments</button>
         </nav>
+      <section id="workspace-assessment" class="hidden py-8 space-y-5">
+        <h1 class="font-heading text-3xl font-black text-ink">Independent recall check</h1>
+        <p class="text-slateMuted">Recall previously practiced expressions without word tiles or hints. This is a written recall check, not a CEFR placement test.</p>
+        <button type="button" onclick="startRecallCheck()" class="px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold">Start recall check</button>
+        <div id="recall-check" aria-live="polite"></div>
+      </section>
       <section id="workspace-notebook" class="hidden py-8 space-y-5">
         <h1 class="font-heading text-3xl font-black text-ink">Your language notebook</h1>
         <p class="text-slateMuted">Revisit expressions from your completed lessons. Listen, recall and use them again.</p>
@@ -755,6 +762,7 @@
           </div>
         </div>
         
+        <section class="py-4 border-y border-hairline"><h2 class="text-lg font-extrabold text-ink">Today’s training focus</h2><p id="daily-training-focus" class="mt-2 text-sm text-ink"></p><p id="daily-training-review" class="mt-1 text-sm text-slateMuted"></p></section>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-8 bg-transparent text-white p-0 sm:pr-10 sm:py-2 flex flex-col justify-between gap-7 shadow-none">
             <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-ink">Up next</span><span id="dashboard-next-code" class="text-xs font-bold text-ink">A2 · Unit 01</span></div>
@@ -2690,6 +2698,44 @@
       return false;
     }
 
+    let recallCheck = null;
+    function recallNormalize(value) { return String(value).normalize('NFC').toLocaleLowerCase('es').replace(/[¿?¡!.,;:]/g,'').trim().replace(/\s+/g,' '); }
+    function startRecallCheck() {
+      if (!state.user) return;
+      const entries = notebookEntries(allLessons,state.completedIds).filter(x=>x.level===state.selectedLevel);
+      const grouped = new Map();
+      for (const entry of entries) {
+        const key=recallNormalize(entry.en);
+        if (!grouped.has(key)) grouped.set(key,{en:entry.en,answers:[]});
+        grouped.get(key).answers.push(entry.es);
+      }
+      const questions=shuffleArray([...grouped.values()]).slice(0,5);
+      recallCheck={owner:state.user.id,level:state.selectedLevel,questions,index:0,results:[]};
+      renderRecallCheck();
+    }
+    function renderRecallCheck() {
+      const root=document.getElementById('recall-check');
+      root.replaceChildren();
+      const check=recallCheck;
+      if (!check || check.owner!==state.user?.id || check.level!==state.selectedLevel) return;
+      const line=(value,cls)=>{const p=document.createElement('p');p.textContent=value;p.className=cls;root.append(p);};
+      if (!check.questions.length) {line('Complete a lesson at your selected level first.','text-slateMuted');return;}
+      if(check.index===check.questions.length){
+        line(check.results.filter(x=>x.match).length+' / '+check.questions.length+' practiced expressions recalled','text-2xl font-black text-ink');
+        line('Other natural translations may be valid. This score measures recall of practiced wording only.','text-sm text-slateMuted');
+        for(const result of check.results){line(result.en+' — '+result.answer+' · Practiced: '+result.expected.join(' / '),'py-3 border-b border-hairline text-ink');}
+        return;
+      }
+      const question=check.questions[check.index];
+      line('Expression '+(check.index+1)+' of '+check.questions.length,'text-sm font-bold text-slateMuted');
+      line(question.en,'text-xl font-bold text-ink');
+      const form=document.createElement('form');form.className='mt-4 space-y-3';
+      const input=document.createElement('input');input.required=true;input.autocomplete='off';input.spellcheck=false;input.className='w-full p-3 rounded-lg border border-hairline text-ink bg-white';input.placeholder='Recall the practiced Spanish expression';input.setAttribute('aria-label','Spanish expression');
+      const button=document.createElement('button');button.type='submit';button.textContent='Submit answer';button.className='px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold';
+      form.append(input,button);root.append(form);
+      form.onsubmit=event=>{event.preventDefault();if(recallCheck!==check||check.owner!==state.user?.id||check.level!==state.selectedLevel)return;const answer=input.value.trim();if(!answer)return;check.results.push({en:question.en,answer,expected:question.answers,match:question.answers.some(x=>recallNormalize(x)===recallNormalize(answer))});check.index++;renderRecallCheck();};
+    }
+
     function notebookEntries(lessons, completedIds) {
       const completed = new Set(completedIds);
       const entries = new Map();
@@ -2733,6 +2779,7 @@
       const targets = {
         overview: dashboard,
         notebook: document.getElementById('workspace-notebook'),
+        assessment: document.getElementById('workspace-assessment'),
         curriculum: document.getElementById('curriculum-path'),
         conversation: document.getElementById('conversation-workspace'),
         method: document.getElementById('learning-method'),
@@ -2764,16 +2811,20 @@
       if (!signedIn) {
         dashboard.classList.add('hidden');
         document.getElementById('workspace-notebook')?.classList.add('hidden');
+        document.getElementById('workspace-assessment')?.classList.add('hidden');
+        recallCheck = null;
+        document.getElementById('recall-check')?.replaceChildren();
         if (workspaceNav) workspaceNav.classList.add('hidden');
         const conversationWorkspace = document.getElementById('conversation-workspace');
         if (conversationWorkspace) conversationWorkspace.classList.add('hidden');
-        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace' && el.id !== 'workspace-notebook') el.classList.remove('hidden'); });
+        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace' && el.id !== 'workspace-notebook' && el.id !== 'workspace-assessment') el.classList.remove('hidden'); });
         return;
       }
       if (workspaceNav) workspaceNav.classList.remove('hidden');
       const targets = {
         overview: dashboard,
         notebook: document.getElementById('workspace-notebook'),
+        assessment: document.getElementById('workspace-assessment'),
         curriculum: document.getElementById('curriculum-path'),
         conversation: document.getElementById('conversation-workspace'),
         method: document.getElementById('learning-method'),
@@ -2829,6 +2880,8 @@
       if (profileEl) profileEl.innerHTML = profile.map(x=>'<div><div class="flex justify-between text-sm font-semibold text-ink"><span>'+x.label+'</span><span>'+(x.score===null?'Not assessed':x.score+'%')+'</span></div><div class="mt-2" style="height:7px;background:#E5E7EB;border-radius:8px;overflow:hidden"><div style="height:100%;background:#F5B800;width:'+(x.score??0)+'%"></div></div><p class="text-xs text-slateMuted mt-1">'+x.count+' assessed objectives</p></div>').join('');
       const weak = profile.filter(x=>x.score!==null && x.score<80).sort((a,b)=>a.score-b.score)[0];
       setText('adaptive-focus',weak?.weakest?'Training focus: '+weak.weakest.objective:'Complete more objectives to establish your personal training focus.');
+      setText('daily-training-focus',assignment ? (assignment.reviewMode?'Review: ':'Learn: ')+assignment.objective.objective : 'No current objective available.');
+      setText('daily-training-review',due.length ? due.length+' scheduled reviews ready today.' : 'No scheduled reviews due today. Continue with your next objective.');
       setText('dashboard-review-count', String(due.length));
       setText('dashboard-review-copy', due.length ? 'These objectives are ready for another retrieval attempt.' : 'No reviews are due right now. New learning continues while your next checks are scheduled.');
       const future = objectives.map(o => progressById.get(o.id)?.next_review_at).filter(Boolean).sort();
