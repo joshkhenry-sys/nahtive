@@ -902,6 +902,14 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #workspace-dashboard .learner-review-body{display:grid;gap:8px;padding:12px 0;color:#334155!important}
 #view-home #workspace-dashboard details summary{color:#0F172A!important;min-height:48px}
 @media(max-width:767px){#view-home main #workspace-dashboard:not(.hidden){gap:18px;padding:18px 0 28px!important}#workspace-dashboard .learner-welcome{flex-direction:column;align-items:stretch;gap:14px}#workspace-dashboard .learner-level-control{min-width:0}#view-home #workspace-dashboard .learner-next{padding:22px!important}#view-home #workspace-dashboard .learner-next #dashboard-generate-btn{width:100%}#workspace-dashboard .learner-quick{grid-template-columns:1fr;gap:10px}}
+</style><style id="curriculum-level-selection">
+#view-home main #curriculum-path #level-tabs-container button[aria-pressed="false"]{background:#fff!important;color:#0F172A!important;border:1px solid #64748B!important;box-shadow:none!important}
+#view-home main #curriculum-path #level-tabs-container button[aria-pressed="false"] span{color:#334155!important;background:transparent!important}
+#view-home main #curriculum-path #level-tabs-container button[aria-pressed="true"]{background:#F5B800!important;color:#0F172A!important;border:2px solid #0F172A!important;box-shadow:none!important}
+#view-home main #curriculum-path #level-tabs-container button[aria-pressed="true"] span{color:#0F172A!important;background:transparent!important;border-color:transparent!important}
+#view-home main #curriculum-path #level-tabs-container button{min-height:48px;justify-content:center}
+#view-home main #curriculum-path #level-tabs-container button:focus-visible{outline:3px solid #0F172A;outline-offset:3px}
+@media(max-width:767px){#view-home main #curriculum-path #level-tabs-container{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#view-home main #curriculum-path #level-tabs-container button{padding:10px 6px!important;gap:4px!important}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -3300,7 +3308,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         const lvlLessons = allLessons.filter(l => l.level === lvl.code);
         const doneCount = lvlLessons.filter(l => state.completedIds.includes(l.id)).length;
         return `
-          <button type="button" onclick="selectLevel('${lvl.code}')"
+          <button type="button" onclick="selectLevel('${lvl.code}')" aria-pressed="${isActive}"
             class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-extrabold border transition-all flex items-center gap-2 ${
               isActive
                 ? 'bg-cobalt border-cobalt text-white shadow-2xs'
