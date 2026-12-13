@@ -2556,7 +2556,7 @@
       });
       const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You' && turn.source === 'microphone');
       const level = session.level || state.selectedLevel || 'A1';
-      const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
+      const requiredTurns = level === 'A1' ? 1 : level === 'A2' ? 2 : 3;
       const scenario = session.situation || 'Open Spanish conversation';
       liveVoiceSession = null;
       try { session.stream?.getTracks().forEach(track => track.stop()); session.pc?.close(); session.remoteAudio?.remove(); } catch (_e) {}
@@ -2571,8 +2571,8 @@
       if (!practiceMode) state.step5LiveTranscript = learnerText;
       const words = learnerText.trim().split(/\s+/).filter(Boolean);
       const uniqueWords = new Set(words.map(word => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).filter(word => word.length > 1));
-      const minWords = level === 'A1' ? 3 : level === 'A2' ? 5 : 9;
-      const minUniqueWords = level === 'A1' ? 2 : level === 'A2' ? 3 : 4;
+      const minWords = level === 'A1' ? 1 : level === 'A2' ? 5 : 9;
+      const minUniqueWords = level === 'A1' ? 1 : level === 'A2' ? 3 : 4;
       const enoughSpeech = learnerTurns.length >= requiredTurns && words.length >= minWords && uniqueWords.size >= minUniqueWords;
       if (sbClient && state.user && enoughSpeech) {
         try {
@@ -3587,7 +3587,7 @@
              </section>
              <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-2">
               <div class="text-xs font-bold text-slateMuted">Speaking assessment</div>
-              <p class="text-sm text-ink">Use the live microphone conversation above. Ñahtive needs multiple spoken turns and relevant responses—not a copied or typed sentence.</p>
+              <p class="text-sm text-ink">Use the live microphone conversation above. Respond to the partner using your microphone. Short, relevant answers are enough for beginner objectives; typed responses do not count.</p>
               ${state.step5FeedbackHtml ? '<div class="pt-2 border-t border-hairline">' + state.step5FeedbackHtml + '</div>' : ''}
               ${state.step5Passed ? '<div class="pt-3 border-t border-hairline text-sm font-bold text-cobalt">Speaking check passed · ' + state.step5ScorePct + '%</div>' : ''}
             </div>
@@ -3662,10 +3662,10 @@
 
     function hasStage5Attempt() {
       const level = state.selectedLevel || state.activeLesson?.level || 'A1';
-      const requiredTurns = ['A1','A2'].includes(level) ? 2 : 3;
+      const requiredTurns = level === 'A1' ? 1 : level === 'A2' ? 2 : 3;
       const turns = (state.liveConversation || []).filter(turn => turn && turn.speaker === 'You' && turn.source === 'microphone' && typeof turn.text === 'string' && turn.text.trim());
       const spokenWords = turns.map(turn => turn.text).join(' ').trim().split(/\s+/).filter(Boolean);
-      const minimumWords = level === 'A1' ? 3 : level === 'A2' ? 5 : 9;
+      const minimumWords = level === 'A1' ? 1 : level === 'A2' ? 5 : 9;
       return turns.length >= requiredTurns && spokenWords.length >= minimumWords;
     }
 
