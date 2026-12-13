@@ -654,6 +654,21 @@
   button.bg-cobalt .text-white,button.bg-cobaltHover .text-white {
     color:#0F172A!important;
   }
+  /* Homepage contrast and restrained brand underline. */
+  #view-home #learning-method { background:#FAF8F5!important;color:#0F172A!important; }
+  #view-home #learning-method > div:first-child h2,
+  #view-home #learning-method > div:first-child .text-cobalt { color:#0F172A!important; }
+  #view-home #learning-method > div:first-child .text-slateMuted { color:#334155!important; }
+  #view-home #learning-method #method-stage-tabs button[aria-pressed="true"] *,
+  #view-home #learning-method #method-stage-tabs button.active * { color:#0F172A!important; }
+  #view-home .hero-spanish-underline {
+    text-decoration-line:underline;
+    text-decoration-color:#F5B800;
+    text-decoration-thickness:.12em;
+    text-underline-offset:.14em;
+    text-decoration-skip-ink:none;
+    white-space:nowrap;
+  }
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -785,7 +800,7 @@
             </div>
 
             <h1 class="font-heading font-black text-3xl sm:text-5xl text-ink leading-[1.12] tracking-tight">
-              Speak Spanish naturally <span class="text-cobalt">from day one.</span>
+              Speak <span class="hero-spanish-underline">Spanish</span> naturally <span class="text-cobalt">from day one.</span>
             </h1>
 
             <p class="text-base sm:text-lg text-slateMuted leading-relaxed">
