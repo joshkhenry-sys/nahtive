@@ -740,7 +740,7 @@
         <h1 class="font-heading text-3xl font-black text-ink">Independent communication assessment</h1>
         <p class="text-slateMuted">Respond to practical situations in writing, or use live conversation for spoken feedback. These are formative checks, not CEFR placement tests.</p>
         <button type="button" onclick="startRecallCheck()" class="px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold">Start written assessment</button><button type="button" onclick="prepareSpeakingAssessment()" class="ml-2 px-5 py-3 rounded-lg border border-hairline text-ink font-bold">Spoken conversation assessment</button>
-        <div id="recall-check" aria-live="polite"></div><div id="assessment-speaking" class="hidden space-y-4"><p id="assessment-live-status" role="status"></p><button id="assessment-live-start" onclick="startLiveConversation('assessment')" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Start speaking</button><button id="assessment-live-end" disabled onclick="endLiveConversation()" class="px-5 py-3 rounded-lg border border-hairline text-ink">Finish &amp; grade</button><div id="assessment-live-transcript" class="space-y-2"></div><div id="assessment-live-feedback" class="hidden"></div><div id="assessment-live-actions" class="hidden"><button onclick="generatePracticalLesson(this)" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Continue learning →</button></div></div>
+        <button type="button" onclick="startListeningAssessment()" class="px-5 py-3 rounded-lg border border-hairline text-ink font-bold">Assess listening</button><div id="recall-check" aria-live="polite"></div><div id="assessment-speaking" class="hidden space-y-4"><p id="assessment-live-status" role="status"></p><button id="assessment-live-start" onclick="startLiveConversation('assessment')" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Start speaking</button><button id="assessment-live-end" disabled onclick="endLiveConversation()" class="px-5 py-3 rounded-lg border border-hairline text-ink">Finish &amp; grade</button><div id="assessment-live-transcript" class="space-y-2"></div><div id="assessment-live-feedback" class="hidden"></div><div id="assessment-live-actions" class="hidden"><button onclick="generatePracticalLesson(this)" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Continue learning →</button></div></div>
       </section>
       <section id="workspace-notebook" class="hidden py-8 space-y-5">
         <h1 class="font-heading text-3xl font-black text-ink">Your language notebook</h1>
@@ -1902,8 +1902,8 @@
       if (!units.length) return null;
       const objectives = units.flatMap(unit => (unit.objectives || []).map(objective => ({ unit, objective })));
       const progressById = new Map((state.curriculumProgress || []).map(row => [row.competency_id, row]));
-      const weakEvidence=independentEvidence(levelCode).filter(x=>x.id.startsWith('written:')||x.id.startsWith('spoken:')).filter(x=>Object.values(x.scores).some(v=>typeof v==='number'&&v<70));
-      const weakLesson=allLessons.find(l=>l.level===levelCode&&weakEvidence.some(x=>x.id==='written:'+l.id||x.id==='spoken:'+l.id));
+      const weakEvidence=independentEvidence(levelCode).filter(x=>x.id.startsWith('written:')||x.id.startsWith('spoken:')||x.id.startsWith('listening:')).filter(x=>Object.values(x.scores).some(v=>typeof v==='number'&&v<70));
+      const weakLesson=allLessons.find(l=>l.level===levelCode&&weakEvidence.some(x=>x.id==='written:'+l.id||x.id==='spoken:'+l.id||x.id==='listening:'+l.id));
       const weakObjective=objectives.find(x=>x.objective.id===weakLesson?.curriculum?.objectiveId);
       const dueReviews = getDueCurriculumReviews(levelCode);
       if(weakObjective&&dueReviews.some(x=>x.objective.id===weakObjective.objective.id))return {...weakObjective,reviewMode:true};
@@ -2001,7 +2001,7 @@
       const guided=adaptiveTrainingProfile(level,state.curriculumCatalog.filter(u=>u.level_code===level).flatMap(u=>u.objectives||[]),state.curriculumProgress||[]);
       const entries=independentEvidence(level);
       return [...guided,{key:'written',label:'Written communication',score:null,count:0}].map(domain=>{
-        const key={lexis:'vocabulary',grammar:'grammar',written:'written',speaking:'speaking'}[domain.key];
+        const key={listening:'listening',lexis:'vocabulary',grammar:'grammar',written:'written',speaking:'speaking'}[domain.key];
         const items=entries.filter(x=>typeof x.scores[key]==='number'&&Number.isFinite(x.scores[key]));
         if(!items.length)return {...domain,basis:domain.score===null?'No evidence yet':domain.key==='speaking'?'Curriculum speaking checks':'Guided curriculum checks'};
         const score=Math.round(items.reduce((a,x)=>a+x.scores[key],0)/items.length);
@@ -2083,7 +2083,12 @@
           startLesson(existingLesson.id);
           return;
         }
-        const recentLessons = allLessons.slice(-12).map(lesson => ({
+        // Beta preview only: actual paid entitlement must be enforced by the server.
+        if(state.plan==='free'){
+          const day=new Date().toISOString().slice(0,10);
+          if(localStorage.getItem(learnerStorageKey('nahtive-free-generation-day'))===day)throw new Error('Your free lesson for today is ready. Review your lessons or return tomorrow. Premium preview remains available during beta.');
+        }
+        const recentLessons = allLessons.slice(-6).map(lesson => ({
           title: lesson.title,
           listening: lesson.blindListening?.promptEs || '',
           corePhrase: lesson.chunkDrill?.chunkEs || '',
@@ -2146,6 +2151,7 @@
         };
         lesson.summary = lesson.summary || 'A structured Spanish training session aligned to your curriculum.';
         allLessons.push(lesson);
+        if(state.plan==='free')localStorage.setItem(learnerStorageKey('nahtive-free-generation-day'),new Date().toISOString().slice(0,10));
         persistGeneratedLessons();
         renderHomeView();
         startLesson(lesson.id);
@@ -2349,6 +2355,7 @@
         voiceAudioCache.set(cacheKey, encodedAudio);
         if (voiceAudioCache.size > 36) voiceAudioCache.delete(voiceAudioCache.keys().next().value);
 
+        if(currentAudioObj!==player)return false;
         const binary = atob(encodedAudio);
         const bytes = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -2377,6 +2384,7 @@
         await player.play();
         if (previewStatus) previewStatus.textContent = 'Playing natural Latin American Spanish…';
         if (badge) badge.textContent = 'Natural Spanish voice';
+        return true;
       } catch (error) {
         console.error('Ñahtive audio playback failed:', error);
         try { player.pause(); } catch (_e) {}
@@ -2387,6 +2395,7 @@
         if (previewStatus) previewStatus.textContent = 'Audio unavailable: ' + (error.message || 'Please try again.');
         const feedback = document.getElementById('voice-persona-feedback');
         if (feedback) feedback.textContent = 'Audio playback failed: ' + (error.message || 'Please try again.');
+        return false;
       }
     }
 
@@ -2770,6 +2779,26 @@
 
     let recallCheck = null;
     function recallNormalize(value) { return String(value).normalize('NFC').toLocaleLowerCase('es').replace(/[¿?¡!.,;:]/g,'').trim().replace(/\s+/g,' '); }
+    let listeningAssessment=null;
+    function startListeningAssessment(){
+      if(!state.user||liveVoiceSession||lessonConversationBusy)return;
+      recallCheck=null;document.getElementById('assessment-speaking').classList.add('hidden');
+      const lessons=shuffleArray(allLessons.filter(l=>l.level===state.selectedLevel&&state.completedIds.includes(l.id)&&validListeningText(l.blindListening?.promptEs)&&l.blindListening.options?.includes(l.blindListening.correct)&&l.blindListening.questionEn)).slice(0,5);
+      listeningAssessment={owner:state.user.id,level:state.selectedLevel,lessons,index:0,correct:0};renderListeningAssessment();
+    }
+    function renderListeningAssessment(){
+      const c=listeningAssessment,root=document.getElementById('recall-check');root.replaceChildren();
+      if(!c||c.owner!==state.user?.id||c.level!==state.selectedLevel)return;
+      const line=t=>{const p=document.createElement('p');p.textContent=t;root.append(p);};
+      const button=(t,fn)=>{const b=document.createElement('button');b.type='button';b.className='block my-3 px-5 py-3 rounded-lg border border-hairline text-ink font-bold';b.textContent=t;b.onclick=fn;root.append(b);return b;};
+      if(!c.lessons.length){line('Complete a lesson at this level first.');return;}
+      if(c.index===c.lessons.length){line('Listening review complete · '+Math.round(100*c.correct/c.lessons.length)+'/100');line('Previously studied audio; this measures retained comprehension, not unfamiliar listening proficiency.');button('Return to dashboard',()=>showWorkspacePanel('overview'));button('Continue learning',()=>generatePracticalLesson());return;}
+      const l=c.lessons[c.index],q=l.blindListening;line('Listening '+(c.index+1)+' of '+c.lessons.length);line(q.questionEn);
+      let played=false,busy=false;
+      const options=[];
+      const listen=button('Listen to Spanish',async()=>{if(busy||listeningAssessment!==c)return;busy=true;listen.disabled=true;try{played=await playNativeAudio(q.promptEs)===true;if(played)options.forEach(b=>b.disabled=false);else line('Audio unavailable. Please retry.');}finally{busy=false;listen.disabled=false;}});
+      for(const option of shuffleArray(q.options)){const b=button(option,()=>{if(!played||listeningAssessment!==c||c.owner!==state.user?.id||c.level!==state.selectedLevel||c.lessons[c.index]!==l)return;const correct=option===q.correct;c.correct+=Number(correct);recordIndependentEvidence(c.level,'listening:'+l.id,l.curriculum?.objective||l.title,{listening:correct?100:0});c.index++;renderListeningAssessment();});b.disabled=true;options.push(b);}
+    }
     let speakingAssessment = null;
     function prepareSpeakingAssessment(){
       if(!state.user||liveVoiceSession||lessonConversationBusy)return;
