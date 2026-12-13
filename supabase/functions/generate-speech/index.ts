@@ -31,7 +31,13 @@ const publicDemoSamples = [
   "Lo tengo complicado. ¿Te parece si lo dejamos para el viernes?",
   "Si salgo a tiempo, te aviso.",
   "¿Me puedes confirmar la hora antes de que salga?",
-  "Entiendo lo que me dices, pero necesito revisar otra opción."
+  "Entiendo lo que me dices, pero necesito revisar otra opción.",
+  "Quiero un café.",
+  "Me gustaría pedir un café con leche.",
+  "Normalmente tomo café por la mañana, pero hoy prefiero un té.",
+  "Aunque suelo tomar café, últimamente estoy intentando reducir la cafeína.",
+  "Por mucho que disfrute del café, he decidido moderar su consumo para mejorar la calidad de mi sueño.",
+  "No es que haya perdido el gusto por el café, sino que he aprendido a disfrutarlo sin convertirlo en una necesidad."
 ];
 const publicDemoRequests = new Map<string, { count: number; resetAt: number }>();
 function allowPublicDemo(req: Request): boolean {
