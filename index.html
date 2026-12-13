@@ -676,7 +676,11 @@
   #view-home #learning-method #method-stage-tabs button {background:transparent!important;border-bottom-color:#CFC8BC!important;}
   #view-home #learning-method #method-stage-tabs button[aria-pressed="true"] {background:#FFF9E6!important;border-bottom-color:#F5B800!important;}
   #view-home #learning-method #method-stage-preview button {background:#F5B800!important;color:#0F172A!important;}
-</style></head>
+</style>
+<style id="workspace-visibility-fix">
+  #view-home main > .hidden, #view-home #voice-studio.hidden, #view-home.hidden { display: none !important; }
+</style>
+</head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
