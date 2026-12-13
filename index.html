@@ -1098,7 +1098,7 @@
         </div>
       </div>
 
-      <button type="button" onclick="replayLastAudio()"
+      <button type="button" id="lesson-replay-btn" onclick="replayLastAudio()"
         class="px-3.5 py-2.5 rounded-2xl bg-card hover:bg-subtle border border-hairline text-xs sm:text-sm font-bold text-ink shrink-0 transition-colors"
         title="Replay audio (R)">
         🔊 Replay
@@ -2325,7 +2325,18 @@
       }
     }
 
-    function replayLastAudio() { playNativeAudio(state.lastSpokenText || HERO_SAMPLES[0]); }
+    function replayLastAudio() {
+      const lesson = state.activeLesson;
+      if (!lesson) return;
+      const text = ({
+        1: (lesson._activeBlind || lesson.blindListening)?.promptEs,
+        2: lesson.chunkDrill?.shadowEs,
+        3: (lesson._activePattern || lesson.patternDrill)?.baseEs,
+        4: state.step4Correct ? lesson.assemble?.targetEs : null,
+        5: (lesson._activeOpi || lesson.opiScenario)?.targetEs
+      })[state.step];
+      if (text && !liveVoiceSession) playNativeAudio(text);
+    }
     function prewarmTextList(_list) { loadSpanishVoices(); }
     function prewarmLessonAudio(lesson) { if (lesson) { state.lastSpokenText = lesson.blindListening.promptEs; loadSpanishVoices(); } }
 
@@ -3234,6 +3245,8 @@
       const stageCard = document.getElementById('lesson-stage-card');
       const dockStatus = document.getElementById('lesson-dock-status');
       const primaryBtn = document.getElementById('lesson-primary-btn');
+      const replayBtn = document.getElementById('lesson-replay-btn');
+      if (replayBtn) { replayBtn.disabled = state.step === 4 && !state.step4Correct; replayBtn.classList.toggle('hidden', state.step === 4 && !state.step4Correct); }
       primaryBtn.disabled = false;
 
       headerTitle.textContent = `${lesson.code} · ${lesson.title}`;
