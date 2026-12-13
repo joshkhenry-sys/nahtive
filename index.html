@@ -680,6 +680,16 @@
 <style id="workspace-visibility-fix">
   #view-home main > .hidden, #view-home #voice-studio.hidden, #view-home.hidden { display: none !important; }
 </style>
+<style id="completion-visuals">
+#view-lesson .lesson-progress-track{height:8px;background:#E5E7EB;border-radius:8px;overflow:hidden}
+#view-lesson #lesson-progress-bar,#dashboard-progress-bar{background:#F5B800!important;border-radius:8px!important;transition:width .35s ease}
+.lesson-activity-markers{display:flex;gap:6px;margin-top:7px}
+.activity-marker{flex:1;text-align:center;font-size:11px;font-weight:800;line-height:22px;border-radius:4px;background:#E5E7EB;color:#475569}
+.activity-marker.done{background:#F5B800;color:#0F172A}
+.activity-marker.current{background:#0F172A;color:#fff}
+#view-lesson #lesson-step-counter{color:#0F172A!important}
+@media(prefers-reduced-motion:reduce){#view-lesson #lesson-progress-bar,#dashboard-progress-bar{transition:none}}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1093,9 +1103,10 @@
           <span id="lesson-header-title" class="text-ink truncate pr-2">A1.1 · Orientation &amp; Direct Needs</span>
           <span id="lesson-step-counter" class="shrink-0 text-cobalt">Stage 1 of 5</span>
         </div>
-        <div class="w-full h-3 rounded-full bg-subtle overflow-hidden border border-hairline/70">
-          <div id="lesson-progress-bar" class="h-full bg-cobalt rounded-full transition-all duration-300" style="width: 20%;"></div>
+        <div class="lesson-progress-track" role="progressbar" aria-label="Activities completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="lesson-progress-bar" class="h-full bg-cobalt rounded-full transition-all duration-300" style="width: 0%;"></div>
         </div>
+        <div id="lesson-activity-markers" class="lesson-activity-markers" aria-label="Activity status"></div>
       </div>
 
       <button type="button" id="lesson-replay-btn" onclick="replayLastAudio()"
@@ -3257,7 +3268,15 @@
       const route = lessonRoute(lesson);
       const position = Math.max(1, route.indexOf(state.step) + 1);
       stepCounter.textContent = `Activity ${position} of ${route.length}`;
-      progressBar.style.width = `${position / route.length * 100}%`;
+      const visualRoute = route;
+      const currentIndex = Math.max(0, visualRoute.indexOf(state.step));
+      const finished = currentIndex + (state.step === 5 && state.step5Passed ? 1 : 0);
+      const progressPct = Math.round(finished / visualRoute.length * 100);
+      progressBar.style.width = progressPct + '%';
+      progressBar.parentElement.setAttribute('aria-valuenow', String(progressPct));
+      const markers = document.getElementById('lesson-activity-markers');
+      markers.innerHTML = visualRoute.map((stage,i) => '<span class="activity-marker '+(i < finished ? 'done' : i === currentIndex ? 'current' : 'upcoming')+'" aria-label="Activity '+(i+1)+': '+(i < finished ? 'completed' : i === currentIndex ? 'current' : 'upcoming')+'">'+(i < finished ? '✓' : i+1)+'</span>').join('');
+      
 
       // STAGE 1: BLIND EAR DECODING
       if (state.step === 1) {
