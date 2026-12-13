@@ -2258,13 +2258,15 @@
       } catch (_primeError) {}
 
       try {
-        const cacheKey = 'marin:' + cleanText;
+        const turns = cleanText.startsWith('—') ? cleanText.split(/—/).map(t => t.trim()).filter(Boolean) : [];
+        const isDialogue = turns.length >= 2 && turns.length <= 12;
+        const cacheKey = (isDialogue ? 'dialogue-v1:' : 'marin:') + cleanText;
         let encodedAudio = voiceAudioCache.get(cacheKey) || await readCachedVoiceAudio(cacheKey);
         if (!encodedAudio) {
           if (!sbClient) throw new Error('Voice services are still connecting. Refresh the page and try again.');
           if (!state.user && !HERO_SAMPLES.includes(cleanText)) throw new Error('Sign in to use lesson audio. The homepage preview is available without an account.');
           if (previewStatus) previewStatus.textContent = 'Generating natural Spanish audio…';
-          const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'marin' } });
+          const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'marin', ...(isDialogue ? { dialogue: true } : {}) } });
           if (result.error) {
             let message = result.error.message || 'Audio request failed.';
             try { const detail = await result.error.context?.json(); message = detail?.error || message; } catch (_e) {}
