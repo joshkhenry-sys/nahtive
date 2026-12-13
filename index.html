@@ -690,6 +690,32 @@
 @media(prefers-reduced-motion:reduce){#view-lesson #lesson-progress-bar,#dashboard-progress-bar{transition:none}}
 </style>
 <style id="dashboard-contrast-fix">#workspace-dashboard #dashboard-next-code,#workspace-dashboard #dashboard-next-mode,#workspace-dashboard #dashboard-next-title{color:#0F172A!important}#workspace-dashboard #dashboard-next-outcome{color:#334155!important}#workspace-dashboard .lg\\:col-span-8 > div:first-child > span:first-child{color:#0F172A!important}#view-home > div:first-child > span:last-child{color:#FFFFFF!important}</style>
+<style id="editorial-refresh">
+html{color-scheme:light!important}
+body{font-family:Inter,system-ui,sans-serif!important}
+::selection{background:#F5B800;color:#0F172A}
+#view-home > header,#view-home #workspace-tab-nav{background:#FAF8F5!important;color:#0F172A!important;backdrop-filter:none!important}
+#view-home > header{min-height:72px}
+#view-home > header nav a,#view-home > header .font-heading{color:#0F172A!important}
+#view-home #plan-badge-text{background:#FFF4CC!important;color:#624900!important;border:0!important}
+#view-home #voice-studio > div:first-child h1{font-size:clamp(42px,5.5vw,76px)!important;line-height:1.06!important;letter-spacing:-.055em!important}
+#view-home #voice-studio .hero-spanish-underline{color:#0F172A!important;text-decoration:underline;text-decoration-color:#F5B800;text-decoration-thickness:.09em;text-underline-offset:.13em}
+#view-home #voice-studio > div:first-child .bg-blue-50{background:transparent!important;color:#334155!important;border:0!important;padding-left:0!important}
+#view-home #voice-studio > div:first-child button,#dashboard-generate-btn{background:#F5B800!important;color:#0F172A!important;border-radius:8px!important}
+#view-home #voice-studio > div:first-child a{border:0!important}
+#view-home #workspace-dashboard .text-white,#view-home #workspace-dashboard .text-white\/65{color:#334155!important}
+#view-home #workspace-dashboard #dashboard-next-title{color:#0F172A!important;font-size:clamp(28px,3.5vw,42px)!important}
+#view-home #workspace-dashboard .border-white\/25{border-color:#DED8CE!important}
+#view-home #workspace-dashboard .text-cobalt,#view-home #membership-plans .text-cobalt{color:#795800!important}
+#view-home #membership-plans #tier-card-free,#view-home #membership-plans #tier-card-pro{background:transparent!important;border:0!important;border-radius:0!important;padding:24px 0!important;box-shadow:none!important}
+#view-home #membership-plans #tier-card-pro{border-top:4px solid #F5B800!important}
+#view-home #membership-plans #tier-card-free{border-top:1px solid #DED8CE!important}
+#view-home #membership-plans button{border-radius:8px!important}
+#view-home #learning-method #method-stage-preview,#view-home #curriculum-path #curriculum-current-unit{background:#F3F0EA!important;color:#0F172A!important}
+input::placeholder,textarea::placeholder{color:#64748B!important}
+@media(max-width:767px){#view-home #voice-studio > div:first-child{min-height:0!important;padding:24px 0!important}#view-home #voice-studio > div:last-child{border-left:0!important;border-top:1px solid #DED8CE!important;padding:24px 0!important}#view-home #workspace-dashboard .border-l{border-left:0!important}#view-home #workspace-tab-nav{overflow-x:auto;scrollbar-width:thin}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -762,19 +788,19 @@
           </div>
         </div>
         
-        <section class="py-4 border-y border-hairline"><h2 class="text-lg font-extrabold text-ink">Today’s training focus</h2><p id="daily-training-focus" class="mt-2 text-sm text-ink"></p><p id="daily-training-review" class="mt-1 text-sm text-slateMuted"></p></section>
+        <section class="py-4 border-y border-hairline"><h2 class="text-lg font-extrabold text-ink">Today’s objective</h2><p id="daily-training-focus" class="mt-2 text-sm text-ink"></p><p id="daily-training-review" class="mt-1 text-sm text-slateMuted"></p></section>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-8 bg-transparent text-white p-0 sm:pr-10 sm:py-2 flex flex-col justify-between gap-7 shadow-none">
             <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-ink">Up next</span><span id="dashboard-next-code" class="text-xs font-bold text-ink">A2 · Unit 01</span></div>
             <div class="space-y-3"><h2 id="dashboard-next-title" class="font-heading font-extrabold text-2xl sm:text-3xl leading-tight">Loading your next objective…</h2><p id="dashboard-next-outcome" class="text-sm sm:text-base text-slateMuted max-w-2xl leading-relaxed">Your curriculum assignment will appear here.</p><div id="dashboard-next-mode" class="text-xs font-semibold text-ink">New learning objective</div></div>
-            <div class="flex flex-wrap items-center gap-3"><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)" class="px-6 py-3.5 rounded-xl bg-white text-ink font-heading font-extrabold hover:bg-blue-50 transition-colors">Generate next lesson <span aria-hidden="true">→</span></button><button type="button" onclick="showCurriculumWorkspace()" class="px-5 py-3.5 rounded-xl border border-white/25 text-white text-sm font-bold hover:bg-white/10">Explore curriculum</button><p id="dashboard-generate-status" class="w-full text-xs text-white/65">A new lesson is created for this objective when you click.</p></div>
+            <div class="flex flex-wrap items-center gap-3"><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)" class="px-6 py-3.5 rounded-xl bg-white text-ink font-heading font-extrabold hover:bg-blue-50 transition-colors">Continue training <span aria-hidden="true">→</span></button><button type="button" onclick="showCurriculumWorkspace()" class="px-5 py-3.5 rounded-xl border border-white/25 text-white text-sm font-bold hover:bg-white/10">Explore curriculum</button><p id="dashboard-generate-status" class="w-full text-xs text-white/65">A new lesson is created for this objective when you click.</p></div>
           </div>
           <div class="lg:col-span-4 bg-transparent border-0 border-l border-hairline p-0 sm:pl-8 sm:py-2 flex flex-col justify-between gap-6 rounded-none shadow-none">
             <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Review</div><div class="mt-3 flex items-end gap-2"><span id="dashboard-review-count" class="font-heading text-5xl font-black tracking-tight text-ink">0</span><span class="text-sm font-semibold text-slateMuted pb-1">reviews due</span></div><p id="dashboard-review-copy" class="mt-2 text-sm text-slateMuted leading-relaxed">A quick check to keep earlier skills fresh.</p></div>
             <div class="pt-4 border-t border-hairline"><div class="text-xs font-bold text-slateMuted">Next review</div><div id="dashboard-next-review" class="mt-1 text-sm font-extrabold text-ink">Building your schedule…</div></div>
           </div>
         </div>
-        <section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your training profile</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
+        <section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <section class="border-0 border-y border-hairline bg-transparent rounded-none py-6 px-0 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-none">
           <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Open practice</div>
             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Practice Spanish in conversation.</h2>
@@ -837,22 +863,22 @@
             </div>
 
             <h1 class="font-heading font-black text-3xl sm:text-5xl text-ink leading-[1.12] tracking-tight">
-              Speak <span class="hero-spanish-underline">Spanish</span> naturally <span class="text-cobalt">from day one.</span>
+              Don’t just study Spanish.<br><span class="hero-spanish-underline">Learn to live in it.</span>
             </h1>
 
             <p class="text-base sm:text-lg text-slateMuted leading-relaxed">
-              Built exclusively for Spanish learners. Develop practical Latin American Spanish through natural-speed listening, guided pronunciation, real-world language, and structured speaking practice—with no boring flashcard routines.
+              Structured training. Real conversations. Measurable progress. Build practical Latin American Spanish from your first words to advanced fluency.
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-3.5 pt-2">
             <button type="button" onclick="startFocusedLesson()"
               class="bg-cobalt hover:bg-cobaltHover text-white font-heading font-extrabold text-base sm:text-lg px-7 py-4 rounded-2xl transition-all shadow-sm active:scale-[0.99]">
-              Launch Spanish Training →
+              Start learning free →
             </button>
             <a href="#spanish-drill-studio"
               class="px-5 py-4 rounded-2xl bg-subtle hover:bg-zinc-200 text-ink font-heading font-bold text-sm sm:text-base transition-colors">
-              Try a Quick Drill
+              Try a lesson
             </a>
           </div>
         </div>
@@ -873,7 +899,7 @@
           </div>
 
           <div class="space-y-2.5">
-            <button type="button" onclick="playNativeAudio('¿Me podrías dar un poco más de contexto antes de decidir?')"
+            <button type="button" onclick="playNativeAudio('¿Me podrías recomendar un buen café por aquí?')"
               class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
               <div>
                 <div class="text-base font-bold text-ink">“¿Me podrías recomendar un buen café por aquí?”</div>
@@ -882,7 +908,7 @@
               <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
             </button>
 
-            <button type="button" onclick="playNativeAudio('Si hubiéramos salido diez minutos antes, no habría tráfico.')"
+            <button type="button" onclick="playNativeAudio('Si hubiéramos salido antes, no habría tráfico.')"
               class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
               <div>
                 <div class="text-base font-bold text-ink">“Si hubiéramos salido antes, no habría tráfico.”</div>
@@ -891,7 +917,7 @@
               <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
             </button>
 
-            <button type="button" onclick="playNativeAudio('Entiendo tu postura; sin embargo, conviene revisar los datos.')"
+            <button type="button" onclick="playNativeAudio('Entiendo tu postura; sin embargo, revisemos los datos.')"
               class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
               <div>
                 <div class="text-base font-bold text-ink">“Entiendo tu postura; sin embargo, revisemos los datos.”</div>
@@ -1041,9 +1067,9 @@
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Private beta</span>
-            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Full access during private beta</h2>
+            <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-ink mt-1">Choose how you learn</h2>
             <p class="text-sm text-slateMuted mt-1">
-              All current training features are unlocked during beta. Curriculum-aligned sessions, objective tracking, speaking practice, and cloud progress are available while you test.
+              Enjoy full access during beta. No payment required. Preview the planned membership options below.
             </p>
           </div>
         </div>
@@ -1053,12 +1079,12 @@
           <div id="tier-card-free" class="p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
-                <span class="font-heading font-extrabold text-xl text-ink">Founding Explorer</span>
+                <span class="font-heading font-extrabold text-xl text-ink">Ñahtive Free</span>
                 <span class="font-heading font-black text-2xl text-ink">$0</span>
               </div>
-              <p class="text-sm text-slateMuted">Experience the Ñahtive training cycle with starter drills and Spanish audio playback.</p>
+              <p class="text-sm text-slateMuted">Build a daily Spanish habit with one new lesson per day in the free preview.</p>
               <ul class="space-y-2.5 text-sm text-ink pt-2 border-t border-hairline">
-                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Adaptive lesson formats, varied practice, and after-action review</li>
+                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> One new lesson per day in free preview</li>
                 <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Natural Spanish audio</li>
                 <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Progress saved across devices</li>
               </ul>
@@ -1075,19 +1101,19 @@
             <div class="space-y-4">
               <div class="flex items-center justify-between">
                 <div>
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-cobalt block">Unlocked Free for Beta</span>
-                  <span class="font-heading font-extrabold text-xl text-ink">Ñahtive Full Access</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-cobalt block">Free during beta</span>
+                  <span class="font-heading font-extrabold text-xl text-ink">Ñahtive Premium</span>
                 </div>
                 <div class="text-right">
                   <span class="font-heading font-black text-2xl text-emeraldSoft">$0 during beta</span>
-                  <span class="text-xs text-slateMuted line-through block">$19.99/mo later</span>
+                  <span class="text-xs text-slateMuted block">$19.99/mo after beta</span>
                 </div>
               </div>
-              <p class="text-sm text-slateMuted">Curriculum-aligned training across A1–C2, objective-level progress tracking, independent scenario checks, after-action feedback, and cloud sync.</p>
+              <p class="text-sm text-slateMuted">Learn at your own pace with personalized lessons, conversation practice and detailed feedback.</p>
               <ul class="space-y-2.5 text-sm text-ink pt-2 border-t border-hairline">
                 <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Curriculum-aligned training across A1–C2</li>
-                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Objective progress based on practice evidence</li>
-                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Independent scenario checks and targeted review</li>
+                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Personalized progress and targeted review</li>
+                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Speaking, listening and writing assessments</li>
                 <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Progress saved across devices</li>
               </ul>
             </div>
