@@ -739,8 +739,8 @@
       <section id="workspace-assessment" class="hidden py-8 space-y-5">
         <h1 class="font-heading text-3xl font-black text-ink">Independent communication assessment</h1>
         <p class="text-slateMuted">Respond to practical situations in writing, or use live conversation for spoken feedback. These are formative checks, not CEFR placement tests.</p>
-        <button type="button" onclick="startRecallCheck()" class="px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold">Start written assessment</button><button type="button" onclick="showWorkspacePanel('conversation')" class="ml-2 px-5 py-3 rounded-lg border border-hairline text-ink font-bold">Spoken conversation assessment</button>
-        <div id="recall-check" aria-live="polite"></div>
+        <button type="button" onclick="startRecallCheck()" class="px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold">Start written assessment</button><button type="button" onclick="prepareSpeakingAssessment()" class="ml-2 px-5 py-3 rounded-lg border border-hairline text-ink font-bold">Spoken conversation assessment</button>
+        <div id="recall-check" aria-live="polite"></div><div id="assessment-speaking" class="hidden space-y-4"><p id="assessment-live-status" role="status"></p><button id="assessment-live-start" onclick="startLiveConversation('assessment')" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Start speaking</button><button id="assessment-live-end" disabled onclick="endLiveConversation()" class="px-5 py-3 rounded-lg border border-hairline text-ink">Finish &amp; grade</button><div id="assessment-live-transcript" class="space-y-2"></div><div id="assessment-live-feedback" class="hidden"></div><div id="assessment-live-actions" class="hidden"><button onclick="generatePracticalLesson(this)" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Continue learning →</button></div></div>
       </section>
       <section id="workspace-notebook" class="hidden py-8 space-y-5">
         <h1 class="font-heading text-3xl font-black text-ink">Your language notebook</h1>
@@ -2392,7 +2392,7 @@
       const origin = source || (speaker === 'You' ? 'typed' : 'assistant_audio');
       state.liveConversation.push({ speaker, text: text.trim(), source: origin, at: new Date().toISOString() });
       const practiceMode = liveVoiceSession?.mode === 'practice';
-      const root = document.getElementById(practiceMode ? 'practice-live-transcript' : 'live-conversation-transcript');
+      const root = document.getElementById(liveVoiceSession?.mode==='assessment'?'assessment-live-transcript':practiceMode ? 'practice-live-transcript' : 'live-conversation-transcript');
       if (!root) return;
       const row = document.createElement('div'); row.className = 'conversation-turn ' + (speaker === 'You' ? 'user' : 'partner');
       const label = document.createElement('div'); label.className = 'text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1'; label.textContent = speaker;
@@ -2432,14 +2432,17 @@
     let lessonConversationBusy = false;
     async function startLiveConversation(mode = 'lesson') {
       if (lessonConversationBusy || liveVoiceSession) return;
-      const practiceMode = mode === 'practice';
+      const assessmentMode=mode==='assessment';
+      const assessment=assessmentMode?speakingAssessment:null;
+      if(assessmentMode&&(!assessment?.lessons.length||assessment.owner!==state.user?.id||assessment.level!==state.selectedLevel))return;
+      const practiceMode = mode === 'practice'||assessmentMode;
       const lesson = state.activeLesson;
       if (!practiceMode && !lesson) return;
       if (!sbClient || !state.user) { openAccountModal(); return; }
-      const startId = practiceMode ? 'practice-live-start' : 'live-conversation-start';
-      const statusId = practiceMode ? 'practice-live-status' : 'live-conversation-status';
-      const endId = practiceMode ? 'practice-live-end' : 'live-conversation-end';
-      const transcriptId = practiceMode ? 'practice-live-transcript' : 'live-conversation-transcript';
+      const startId = assessmentMode ? 'assessment-live-start' : practiceMode ? 'practice-live-start' : 'live-conversation-start';
+      const statusId = assessmentMode ? 'assessment-live-status' : practiceMode ? 'practice-live-status' : 'live-conversation-status';
+      const endId = assessmentMode ? 'assessment-live-end' : practiceMode ? 'practice-live-end' : 'live-conversation-end';
+      const transcriptId = assessmentMode ? 'assessment-live-transcript' : practiceMode ? 'practice-live-transcript' : 'live-conversation-transcript';
       if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
         const el = document.getElementById(statusId);
         if (el) el.textContent = 'Live audio is not supported in this browser. Use a browser with microphone and WebRTC support.';
@@ -2468,7 +2471,7 @@
         const targetLanguage = String(lessonScenario?.targetEs || '').slice(0,250);
         const objectiveContext = ' Lesson objective: ' + lessonObjective + '. Taught language: ' + targetLanguage + '. Assess only this objective; the setting is background, not a new topic. Ask a direct question that elicits the taught language first. If the learner is confused, simplify or change the question rather than repeating it. For A1 use one short present-tense question, accept short answers, and avoid unfamiliar event-related questions.';
         
-        const situation = practiceMode
+        const situation = assessmentMode ? ('Conduct a cumulative speaking check. Ask one short natural Spanish question per situation, wait for response, then transition to the next situation. Do not give answers or coach. Cover all these familiar situations: '+assessment.lessons.map(l=>l.opiScenario.situationEn).join(' | ')).slice(0,1100) : practiceMode
           ? 'Open-ended Spanish conversation. Greet the learner naturally and ask what they would like to talk about. If they are unsure, offer one everyday topic such as plans, food, travel, culture, a recent experience, or an interesting opinion. Follow their interests, respond to what they actually say, ask one question at a time, and invite them to explain, clarify, compare, or give an example. Keep it spontaneous. Do not turn this into a lesson, quiz, or scripted role-play.'
           : continuingAttempt
             ? baseSituation + '\\n\\nFOCUSED CONTINUATION: This learner has already completed a spoken attempt. Their previous microphone-transcribed responses were: ' + priorSpokenTurns + '. The previous evaluator identified this remaining focus: ' + targetedFocus + '. Continue the same real-world conversation naturally and create a genuine opportunity for the learner to demonstrate that missing skill. Do not tell them the exact sentence to say, do not ask them to repeat a memorized model, and do not turn this into a quiz. Ask one natural follow-up question at a time, respond to what they actually say, and give them room to formulate their own answer.'
@@ -2482,7 +2485,7 @@
         pc.ontrack = event => { remoteAudio.srcObject = event.streams[0]; remoteAudio.play().catch(() => {}); };
         stream.getTracks().forEach(track => pc.addTrack(track, stream));
         const channel = pc.createDataChannel('oai-events');
-        liveVoiceSession = { pc, stream, dataChannel: channel, remoteAudio, ready: false, closing: false, closeResolver: null, closeTimeout: null, mode: practiceMode ? 'practice' : 'lesson', level, situation, transcriptBuffers: { You: '', 'Conversation partner': '' }, transcriptTimers: {} };
+        liveVoiceSession = { pc, stream, dataChannel: channel, remoteAudio, ready: false, closing: false, closeResolver: null, closeTimeout: null, mode: assessmentMode?'assessment':practiceMode ? 'practice' : 'lesson', owner:state.user.id, assessment, level, situation, transcriptBuffers: { You: '', 'Conversation partner': '' }, transcriptTimers: {} };
         const activeSession = liveVoiceSession;
         if (!continuingAttempt) {
           state.liveConversation = [];
@@ -2492,7 +2495,7 @@
         const transcript = document.getElementById(transcriptId);
         if (transcript && !continuingAttempt) transcript.innerHTML = '';
         if (continuingAttempt && status) status.textContent = 'Continuing from your previous attempt. Your earlier spoken responses still count.';
-        const feedback = document.getElementById('practice-live-feedback');
+        const feedback = document.getElementById(assessmentMode?'assessment-live-feedback':'practice-live-feedback');
         if (practiceMode && feedback) { feedback.classList.add('hidden'); feedback.innerHTML = ''; }
         const flushTranscript = speaker => {
           if (liveVoiceSession !== activeSession) return;
@@ -2536,7 +2539,7 @@
           const timeout = setTimeout(() => reject(new Error('The secure audio connection timed out. Please try again.')), 12000);
           pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(timeout); resolve(true); } });
         });
-        const result = await sbClient.functions.invoke('create-live-token', { body: { situation: practiceMode ? situation : (objectiveContext + ' Setting: ' + situation).slice(0,1200), mode: practiceMode ? 'practice' : 'lesson', level, sdp: pc.localDescription?.sdp || '' } });
+        const result = await sbClient.functions.invoke('create-live-token', { body: { situation: practiceMode ? situation : (objectiveContext + ' Setting: ' + situation).slice(0,1200), mode: assessmentMode?'lesson':practiceMode ? 'practice' : 'lesson', level, sdp: pc.localDescription?.sdp || '' } });
         if (result.error) {
           let message = result.error.message || 'Could not create a live session.';
           try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
@@ -2560,12 +2563,13 @@
       const session = liveVoiceSession || state.step5RetrySession; if (!session || session.closing) return;
       state.step5RetrySession = null;
       session.closing = true;
-      if (session.mode !== 'practice') { lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
-      const practiceMode = session.mode === 'practice';
+      if (session.mode === 'lesson') { lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
+      const assessmentMode=session.mode==='assessment';
+      const practiceMode = session.mode === 'practice'||assessmentMode;
       try {
-      const closeButton = document.getElementById(practiceMode ? 'practice-live-end' : 'live-conversation-end');
+      const closeButton = document.getElementById(assessmentMode ? 'assessment-live-end' : practiceMode ? 'practice-live-end' : 'live-conversation-end');
       if (closeButton) closeButton.disabled = true;
-      const closeStatus = document.getElementById(practiceMode ? 'practice-live-status' : 'live-conversation-status');
+      const closeStatus = document.getElementById(assessmentMode ? 'assessment-live-status' : practiceMode ? 'practice-live-status' : 'live-conversation-status');
       if (closeStatus) closeStatus.textContent = 'Finishing the conversation…';
       if (session.ready && session.dataChannel?.readyState === 'open') {
         try {
@@ -2592,9 +2596,9 @@
       const scenario = session.situation || 'Open Spanish conversation';
       liveVoiceSession = null;
       try { session.stream?.getTracks().forEach(track => track.stop()); session.pc?.close(); session.remoteAudio?.remove(); } catch (_e) {}
-      const statusId = practiceMode ? 'practice-live-status' : 'live-conversation-status';
-      const start = document.getElementById(practiceMode ? 'practice-live-start' : 'live-conversation-start');
-      const end = document.getElementById(practiceMode ? 'practice-live-end' : 'live-conversation-end');
+      const statusId = assessmentMode ? 'assessment-live-status' : practiceMode ? 'practice-live-status' : 'live-conversation-status';
+      const start = document.getElementById(assessmentMode ? 'assessment-live-start' : practiceMode ? 'practice-live-start' : 'live-conversation-start');
+      const end = document.getElementById(assessmentMode ? 'assessment-live-end' : practiceMode ? 'practice-live-end' : 'live-conversation-end');
       const status = document.getElementById(statusId);
       if (start) { start.disabled = false; start.textContent = practiceMode ? 'Start a new conversation' : 'Start live conversation'; }
       if (end) end.disabled = true;
@@ -2612,8 +2616,8 @@
           const curriculum = state.activeLesson?.curriculum || {};
           const result = await sbClient.functions.invoke('evaluate-conversation', { body: {
             turns, level, learnerTurnsRequired: requiredTurns, scenario,
-            mode: practiceMode ? 'open_practice' : 'lesson_assessment',
-            lessonTitle: practiceMode ? 'Open conversation practice' : (state.activeLesson?.title || ''),
+            mode: assessmentMode?'lesson_assessment':practiceMode ? 'open_practice' : 'lesson_assessment',
+            lessonTitle: assessmentMode?'Cumulative speaking assessment':practiceMode ? 'Open conversation practice' : (state.activeLesson?.title || ''),
             unitTitle: practiceMode ? '' : (curriculum.unitTitle || ''),
             objective: practiceMode ? null : {
               id: curriculum.objectiveId || '',
@@ -2639,7 +2643,19 @@
               '</ul></div><div><strong>Evidence from your spoken turns</strong><ul class="list-disc pl-5">' + evidence +
               '</ul></div><div><strong>Next focus:</strong> ' + escapeHtml(evaluation.nextFocus || '') +
               '</div><p class="text-xs text-slateMuted">' + escapeHtml(evaluation.assessmentBasis || 'Microphone-transcribed conversation; pronunciation and accent are not acoustically scored.') + '</p></div>';
-            if (practiceMode) {
+            if (assessmentMode) {
+              if(session.owner!==state.user?.id)return;
+              const box=document.getElementById('assessment-live-feedback');box.innerHTML=feedback;box.classList.remove('hidden');
+              const assessmentTurns=turns.filter(t=>t.speaker==='You'&&t.source==='microphone');
+              if(assessmentTurns.length>=session.assessment.lessons.length){
+                const extra=await sbClient.functions.invoke('evaluate-written',{body:{level,scenario:'Spoken transcript: '+scenario,objective:'Evaluate vocabulary and grammar in the transcribed spoken responses; ignore transcription punctuation and spelling.',answer:learnerText.slice(0,700)}});
+                if(session.owner!==state.user?.id)return;
+                const scores={speaking:score};if(!extra.error&&extra.data?.scores){scores.grammar=extra.data.scores.grammar;scores.vocabulary=extra.data.scores.vocabulary;}
+                recordIndependentEvidence(level,'cumulative:'+session.assessment.lessons.map(l=>l.id).sort().join(','),session.assessment.lessons.map(l=>l.title).join('; '),scores);
+                if(status)status.textContent='Assessment reviewed. Training profile updated.';
+              }else if(status)status.textContent='More responses needed to assess all situations. Try again.';
+              document.getElementById('assessment-live-actions').classList.remove('hidden');
+            } else if (practiceMode) {
               const box = document.getElementById('practice-live-feedback');
               if (box) { box.innerHTML = feedback; box.classList.remove('hidden'); }
               if (status) status.textContent = 'Your conversation review is ready.';
@@ -2720,7 +2736,19 @@
 
     let recallCheck = null;
     function recallNormalize(value) { return String(value).normalize('NFC').toLocaleLowerCase('es').replace(/[¿?¡!.,;:]/g,'').trim().replace(/\s+/g,' '); }
+    let speakingAssessment = null;
+    function prepareSpeakingAssessment(){
+      if(!state.user||liveVoiceSession||lessonConversationBusy)return;
+      const lessons=shuffleArray(allLessons.filter(l=>state.completedIds.includes(l.id)&&l.level===state.selectedLevel&&l.opiScenario?.situationEn)).slice(0,3);
+      document.getElementById('recall-check').replaceChildren();recallCheck=null;
+      const root=document.getElementById('assessment-speaking');root.classList.remove('hidden');
+      document.getElementById('assessment-live-feedback').classList.add('hidden');document.getElementById('assessment-live-actions').classList.add('hidden');document.getElementById('assessment-live-transcript').replaceChildren();
+      speakingAssessment={owner:state.user.id,level:state.selectedLevel,lessons};
+      document.getElementById('assessment-live-start').disabled=!lessons.length;
+      document.getElementById('assessment-live-status').textContent=lessons.length?'Listen and respond in Spanish across '+lessons.length+' familiar situations. No model answers.':'Complete a lesson at this level first.';
+    }
     function startRecallCheck() {
+      if(liveVoiceSession||lessonConversationBusy)return;document.getElementById('assessment-speaking').classList.add('hidden');
       if (!state.user) return;
       const lessons=allLessons.filter(l=>state.completedIds.includes(l.id)&&l.level===state.selectedLevel&&l.opiScenario?.situationEn);
       const questions=shuffleArray(lessons).slice(0,5).map(l=>({en:l.opiScenario.situationEn,objective:l.curriculum?.objective||l.title,id:l.id}));
@@ -2744,7 +2772,7 @@
         const actions=document.createElement('div');actions.className='flex flex-wrap gap-3 pt-5';
         for(const [label,primary,action] of [
           ['Continue learning →',true,()=>generatePracticalLesson(document.getElementById('assessment-continue'))],
-          ['Practice speaking',false,()=>showWorkspacePanel('conversation')],
+          ['Assess speaking',false,()=>prepareSpeakingAssessment()],
           ['Return to dashboard',false,()=>showWorkspacePanel('overview')]
         ]){const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.className=primary?'px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold':'px-5 py-3 rounded-lg border border-hairline text-ink font-bold';if(primary)btn.id='assessment-continue';btn.onclick=()=>{if(check.owner===state.user?.id)action();};actions.append(btn);}
         root.append(actions);
