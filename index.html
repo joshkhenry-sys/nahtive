@@ -1941,7 +1941,7 @@
 
     async function generatePracticalLesson(button) {
       const buttonDefaultText = button?.dataset?.defaultLabel || button?.textContent?.trim() || 'Generate lesson →';
-      const statuses = ['dashboard-generate-status', 'curriculum-generate-status']
+      const statuses = ['dashboard-generate-status', 'curriculum-generate-status', 'completion-generation-status']
         .map(id => document.getElementById(id)).filter(Boolean);
       const setStatus = (message, isError = false) => {
         statuses.forEach(status => {
@@ -2075,7 +2075,7 @@
         setStatus(error.message || 'Could not generate a lesson. Please try again.', true);
       } finally {
         state.lessonGenerationInProgress = false;
-        if (button) {
+        if (button && (button.id !== 'lesson-primary-btn' || button.onclick !== handlePrimaryLessonAction)) {
           button.disabled = false;
           button.textContent = buttonDefaultText;
           button.classList.remove('opacity-60','cursor-wait');
@@ -3226,6 +3226,8 @@
       const replayBtn = document.getElementById('lesson-replay-btn');
       if (replayBtn) { replayBtn.disabled = state.step === 4 && !state.step4Correct; replayBtn.classList.toggle('hidden', state.step === 4 && !state.step4Correct); }
       primaryBtn.disabled = false;
+      primaryBtn.onclick = handlePrimaryLessonAction;
+      delete primaryBtn.dataset.defaultLabel;
 
       headerTitle.textContent = `${lesson.code} · ${lesson.title}`;
       stepCounter.textContent = `Stage ${state.step} of 5`;
@@ -3929,9 +3931,17 @@
       }
     }
 
+    let completingLesson = false;
     async function completeCurrentLesson() {
       const lesson = state.activeLesson;
-      if (!lesson) return;
+      if (!lesson || completingLesson) return;
+      completingLesson = true;
+      const owner = state.user?.id;
+      const primary = document.getElementById('lesson-primary-btn');
+      primary.disabled = true;
+      primary.textContent = 'Saving progress…';
+      const score = state.step5ScorePct;
+      const intelligence = updateLearningIntelligence(lesson).catch(error => console.warn('Learning analysis:', error));
 
       if (lesson.curriculum) {
         const evaluation = evaluateCurriculumObjective(lesson);
@@ -3957,20 +3967,22 @@
       // Level advancement is learner-controlled. One generated lesson is not proof of CEFR mastery.
       saveProgress();
       try {
-        await syncProgressToSupabase();
-        await syncGeneratedAttempt(lesson);
         await syncCurriculumObjectiveProgress(lesson);
+        await Promise.all([syncProgressToSupabase(), syncGeneratedAttempt(lesson)]);
       } catch (error) {
         console.error('Ñahtive completion tracking failed:', error);
         alert('Lesson completed, but cloud tracking could not sync: ' + (error.message || 'unknown error'));
       }
-      // Learning analysis is non-blocking: an AI service outage must never prevent lesson completion.
-      try {
-        await updateLearningIntelligence(lesson);
-      } catch (error) {
-        console.warn('Ñahtive learning intelligence could not update this attempt:', error);
-      }
-      exitLessonToHome();
+      void intelligence;
+      completingLesson = false;
+      if (state.activeLesson !== lesson || state.user?.id !== owner) return;
+      const stage = document.getElementById('lesson-stage-card');
+      stage.innerHTML = '<div class="space-y-5 py-6"><div class="text-sm font-extrabold text-cobalt">✓ LESSON COMPLETE</div><h2 class="font-heading text-3xl font-black text-ink">'+escapeHtml(lesson.title)+'</h2><div class="text-4xl font-black text-ink">'+Math.round(Number(score)||0)+'/100</div><p class="text-sm text-slateMuted">Speaking assessment</p><div style="height:8px;background:#F5B800;border-radius:8px"></div><p class="text-base text-ink">Continue with your next curriculum objective whenever you are ready.</p><p id="completion-generation-status" role="status" class="text-sm text-slateMuted"></p><button type="button" onclick="exitLessonToHome()" class="text-sm font-bold text-ink underline">Return to dashboard</button></div>';
+      document.getElementById('lesson-dock-status').textContent = 'Progress recorded on this device.';
+      primary.textContent = 'Continue learning →';
+      primary.disabled = false;
+      primary.onclick = () => generatePracticalLesson(primary);
+      document.getElementById('lesson-replay-btn')?.classList.add('hidden');
     }
 
     // =========================================================================
