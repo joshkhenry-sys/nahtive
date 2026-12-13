@@ -1775,13 +1775,19 @@
         .trim();
     }
 
+    // Reject instructional English accidentally placed in Spanish listening content.
+    function validListeningText(value) {
+      if (typeof value !== 'string' || !value.trim()) return false;
+      return !/\b(?:listen before reading|listen to (?:the|this)|choose the|select the|the speaker|what does|where is|read the|answer the|transcript hidden)\b/i.test(value);
+    }
+
     function isValidLesson(lesson) {
       return Boolean(
         lesson && typeof lesson === 'object' &&
         typeof lesson.id === 'string' &&
         LEVELS.some(level => level.code === lesson.level) &&
         typeof lesson.title === 'string' &&
-        lesson.blindListening && typeof lesson.blindListening.promptEs === 'string' &&
+        lesson.blindListening && validListeningText(lesson.blindListening.promptEs) &&
         Array.isArray(lesson.blindListening.options) &&
         typeof lesson.blindListening.correct === 'string' &&
         lesson.chunkDrill && typeof lesson.chunkDrill.shadowEs === 'string' &&
@@ -1979,7 +1985,7 @@
         // Resume the unfinished lesson for this exact objective instead of
         // generating duplicates every time the learner returns to Overview.
         const existingLesson = allLessons.find(lesson =>
-          lesson.generated &&
+          lesson.generated && isValidLesson(lesson) &&
           lesson.curriculum?.objectiveId === objective.id &&
           !state.completedIds.includes(lesson.id)
         );
@@ -2010,7 +2016,7 @@
             },
             reviewMode,
             recentLessons,
-            learnerFocus: 'Everyday communication, natural conversational Spanish, listening comprehension, rapid retrieval and independent speaking.'
+            learnerFocus: 'Everyday communication, natural conversational Spanish, listening comprehension, rapid retrieval and independent speaking. blindListening.promptEs must contain the actual spoken Spanish dialogue with the answer supported by that dialogue; never English instructions.'
           }
         });
 
@@ -2031,6 +2037,9 @@
         const lesson = data?.lesson;
         if (lesson?.level !== requestedLevel) {
           throw new Error(`Ñahtive returned a ${lesson?.level || 'missing-level'} lesson when ${requestedLevel} was selected. Your level was not changed; please retry.`);
+        }
+        if (lesson && !validListeningText(lesson.blindListening?.promptEs)) {
+          throw new Error('The lesson returned instructions instead of Spanish dialogue. Please generate again.');
         }
         if (!isValidLesson(lesson)) {
           throw new Error(data?.error || 'The generator returned an incomplete lesson. Please try again.');
@@ -2993,9 +3002,10 @@
     function startLesson(lessonId) {
       const found = allLessons.find(l => l.id === lessonId);
       if (!found) return;
+      if (!isValidLesson(found)) { alert('This lesson contains invalid listening content. Return to Overview and generate a new lesson.'); return; }
 
       const isReplay = state.completedIds.includes(found.id);
-      const useVar = isReplay && Boolean(found.variation);
+      const useVar = isReplay && Boolean(found.variation) && validListeningText(found.variation.blindPromptEs);
 
       const activeBlind = useVar ? {
         promptEs: found.variation.blindPromptEs,
