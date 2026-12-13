@@ -711,10 +711,10 @@
       </div>
 
       <nav class="hidden lg:flex items-center gap-7 text-sm font-bold text-slate-600 mr-auto ml-10" aria-label="Main navigation">
-        <a href="#voice-studio" class="hover:text-teal-700 transition-colors">Overview</a>
-        <a href="#learning-method" class="hover:text-teal-700 transition-colors">How It Works</a>
-        <a href="#curriculum-path" class="hover:text-teal-700 transition-colors">Curriculum</a>
-        <a href="#membership-plans" class="hover:text-teal-700 transition-colors">Plans &amp; Pricing</a>
+        <a href="#voice-studio" onclick="return navigateHeader('overview')" class="hover:text-teal-700 transition-colors">Overview</a>
+        <a href="#learning-method" onclick="return navigateHeader('method')" class="hover:text-teal-700 transition-colors">How It Works</a>
+        <a href="#curriculum-path" onclick="return navigateHeader('curriculum')" class="hover:text-teal-700 transition-colors">Curriculum</a>
+        <a href="#membership-plans" onclick="return navigateHeader('pricing')" class="hover:text-teal-700 transition-colors">Plans &amp; Pricing</a>
       </nav>
       <div class="flex items-center gap-2 sm:gap-3">
         <span id="plan-badge-text" class="inline-flex items-center px-3.5 py-2 rounded-full bg-blue-50 border border-cobalt/20 text-xs font-bold text-cobalt">Private beta · No charge</span>
@@ -2691,6 +2691,12 @@
     // =========================================================================
     // HOME VIEW RENDERING
     // =========================================================================
+    function navigateHeader(view) {
+      if (!state.user) return true;
+      showWorkspacePanel(view);
+      return false;
+    }
+
     function showWorkspacePanel(view) {
       const main = document.querySelector('#view-home main');
       const dashboard = document.getElementById('workspace-dashboard');
@@ -2698,7 +2704,9 @@
       const targets = {
         overview: dashboard,
         curriculum: document.getElementById('curriculum-path'),
-        conversation: document.getElementById('conversation-workspace')
+        conversation: document.getElementById('conversation-workspace'),
+        method: document.getElementById('learning-method'),
+        pricing: document.getElementById('membership-plans')
       };
       if (!targets[view]) return;
       state.activeWorkspaceView = view;
@@ -2734,7 +2742,9 @@
       const targets = {
         overview: dashboard,
         curriculum: document.getElementById('curriculum-path'),
-        conversation: document.getElementById('conversation-workspace')
+        conversation: document.getElementById('conversation-workspace'),
+        method: document.getElementById('learning-method'),
+        pricing: document.getElementById('membership-plans')
       };
       Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[state.activeWorkspaceView]); });
       dashboard.classList.toggle('hidden', state.activeWorkspaceView !== 'overview');
