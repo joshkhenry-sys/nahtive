@@ -774,7 +774,7 @@
             <div class="pt-4 border-t border-hairline"><div class="text-xs font-bold text-slateMuted">Next review</div><div id="dashboard-next-review" class="mt-1 text-sm font-extrabold text-ink">Building your schedule…</div></div>
           </div>
         </div>
-        <section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your training profile</h2><p class="text-sm text-slateMuted mt-2">Practice evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
+        <section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your training profile</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <section class="border-0 border-y border-hairline bg-transparent rounded-none py-6 px-0 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-none">
           <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Open practice</div>
             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Practice Spanish in conversation.</h2>
@@ -1966,8 +1966,27 @@
         return {...domain,score,count:items.length,weakest:items.sort((a,b)=>Number(a.row.current_score)-Number(b.row.current_score))[0]?.objective};
       });
     }
+    function independentEvidence(level) {
+      if(!state.user)return [];
+      try{return JSON.parse(localStorage.getItem('nahtive-assessment-v1:'+state.user.id+':'+level)||'[]').filter(x=>x&&x.scores);}catch{return [];}
+    }
+    function recordIndependentEvidence(level,id,objective,scores) {
+      if(!state.user)return;
+      const entries=independentEvidence(level).filter(x=>x.id!==id);
+      entries.push({id,objective,scores,at:new Date().toISOString()});
+      localStorage.setItem('nahtive-assessment-v1:'+state.user.id+':'+level,JSON.stringify(entries.slice(-100)));
+    }
     function currentTrainingProfile(level) {
-      return adaptiveTrainingProfile(level,state.curriculumCatalog.filter(u=>u.level_code===level).flatMap(u=>u.objectives||[]),state.curriculumProgress||[]);
+      const guided=adaptiveTrainingProfile(level,state.curriculumCatalog.filter(u=>u.level_code===level).flatMap(u=>u.objectives||[]),state.curriculumProgress||[]);
+      const entries=independentEvidence(level);
+      return [...guided,{key:'written',label:'Written communication',score:null,count:0}].map(domain=>{
+        const key={lexis:'vocabulary',grammar:'grammar',written:'written',speaking:'speaking'}[domain.key];
+        const items=entries.filter(x=>typeof x.scores[key]==='number'&&Number.isFinite(x.scores[key]));
+        if(!items.length)return {...domain,basis:domain.score===null?'No evidence yet':domain.key==='speaking'?'Curriculum speaking checks':'Guided curriculum checks'};
+        const score=Math.round(items.reduce((a,x)=>a+x.scores[key],0)/items.length);
+        const weakest=items.slice().sort((a,b)=>a.scores[key]-b.scores[key])[0];
+        return {...domain,score,count:items.length,basis:'Independent assessment responses',weakest:{objective:weakest.objective}};
+      });
     }
     function calibratedLearnerFocus(level) {
       const guidance = {
@@ -2635,6 +2654,7 @@
               } catch (memoryError) { console.warn('Conversation learning memory update skipped:', memoryError); }
             } else {
               state.step5ScorePct = score; state.step5Passed = score >= 70; state.step5FeedbackHtml = feedback;
+              try { if(state.activeLesson) recordIndependentEvidence(level,'spoken:'+state.activeLesson.id,state.activeLesson.curriculum?.objective||state.activeLesson.title,{speaking:score}); } catch(e) { console.warn('Assessment history could not be saved',e); }
               if (status) status.textContent = state.step5Passed ? 'Speaking check passed. You can complete the lesson.' : 'Speaking check not passed yet. Review the feedback and try again.';
               saveActiveSession(); renderLessonStep();
             }
@@ -2703,7 +2723,7 @@
     function startRecallCheck() {
       if (!state.user) return;
       const lessons=allLessons.filter(l=>state.completedIds.includes(l.id)&&l.level===state.selectedLevel&&l.opiScenario?.situationEn);
-      const questions=shuffleArray(lessons).slice(0,5).map(l=>({en:l.opiScenario.situationEn,objective:l.curriculum?.objective||l.title}));
+      const questions=shuffleArray(lessons).slice(0,5).map(l=>({en:l.opiScenario.situationEn,objective:l.curriculum?.objective||l.title,id:l.id}));
       recallCheck={owner:state.user.id,level:state.selectedLevel,questions,index:0,results:[]};
       renderRecallCheck();
     }
@@ -2717,7 +2737,7 @@
         line('Written assessment complete','text-2xl font-black text-ink');
         line(check.results.length+' of '+check.questions.length+' situations assessed','text-sm font-bold text-slateMuted');
         const track=document.createElement('div');track.className='h-2 rounded-full bg-[#F5B800]';track.setAttribute('role','progressbar');track.setAttribute('aria-label','Assessment completion');track.setAttribute('aria-valuenow','100');root.append(track);
-        const scores=check.results.map(r=>{const m=r.feedback.match(/(?:^|\b)(100|[0-9]{1,2})\s*\/\s*100\b/);return m?Number(m[1]):null;});
+        const scores=check.results.map(r=>{if(typeof r.score==='number')return r.score;const m=r.feedback.match(/(?:^|\b)(100|[0-9]{1,2})\s*\/\s*100\b/);return m?Number(m[1]):null;});
         if(scores.every(x=>x!==null))line('Written assessment score: '+Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'/100','text-xl font-bold text-ink');
         else line('Individual feedback is available below. An overall score was not returned for every response.','text-sm text-slateMuted');
         for(const r of check.results)line(r.en+' — Your response: '+r.answer+' · '+r.feedback,'py-3 border-b border-hairline text-ink');
@@ -2743,7 +2763,7 @@
           const {data,error}=await sbClient.functions.invoke('evaluate-written',{body:{level:check.level,scenario:q.en,objective:q.objective,answer}});
           if(error||typeof data?.feedback!=='string')throw Error('Assessment unavailable');
           if(recallCheck!==check||check.owner!==state.user?.id||check.level!==state.selectedLevel)return;
-          check.results.push({en:q.en,answer,feedback:data.feedback});check.index++;renderRecallCheck();
+          if(!data.scores||!['written','grammar','vocabulary'].every(k=>typeof data.scores[k]==='number'&&Number.isFinite(data.scores[k])&&data.scores[k]>=0&&data.scores[k]<=100))throw Error('Missing scores');recordIndependentEvidence(check.level,'written:'+q.id,q.objective,data.scores);check.results.push({en:q.en,answer,feedback:data.feedback,score:data.scores.written});check.index++;renderRecallCheck();
         }catch(e){status.textContent='Assessment unavailable. Your answer is retained; please retry.';}finally{button.disabled=false;}
       };
     }
@@ -2889,7 +2909,7 @@
       }
       const profile = currentTrainingProfile(level);
       const profileEl = document.getElementById('adaptive-profile');
-      if (profileEl) profileEl.innerHTML = profile.map(x=>'<div><div class="flex justify-between text-sm font-semibold text-ink"><span>'+x.label+'</span><span>'+(x.score===null?'Not assessed':x.score+'%')+'</span></div><div class="mt-2" style="height:7px;background:#E5E7EB;border-radius:8px;overflow:hidden"><div style="height:100%;background:#F5B800;width:'+(x.score??0)+'%"></div></div><p class="text-xs text-slateMuted mt-1">'+x.count+' assessed objectives</p></div>').join('');
+      if (profileEl) profileEl.innerHTML = profile.map(x=>'<div><div class="flex justify-between text-sm font-semibold text-ink"><span>'+x.label+'</span><span>'+(x.score===null?'Not assessed':x.score+'%')+'</span></div><div class="mt-2" style="height:7px;background:#E5E7EB;border-radius:8px;overflow:hidden"><div style="height:100%;background:#F5B800;width:'+(x.score??0)+'%"></div></div><p class="text-xs text-slateMuted mt-1">'+x.count+' · '+escapeHtml(x.basis||'Curriculum checks')+'</p></div>').join('');
       const weak = profile.filter(x=>x.score!==null && x.score<80).sort((a,b)=>a.score-b.score)[0];
       setText('adaptive-focus',weak?.weakest?'Training focus: '+weak.weakest.objective:'Complete more objectives to establish your personal training focus.');
       setText('daily-training-focus',assignment ? (assignment.reviewMode?'Review: ':'Learn: ')+assignment.objective.objective : 'No current objective available.');
