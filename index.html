@@ -976,6 +976,16 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.premium-public #membership-plans .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #view-home.premium-public .ns-drill-heading{flex-direction:row;align-items:center;justify-content:center}
 }
+</style><style id="homepage-contained-sections">
+/* Explicit ID selectors outrank legacy zero-padding and negative-margin rules. */
+#view-home.premium-public main.public-home :is(#spanish-drill-studio,#learning-method,#curriculum-path,#membership-plans,#public-final-cta){width:calc(100% - 96px)!important;max-width:1280px!important;margin:0 auto!important;padding:56px 0!important;box-sizing:border-box!important;min-width:0!important;overflow:visible!important}
+#view-home.premium-public main.public-home :is(#spanish-drill-studio,#learning-method,#curriculum-path,#membership-plans,#public-final-cta) *{box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:break-word}
+#view-home.premium-public main.public-home :is(#spanish-drill-studio,#learning-method,#curriculum-path,#membership-plans,#public-final-cta) :is(h2,h3,p,li,button,span){white-space:normal!important;text-overflow:clip!important}
+#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro){padding:24px!important}
+#view-home.premium-public main.public-home #membership-plans li{align-items:flex-start}
+#view-home.premium-public main.public-home #spanish-drill-studio :is(.ns-drill-heading,.ns-drill-context,.ns-drill-footer){flex-wrap:wrap}
+@media(max-width:1023px){#view-home.premium-public main.public-home :is(#spanish-drill-studio,#learning-method,#curriculum-path,#membership-plans,#public-final-cta){width:calc(100% - 48px)!important;padding:40px 0!important}}
+@media(max-width:600px){#view-home.premium-public main.public-home :is(#spanish-drill-studio,#learning-method,#curriculum-path,#membership-plans,#public-final-cta){width:calc(100% - 40px)!important;padding:32px 0!important}#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro){padding:16px 0!important}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
