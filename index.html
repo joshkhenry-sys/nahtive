@@ -3204,8 +3204,10 @@
       const primaryBtn = document.getElementById('lesson-primary-btn');
 
       headerTitle.textContent = `${lesson.code} · ${lesson.title}`;
-      stepCounter.textContent = `Stage ${state.step} of 5`;
-      progressBar.style.width = `${state.step * 20}%`;
+      const route = lessonRoute(lesson);
+      const position = Math.max(1, route.indexOf(state.step) + 1);
+      stepCounter.textContent = `Activity ${position} of ${route.length}`;
+      progressBar.style.width = `${position / route.length * 100}%`;
 
       // STAGE 1: BLIND EAR DECODING
       if (state.step === 1) {
@@ -3622,6 +3624,27 @@
       return turns.length >= requiredTurns && spokenWords.length >= minimumWords;
     }
 
+    // Objective-specific routes retain the existing validated activity renderers.
+    function lessonRoute(lesson) {
+      switch (lesson?.curriculum?.objectiveType) {
+        case 'listening': return [1, 2];
+        case 'grammar': return [1, 2, 3];
+        case 'lexis': return [1, 2, 4];
+        default: return [1, 2, 3, 4, 5];
+      }
+    }
+
+    function advanceLessonActivity() {
+      const route = lessonRoute(state.activeLesson);
+      const next = route[route.indexOf(state.step) + 1];
+      if (!next) { completeCurrentLesson(); return; }
+      state.step = next;
+      renderLessonStep();
+      const lesson = state.activeLesson;
+      if (next === 2) playNativeAudio(lesson.chunkDrill.shadowEs);
+      if (next === 3) playNativeAudio((lesson._activePattern || lesson.patternDrill).baseEs);
+    }
+
     function handlePrimaryLessonAction() {
       const lesson = state.activeLesson;
       if (!lesson) return;
@@ -3639,18 +3662,13 @@
           renderLessonStep();
         } else {
           state._step1Opts = null;
-          state.step = 2;
-          renderLessonStep();
-          playNativeAudio(lesson.chunkDrill.shadowEs);
+          advanceLessonActivity();
         }
         return;
       }
 
       if (state.step === 2) {
-        const pd = lesson._activePattern || lesson.patternDrill;
-        state.step = 3;
-        renderLessonStep();
-        playNativeAudio(pd.baseEs);
+        advanceLessonActivity();
         return;
       }
 
@@ -3665,8 +3683,7 @@
           state.step3Correct = normalizeText(state.step3Answer) === normalizeText(state.step3CorrectValue);
           renderLessonStep();
         } else {
-          state.step = 4;
-          renderLessonStep();
+          advanceLessonActivity();
         }
         return;
       }
@@ -3684,8 +3701,7 @@
           renderLessonStep();
           if (isMatch) playNativeAudio(lesson.assemble.targetEs);
         } else {
-          state.step = 5;
-          renderLessonStep();
+          advanceLessonActivity();
         }
         return;
       }
