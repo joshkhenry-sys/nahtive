@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>if (location.hostname === 'nahtive.vercel.app' || location.hostname === 'nahtive.com') location.replace('https://www.nahtive.com' + location.pathname + location.search + location.hash);</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ñahtive — Speak Spanish Naturally</title>
@@ -4164,7 +4165,7 @@
         const { error } = await sbClient.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: window.location.origin + window.location.pathname,
+            redirectTo: ['nahtive.vercel.app','nahtive.com','www.nahtive.com'].includes(window.location.hostname) ? 'https://www.nahtive.com/' : window.location.origin + window.location.pathname,
             queryParams: { prompt: 'select_account' }
           }
         });
