@@ -669,6 +669,11 @@
     text-decoration-skip-ink:none;
     white-space:nowrap;
   }
+  #view-home #learning-method #method-stage-tabs button div,
+  #view-home #learning-method #method-stage-tabs button span {color:#0F172A!important;}
+  #view-home #learning-method #method-stage-tabs button {background:transparent!important;border-bottom-color:#CFC8BC!important;}
+  #view-home #learning-method #method-stage-tabs button[aria-pressed="true"] {background:#FFF9E6!important;border-bottom-color:#F5B800!important;}
+  #view-home #learning-method #method-stage-preview button {background:#F5B800!important;color:#0F172A!important;}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -2759,7 +2764,7 @@
       tabsEl.innerHTML = METHOD_STAGES.map((st, idx) => {
         const active = idx === state.activeMethodStage;
         return `
-          <button type="button" onclick="selectMethodStage(${idx})"
+          <button type="button" onclick="selectMethodStage(${idx})" aria-pressed="${active}"
             class="text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
               active
                 ? 'bg-[#FFF9E6] border-[#F5B800] text-[#0F172A] shadow-md'
@@ -2772,8 +2777,8 @@
                 ${st.num}
               </span>
               <div>
-                <div class="font-heading font-extrabold text-sm sm:text-base ${active ? 'text-white' : 'text-ink'}">${st.tabTitle}</div>
-                <div class="text-xs ${active ? 'text-white/75' : 'text-slateMuted'}">${st.tabSub}</div>
+                <div class="font-heading font-extrabold text-sm sm:text-base ${active ? 'text-ink' : 'text-ink'}">${st.tabTitle}</div>
+                <div class="text-xs ${active ? 'text-slateMuted' : 'text-slateMuted'}">${st.tabSub}</div>
               </div>
             </div>
             <span class="text-sm font-bold ${active ? 'text-cobalt' : 'text-slateMuted'}">→</span>
@@ -4276,6 +4281,7 @@
     });
 
     document.addEventListener('DOMContentLoaded', async () => {
+      renderMethodExplorer();
       loadProgress();
       renderPlanUi();
       loadSpanishVoices();
