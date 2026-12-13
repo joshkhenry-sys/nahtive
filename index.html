@@ -737,9 +737,9 @@
           <button type="button" onclick="showWorkspacePanel('assessment')" class="px-4 py-2.5 rounded-xl text-sm font-bold">Assessments</button>
         </nav>
       <section id="workspace-assessment" class="hidden py-8 space-y-5">
-        <h1 class="font-heading text-3xl font-black text-ink">Independent recall check</h1>
-        <p class="text-slateMuted">Recall previously practiced expressions without word tiles or hints. This is a written recall check, not a CEFR placement test.</p>
-        <button type="button" onclick="startRecallCheck()" class="px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold">Start recall check</button>
+        <h1 class="font-heading text-3xl font-black text-ink">Independent communication assessment</h1>
+        <p class="text-slateMuted">Respond to practical situations in writing, or use live conversation for spoken feedback. These are formative checks, not CEFR placement tests.</p>
+        <button type="button" onclick="startRecallCheck()" class="px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold">Start written assessment</button><button type="button" onclick="showWorkspacePanel('conversation')" class="ml-2 px-5 py-3 rounded-lg border border-hairline text-ink font-bold">Spoken conversation assessment</button>
         <div id="recall-check" aria-live="polite"></div>
       </section>
       <section id="workspace-notebook" class="hidden py-8 space-y-5">
@@ -2702,38 +2702,38 @@
     function recallNormalize(value) { return String(value).normalize('NFC').toLocaleLowerCase('es').replace(/[¿?¡!.,;:]/g,'').trim().replace(/\s+/g,' '); }
     function startRecallCheck() {
       if (!state.user) return;
-      const entries = notebookEntries(allLessons,state.completedIds).filter(x=>x.level===state.selectedLevel);
-      const grouped = new Map();
-      for (const entry of entries) {
-        const key=recallNormalize(entry.en);
-        if (!grouped.has(key)) grouped.set(key,{en:entry.en,answers:[]});
-        grouped.get(key).answers.push(entry.es);
-      }
-      const questions=shuffleArray([...grouped.values()]).slice(0,5);
+      const lessons=allLessons.filter(l=>state.completedIds.includes(l.id)&&l.level===state.selectedLevel&&l.opiScenario?.situationEn);
+      const questions=shuffleArray(lessons).slice(0,5).map(l=>({en:l.opiScenario.situationEn,objective:l.curriculum?.objective||l.title}));
       recallCheck={owner:state.user.id,level:state.selectedLevel,questions,index:0,results:[]};
       renderRecallCheck();
     }
     function renderRecallCheck() {
-      const root=document.getElementById('recall-check');
-      root.replaceChildren();
+      const root=document.getElementById('recall-check');root.replaceChildren();
       const check=recallCheck;
-      if (!check || check.owner!==state.user?.id || check.level!==state.selectedLevel) return;
+      if(!check||check.owner!==state.user?.id||check.level!==state.selectedLevel)return;
       const line=(value,cls)=>{const p=document.createElement('p');p.textContent=value;p.className=cls;root.append(p);};
-      if (!check.questions.length) {line('Complete a lesson at your selected level first.','text-slateMuted');return;}
+      if(!check.questions.length){line('Complete a lesson at this level first.','text-slateMuted');return;}
       if(check.index===check.questions.length){
-        line(check.results.filter(x=>x.match).length+' / '+check.questions.length+' practiced expressions recalled','text-2xl font-black text-ink');
-        line('Other natural translations may be valid. This score measures recall of practiced wording only.','text-sm text-slateMuted');
-        for(const result of check.results){line(result.en+' — '+result.answer+' · Practiced: '+result.expected.join(' / '),'py-3 border-b border-hairline text-ink');}
+        line('Written assessment complete','text-2xl font-black text-ink');
+        for(const r of check.results)line(r.en+' — Your response: '+r.answer+' · '+r.feedback,'py-3 border-b border-hairline text-ink');
         return;
       }
-      const question=check.questions[check.index];
-      line('Expression '+(check.index+1)+' of '+check.questions.length,'text-sm font-bold text-slateMuted');
-      line(question.en,'text-xl font-bold text-ink');
-      const form=document.createElement('form');form.className='mt-4 space-y-3';
-      const input=document.createElement('input');input.required=true;input.autocomplete='off';input.spellcheck=false;input.className='w-full p-3 rounded-lg border border-hairline text-ink bg-white';input.placeholder='Recall the practiced Spanish expression';input.setAttribute('aria-label','Spanish expression');
-      const button=document.createElement('button');button.type='submit';button.textContent='Submit answer';button.className='px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold';
-      form.append(input,button);root.append(form);
-      form.onsubmit=event=>{event.preventDefault();if(recallCheck!==check||check.owner!==state.user?.id||check.level!==state.selectedLevel)return;const answer=input.value.trim();if(!answer)return;check.results.push({en:question.en,answer,expected:question.answers,match:question.answers.some(x=>recallNormalize(x)===recallNormalize(answer))});check.index++;renderRecallCheck();};
+      const q=check.questions[check.index];
+      line('Situation '+(check.index+1)+' of '+check.questions.length,'text-sm font-bold text-slateMuted');
+      line(q.en,'text-xl font-bold text-ink');
+      line('Respond only as the learner. Do not reproduce the other speaker’s dialogue.','text-sm text-slateMuted');
+      const form=document.createElement('form');form.className='space-y-3 mt-4';
+      const input=document.createElement('textarea');input.required=true;input.maxLength=700;input.className='w-full p-3 border border-hairline rounded-lg bg-white text-ink';input.placeholder='Your response in Spanish';input.setAttribute('aria-label','Your Spanish response');
+      const button=document.createElement('button');button.type='submit';button.textContent='Assess response';button.className='px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold';
+      const status=document.createElement('p');status.setAttribute('role','status');form.append(input,button,status);root.append(form);
+      form.onsubmit=async e=>{e.preventDefault();if(button.disabled||recallCheck!==check||check.owner!==state.user?.id)return;const answer=input.value.trim();if(!answer)return;button.disabled=true;status.textContent='Reviewing your response…';
+        try{
+          const {data,error}=await sbClient.functions.invoke('evaluate-written',{body:{level:check.level,scenario:q.en,objective:q.objective,answer}});
+          if(error||typeof data?.feedback!=='string')throw Error('Assessment unavailable');
+          if(recallCheck!==check||check.owner!==state.user?.id||check.level!==state.selectedLevel)return;
+          check.results.push({en:q.en,answer,feedback:data.feedback});check.index++;renderRecallCheck();
+        }catch(e){status.textContent='Assessment unavailable. Your answer is retained; please retry.';}finally{button.disabled=false;}
+      };
     }
 
     function notebookEntries(lessons, completedIds) {
