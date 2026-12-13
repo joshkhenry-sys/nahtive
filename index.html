@@ -986,6 +986,30 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.premium-public main.public-home #spanish-drill-studio :is(.ns-drill-heading,.ns-drill-context,.ns-drill-footer){flex-wrap:wrap}
 @media(max-width:1023px){#view-home.premium-public main.public-home :is(#spanish-drill-studio,#learning-method,#curriculum-path,#membership-plans,#public-final-cta){width:calc(100% - 48px)!important;padding:40px 0!important}}
 @media(max-width:600px){#view-home.premium-public main.public-home :is(#spanish-drill-studio,#learning-method,#curriculum-path,#membership-plans,#public-final-cta){width:calc(100% - 40px)!important;padding:32px 0!important}#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro){padding:16px 0!important}}
+</style><style id="premium-membership-motion">
+#view-home.premium-public main.public-home #membership-plans{background:transparent!important;color:#0F172A!important}
+#view-home.premium-public main.public-home #membership-plans>div:first-child{text-align:center;margin-bottom:32px!important}
+#view-home.premium-public main.public-home #membership-plans .grid{gap:24px!important;align-items:stretch;perspective:1200px}
+#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro){padding:clamp(24px,3vw,40px)!important;border-radius:14px!important;gap:28px!important;box-sizing:border-box!important}
+#view-home.premium-public main.public-home #membership-plans #tier-card-free{background:#FFFFFF!important;border:1px solid #CBD5E1!important;color:#0F172A!important}
+#view-home.premium-public main.public-home #membership-plans #tier-card-pro{background:#FFF9E6!important;border:1px solid #B88600!important;color:#0F172A!important}
+#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro) :is(.text-ink,.text-white){color:#0F172A!important}
+#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro) .text-slateMuted{color:#475569!important}
+#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro) :is(.text-cobalt,.text-emeraldSoft){color:#795800!important}
+#view-home.premium-public main.public-home #membership-plans .font-black.text-2xl{font-size:clamp(25px,3vw,38px)!important;letter-spacing:-.045em;line-height:1.1}
+#view-home.premium-public main.public-home #membership-plans li{line-height:1.55}
+#view-home.premium-public main.public-home #membership-plans #btn-activate-pro{background:#F5B800!important;color:#0F172A!important;border:1px solid #B88600!important}
+#view-home.premium-public main.public-home #membership-plans #btn-activate-free{background:#FFFFFF!important;color:#0F172A!important;border:1px solid #64748B!important}
+#view-home.premium-public main.public-home #membership-plans :is(button){min-height:48px;white-space:normal!important}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro),#view-home.premium-public main.public-home #voice-studio>div.premium-demo{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease!important;transform-origin:center}
+#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro):hover{transform:translateY(-5px) rotateX(1deg)!important;box-shadow:0 12px 26px rgba(15,23,42,.09)!important}
+#view-home.premium-public main.public-home #voice-studio>div.premium-demo:hover{transform:perspective(1200px) translateY(-4px) rotateY(-1deg)!important}
+#view-home.premium-public main.public-home .editorial-cta{transition:transform .2s ease,background-color .2s ease!important}
+#view-home.premium-public main.public-home .editorial-cta:hover{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){#view-home.premium-public main.public-home :is(#tier-card-free,#tier-card-pro,.premium-demo,.editorial-cta){transition:none!important;transform:none!important}}
+@media(max-width:600px){#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro){padding:22px!important}#view-home.premium-public main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro)>div>div:first-child{flex-wrap:wrap;gap:12px}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
