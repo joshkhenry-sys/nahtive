@@ -48,29 +48,13 @@ function allowPublicDemo(req: Request): boolean {
   return true;
 }
 function joinSpeechWav(clips: Uint8Array[]): Uint8Array {
-  const parts = clips.map(bytes => {
-    const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const tag = (i: number) => String.fromCharCode(...bytes.subarray(i,i+4));
-    if (tag(0)!=="RIFF" || tag(8)!=="WAVE") throw Error("Invalid WAV");
-    let fmt: Uint8Array | undefined, pcm: Uint8Array | undefined;
-    for(let i=12;i+8<=bytes.length;) {
-      const n=v.getUint32(i+4,true);
-      if(i+8+n>bytes.length) throw Error("Invalid WAV chunk");
-      if(tag(i)==="fmt ") fmt=bytes.slice(i+8,i+8+n);
-      if(tag(i)==="data") pcm=bytes.slice(i+8,i+8+n);
-      i+=8+n+(n%2);
-    }
-    if(!fmt || !pcm || fmt.length<16) throw Error("Missing WAV data");
-    return {fmt,pcm};
-  });
-  const fmt=parts[0].fmt, f=new DataView(fmt.buffer);
-  if(f.getUint16(0,true)!==1 || f.getUint16(14,true)!==16 || parts.some(p=>p.fmt.length!==fmt.length || p.fmt.some((b,i)=>b!==fmt[i]))) throw Error("Incompatible WAV formats");
-  const block=f.getUint16(12,true), pause=Math.round(f.getUint32(4,true)*0.22)*block;
-  const size=parts.reduce((n,p)=>n+p.pcm.length,0)+pause*(parts.length-1);
-  const out=new Uint8Array(28+fmt.length+size), v=new DataView(out.buffer);
+  if (clips.some(c => c.length % 2 !== 0)) throw Error("Invalid PCM length");
+  const pause=10560;
+  const size=clips.reduce((n,c)=>n+c.length,0)+pause*(clips.length-1);
+  const out=new Uint8Array(44+size), v=new DataView(out.buffer);
   const tag=(i:number,t:string)=>out.set([...t].map(c=>c.charCodeAt(0)),i);
-  tag(0,"RIFF");v.setUint32(4,out.length-8,true);tag(8,"WAVE");tag(12,"fmt ");v.setUint32(16,fmt.length,true);out.set(fmt,20);tag(20+fmt.length,"data");v.setUint32(24+fmt.length,size,true);
-  let offset=28+fmt.length;for(const p of parts){out.set(p.pcm,offset);offset+=p.pcm.length+pause;}
+  tag(0,"RIFF");v.setUint32(4,out.length-8,true);tag(8,"WAVE");tag(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,"data");v.setUint32(40,size,true);
+  let offset=44;for(const c of clips){out.set(c,offset);offset+=c.length+pause;}
   return out;
 }
 Deno.serve(async (req: Request) => {
@@ -104,7 +88,7 @@ Deno.serve(async (req: Request) => {
         voice: dialogue && i % 2 ? "cedar" : "marin",
         input: line,
         instructions: "Speak only the exact text in natural, contemporary Latin American Spanish. Warm, expressive, conversational delivery, clear pronunciation, relaxed rhythm and natural pauses. Do not translate, paraphrase, or add words.",
-        response_format: "wav",
+        response_format: dialogue ? "pcm" : "wav",
         speed: 1.0
       })
     });
