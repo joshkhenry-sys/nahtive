@@ -2375,6 +2375,10 @@
           ? String(state.liveConversationEvaluation?.nextFocus || 'Complete the missing part of the original speaking objective.')
           : '';
         const baseSituation = lessonScenario?.situationEn;
+        const lessonObjective = String(lesson?.curriculum?.objective || lesson?.title || '').slice(0,300);
+        const targetLanguage = String(lessonScenario?.targetEs || '').slice(0,250);
+        const objectiveContext = ' Lesson objective: ' + lessonObjective + '. Taught language: ' + targetLanguage + '. Assess only this objective; the setting is background, not a new topic. Ask a direct question that elicits the taught language first. If the learner is confused, simplify or change the question rather than repeating it. For A1 use one short present-tense question, accept short answers, and avoid unfamiliar event-related questions.';
+        
         const situation = practiceMode
           ? 'Open-ended Spanish conversation. Greet the learner naturally and ask what they would like to talk about. If they are unsure, offer one everyday topic such as plans, food, travel, culture, a recent experience, or an interesting opinion. Follow their interests, respond to what they actually say, ask one question at a time, and invite them to explain, clarify, compare, or give an example. Keep it spontaneous. Do not turn this into a lesson, quiz, or scripted role-play.'
           : continuingAttempt
@@ -2443,7 +2447,7 @@
           const timeout = setTimeout(() => reject(new Error('The secure audio connection timed out. Please try again.')), 12000);
           pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(timeout); resolve(true); } });
         });
-        const result = await sbClient.functions.invoke('create-live-token', { body: { situation, mode: practiceMode ? 'practice' : 'lesson', level, sdp: pc.localDescription?.sdp || '' } });
+        const result = await sbClient.functions.invoke('create-live-token', { body: { situation: practiceMode ? situation : (objectiveContext + ' Setting: ' + situation).slice(0,1200), mode: practiceMode ? 'practice' : 'lesson', level, sdp: pc.localDescription?.sdp || '' } });
         if (result.error) {
           let message = result.error.message || 'Could not create a live session.';
           try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
