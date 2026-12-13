@@ -880,6 +880,28 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home main #membership-plans li{align-items:flex-start;line-height:1.55}
 #view-home main #membership-plans li span{flex-shrink:0}
 @media(max-width:767px){#view-home main #membership-plans #tier-card-pro>div>div:first-child{flex-wrap:wrap;gap:12px}#view-home main #membership-plans #tier-card-pro>div>div:first-child>div:last-child{text-align:left}#view-home main #membership-plans p,#view-home main #membership-plans li{font-size:16px!important}#view-home main #membership-plans button{min-height:48px}}
+</style><style id="learner-dashboard-redesign">
+#view-home:not(.premium-public) main{max-width:1080px!important}
+#view-home main #workspace-dashboard:not(.hidden){display:flex!important;flex-direction:column;gap:24px;margin:0 auto!important;padding:28px 0 40px!important;color:#0F172A!important;max-width:960px}
+#workspace-dashboard>*{margin:0!important}
+#workspace-dashboard .learner-welcome{display:flex;justify-content:space-between;align-items:end;gap:24px}
+#workspace-dashboard .learner-eyebrow{color:#795800!important;font-size:12px;font-weight:800;letter-spacing:.1em;margin-bottom:8px}
+#workspace-dashboard .learner-welcome h1{font-size:clamp(30px,4vw,48px);font-weight:800;letter-spacing:-.04em;color:#0F172A!important;line-height:1.12}
+#workspace-dashboard .learner-level-control{display:flex;flex-direction:column;gap:6px;min-width:210px}
+#workspace-dashboard .learner-level-control label{color:#334155!important;font-size:13px;font-weight:700}
+#workspace-dashboard #dashboard-level-select{background:#fff!important;color:#0F172A!important;border:1px solid #64748B!important;border-radius:8px;padding:12px;font-size:16px;min-height:48px;width:100%}
+#view-home #workspace-dashboard .learner-next{background:#0B1D36!important;color:#fff!important;padding:32px!important;border:0!important;border-radius:12px!important;display:flex;flex-direction:column;gap:14px}
+#view-home #workspace-dashboard .learner-next .learner-next-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#F5B800!important}
+#view-home #workspace-dashboard .learner-next #dashboard-next-title{color:#fff!important;font-size:clamp(26px,3.5vw,40px)!important;line-height:1.15;font-weight:800}
+#view-home #workspace-dashboard .learner-next :is(#dashboard-next-outcome,#dashboard-next-mode,#dashboard-generate-status){color:#E2E8F0!important;line-height:1.55}
+#view-home #workspace-dashboard .learner-next #dashboard-generate-btn{background:#F5B800!important;color:#0F172A!important;border:0!important;border-radius:8px!important;padding:15px 24px!important;min-height:48px;align-self:flex-start;font-weight:800}
+#workspace-dashboard .learner-quick{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#view-home #workspace-dashboard .learner-quick button{display:flex;flex-direction:column;gap:5px;text-align:left;background:#fff!important;color:#0F172A!important;border:1px solid #CBD5E1!important;border-radius:8px!important;padding:18px!important;min-height:76px}
+#workspace-dashboard .learner-quick strong{font-size:16px;color:#0F172A!important}
+#workspace-dashboard .learner-quick span{font-size:14px;color:#334155!important}
+#workspace-dashboard .learner-review-body{display:grid;gap:8px;padding:12px 0;color:#334155!important}
+#view-home #workspace-dashboard details summary{color:#0F172A!important;min-height:48px}
+@media(max-width:767px){#view-home main #workspace-dashboard:not(.hidden){gap:18px;padding:18px 0 28px!important}#workspace-dashboard .learner-welcome{flex-direction:column;align-items:stretch;gap:14px}#workspace-dashboard .learner-level-control{min-width:0}#view-home #workspace-dashboard .learner-next{padding:22px!important}#view-home #workspace-dashboard .learner-next #dashboard-generate-btn{width:100%}#workspace-dashboard .learner-quick{grid-template-columns:1fr;gap:10px}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -939,38 +961,12 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         <input id="notebook-search" type="search" oninput="renderNotebook()" class="w-full border border-hairline rounded-lg p-3 bg-white text-ink" placeholder="Find an expression">
         <div id="notebook-entries" class="divide-y divide-hairline"></div>
       </section>
-      <section id="workspace-dashboard" class="hidden space-y-7 pt-5 sm:pt-8">
-        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-          <div class="space-y-2">
-            <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">YOUR PROGRESS</div>
-            <h1 class="font-heading font-black text-3xl sm:text-5xl tracking-tight text-ink">Welcome, <span id="dashboard-learner-name">learner</span>.</h1>
-            <p class="text-base sm:text-lg text-slateMuted max-w-2xl"></p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-2 rounded-xl bg-blue-50 border border-cobalt/15 text-cobalt text-xs font-bold">Selected level · <strong id="dashboard-selected-level">A1</strong></span>
-            <button type="button" onclick="openAccountModal()" class="px-4 py-2.5 rounded-xl border border-hairline bg-card text-sm font-bold text-ink hover:bg-subtle">Account settings</button>
-          </div>
-        </div>
-        
-        <section class="py-4 border-y border-hairline"><h2 class="text-lg font-extrabold text-ink">Today’s focus</h2><p id="daily-training-focus" class="mt-2 text-sm text-ink"></p><p id="daily-training-review" class="mt-1 text-sm text-slateMuted"></p></section>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-8 bg-transparent text-white p-0 sm:pr-10 sm:py-2 flex flex-col justify-between gap-7 shadow-none">
-            <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-[0.16em] text-ink">Up next</span><span id="dashboard-next-code" class="text-xs font-bold text-ink">A2 · Unit 01</span></div>
-            <div class="space-y-3"><h2 id="dashboard-next-title" class="font-heading font-extrabold text-2xl sm:text-3xl leading-tight">Loading your next objective…</h2><p id="dashboard-next-outcome" class="text-sm sm:text-base text-slateMuted max-w-2xl leading-relaxed">Your curriculum assignment will appear here.</p><div id="dashboard-next-mode" class="text-xs font-semibold text-ink">New learning objective</div></div>
-            <div class="flex flex-wrap items-center gap-3"><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)" class="px-6 py-3.5 rounded-xl bg-white text-ink font-heading font-extrabold hover:bg-blue-50 transition-colors">Continue training <span aria-hidden="true">→</span></button><button type="button" onclick="showCurriculumWorkspace()" class="px-5 py-3.5 rounded-xl border border-white/25 text-white text-sm font-bold hover:bg-white/10">Explore curriculum</button><p id="dashboard-generate-status" class="w-full text-xs text-white/65">A new lesson is created for this objective when you click.</p></div>
-          </div>
-          <div class="lg:col-span-4 bg-transparent border-0 border-l border-hairline p-0 sm:pl-8 sm:py-2 flex flex-col justify-between gap-6 rounded-none shadow-none">
-            <div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Review</div><div class="mt-3 flex items-end gap-2"><span id="dashboard-review-count" class="font-heading text-5xl font-black tracking-tight text-ink">0</span><span class="text-sm font-semibold text-slateMuted pb-1">reviews due</span></div><p id="dashboard-review-copy" class="mt-2 text-sm text-slateMuted leading-relaxed">A quick check to keep earlier skills fresh.</p></div>
-            <div class="pt-4 border-t border-hairline"><div class="text-xs font-bold text-slateMuted">Next review</div><div id="dashboard-next-review" class="mt-1 text-sm font-extrabold text-ink">Building your schedule…</div></div>
-          </div>
-        </div>
-        <section class="border-0 border-y border-hairline bg-transparent rounded-none py-6 px-0 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-none">
-          <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Open practice</div>
-            <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Conversation practice</h2>
-            <p class="text-sm text-slateMuted max-w-2xl">Practice speaking at your own pace.</p></div>
-          <button type="button" onclick="showWorkspacePanel('conversation')" class="shrink-0 px-5 py-3.5 rounded-xl bg-cobalt text-white font-bold hover:bg-cobaltHover">Practice speaking →</button>
-        </section>
-        <details class="quiet-details"><summary>View your progress</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
+      <section id="workspace-dashboard" class="hidden learner-dashboard">
+<div class="learner-welcome"><div><p class="learner-eyebrow">YOUR SPANISH CLASSROOM</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
+<section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue learning →</button><p id="dashboard-generate-status" role="status"></p></section>
+<div class="learner-quick"><button type="button" onclick="showWorkspacePanel('conversation')"><strong>Conversation practice</strong><span>Speak freely in Spanish →</span></button><button type="button" onclick="showCurriculumWorkspace()"><strong>Your lessons</strong><span>Explore your curriculum →</span></button></div>
+<details class="quiet-details learner-review"><summary>Review schedule · <span id="dashboard-review-count">0</span> due</summary><div class="learner-review-body"><p id="daily-training-focus"></p><p id="daily-training-review"></p><p id="dashboard-review-copy"></p><p>Next review: <strong id="dashboard-next-review"></strong></p></div></details>
+<details class="quiet-details"><summary>View your progress</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
           <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Skills you can use reliably</div></div>
@@ -3117,6 +3113,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if (practiceLevel) practiceLevel.textContent = state.selectedLevel || 'A1';
       const dashboardLevel = document.getElementById('dashboard-selected-level');
       if (dashboardLevel) dashboardLevel.textContent = state.selectedLevel || 'A1';
+      const dashboardSelect=document.getElementById('dashboard-level-select');if(dashboardSelect)dashboardSelect.value=state.selectedLevel||'A1';
       if (state.activeWorkspaceView === 'notebook') renderNotebook();
       if (state.activeWorkspaceView !== 'overview') return;
 
