@@ -759,6 +759,7 @@
             <div class="pt-4 border-t border-hairline"><div class="text-xs font-bold text-slateMuted">Next review</div><div id="dashboard-next-review" class="mt-1 text-sm font-extrabold text-ink">Building your schedule…</div></div>
           </div>
         </div>
+        <section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your training profile</h2><p class="text-sm text-slateMuted mt-2">Practice evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <section class="border-0 border-y border-hairline bg-transparent rounded-none py-6 px-0 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-none">
           <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Open practice</div>
             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink">Practice Spanish in conversation.</h2>
@@ -1941,6 +1942,31 @@
       `;
     }
 
+    function adaptiveTrainingProfile(level, objectives, rows) {
+      const domains = [{key:'listening',label:'Listening comprehension'},{key:'lexis',label:'Vocabulary retrieval'},{key:'grammar',label:'Grammar accuracy'},{key:'speaking',label:'Spoken communication'}];
+      const byId = new Map(rows.map(row => [row.competency_id,row]));
+      return domains.map(domain => {
+        const items = objectives.filter(o => o.objective_type === domain.key).map(o => ({objective:o,row:byId.get(o.id)})).filter(x => Number(x.row?.attempts)>0 && x.row.current_score != null && Number.isFinite(Number(x.row.current_score)));
+        const score = items.length ? Math.round(items.reduce((sum,x)=>sum+Math.max(0,Math.min(100,Number(x.row.current_score))),0)/items.length) : null;
+        return {...domain,score,count:items.length,weakest:items.sort((a,b)=>Number(a.row.current_score)-Number(b.row.current_score))[0]?.objective};
+      });
+    }
+    function currentTrainingProfile(level) {
+      return adaptiveTrainingProfile(level,state.curriculumCatalog.filter(u=>u.level_code===level).flatMap(u=>u.objectives||[]),state.curriculumProgress||[]);
+    }
+    function calibratedLearnerFocus(level) {
+      const guidance = {
+        A1:'Absolute beginner: one narrow familiar task, short present-tense or memorized expressions, typically 3–7 words per partner turn, one question at a time. Teach every essential word before testing. Accept short relevant answers and natural variants. No unfamiliar follow-ups, idioms or grammar terminology in Spanish.',
+        A2:'Simple routine exchanges, familiar vocabulary, short linked sentences, common past or future expressions only when taught. One question at a time; accept natural variants.',
+        B1:'Connected speech on familiar topics, explanations and straightforward narration; introduce only objective-relevant complexity.',
+        B2:'Sustained interaction, viewpoints and supporting reasons, natural discourse and varied structures without obscure vocabulary.',
+        C1:'Flexible precise language, nuanced argument and register appropriate to the task.',
+        C2:'Subtle meaning, idiomatic flexibility and precise register; assess communicative effectiveness, not rare vocabulary for its own sake.'
+      };
+      const weak = currentTrainingProfile(level).filter(x=>x.score!==null && x.score<80).sort((a,b)=>a.score-b.score)[0];
+      return (guidance[level]||guidance.A1)+' Keep the assigned curriculum objective primary. '+(weak?.weakest?'Where naturally compatible, reinforce this previously assessed same-level skill: '+String(weak.weakest.objective).slice(0,250)+'. Do not add a second required assessment objective. ':'')+' blindListening.promptEs must be actual spoken Spanish, never English instructions; the answer must be supported by the audio.';
+    }
+
     async function generatePracticalLesson(button) {
       const buttonDefaultText = button?.dataset?.defaultLabel || button?.textContent?.trim() || 'Generate lesson →';
       const statuses = ['dashboard-generate-status', 'curriculum-generate-status', 'completion-generation-status']
@@ -2023,7 +2049,7 @@
             },
             reviewMode,
             recentLessons,
-            learnerFocus: 'Everyday communication, natural conversational Spanish, listening comprehension, rapid retrieval and independent speaking. blindListening.promptEs must contain the actual spoken Spanish dialogue with the answer supported by that dialogue; never English instructions.'
+            learnerFocus: calibratedLearnerFocus(requestedLevel)
           }
         });
 
@@ -2750,6 +2776,11 @@
           ? 'This is a curriculum objective, not a prewritten lesson. The lesson itself is generated when you click.'
           : 'Your current objectives are complete; a review will be scheduled next.';
       }
+      const profile = currentTrainingProfile(level);
+      const profileEl = document.getElementById('adaptive-profile');
+      if (profileEl) profileEl.innerHTML = profile.map(x=>'<div><div class="flex justify-between text-sm font-semibold text-ink"><span>'+x.label+'</span><span>'+(x.score===null?'Not assessed':x.score+'%')+'</span></div><div class="mt-2" style="height:7px;background:#E5E7EB;border-radius:8px;overflow:hidden"><div style="height:100%;background:#F5B800;width:'+(x.score??0)+'%"></div></div><p class="text-xs text-slateMuted mt-1">'+x.count+' assessed objectives</p></div>').join('');
+      const weak = profile.filter(x=>x.score!==null && x.score<80).sort((a,b)=>a.score-b.score)[0];
+      setText('adaptive-focus',weak?.weakest?'Training focus: '+weak.weakest.objective:'Complete more objectives to establish your personal training focus.');
       setText('dashboard-review-count', String(due.length));
       setText('dashboard-review-copy', due.length ? 'These objectives are ready for another retrieval attempt.' : 'No reviews are due right now. New learning continues while your next checks are scheduled.');
       const future = objectives.map(o => progressById.get(o.id)?.next_review_at).filter(Boolean).sort();
