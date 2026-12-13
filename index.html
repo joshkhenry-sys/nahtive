@@ -1902,7 +1902,11 @@
       if (!units.length) return null;
       const objectives = units.flatMap(unit => (unit.objectives || []).map(objective => ({ unit, objective })));
       const progressById = new Map((state.curriculumProgress || []).map(row => [row.competency_id, row]));
+      const weakEvidence=independentEvidence(levelCode).filter(x=>x.id.startsWith('written:')||x.id.startsWith('spoken:')).filter(x=>Object.values(x.scores).some(v=>typeof v==='number'&&v<70));
+      const weakLesson=allLessons.find(l=>l.level===levelCode&&weakEvidence.some(x=>x.id==='written:'+l.id||x.id==='spoken:'+l.id));
+      const weakObjective=objectives.find(x=>x.objective.id===weakLesson?.curriculum?.objectiveId);
       const dueReviews = getDueCurriculumReviews(levelCode);
+      if(weakObjective&&dueReviews.some(x=>x.objective.id===weakObjective.objective.id))return {...weakObjective,reviewMode:true};
       if (dueReviews.length) return { ...dueReviews[0], reviewMode: true };
       const secure = item => ['secure','mastered'].includes(progressById.get(item.objective.id)?.confidence);
       const newObjective = objectives.find(item => !progressById.has(item.objective.id));
@@ -1970,11 +1974,28 @@
       if(!state.user)return [];
       try{return JSON.parse(localStorage.getItem('nahtive-assessment-v1:'+state.user.id+':'+level)||'[]').filter(x=>x&&x.scores);}catch{return [];}
     }
+    async function restoreAssessmentEvidence(owner) {
+      const {data,error}=await sbClient.from('learner_assessment_evidence').select('level,evidence_id,objective,scores,recorded_at').eq('user_id',owner).order('recorded_at',{ascending:false}).limit(600);
+      if(error)throw error;
+      if(state.user?.id!==owner)return;
+      for(const level of ['A1','A2','B1','B2','C1','C2']){
+        const local=independentEvidence(level), merged=new Map();
+        for(const x of [...(data||[]).filter(x=>x.level===level).map(x=>({id:x.evidence_id,objective:x.objective,scores:x.scores,at:x.recorded_at})),...local]){
+          if(!merged.has(x.id)||Date.parse(x.at)>Date.parse(merged.get(x.id).at))merged.set(x.id,x);
+        }
+        const entries=[...merged.values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-100);
+        localStorage.setItem('nahtive-assessment-v1:'+owner+':'+level,JSON.stringify(entries));
+        const pending=entries.filter(x=>!(data||[]).some(y=>y.level===level&&y.evidence_id===x.id&&Date.parse(y.recorded_at)>=Date.parse(x.at)));
+        if(pending.length){const {error}=await sbClient.from('learner_assessment_evidence').upsert(pending.map(x=>({user_id:owner,level,evidence_id:x.id,objective:x.objective,scores:x.scores,recorded_at:x.at})),{onConflict:'user_id,level,evidence_id'});if(error)throw error;}
+        if(state.user?.id!==owner)return;
+      }
+    }
     function recordIndependentEvidence(level,id,objective,scores) {
       if(!state.user)return;
       const entries=independentEvidence(level).filter(x=>x.id!==id);
       entries.push({id,objective,scores,at:new Date().toISOString()});
       localStorage.setItem('nahtive-assessment-v1:'+state.user.id+':'+level,JSON.stringify(entries.slice(-100)));
+      const owner=state.user.id;void sbClient.from('learner_assessment_evidence').upsert({user_id:owner,level,evidence_id:id,objective,scores,recorded_at:entries.at(-1).at},{onConflict:'user_id,level,evidence_id'}).then(({error})=>{if(error)console.warn('Assessment saved locally; cloud sync pending',error);});
     }
     function currentTrainingProfile(level) {
       const guided=adaptiveTrainingProfile(level,state.curriculumCatalog.filter(u=>u.level_code===level).flatMap(u=>u.objectives||[]),state.curriculumProgress||[]);
@@ -4379,7 +4400,10 @@
 
     async function restoreCloudLearningData() {
       if (!sbClient || !state.user) return;
+      const owner=state.user.id;
       try {
+        await restoreAssessmentEvidence(owner);
+        if(state.user?.id!==owner)return;
         const { data: profile, error: profileError } = await sbClient
           .from('learner_profiles').select('*').eq('user_id', state.user.id).maybeSingle();
         if (profileError) throw profileError;
