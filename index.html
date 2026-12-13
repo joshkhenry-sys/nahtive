@@ -1254,7 +1254,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
               </div>
               <p class="text-sm text-slateMuted">Build a daily Spanish habit.</p>
               <ul class="space-y-2.5 text-sm text-ink pt-2 border-t border-hairline">
-                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> One new lesson per day in free preview</li>
+                <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Three new lessons per day in free preview</li><li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Unlimited review of existing lessons</li><li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> A1–C2 curriculum</li>
                 <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Natural Spanish audio</li>
                 <li class="flex items-center gap-2.5"><span class="text-emeraldSoft font-bold">✓</span> Progress saved across devices</li>
               </ul>
@@ -1281,7 +1281,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
               </div>
               <p class="text-sm text-slateMuted">Learn at your own pace with personalized lessons, conversation practice and detailed feedback.</p>
               <ul class="space-y-2.5 text-sm text-ink pt-2 border-t border-hairline">
-                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Structured learning across A1–C2</li>
+                <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Unlimited new lessons across A1–C2</li>
                 <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Personalized progress and targeted review</li>
                 <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Speaking, listening and writing assessments</li>
                 <li class="flex items-center gap-2.5"><span class="text-cobalt font-bold">✓</span> Progress saved across devices</li>
@@ -1376,10 +1376,11 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           Sign in with Google to save your lessons and progress.
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="signInWithGoogleSupabase()"
+          <button id="modal-google-sign-in" type="button" onclick="signInWithGoogleSupabase()"
             class="flex-1 py-2.5 px-4 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold transition-colors">
             Continue with Google
           </button>
+          <button id="modal-sign-out" type="button" onclick="signOutNahtive()" class="hidden w-full min-h-[44px] border border-slate-500 bg-white text-ink font-bold px-4 py-3 rounded-lg">Sign out</button>
         </div>
       </div>
 
@@ -2283,7 +2284,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         // Beta preview only: actual paid entitlement must be enforced by the server.
         if(state.plan==='free'){
           const day=new Date().toISOString().slice(0,10);
-          if(localStorage.getItem(learnerStorageKey('nahtive-free-generation-day'))===day)throw new Error('Your free lesson for today is ready. Review your lessons or return tomorrow. Premium preview remains available during beta.');
+          if(freeLessonCount(day)>=3)throw new Error('You have used your three new lessons today. Review existing lessons or return tomorrow. Premium remains available during beta.');
         }
         const recentLessons = allLessons.slice(-6).map(lesson => ({
           title: lesson.title,
@@ -2348,7 +2349,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         };
         lesson.summary = lesson.summary || 'A structured Spanish training session aligned to your curriculum.';
         allLessons.push(lesson);
-        if(state.plan==='free')localStorage.setItem(learnerStorageKey('nahtive-free-generation-day'),new Date().toISOString().slice(0,10));
+        if(state.plan==='free'){const day=new Date().toISOString().slice(0,10);localStorage.setItem(learnerStorageKey('nahtive-free-generation-count'),JSON.stringify({day,count:freeLessonCount(day)+1}));}
         persistGeneratedLessons();
         renderHomeView();
         startLesson(lesson.id);
@@ -4469,7 +4470,11 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if (modal) modal.classList.add('hidden');
     }
 
+    function freeLessonCount(day){try{const saved=JSON.parse(localStorage.getItem(learnerStorageKey('nahtive-free-generation-count'))||'null');if(saved?.day===day)return Math.max(0,Number(saved.count)||0);}catch(e){}return localStorage.getItem(learnerStorageKey('nahtive-free-generation-day'))===day?1:0;}
+    async function signOutNahtive(){if(!sbClient||!state.user)return;const button=document.getElementById('modal-sign-out');const box=document.getElementById('modal-user-box');button.disabled=true;try{const {error}=await sbClient.auth.signOut({scope:'local'});if(error)throw error;closeAccountModal();window.location.replace(window.location.pathname);}catch(e){if(box)box.textContent='Could not sign out. Please try again.';}finally{button.disabled=false;}}
     function updateAccountUi() {
+      document.getElementById('modal-sign-out')?.classList.toggle('hidden',!state.user);
+      document.getElementById('modal-google-sign-in')?.classList.toggle('hidden',!!state.user);
       const statusEl = document.getElementById('modal-sb-status');
       const userBox = document.getElementById('modal-user-box');
       const label = document.getElementById('account-status-label');
