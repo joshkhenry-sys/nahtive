@@ -733,8 +733,15 @@
           <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Overview</button>
           <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Lessons</button>
           <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Practice</button>
-
+          <button type="button" onclick="showWorkspacePanel('notebook')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Notebook</button>
         </nav>
+      <section id="workspace-notebook" class="hidden py-8 space-y-5">
+        <h1 class="font-heading text-3xl font-black text-ink">Your language notebook</h1>
+        <p class="text-slateMuted">Revisit expressions from your completed lessons. Listen, recall and use them again.</p>
+        <label for="notebook-search" class="text-sm font-bold text-ink">Search Spanish or English</label>
+        <input id="notebook-search" type="search" oninput="renderNotebook()" class="w-full border border-hairline rounded-lg p-3 bg-white text-ink" placeholder="Find an expression">
+        <div id="notebook-entries" class="divide-y divide-hairline"></div>
+      </section>
       <section id="workspace-dashboard" class="hidden space-y-7 pt-5 sm:pt-8">
         <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
           <div class="space-y-2">
@@ -2683,12 +2690,49 @@
       return false;
     }
 
+    function notebookEntries(lessons, completedIds) {
+      const completed = new Set(completedIds);
+      const entries = new Map();
+      for (const lesson of lessons) {
+        if (!completed.has(lesson.id)) continue;
+        const ch = lesson.chunkDrill || {};
+        const phrases = [...(Array.isArray(ch.vocabulary)?ch.vocabulary:[]),{es:ch.shadowEs,en:ch.shadowEn}];
+        for (const item of phrases) {
+          if (typeof item?.es !== 'string' || typeof item?.en !== 'string' || !item.es.trim() || !item.en.trim()) continue;
+          const key = item.es.trim().toLocaleLowerCase('es')+'|'+item.en.trim().toLowerCase();
+          entries.set(key,{es:item.es.trim(),en:item.en.trim(),usage:typeof item.usage==='string'?item.usage:'',title:lesson.title||'',level:lesson.level||''});
+        }
+      }
+      return [...entries.values()].reverse();
+    }
+    function renderNotebook() {
+      const container = document.getElementById('notebook-entries');
+      if (!container) return;
+      container.replaceChildren();
+      if (!state.user) return;
+      const query = (document.getElementById('notebook-search')?.value||'').trim().toLowerCase();
+      const entries = notebookEntries(allLessons,state.completedIds).filter(x=>[x.es,x.en,x.title,x.level].some(v=>String(v).toLowerCase().includes(query)));
+      if (!entries.length) { container.textContent = query?'No matching expressions.':'Complete a lesson to start building your notebook.'; return; }
+      for (const entry of entries) {
+        const row = document.createElement('div');
+        row.className='py-4 flex items-start justify-between gap-4';
+        const body=document.createElement('div');
+        for (const [value,cls] of [[entry.es,'text-lg font-extrabold text-ink'],[entry.en,'text-sm text-slateMuted'],[entry.usage,'text-sm text-slateMuted'],[entry.level+' · '+entry.title,'text-xs text-slateMuted mt-2']]) {
+          if (!value) continue;
+          const line=document.createElement('p');line.className=cls;line.textContent=value;body.append(line);
+        }
+        const listen=document.createElement('button');listen.type='button';listen.className='px-4 py-2 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold text-sm';listen.textContent='Listen';listen.setAttribute('aria-label','Listen to '+entry.es);listen.onclick=()=>playNativeAudio(entry.es);
+        row.append(body,listen);container.append(row);
+      }
+    }
+
     function showWorkspacePanel(view) {
       const main = document.querySelector('#view-home main');
       const dashboard = document.getElementById('workspace-dashboard');
       if (!main || !dashboard) return;
       const targets = {
         overview: dashboard,
+        notebook: document.getElementById('workspace-notebook'),
         curriculum: document.getElementById('curriculum-path'),
         conversation: document.getElementById('conversation-workspace'),
         method: document.getElementById('learning-method'),
@@ -2700,6 +2744,7 @@
       dashboard.classList.toggle('hidden', view !== 'overview');
       // Refresh the Overview's selected-level assignment whenever the learner returns.
       if (view === 'overview') renderWorkspaceDashboard();
+      if (view === 'notebook') renderNotebook();
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
         const active = button.getAttribute('onclick') === "showWorkspacePanel('" + view + "')";
         if (active) button.setAttribute('aria-current', 'page');
@@ -2718,15 +2763,17 @@
       const workspaceNav = document.getElementById('workspace-tab-nav');
       if (!signedIn) {
         dashboard.classList.add('hidden');
+        document.getElementById('workspace-notebook')?.classList.add('hidden');
         if (workspaceNav) workspaceNav.classList.add('hidden');
         const conversationWorkspace = document.getElementById('conversation-workspace');
         if (conversationWorkspace) conversationWorkspace.classList.add('hidden');
-        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace') el.classList.remove('hidden'); });
+        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace' && el.id !== 'workspace-notebook') el.classList.remove('hidden'); });
         return;
       }
       if (workspaceNav) workspaceNav.classList.remove('hidden');
       const targets = {
         overview: dashboard,
+        notebook: document.getElementById('workspace-notebook'),
         curriculum: document.getElementById('curriculum-path'),
         conversation: document.getElementById('conversation-workspace'),
         method: document.getElementById('learning-method'),
@@ -2743,6 +2790,7 @@
       if (practiceLevel) practiceLevel.textContent = state.selectedLevel || 'A1';
       const dashboardLevel = document.getElementById('dashboard-selected-level');
       if (dashboardLevel) dashboardLevel.textContent = state.selectedLevel || 'A1';
+      if (state.activeWorkspaceView === 'notebook') renderNotebook();
       if (state.activeWorkspaceView !== 'overview') return;
 
       const metadata = state.user.user_metadata || {};
