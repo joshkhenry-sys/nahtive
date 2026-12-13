@@ -766,13 +766,56 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
 #view-home main.public-home #voice-studio>div:first-child a{background:transparent!important}
 #view-home main.public-home #membership-plans :is(#tier-card-free,#tier-card-pro){box-shadow:none!important;border-radius:0!important}
 @media(max-width:767px){.editorial-steps{grid-template-columns:1fr;gap:20px}.pathway-levels{grid-template-columns:repeat(2,minmax(0,1fr))}.public-final-cta{padding:36px 0!important}}
+</style><style id="premium-brand-home">
+#view-home.premium-public{background:#fff!important;overflow-x:clip}
+#view-home.premium-public>div:first-child{display:none!important}
+#view-home.premium-public>header{max-width:none!important;padding:20px max(24px,calc((100% - 1200px)/2))!important;background:#0B1D36!important;color:white!important;border:0!important;border-radius:0!important}
+#view-home.premium-public>header :is(.text-ink,.text-slateMuted,nav,nav a){color:#fff!important}
+#view-home.premium-public>header .bg-cobalt{background:#F5B800!important;color:#0B1D36!important;border-radius:8px!important}
+#view-home.premium-public #plan-badge-text{display:none!important}
+#view-home.premium-public #home-account-btn{background:transparent!important;color:white!important;border:1px solid #AAB8CB!important;border-radius:8px!important}
+#view-home.premium-public #account-status-dot{display:none}
+#view-home.premium-public main.public-home{max-width:none!important;padding:0!important;margin:0!important}
+#view-home.premium-public main.public-home>section:not(.hidden){margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:64px max(24px,calc((100% - 1200px)/2))!important}
+#view-home.premium-public main.public-home #voice-studio{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:56px;background:#0B1D36!important;padding-top:60px!important;padding-bottom:70px!important;overflow:hidden}
+#view-home.premium-public #voice-studio:before{content:"";position:absolute;z-index:-1;right:-8%;bottom:-45%;width:55%;height:95%;background:#F5B800;border-radius:65% 0 0 0;transform:rotate(-12deg)}
+#view-home.premium-public #voice-studio>div{grid-column:auto!important;min-width:0}
+#view-home.premium-public main.public-home #voice-studio>div:first-child{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+#view-home.premium-public main.public-home #voice-studio>div:first-child h1{color:#fff!important;font-size:clamp(40px,4.8vw,72px)!important;line-height:1.06!important;letter-spacing:-.045em!important}
+#view-home.premium-public #voice-studio .hero-spanish-underline{color:#F5B800!important;text-decoration:none!important}
+#view-home.premium-public main.public-home #voice-studio>div:first-child p{color:#E2E8F0!important;font-size:18px!important;max-width:530px}
+#view-home.premium-public main.public-home #voice-studio>div:first-child .inline-flex{color:#F5B800!important;text-transform:uppercase;letter-spacing:.12em}
+#view-home.premium-public main.public-home #voice-studio>div:first-child a{color:white!important;border:1px solid #AAB8CB!important;border-radius:8px!important}
+#view-home.premium-public main.public-home #voice-studio>div.premium-demo{background:#fff!important;color:#0F172A!important;border:0!important;border-radius:14px!important;padding:28px!important;box-shadow:0 16px 35px #0002!important;display:flex;flex-direction:column;gap:16px;align-self:center}
+.premium-demo-top{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#475569}.premium-demo-top strong{color:#795800;text-transform:uppercase;letter-spacing:.08em}
+.premium-demo h2{font-size:clamp(20px,2vw,27px);font-weight:800;line-height:1.2;color:#0F172A}
+#view-home .premium-demo .premium-play{display:flex;align-items:center;gap:12px;background:#F1F5F9!important;color:#334155!important;border:0!important;border-radius:8px!important;padding:12px!important;text-align:left;font-size:12px;font-weight:700}
+.premium-play>span:first-child{display:grid;place-items:center;background:#F5B800;color:#0F172A;width:42px;height:42px;flex-shrink:0;border-radius:50%}.premium-play svg{width:100%;max-width:180px;min-width:40px}
+.premium-options{display:grid;gap:8px}
+#view-home .premium-demo .premium-options button{background:#F8FAFC!important;color:#0F172A!important;border:1px solid #CBD5E1!important;border-radius:8px!important;padding:12px 14px!important;text-align:left;font-size:14px;font-weight:600}
+#view-home .premium-demo .premium-options button[data-result="correct"]{background:#FFF5CC!important;border-color:#B88600!important}
+#view-home .premium-demo .premium-options button[data-result="retry"]{background:#FFF1F2!important;border-color:#BE123C!important}
+#premium-demo-feedback,#voice-preview-status{font-size:13px;color:#475569!important;min-height:0!important}
+.premium-demo-next{font-size:14px;font-weight:800;color:#0F172A!important;text-decoration:underline;text-underline-offset:4px}
+#view-home.premium-public #learning-method{background:white!important}
+#view-home.premium-public #curriculum-path{background:#FAF8F5!important}
+#view-home.premium-public #membership-plans{background:white!important}
+#view-home.premium-public #spanish-drill-studio{background:#F1F5F9!important}
+#view-home.premium-public #public-final-cta{background:#0B1D36!important}
+#view-home.premium-public #public-final-cta h2{color:white!important}
+#view-home.premium-public #public-final-cta p{color:#E2E8F0!important}
+#view-home.premium-public .pathway-levels>div{border-top:0;align-items:center;text-align:center}
+#view-home.premium-public .pathway-levels strong{display:grid;place-items:center;width:54px;height:54px;border:2px solid #B88600;border-radius:50%;background:white;font-size:18px}
+#view-home.premium-public .pathway-levels>div:first-child strong{background:#F5B800}
+#view-home.premium-public .editorial-steps>div{border-top:0;border-left:1px solid #CBD5E1;padding:0 0 0 20px}
+@media(max-width:900px){#view-home.premium-public main.public-home #voice-studio{grid-template-columns:1fr;gap:30px;padding-top:32px!important;padding-bottom:36px!important}#view-home.premium-public main.public-home>section:not(.hidden){padding:40px 20px!important}#view-home.premium-public main.public-home #voice-studio>div.premium-demo{padding:20px!important}#view-home.premium-public #voice-studio:before{width:100%;height:45%;bottom:-15%}#view-home.premium-public>header{padding:16px 20px!important}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
   <!-- HOME VIEW: EDITORIAL LANDING + METHODOLOGY + A1-C2 PATH + PLANS       -->
   <!-- ===================================================================== -->
-  <div id="view-home" class="flex-1">
+  <div id="view-home" class="flex-1 premium-public">
   <div class="w-full bg-[#0F172A] text-white text-center px-4 py-3 text-xs sm:text-sm font-extrabold tracking-[0.12em]">ESPAÑOL <span class="text-[#F5B800] mx-2">•</span> REAL-WORLD SPANISH IMMERSION <span class="hidden sm:inline text-white font-semibold tracking-normal">— Listen. Understand. Respond.</span></div>
     <!-- Minimal In-Flow Header -->
     <header class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-4 flex items-center justify-between gap-3">
@@ -804,7 +847,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
       </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12">
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12 public-home">
       <nav id="workspace-tab-nav" class="hidden rounded-2xl p-2 flex flex-wrap gap-2" aria-label="Workspace sections">
           <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Overview</button>
           <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Lessons</button>
@@ -910,15 +953,15 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
         <div class="lg:col-span-7 bg-card border border-hairline rounded-3xl p-6 sm:p-9 shadow-xs flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-cobalt text-xs font-bold">
-              <span>Latin American Spanish · A1–C2</span>
+              <span>Latin American Spanish</span>
             </div>
 
             <h1 class="font-heading font-black text-3xl sm:text-5xl text-ink leading-[1.12] tracking-tight">
-              Don’t just study Spanish.<br><span class="hero-spanish-underline">Learn to live in it.</span>
+              Learn Spanish for<br><span class="hero-spanish-underline">the real world.</span>
             </h1>
 
             <p class="text-base sm:text-lg text-slateMuted leading-relaxed">
-              Real conversations. Structured learning. Lasting confidence.
+              An immersive, structured approach to building understanding, confidence and real communication.
             </p>
           </div>
 
@@ -934,53 +977,18 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
           </div>
         </div>
 
-        <!-- LIVE HUMAN-CADENCE VOICE & CONDITIONING PREVIEW -->
-        <div class="lg:col-span-5 bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col justify-between space-y-5">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">LISTEN TO SPANISH</span>
-              <span id="voice-engine-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-subtle text-slateMuted">
-                Spanish audio
-              </span>
-            </div>
-            <h2 class="font-heading font-extrabold text-2xl text-ink">Spanish in action</h2>
-            <p class="text-sm text-slateMuted">
-              
-            </p>
-          </div>
-
-          <div class="space-y-2.5">
-            <button type="button" onclick="playNativeAudio('¿Me podrías dar un poco más de contexto antes de decidir?')"
-              class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
-              <div>
-                <div class="text-base font-bold text-ink">“¿Me podrías dar un poco más de contexto antes de decidir?”</div>
-                <div class="text-xs text-slateMuted">Everyday conversation · Asking for context</div>
-              </div>
-              <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
-            </button>
-
-            <details class="quiet-details"><summary>More audio examples</summary><button type="button" onclick="playNativeAudio('Si hubiéramos salido diez minutos antes, no habría tráfico.')"
-              class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
-              <div>
-                <div class="text-base font-bold text-ink">“Si hubiéramos salido diez minutos antes, no habría tráfico.”</div>
-                <div class="text-xs text-slateMuted">Past counterfactual · Real-world timing</div>
-              </div>
-              <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
-            </button>
-
-            <button type="button" onclick="playNativeAudio('Entiendo tu postura; sin embargo, conviene revisar los datos.')"
-              class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
-              <div>
-                <div class="text-base font-bold text-ink">“Entiendo tu postura; sin embargo, conviene revisar los datos.”</div>
-                <div class="text-xs text-slateMuted">Calm pushback · High-stakes clarity</div>
-              </div>
-              <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
-            </button>
-          </details>
-</div>
-          <p class="text-xs leading-relaxed text-slateMuted border-t border-[#DED8CE] pt-4"></p><p id="voice-preview-status" class="min-h-5 text-xs font-semibold text-slateMuted" aria-live="polite">Select a Spanish line to hear the natural voice.</p>
-        </div>
-      </section>
+        <div class="premium-demo lg:col-span-5">
+<div class="premium-demo-top"><strong>Try a lesson</strong><span>Listening practice</span></div>
+<h2>Listen and choose the correct meaning.</h2>
+<button class="premium-play" type="button" onclick="playNativeAudio('Ahora mismo vamos hacia la estación.')"><span aria-hidden="true">▶</span><svg viewBox="0 0 180 32" aria-hidden="true"><rect x="0" y="13.5" width="3" height="5" rx="1.5" fill="currentColor"/><rect x="5.5" y="3" width="3" height="26" rx="1.5" fill="currentColor"/><rect x="11" y="11" width="3" height="10" rx="1.5" fill="currentColor"/><rect x="16.5" y="5.5" width="3" height="21" rx="1.5" fill="currentColor"/><rect x="22" y="10" width="3" height="12" rx="1.5" fill="currentColor"/><rect x="27.5" y="9.5" width="3" height="13" rx="1.5" fill="currentColor"/><rect x="33" y="11.5" width="3" height="9" rx="1.5" fill="currentColor"/><rect x="38.5" y="13.5" width="3" height="5" rx="1.5" fill="currentColor"/><rect x="44" y="11.5" width="3" height="9" rx="1.5" fill="currentColor"/><rect x="49.5" y="12" width="3" height="8" rx="1.5" fill="currentColor"/><rect x="55" y="7.5" width="3" height="17" rx="1.5" fill="currentColor"/><rect x="60.5" y="12.5" width="3" height="7" rx="1.5" fill="currentColor"/><rect x="66" y="4" width="3" height="24" rx="1.5" fill="currentColor"/><rect x="71.5" y="12.5" width="3" height="7" rx="1.5" fill="currentColor"/><rect x="77" y="3" width="3" height="26" rx="1.5" fill="currentColor"/><rect x="82.5" y="9.5" width="3" height="13" rx="1.5" fill="currentColor"/><rect x="88" y="4.5" width="3" height="23" rx="1.5" fill="currentColor"/><rect x="93.5" y="8" width="3" height="16" rx="1.5" fill="currentColor"/><rect x="99" y="8" width="3" height="16" rx="1.5" fill="currentColor"/><rect x="104.5" y="9" width="3" height="14" rx="1.5" fill="currentColor"/><rect x="110" y="11.5" width="3" height="9" rx="1.5" fill="currentColor"/><rect x="115.5" y="12.5" width="3" height="7" rx="1.5" fill="currentColor"/><rect x="121" y="13" width="3" height="6" rx="1.5" fill="currentColor"/><rect x="126.5" y="10" width="3" height="12" rx="1.5" fill="currentColor"/><rect x="132" y="13.5" width="3" height="5" rx="1.5" fill="currentColor"/><rect x="137.5" y="5.5" width="3" height="21" rx="1.5" fill="currentColor"/><rect x="143" y="11.5" width="3" height="9" rx="1.5" fill="currentColor"/><rect x="148.5" y="4" width="3" height="24" rx="1.5" fill="currentColor"/><rect x="154" y="8.5" width="3" height="15" rx="1.5" fill="currentColor"/><rect x="159.5" y="4.5" width="3" height="23" rx="1.5" fill="currentColor"/><rect x="165" y="6.5" width="3" height="19" rx="1.5" fill="currentColor"/><rect x="170.5" y="7.5" width="3" height="17" rx="1.5" fill="currentColor"/></svg><span>Hear Spanish</span></button>
+<div class="premium-options" role="group" aria-label="Choose the meaning">
+<button type="button" onclick="premiumDemoAnswer(this,false)">We're leaving the station now.</button>
+<button type="button" onclick="premiumDemoAnswer(this,true)">We're heading toward the station now.</button>
+<button type="button" onclick="premiumDemoAnswer(this,false)">We're waiting at the station.</button>
+</div><p id="premium-demo-feedback" role="status">Choose the meaning after listening.</p>
+<p id="voice-preview-status" aria-live="polite" class="text-xs"></p><span id="voice-engine-badge" hidden></span>
+<a href="#spanish-drill-studio" class="premium-demo-next">Try another exercise →</a></div>
+</section>
 
       <!-- TRY IT YOURSELF: TEXT + AUDIO, NO DECORATIVE IMAGERY -->
       <section id="spanish-drill-studio" class="ns-drill-studio" aria-labelledby="ns-drill-title">
@@ -1036,7 +1044,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
 
       <!-- DYNAMIC INTERACTIVE TRAINING LOOP EXPLORER -->
       <section id="learning-method" class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
-        <div class="method-public"><p class="editorial-kicker">The Ñahtive method</p><h2>Built for real communication.</h2><p>Inspired by intensive language training.</p><div class="editorial-steps"><div><span class="editorial-number">01</span><h3>Understand.</h3><p>Train your ear and recognize Spanish in context.</p></div><div><span class="editorial-number">02</span><h3>Apply.</h3><p>Build sentences and develop practical language patterns.</p></div><div><span class="editorial-number">03</span><h3>Communicate.</h3><p>Speak independently and receive personalized feedback.</p></div></div></div><div class="method-workspace-detail"><div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="method-public"><p class="editorial-kicker">The Ñahtive method</p><h2>Built for real communication.</h2><p>Inspired by intensive language training.</p><div class="editorial-steps"><div><span class="editorial-number" aria-hidden="true">01</span><h3>Understand.</h3><p>Train your ear and recognize Spanish in context.</p></div><div><span class="editorial-number" aria-hidden="true">02</span><h3>Apply.</h3><p>Build sentences and develop practical language patterns.</p></div><div><span class="editorial-number" aria-hidden="true">03</span><h3>Communicate.</h3><p>Speak independently and receive personalized feedback.</p></div></div></div><div class="method-workspace-detail"><div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           <!-- Interactive Stage Selector Tabs -->
           <div class="lg:col-span-5 flex flex-col gap-2.5" id="method-stage-tabs">
             <!-- Populated dynamically -->
@@ -3002,6 +3010,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
       if (!main || !dashboard) return;
       const signedIn = Boolean(state.user);
       main.classList.toggle('public-home', !signedIn);
+      document.getElementById("view-home").classList.toggle("premium-public",!signedIn);
       const workspaceNav = document.getElementById('workspace-tab-nav');
       if (!signedIn) {
         dashboard.classList.add('hidden');
@@ -3326,6 +3335,12 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
     // =========================================================================
     // LESSON LAUNCH, SESSION PERSISTENCE & 5-STAGE ENGINE
     // =========================================================================
+    function premiumDemoAnswer(button,correct){
+      const root=button.closest('.premium-options');
+      root.querySelectorAll('button').forEach(b=>{delete b.dataset.result;b.setAttribute('aria-pressed',String(b===button));});
+      button.dataset.result=correct?'correct':'retry';
+      document.getElementById('premium-demo-feedback').textContent=correct?'Correct! Ahora mismo means right now.':'Not quite. Listen again and try another answer.';
+    }
     function startFocusedLesson(button) {
       // One primary action owns lesson creation and resumption.
       void generatePracticalLesson(button || document.getElementById('dashboard-generate-btn'));
