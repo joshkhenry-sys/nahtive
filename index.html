@@ -735,6 +735,16 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
 #view-home #workspace-dashboard button[onclick="showCurriculumWorkspace()"]{border:0!important}
 #view-home #workspace-dashboard button[onclick="showWorkspacePanel('conversation')"]{background:transparent!important;color:#0F172A!important;border:1px solid #DED8CE!important}
 @media(max-width:767px){#view-home #voice-studio{padding:28px 0!important}#view-home #workspace-dashboard #dashboard-generate-btn{width:100%}}
+</style><style id="public-home-simplification">
+#view-home main.public-home #voice-studio{padding:52px 0!important}
+#view-home main.public-home #voice-studio > div:last-child{justify-content:center}
+#view-home main.public-home #voice-studio > div:last-child .space-y-2:has(p:empty) p:empty{display:none}
+#view-home main.public-home #spanish-drill-studio,#view-home main.public-home #learning-method,#view-home main.public-home #curriculum-path,#view-home main.public-home #membership-plans{padding:40px 0!important}
+#view-home main.public-home #curriculum-path > div:first-child > div:last-child{display:none!important}
+#view-home main.public-home .ns-drill-count:empty,#view-home main.public-home .ns-kicker:empty{display:none}
+#view-home main.public-home #voice-preview-status{font-size:.8rem;min-height:0}
+#view-home main.public-home #voice-studio > div:first-child h1{font-size:clamp(38px,5vw,68px)!important}
+@media(max-width:767px){#view-home main.public-home #voice-studio{padding:24px 0!important}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -907,40 +917,40 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
         <div class="lg:col-span-5 bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col justify-between space-y-5">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">NATIVE SPANISH PHRASE · LATIN AMERICA</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">LISTEN TO SPANISH</span>
               <span id="voice-engine-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-subtle text-slateMuted">
                 Spanish audio
               </span>
             </div>
-            <h2 class="font-heading font-extrabold text-2xl text-ink">Hear real Spanish</h2>
+            <h2 class="font-heading font-extrabold text-2xl text-ink">Spanish in action</h2>
             <p class="text-sm text-slateMuted">
-              Listen to a phrase you can use in everyday life.
+              
             </p>
           </div>
 
           <div class="space-y-2.5">
-            <button type="button" onclick="playNativeAudio('¿Me podrías recomendar un buen café por aquí?')"
+            <button type="button" onclick="playNativeAudio('¿Me podrías dar un poco más de contexto antes de decidir?')"
               class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
               <div>
-                <div class="text-base font-bold text-ink">“¿Me podrías recomendar un buen café por aquí?”</div>
-                <div class="text-xs text-slateMuted">Everyday conversation · Asking for a recommendation</div>
+                <div class="text-base font-bold text-ink">“¿Me podrías dar un poco más de contexto antes de decidir?”</div>
+                <div class="text-xs text-slateMuted">Everyday conversation · Asking for context</div>
               </div>
               <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
             </button>
 
-            <details class="quiet-details"><summary>More audio examples</summary><button type="button" onclick="playNativeAudio('Si hubiéramos salido antes, no habría tráfico.')"
+            <details class="quiet-details"><summary>More audio examples</summary><button type="button" onclick="playNativeAudio('Si hubiéramos salido diez minutos antes, no habría tráfico.')"
               class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
               <div>
-                <div class="text-base font-bold text-ink">“Si hubiéramos salido antes, no habría tráfico.”</div>
+                <div class="text-base font-bold text-ink">“Si hubiéramos salido diez minutos antes, no habría tráfico.”</div>
                 <div class="text-xs text-slateMuted">Past counterfactual · Real-world timing</div>
               </div>
               <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
             </button>
 
-            <button type="button" onclick="playNativeAudio('Entiendo tu postura; sin embargo, revisemos los datos.')"
+            <button type="button" onclick="playNativeAudio('Entiendo tu postura; sin embargo, conviene revisar los datos.')"
               class="w-full text-left p-3.5 rounded-2xl bg-paper hover:bg-blue-50/70 border border-hairline transition-colors flex items-center justify-between gap-3">
               <div>
-                <div class="text-base font-bold text-ink">“Entiendo tu postura; sin embargo, revisemos los datos.”</div>
+                <div class="text-base font-bold text-ink">“Entiendo tu postura; sin embargo, conviene revisar los datos.”</div>
                 <div class="text-xs text-slateMuted">Calm pushback · High-stakes clarity</div>
               </div>
               <span class="text-cobalt font-bold text-lg shrink-0">🔊</span>
@@ -955,11 +965,11 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
       <section id="spanish-drill-studio" class="ns-drill-studio" aria-labelledby="ns-drill-title">
         <div class="ns-drill-heading">
           <div>
-            <span class="ns-kicker">INTERACTIVE SPANISH DRILL STUDIO</span>
+            <span class="ns-kicker"></span>
             <h2 id="ns-drill-title">Try a quick lesson.</h2>
             <p>Listen, build a sentence and respond.</p>
           </div>
-          <span class="ns-drill-count">QUICK PRACTICE <b>01 / 02</b></span>
+          <span class="ns-drill-count"></span>
         </div>
         <div class="ns-drill-tabs" role="tablist" aria-label="Practice type">
           <button type="button" class="active" id="ns-tab-assemble" role="tab" aria-selected="true" aria-controls="ns-panel-assemble" onclick="nsShowDrill('assemble')">Sentence Assembly</button>
@@ -1013,7 +1023,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
           <span class="text-xs font-semibold text-slateMuted"></span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <details class="quiet-details" id="public-method-details"><summary>Explore the learning method</summary><div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           <!-- Interactive Stage Selector Tabs -->
           <div class="lg:col-span-5 flex flex-col gap-2.5" id="method-stage-tabs">
             <!-- Populated dynamically -->
@@ -1024,7 +1034,7 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
             <!-- Populated dynamically -->
           </div>
         </div>
-      </section>
+      </details></section>
 
       <!-- STEP-BY-STEP CURRICULUM PATH (A1 - C2) -->
       <section id="curriculum-path" class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
@@ -2977,6 +2987,8 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
       const dashboard = document.getElementById('workspace-dashboard');
       if (!main || !dashboard) return;
       const signedIn = Boolean(state.user);
+      main.classList.toggle('public-home', !signedIn);
+      const methodDetails=document.getElementById('public-method-details');if(methodDetails&&signedIn)methodDetails.open=true;
       const workspaceNav = document.getElementById('workspace-tab-nav');
       if (!signedIn) {
         dashboard.classList.add('hidden');
