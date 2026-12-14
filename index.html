@@ -3871,7 +3871,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if((lesson.level||state.selectedLevel)==='A1'){
         const target=first.correct.trim(),words=target.split(/\s+/);
         const at=Math.max(0,words.length-1);
-        const scaffold={...first,baseEs:words.map((w,i)=>i===at?'____':w).join(' '),cueEn:'Fill the blank with the missing word, then write the entire Spanish sentence.',promptEn:'Missing word: '+words[at],grammarNote:'',explanation:'The completed sentence is shown below.',labMode:'Guided construction'};
+        const scaffold={...first,baseEs:words.map((w,i)=>i===at?'____':w).join(' '),cueEn:'Fill the blank. Enter just the missing word or the complete sentence.',promptEn:'Missing word: '+words[at],grammarNote:'',explanation:'The completed sentence is shown below.',missingWord:words[at],labMode:'Guided construction'};
         const transform={...first,labMode:'Transform',cueEn:first.cueEn, promptEn:first.promptEn||'Use the base sentence and make the requested change.'};
         const recall={...first,baseEs:'',labMode:'Independent recall',cueEn:'Write the complete Spanish sentence you produced in the previous exercise, from memory.',promptEn:'Think back to the sentence you just transformed.',grammarNote:'',explanation:'Compare your recalled sentence with the model.'};
         return [scaffold,transform,recall];
@@ -3984,7 +3984,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           step2PhraseRevealed: state.step2PhraseRevealed,
           liveConversation: state.liveConversation,
           liveConversationEvaluation: state.liveConversationEvaluation,
-          labIndex:state.labIndex||0,labResults:state.labResults||[],labFirstResults:state.labFirstResults||[],
+          labIndex:state.labIndex||0,labResults:state.labResults||[],labFirstResults:state.labFirstResults||[],labFeedback:state.labFeedback||null,
           step3Answer: state.step3Answer,
           step3Submitted: state.step3Submitted,
           step3Correct: state.step3Correct,
@@ -4017,7 +4017,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         state.step2PhraseRevealed = Boolean(raw.step2PhraseRevealed);
         state.liveConversation = Array.isArray(raw.liveConversation) ? raw.liveConversation : [];
         state.liveConversationEvaluation = raw.liveConversationEvaluation || null;
-        state.labIndex=raw.labIndex||0;state.labResults=raw.labResults||[];state.labFirstResults=raw.labFirstResults||[];
+        state.labIndex=raw.labIndex||0;state.labResults=raw.labResults||[];state.labFirstResults=raw.labFirstResults||[];state.labFeedback=raw.labFeedback||null;
         state.step3Answer = raw.step3Answer || null;
         state.step3Submitted = Boolean(raw.step3Submitted);
         state.step3Correct = Boolean(raw.step3Correct);
@@ -4296,7 +4296,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             <div class="py-4 border-y border-hairline"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted mb-2">${escapeHtml(patternTask)}</div><p class="text-lg font-bold text-ink">${escapeHtml(pd.cueEn)}</p></div>
             <label class="block text-sm font-bold text-ink" for="pattern-response">Your Spanish response</label>
             <textarea id="pattern-response" rows="2" lang="es" autocomplete="off" spellcheck="false" ${state.step3Submitted?'disabled':''} oninput="state.step3Answer=this.value" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink text-lg" placeholder="Write your sentence…">${escapeHtml(state.step3Answer||'')}</textarea>
-            ${state.step3Submitted ? `<section class="pt-5 space-y-4 border-t border-hairline" aria-live="polite"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted">Written practice · model comparison</div><div class="flex items-baseline gap-3"><strong class="text-5xl font-black text-ink">${state.labResults?.[idx]??(state.step3Correct?100:0)}<span class="text-lg text-slateMuted">/100</span></strong><span class="font-bold text-ink">${state.step3Correct?'Correct':'Review the model'}</span></div><div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="background:#F5B800;width:${state.labResults?.[idx]??(state.step3Correct?100:0)}%"></div></div><div><div class="text-xs uppercase tracking-widest text-slateMuted">Model response</div><p class="text-xl font-bold text-ink">${escapeHtml(pd.correct)}</p></div><p class="text-sm text-ink">${escapeHtml(pd.explanation||'')}</p><button type="button" class="text-sm font-bold underline text-ink" onclick="state.step3Submitted=false;state.step3Answer=null;state.step3Correct=false;saveActiveSession();renderLessonStep()">Try this transformation again</button>${idx===tasks.length-1?`<div class="border-t border-hairline pt-4"><div class="text-xs uppercase tracking-widest text-slateMuted">Language Lab summary</div><strong class="text-3xl text-ink">${Math.round((state.labResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100</strong><p class="text-sm text-slateMuted">Latest attempt average across ${tasks.length} exercises. First attempt average: ${Math.round((state.labFirstResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100.</p></div>`:''}</section>` : `<details class="py-3 border-t border-hairline"><summary class="text-sm font-bold text-ink cursor-pointer">Grammar help</summary><p class="text-sm text-slateMuted mt-2">${escapeHtml(pd.promptEn)} ${escapeHtml(pd.grammarNote||'')}</p></details>`}
+            ${state.step3Submitted ? `<section class="pt-5 space-y-4 border-t border-hairline" aria-live="polite"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted">Written assessment</div><div class="flex items-baseline gap-3"><strong class="text-5xl font-black text-ink">${state.labResults?.[idx]??(state.step3Correct?100:0)}<span class="text-lg text-slateMuted">/100</span></strong><span class="font-bold text-ink">${state.step3Correct?'Correct':'Review the model'}</span></div><div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="background:#F5B800;width:${state.labResults?.[idx]??(state.step3Correct?100:0)}%"></div></div><div><div class="text-xs uppercase tracking-widest text-slateMuted">Model response</div><p class="text-xl font-bold text-ink">${escapeHtml(state.labFeedback?.correction||pd.correct)}</p></div><p class="text-sm text-ink">${escapeHtml(state.labFeedback?.feedback||pd.explanation||'')}</p>${state.labFeedback?`<div class="grid grid-cols-2 gap-2 text-sm">${[['Task completion','task'],['Grammar','grammar'],['Construction','construction'],['Spelling','spelling']].map(([label,key])=>`<div>${label}: <strong>${state.labFeedback[key]}/100</strong></div>`).join('')}</div>`:''}<button type="button" class="text-sm font-bold underline text-ink" onclick="state.step3Submitted=false;state.step3Answer=null;state.step3Correct=false;saveActiveSession();renderLessonStep()">Try this transformation again</button>${idx===tasks.length-1?`<div class="border-t border-hairline pt-4"><div class="text-xs uppercase tracking-widest text-slateMuted">Language Lab summary</div><strong class="text-3xl text-ink">${Math.round((state.labResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100</strong><p class="text-sm text-slateMuted">Latest attempt average across ${tasks.length} exercises. First attempt average: ${Math.round((state.labFirstResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100.</p></div>`:''}</section>` : `<details class="py-3 border-t border-hairline"><summary class="text-sm font-bold text-ink cursor-pointer">Grammar help</summary><p class="text-sm text-slateMuted mt-2">${escapeHtml(pd.promptEn)} ${escapeHtml(pd.grammarNote||'')}</p></details>`}
           </section>
         `;
         dockStatus.textContent = state.step3Submitted ? 'Response checked. Retry or continue.' : (pd.labMode==='Guided construction'?'Complete the sentence.':pd.labMode==='Independent recall'?'Recall the sentence without the model.':'Apply the requested change.');
@@ -4551,7 +4551,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       return turns.length >= requiredTurns && spokenWords.length >= minimumWords;
     }
 
-    function handlePrimaryLessonAction() {
+    async function handlePrimaryLessonAction() {
       const lesson = state.activeLesson;
       if (!lesson) return;
 
@@ -4579,7 +4579,6 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         const pd = lesson._activePattern || lesson.patternDrill;
         state.step = 3;
         renderLessonStep();
-        playNativeAudio(pd.baseEs);
         return;
       }
 
@@ -4590,15 +4589,29 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             return;
           }
           clearReflexTimer();
-          state.step3Submitted = true;
-          const tasks=languageLabTasks(lesson),idx=state.labIndex||0;
-          state.step3CorrectValue=tasks[idx].correct;
-          state.labResults=state.labResults||[];state.labResults[idx]=languageLabScore(state.step3Answer,state.step3CorrectValue);state.labFirstResults=state.labFirstResults||[];if(state.labFirstResults[idx]==null)state.labFirstResults[idx]=state.labResults[idx];
-          state.step3Correct = normalizeText(state.step3Answer) === normalizeText(state.step3CorrectValue);
+          const tasks=languageLabTasks(lesson),idx=state.labIndex||0,pd=tasks[idx];
+          const btn=document.getElementById('lesson-primary-btn'),status=document.getElementById('lesson-dock-status');
+          if(btn.disabled)return;btn.disabled=true;status.textContent='Assessing your Spanish…';
+          const answer=state.step3Answer;
+          try{
+            let result;
+            if(pd.missingWord&&normalizeText(answer)===normalizeText(pd.missingWord)||normalizeText(answer)===normalizeText(pd.correct)){
+              result={score:100,task:100,grammar:100,construction:100,spelling:100,feedback:'Correct response.',correction:pd.correct};
+            }else{
+              const {data,error}=await sbClient.functions.invoke('assess-writing',{body:{answer,target:pd.correct,cue:pd.cueEn,base:pd.baseEs||'',level:lesson.level}});
+              if(error||!Number.isFinite(data?.score))throw Error('Assessment unavailable');
+              result=data;
+            }
+            if(state.activeLesson!==lesson||state.step!==3||(state.labIndex||0)!==idx)return;
+            state.step3Submitted=true;state.step3CorrectValue=pd.correct;
+            state.labFeedback=result;state.labResults=state.labResults||[];state.labResults[idx]=result.score;
+            state.labFirstResults=state.labFirstResults||[];if(state.labFirstResults[idx]==null)state.labFirstResults[idx]=result.score;
+            state.step3Correct=result.score>=90&&result.task>=90;
+          }catch(e){status.textContent='Assessment unavailable. Your answer is saved; check again.';btn.disabled=false;return;}
           renderLessonStep();
         } else {
           const tasks=languageLabTasks(lesson);if((state.labIndex||0)+1<tasks.length){state.labIndex=(state.labIndex||0)+1;state.step3Answer=null;state.step3Submitted=false;state.step3Correct=false;state.step3CorrectValue=tasks[state.labIndex].correct;renderLessonStep();return;}
-          state.step3Correct=(state.labResults||[]).length===tasks.length&&state.labResults.every(x=>x===100);
+          state.step3Correct=(state.labResults||[]).length===tasks.length&&state.labResults.every(x=>x>=90);
           state.step = 6;
           renderLessonStep();
         }
