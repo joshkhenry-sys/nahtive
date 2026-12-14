@@ -3887,7 +3887,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       };
       state._step1Opts = shuffleArray(activeBlind.options);
       state.step = 1;
-      state.readingAnswer=null;state.readingSubmitted=false;state.readingCorrect=false;
+      state.readingAnswer=null;state.readingSubmitted=false;state.readingCorrect=false;state.readingIndex=0;state.readingResults=[];
       state.step1Answer = null;
       state.step1Submitted = false;
       state.step1TranscriptUnlocked = false;
@@ -3933,7 +3933,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         }
         sessionStorage.setItem(learnerStorageKey(KEYS.ACTIVE_SESSION), JSON.stringify({
           lessonId: state.activeLesson.id,
-          step: state.step, readingAnswer:state.readingAnswer,readingSubmitted:state.readingSubmitted,readingCorrect:state.readingCorrect,
+          step: state.step, readingAnswer:state.readingAnswer,readingSubmitted:state.readingSubmitted,readingCorrect:state.readingCorrect,readingIndex:state.readingIndex||0,readingResults:state.readingResults||[],
           step1Answer: state.step1Answer,
           step1Submitted: state.step1Submitted,
           step1TranscriptUnlocked: state.step1TranscriptUnlocked,
@@ -3965,7 +3965,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         if (!found) return false;
 
         state.activeLesson = found;
-        state.step = raw.step || 1;state.readingAnswer=raw.readingAnswer||null;state.readingSubmitted=Boolean(raw.readingSubmitted);state.readingCorrect=Boolean(raw.readingCorrect);
+        state.step = raw.step || 1;state.readingAnswer=raw.readingAnswer||null;state.readingSubmitted=Boolean(raw.readingSubmitted);state.readingCorrect=Boolean(raw.readingCorrect);state.readingIndex=Number(raw.readingIndex)||0;state.readingResults=Array.isArray(raw.readingResults)?raw.readingResults:[];
         state.step1Answer = raw.step1Answer || null;
         state.step1Submitted = Boolean(raw.step1Submitted);
         state.step1TranscriptUnlocked = Boolean(raw.step1TranscriptUnlocked);
@@ -4082,12 +4082,12 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       
 
       if(state.step===6){
-        const rd=lessonReading(lesson);
+        const base=lessonReading(lesson);const qs=[base,...(Array.isArray(base.additionalQuestions)?base.additionalQuestions:[])];const rd={...base,...qs[state.readingIndex||0]};
         stageCard.replaceChildren();
         const line=(t,cls,tag='p')=>{const e=document.createElement(tag);e.textContent=t;e.className=cls;stageCard.append(e);return e;};
         line('READING COMPREHENSION','text-xs font-bold text-slateMuted');line('Read and understand','text-2xl font-black text-ink','h2');
-        line(rd.passageEs,'reading-passage');line(rd.questionEn,'reading-question');
-        const choices=document.createElement('div');choices.className='reading-options';stageCard.append(choices);for(const option of rd.options){const b=document.createElement('button');b.type='button';b.className='skill-check-option';b.textContent=option;b.setAttribute('aria-pressed',String(state.readingAnswer===option));if(state.readingAnswer===option){b.style.setProperty('background','#0B1D36','important');b.style.setProperty('color','#FFFFFF','important');}b.disabled=state.readingSubmitted;b.onclick=()=>{state.readingAnswer=option;renderLessonStep();};if(state.readingSubmitted)b.dataset.answerState=option===rd.correct?'correct':option===state.readingAnswer?'incorrect':'neutral';choices.append(b);}
+        line(rd.passageEs,'reading-passage');line('Question '+((state.readingIndex||0)+1)+' of '+qs.length,'text-sm font-bold text-slateMuted');line(rd.questionEn,'reading-question');
+        const choices=document.createElement('div');choices.className='reading-options';stageCard.append(choices);for(const option of rd.options){const b=document.createElement('button');b.type='button';b.className='skill-check-option';b.textContent=option;b.setAttribute('aria-pressed',String(state.readingAnswer===option));if(!state.readingSubmitted&&state.readingAnswer===option){b.style.setProperty('background','#0B1D36','important');b.style.setProperty('color','#FFFFFF','important');}b.disabled=state.readingSubmitted;b.onclick=()=>{state.readingAnswer=option;renderLessonStep();};if(state.readingSubmitted)b.dataset.answerState=option===rd.correct?'correct':option===state.readingAnswer?'incorrect':'neutral';choices.append(b);}
         if(state.readingSubmitted){line(state.readingCorrect?'Correct answer':'Review the answer: '+rd.correct,'reading-feedback-title');line(rd.explanation.replace(/[«»]/g,''),'reading-feedback');}
         dockStatus.textContent=state.readingSubmitted?'Reading check complete.':'Read the passage and choose an answer.';
         primaryBtn.textContent=state.readingSubmitted?'Continue →':'Check answer';primaryBtn.disabled=!state.readingAnswer;if(replayBtn)replayBtn.classList.add('hidden');return;
@@ -4555,7 +4555,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         return;
       }
 
-      if(state.step===6){if(!state.readingAnswer)return;if(!state.readingSubmitted){state.readingSubmitted=true;state.readingCorrect=state.readingAnswer===lessonReading(lesson).correct;renderLessonStep();}else{state.step=4;renderLessonStep();}return;}
+      if(state.step===6){if(!state.readingAnswer)return;const base=lessonReading(lesson),qs=[base,...(base.additionalQuestions||[])],i=state.readingIndex||0;if(!state.readingSubmitted){state.readingSubmitted=true;state.readingCorrect=state.readingAnswer===qs[i].correct;state.readingResults=state.readingResults||[];state.readingResults[i]=state.readingCorrect?100:0;renderLessonStep();}else if(i+1<qs.length){state.readingIndex=i+1;state.readingAnswer=null;state.readingSubmitted=false;renderLessonStep();}else{state.step=4;renderLessonStep();}return;}
       if (state.step === 4) {
         const builtStr = state.step4BuiltTiles.map(t => t.word).join(' ');
         const isMatch = normalizeText(builtStr) === normalizeText(lesson.assemble.targetEs);
@@ -5114,7 +5114,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         listening: state.step1Correct ? 100 : 0,
         phrase_exposure: state.step2Listened ? 100 : 0,
         pattern_drill: state.step3Correct ? 100 : 0,
-        ...(state.readingSubmitted?{reading:state.readingCorrect?100:0}:{}),
+        ...(state.readingSubmitted?{reading:state.readingResults?.length?Math.round(state.readingResults.reduce((a,b)=>a+b,0)/state.readingResults.length):state.readingCorrect?100:0}:{}),
         sentence_assembly: state.step4Correct ? 100 : 0,
         independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
       };
