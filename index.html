@@ -3644,7 +3644,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const root=button.closest('.premium-options');
       root.querySelectorAll('button').forEach(b=>{delete b.dataset.result;b.setAttribute('aria-pressed',String(b===button));});
       button.dataset.result=correct?'correct':'retry';
-      const feedback=document.getElementById('premium-demo-feedback'); feedback.dataset.result=correct?'correct':'retry'; feedback.textContent=correct?'✓ Correct! Ahora mismo means right now.':'Try again. Listen once more and choose another answer.';
+      const feedback=document.getElementById('premium-demo-feedback'); feedback.dataset.result=correct?'correct':'retry'; feedback.textContent=correct?'Correct! Ahora mismo means right now.':'Try again. Listen once more and choose another answer.';
     }
     function startFocusedLesson(button) {
       // One primary action owns lesson creation and resumption.
@@ -3964,7 +3964,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
                 const selected = state.step1Answer === opt;
                 const isRight = normalizeText(opt) === normalizeText(bl.correct);
                 const answerState = state.step1Submitted ? (isRight ? 'correct' : (selected ? 'incorrect' : 'neutral')) : (selected ? 'selected' : 'default');
-                const marker = answerState === 'correct' ? '<span class="answer-marker" aria-label="Correct answer">✓</span>' : answerState === 'incorrect' ? '<span class="answer-marker" aria-label="Your answer was incorrect">×</span>' : answerState === 'selected' ? '<span class="answer-marker answer-marker-selected">SELECTED</span>' : '';
+                const marker = answerState === 'correct' ? '<span class="sr-only">Correct answer</span>' : answerState === 'incorrect' ? '<span class="sr-only">Your answer was incorrect</span>' : answerState === 'selected' ? '<span class="answer-marker answer-marker-selected">SELECTED</span>' : '';
                 return `
                   <button type="button" aria-pressed="${selected}" data-answer-state="${answerState}"
                     onclick="selectStage1Option(decodeArg('${encodeArg(opt)}'))"
@@ -3978,7 +3978,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             ${
               state.step1Submitted
                 ? `<div class="p-4 rounded-2xl ${state.step1Correct ? 'bg-emeraldTint border border-emeraldSoft/40' : 'bg-amber-50 border border-amber-300'} text-sm text-ink space-y-1">
-                    <div class="font-extrabold">${state.step1Correct ? '✓ Spot on!' : 'Review the native phrasing:'}</div>
+                    <div class="font-extrabold">${state.step1Correct ? 'Correct.' : 'Review the native phrasing:'}</div>
                     <div>${escapeHtml(bl.explanation)}</div>
                   </div>`
                 : ''
@@ -4092,7 +4092,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
                 const selected = state.step3Answer === opt;
                 const isRight = normalizeText(opt) === normalizeText(state.step3CorrectValue);
                 const answerState = state.step3Submitted ? (isRight ? 'correct' : (selected ? 'incorrect' : 'neutral')) : (selected ? 'selected' : 'default');
-                const marker = answerState === 'correct' ? '<span class="answer-marker" aria-label="Correct answer">✓</span>' : answerState === 'incorrect' ? '<span class="answer-marker" aria-label="Your answer was incorrect">×</span>' : answerState === 'selected' ? '<span class="answer-marker answer-marker-selected">SELECTED</span>' : '';
+                const marker = answerState === 'correct' ? '<span class="sr-only">Correct answer</span>' : answerState === 'incorrect' ? '<span class="sr-only">Your answer was incorrect</span>' : answerState === 'selected' ? '<span class="answer-marker answer-marker-selected">SELECTED</span>' : '';
                 return `
                   <button type="button" aria-pressed="${selected}" data-answer-state="${answerState}"
                     onclick="selectStage3Option(decodeArg('${encodeArg(opt)}'))"
@@ -4106,7 +4106,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             ${
               state.step3Submitted
                 ? `<div class="p-4 rounded-2xl ${state.step3Correct ? 'bg-emeraldTint border border-emeraldSoft/40' : 'bg-amber-50 border border-amber-300'} text-sm text-ink space-y-1">
-                    <div class="font-extrabold">${state.step3Correct ? '✓ Clean reflex shift!' : 'Grammar note:'}</div>
+                    <div class="font-extrabold">${state.step3Correct ? 'Correct.' : 'Grammar note:'}</div>
                     <div>${escapeHtml(pd.explanation)}</div>
                   </div>`
                 : ''
@@ -4177,7 +4177,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
                 ? `<div class="p-4 rounded-2xl ${state.step4Correct ? 'bg-emeraldTint border border-emeraldSoft/40' : 'bg-amber-50 border border-amber-300'} text-sm text-ink">
                     ${
                       state.step4Correct
-                        ? `<strong>✓ Exact structure:</strong> “${escapeHtml(asm.targetEs)}”`
+                        ? `<strong>Correct structure:</strong> “${escapeHtml(asm.targetEs)}”`
                         : `<strong>Not quite.</strong> Target phrase: “${escapeHtml(asm.targetEs)}”. Tap Reset Tiles or adjust your word order.`
                     }
                   </div>`
@@ -4253,7 +4253,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             : 'Use the microphone for a real conversation. Typed replies do not count.';
         primaryBtn.disabled = lessonConversationBusy;
         primaryBtn.textContent = lessonConversationBusy ? 'Grading conversation…' : liveVoiceSession ? 'Finish & grade conversation →' : state.step5Passed
-          ? 'Complete Lesson ✓'
+          ? 'Complete lesson'
           : state.step5RetrySession ? 'Retry assessment →' : state.step5FeedbackHtml ? 'Continue conversation →' : 'Start conversation →';
       }
     }
@@ -4461,9 +4461,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         }
         if (found >= 0) {
           matched.add(found);
-          return `<span class="inline-block px-2 py-0.5 rounded-lg bg-emeraldTint text-emeraldSoft text-xs font-bold">✓ ${escapeHtml(word)}</span>`;
+          return `<span class="inline-block px-2 py-0.5 rounded-lg bg-emeraldTint text-emeraldSoft text-xs font-bold">${escapeHtml(word)}</span>`;
         }
-        return `<span class="inline-block px-2 py-0.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">✕ ${escapeHtml(word)}</span>`;
+        return `<span class="inline-block px-2 py-0.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">${escapeHtml(word)}</span>`;
       });
 
       state.step5LiveTranscript = spokenRaw;
@@ -4473,7 +4473,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs font-extrabold">
             <span class="${state.step5Passed ? 'text-emeraldSoft' : 'text-amberWarm'}">
-              ${state.step5Passed ? `✓ Passed (${pct}% response match)` : `Keep practicing (${pct}% response match — need 70%+)`}
+              ${state.step5Passed ? `Passed (${pct}% response match)` : `Keep practicing (${pct}% response match — need 70%+)`}
             </span>
             <span class="text-slateMuted">Closest model: “${escapeHtml(best.response)}”</span>
           </div>
@@ -4643,7 +4643,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       completingLesson = false;
       if (state.activeLesson !== lesson || state.user?.id !== owner) return;
       const stage = document.getElementById('lesson-stage-card');
-      stage.innerHTML = '<div class="space-y-5 py-6"><div class="text-sm font-extrabold text-cobalt">✓ LESSON COMPLETE</div><h2 class="font-heading text-3xl font-black text-ink">'+escapeHtml(lesson.title)+'</h2><div class="text-4xl font-black text-ink">'+Math.round(Number(score)||0)+'/100</div><p class="text-sm text-slateMuted">Speaking assessment</p><div style="height:8px;background:#F5B800;border-radius:8px"></div><p class="text-base text-ink">Continue with your next curriculum objective whenever you are ready.</p><p id="completion-generation-status" role="status" class="text-sm text-slateMuted"></p><button type="button" onclick="exitLessonToHome()" class="text-sm font-bold text-ink underline">Return to dashboard</button></div>';
+      stage.innerHTML = '<div class="space-y-5 py-6"><div class="text-sm font-extrabold text-cobalt">LESSON COMPLETE</div><h2 class="font-heading text-3xl font-black text-ink">'+escapeHtml(lesson.title)+'</h2><div class="text-4xl font-black text-ink">'+Math.round(Number(score)||0)+'/100</div><p class="text-sm text-slateMuted">Speaking assessment</p><div style="height:8px;background:#F5B800;border-radius:8px"></div><p class="text-base text-ink">Continue with your next curriculum objective whenever you are ready.</p><p id="completion-generation-status" role="status" class="text-sm text-slateMuted"></p><button type="button" onclick="exitLessonToHome()" class="text-sm font-bold text-ink underline">Return to dashboard</button></div>';
       document.getElementById('lesson-dock-status').textContent = 'Progress recorded on this device.';
       primary.textContent = 'Continue learning →';
       primary.disabled = false;
