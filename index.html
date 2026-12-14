@@ -1568,7 +1568,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           <span class="text-slateMuted">Sign-in status</span>
           <span id="modal-sb-status" class="text-cobalt">Not signed in</span>
         </div>
-        <div id="modal-user-box" class="text-xs text-slateMuted">
+        <p id="billing-membership" class="text-sm font-bold text-ink" aria-live="polite"></p><button id="billing-portal" hidden type="button" class="text-sm font-bold text-ink" onclick="requestBilling('portal')">Manage subscription</button><div id="modal-user-box" class="text-xs text-slateMuted">
           Sign in with Google to save your lessons and progress.
         </div>
         <div class="flex flex-wrap gap-2">
@@ -3190,8 +3190,25 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       }
     }
 
+    let billingOwner=null,billingEntitlement=null;
+    async function refreshBillingEntitlement(){
+      const owner=state.user?.id;if(!owner||!sbClient)return;
+      const {data,error}=await sbClient.from('billing_entitlements').select('founder,subscription_status,stripe_customer_id').eq('user_id',owner).maybeSingle();
+      if(error||state.user?.id!==owner)return;
+      billingOwner=owner;billingEntitlement=data;
+      if(data?.founder||['active','trialing'].includes(data?.subscription_status)){state.plan='pro';renderPlanUi();}
+      const label=document.getElementById('billing-membership');if(label)label.textContent=data?.founder?'Founder · Complimentary Premium':data?.subscription_status==='active'?'Premium membership active':'Beta access';
+      const portal=document.getElementById('billing-portal');if(portal)portal.hidden=!data?.stripe_customer_id||!!data?.founder;
+    }
+    async function requestBilling(action){
+      if(!state.user||!sbClient)return;
+      const {data,error}=await sbClient.functions.invoke('billing-checkout',{body:{action}});
+      if(error){alert('Billing is not available yet. Your beta access remains unchanged.');return;}
+      if(data?.founder){await refreshBillingEntitlement();return;}
+      if(data?.url){const u=new URL(data.url);if(u.protocol==='https:'&&['checkout.stripe.com','billing.stripe.com'].includes(u.hostname))location.assign(u.href);}
+    }
     function activatePlan(plan) {
-      state.plan = plan === 'free' ? 'free' : 'pro';
+      state.plan = billingOwner===state.user?.id&&billingEntitlement?.founder ? 'pro' : plan === 'free' ? 'free' : 'pro';
       saveProgress();
       renderPlanUi();
     }
@@ -4724,6 +4741,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     function freeLessonCount(day){try{const saved=JSON.parse(localStorage.getItem(learnerStorageKey('nahtive-free-generation-count'))||'null');if(saved?.day===day)return Math.max(0,Number(saved.count)||0);}catch(e){}return localStorage.getItem(learnerStorageKey('nahtive-free-generation-day'))===day?1:0;}
     async function signOutNahtive(){if(!sbClient||!state.user)return;const button=document.getElementById('modal-sign-out');const box=document.getElementById('modal-user-box');button.disabled=true;try{const {error}=await sbClient.auth.signOut({scope:'local'});if(error)throw error;closeAccountModal();window.location.replace(window.location.pathname);}catch(e){if(box)box.textContent='Could not sign out. Please try again.';}finally{button.disabled=false;}}
     function updateAccountUi() {
+      if(state.user)setTimeout(refreshBillingEntitlement,0);else{billingOwner=null;billingEntitlement=null;const b=document.getElementById('billing-membership');if(b)b.textContent='';const p=document.getElementById('billing-portal');if(p)p.hidden=true;}
       document.getElementById('modal-sign-out')?.classList.toggle('hidden',!state.user);
       document.getElementById('modal-google-sign-in')?.classList.toggle('hidden',!!state.user);
       const statusEl = document.getElementById('modal-sb-status');
