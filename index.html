@@ -3862,6 +3862,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       };
       state._step1Opts = shuffleArray(activeBlind.options);
       state.step = 1;
+      state.readingAnswer=null;state.readingSubmitted=false;state.readingCorrect=false;
       state.step1Answer = null;
       state.step1Submitted = false;
       state.step1TranscriptUnlocked = false;
@@ -3907,7 +3908,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         }
         sessionStorage.setItem(learnerStorageKey(KEYS.ACTIVE_SESSION), JSON.stringify({
           lessonId: state.activeLesson.id,
-          step: state.step,
+          step: state.step, readingAnswer:state.readingAnswer,readingSubmitted:state.readingSubmitted,readingCorrect:state.readingCorrect,
           step1Answer: state.step1Answer,
           step1Submitted: state.step1Submitted,
           step1TranscriptUnlocked: state.step1TranscriptUnlocked,
@@ -3939,7 +3940,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         if (!found) return false;
 
         state.activeLesson = found;
-        state.step = raw.step || 1;
+        state.step = raw.step || 1;state.readingAnswer=raw.readingAnswer||null;state.readingSubmitted=Boolean(raw.readingSubmitted);state.readingCorrect=Boolean(raw.readingCorrect);
         state.step1Answer = raw.step1Answer || null;
         state.step1Submitted = Boolean(raw.step1Submitted);
         state.step1TranscriptUnlocked = Boolean(raw.step1TranscriptUnlocked);
@@ -4018,6 +4019,10 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       }, 1000);
     }
 
+    function lessonReading(lesson){
+      const r=lesson.reading;if(r&&typeof r.passageEs==='string'&&Array.isArray(r.options)&&r.options.includes(r.correct))return r;
+      const b=lesson.blindListening;return {passageEs:b.promptEs,questionEn:b.questionEn,options:b.options,correct:b.correct,explanation:b.explanation||'Review the passage.'};
+    }
     function renderLessonStep() {
       const lesson = state.activeLesson;
       if (!lesson) return;
@@ -4040,8 +4045,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       delete primaryBtn.dataset.defaultLabel;
 
       headerTitle.textContent = `${lesson.code} · ${lesson.title}`;
-      stepCounter.textContent = `${state.step} / 5`;
-      const visualRoute = [1,2,3,4,5];
+      const visualRoute = [1,2,3,6,4,5];
+      stepCounter.textContent = `${visualRoute.indexOf(state.step)+1} / 6`;
       const currentIndex = Math.max(0, visualRoute.indexOf(state.step));
       const finished = currentIndex + (state.step === 5 && state.step5Passed ? 1 : 0);
       const progressPct = Math.round(finished / visualRoute.length * 100);
@@ -4051,6 +4056,17 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       markers.innerHTML = visualRoute.map((stage,i) => '<span class="activity-marker '+(i < finished ? 'done' : i === currentIndex ? 'current' : 'upcoming')+'" aria-label="Activity '+(i+1)+': '+(i < finished ? 'completed' : i === currentIndex ? 'current' : 'upcoming')+'">'+(i+1)+'</span>').join('');
       
 
+      if(state.step===6){
+        const rd=lessonReading(lesson);
+        stageCard.replaceChildren();
+        const line=(t,cls,tag='p')=>{const e=document.createElement(tag);e.textContent=t;e.className=cls;stageCard.append(e);return e;};
+        line('READING COMPREHENSION','text-xs font-bold text-slateMuted');line('Read and understand','text-2xl font-black text-ink','h2');
+        line(rd.passageEs,'text-lg leading-relaxed text-ink py-4');line(rd.questionEn,'font-bold text-ink');
+        for(const option of rd.options){const b=document.createElement('button');b.type='button';b.className='skill-check-option';b.textContent=option;b.setAttribute('aria-pressed',String(state.readingAnswer===option));if(state.readingAnswer===option){b.style.setProperty('background','#0B1D36','important');b.style.setProperty('color','#FFFFFF','important');}b.disabled=state.readingSubmitted;b.onclick=()=>{state.readingAnswer=option;renderLessonStep();};stageCard.append(b);}
+        if(state.readingSubmitted){line((state.readingCorrect?'Correct. ':'Correct answer: '+rd.correct+'. ')+rd.explanation,'text-ink py-3');}
+        dockStatus.textContent=state.readingSubmitted?'Reading check complete.':'Read the passage and choose an answer.';
+        primaryBtn.textContent=state.readingSubmitted?'Continue →':'Check answer';primaryBtn.disabled=!state.readingAnswer;if(replayBtn)replayBtn.classList.add('hidden');return;
+      }
       // STAGE 1: BLIND EAR DECODING
       if (state.step === 1) {
         const bl = lesson._activeBlind || lesson.blindListening;
@@ -4508,12 +4524,13 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           state.step3Correct = normalizeText(state.step3Answer) === normalizeText(state.step3CorrectValue);
           renderLessonStep();
         } else {
-          state.step = 4;
+          state.step = 6;
           renderLessonStep();
         }
         return;
       }
 
+      if(state.step===6){if(!state.readingAnswer)return;if(!state.readingSubmitted){state.readingSubmitted=true;state.readingCorrect=state.readingAnswer===lessonReading(lesson).correct;renderLessonStep();}else{state.step=4;renderLessonStep();}return;}
       if (state.step === 4) {
         const builtStr = state.step4BuiltTiles.map(t => t.word).join(' ');
         const isMatch = normalizeText(builtStr) === normalizeText(lesson.assemble.targetEs);
@@ -5072,12 +5089,13 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         listening: state.step1Correct ? 100 : 0,
         phrase_exposure: state.step2Listened ? 100 : 0,
         pattern_drill: state.step3Correct ? 100 : 0,
+        ...(state.readingSubmitted?{reading:state.readingCorrect?100:0}:{}),
         sentence_assembly: state.step4Correct ? 100 : 0,
         independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
       };
       // Listening to the phrase is exposure, not proof of shadowing mastery.
       // Keep it visible in the evidence record but exclude it from the assessed mean.
-      const assessedValues = [stageScores.listening, stageScores.pattern_drill, stageScores.sentence_assembly, stageScores.independent_speaking];
+      const assessedValues = [stageScores.listening, stageScores.pattern_drill, ...(typeof stageScores.reading==='number'?[stageScores.reading]:[]), stageScores.sentence_assembly, stageScores.independent_speaking];
       const overall = Math.round(assessedValues.reduce((sum, score) => sum + score, 0) / assessedValues.length);
       const { error } = await sbClient.from('learner_generated_attempts').upsert({
         user_id: state.user.id,
