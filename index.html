@@ -1318,6 +1318,13 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home #assessment-benchmark .assessment-copy small{font-size:12px!important;line-height:1.4!important;color:#CBD5E1!important;font-weight:400!important}
 #view-home #assessment-benchmark .assessment-arrow{color:#F5B800!important;font-size:20px!important}
 @media(max-width:640px){#view-home #assessment-benchmark .benchmark-skills,#view-home #assessment-benchmark .assessment-launchers{grid-template-columns:1fr!important}#view-home #assessment-benchmark .assessment-launchers{padding:18px!important}#view-home #assessment-benchmark .assessment-launchers button{min-height:72px!important}#view-home #workspace-assessment{padding:20px 16px!important}}
+</style><style>
+#view-lesson .skill-check-option,#view-home .skill-check-option{display:block!important;width:100%!important;text-align:left!important;background:#fff!important;color:#142D50!important;border:1px solid #CBD5E1!important;border-radius:8px!important;padding:15px 18px!important;margin:0!important;font-weight:650!important;line-height:1.5!important;white-space:normal!important}
+#view-lesson .reading-options{display:grid;gap:12px;margin:16px 0}#view-lesson .reading-passage{background:#F1F5F9;color:#142D50!important;padding:clamp(18px,4vw,32px);border-left:4px solid #D4A000;font-size:clamp(17px,2vw,21px);line-height:1.8;margin:18px 0;white-space:pre-wrap}#view-lesson .reading-question{font-size:18px;font-weight:800;color:#142D50!important;margin:20px 0 10px}#view-lesson .reading-options button[data-answer-state=correct]{background:#E4F4EB!important;color:#14532D!important;border-color:#16834B!important}#view-lesson .reading-options button[data-answer-state=incorrect]{background:#FFF1E5!important;color:#9A3412!important;border-color:#C2410C!important}#view-lesson .reading-feedback-title{font-weight:800;color:#142D50!important;margin-top:20px}#view-lesson .reading-feedback{color:#334155!important;line-height:1.65;margin:6px 0 16px}
+#view-lesson .academy-wave i{background:#CBD5E1!important;transform-origin:center}#view-lesson .academy-wave i.elapsed{background:#B88600!important}#view-lesson .academy-wave.playing i{animation:nahtiveWave .65s ease-in-out infinite alternate}#view-lesson .academy-wave.playing i:nth-child(3n){animation-delay:-.2s}#view-lesson .academy-wave.playing i:nth-child(4n){animation-delay:-.45s}@keyframes nahtiveWave{from{transform:scaleY(.45)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){#view-lesson .academy-wave.playing i{animation:none}}
+#view-lesson #live-conversation-panel{background:#F1F5F9!important;color:#142D50!important;padding:clamp(16px,3vw,28px)!important;border-radius:12px!important}#view-lesson #live-conversation-panel button{min-height:48px}#view-lesson #live-conversation-transcript{line-height:1.6}#view-lesson #live-conversation-transcript>div{padding:12px 16px;margin:8px 0;border-radius:8px;background:#fff;color:#142D50!important}
+#view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding:8px!important;background:#F1F5F9!important;border-radius:10px!important}#view-home:not(.premium-public) #workspace-tab-nav button{padding:12px 16px!important;color:#334155!important;white-space:nowrap;font-weight:750!important;border-radius:7px!important}#view-home:not(.premium-public) #workspace-tab-nav button[aria-current=page]{background:#142D50!important;color:#fff!important;border-bottom-color:#D4A000!important}#view-home #recall-check .skill-check-option{margin:10px 0!important}
+@media(max-width:640px){#view-lesson .academy-play-controls{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important}#view-lesson .academy-wave,#view-lesson #academy-audio-progress{grid-column:1/-1;width:100%}#view-lesson .academy-play-controls button{min-height:46px;white-space:normal}#view-lesson #live-conversation-panel button{width:100%}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -2255,7 +2262,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     let sbClient = null;
 
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str || '').replace(/[«»]/g,'')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -2846,7 +2853,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       player.loop = true;
       player.src = silentUrl;
       currentAudioObj = player;
-      player.addEventListener("timeupdate",()=>{const bar=document.getElementById("academy-audio-progress");if(bar&&currentAudioObj===player&&!player.loop&&Number.isFinite(player.duration)&&player.duration>0)bar.value=player.currentTime/player.duration;});
+      player.addEventListener("timeupdate",()=>{const bar=document.getElementById("academy-audio-progress");if(bar&&currentAudioObj===player&&!player.loop&&Number.isFinite(player.duration)&&player.duration>0){const p=player.currentTime/player.duration;bar.value=p;const wave=document.querySelector(".academy-wave");if(wave){wave.classList.toggle("playing",!player.paused&&!player.ended);wave.querySelectorAll("i").forEach((el,i,a)=>el.classList.toggle("elapsed",i/a.length<p));}}});
+      for(const event of ["pause","ended","error"])player.addEventListener(event,()=>{if(currentAudioObj===player)document.querySelector(".academy-wave")?.classList.remove("playing");});
       try {
         const primePromise = player.play();
         if (primePromise && typeof primePromise.catch === 'function') primePromise.catch(() => {});
@@ -3317,7 +3325,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if(!state.user||liveVoiceSession||lessonConversationBusy)return;
       recallCheck=null;listeningAssessment=null;document.getElementById('assessment-speaking').classList.add('hidden');
       const owner=state.user.id,level=state.selectedLevel,root=document.getElementById('recall-check'),offset={language:0,construction:3,reading:6}[key],questions=skillBank[level].slice(offset,offset+3);let index=0,total=0;
-      const render=()=>{if(state.user?.id!==owner||state.selectedLevel!==level)return;root.replaceChildren();const line=(t,tag='p')=>{const el=document.createElement(tag);el.textContent=t;root.append(el);};line(level+' · '+({language:'Vocabulary & grammar',construction:'Sentence selection',reading:'Reading comprehension'}[key]),'h2');if(index===questions.length){line('Assessment complete · '+Math.round(total/3*100)+'/100');return;}const q=questions[index];line('Question '+(index+1)+' of 3');line(q[0],'h3');for(const option of shuffleArray(q.slice(1))){const b=document.createElement('button');b.type='button';b.className='skill-check-option';b.textContent=option;b.onclick=()=>{if(state.user?.id!==owner||state.selectedLevel!==level||questions[index]!==q||!b.isConnected)return;const score=option===q[1]?100:0;total+=score;recordIndependentEvidence(level,'benchmark:'+key+':'+index,q[0],key==='language'?{grammar:score,vocabulary:score}:{[key]:score});index++;render();};root.append(b);}};render();root.scrollIntoView({block:'start',behavior:'smooth'});
+      const render=()=>{if(state.user?.id!==owner||state.selectedLevel!==level)return;root.replaceChildren();const line=(t,tag='p')=>{const el=document.createElement(tag);el.textContent=t;root.append(el);};line(level+' · '+({language:'Vocabulary & grammar',construction:'Sentence selection',reading:'Reading comprehension'}[key]),'h2');if(index===questions.length){line('Assessment complete · '+Math.round(total/questions.length)+'/100');return;}const q=questions[index];line('Question '+(index+1)+' of 3');line(q[0],'h3');for(const option of shuffleArray(q.slice(1))){const b=document.createElement('button');b.type='button';b.className='skill-check-option';b.textContent=option;b.onclick=()=>{if(state.user?.id!==owner||state.selectedLevel!==level||questions[index]!==q||!b.isConnected)return;const score=option===q[1]?100:0;total+=score;recordIndependentEvidence(level,'benchmark:'+key+':'+index,q[0],key==='language'?{grammar:score,vocabulary:score}:{[key]:score});index++;render();};root.append(b);}};render();root.scrollIntoView({block:'start',behavior:'smooth'});
     }
     function startListeningAssessment(){
       if(!state.user||liveVoiceSession||lessonConversationBusy)return;
@@ -4059,7 +4067,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       primaryBtn.onclick = handlePrimaryLessonAction;
       delete primaryBtn.dataset.defaultLabel;
 
-      headerTitle.textContent = `${lesson.code} · ${lesson.title}`;
+      headerTitle.textContent = `${lesson.level} · ${lesson.title}`;
       const visualRoute = [1,2,3,6,4,5];
       stepCounter.textContent = `${visualRoute.indexOf(state.step)+1} / 6`;
       const currentIndex = Math.max(0, visualRoute.indexOf(state.step));
@@ -4076,9 +4084,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         stageCard.replaceChildren();
         const line=(t,cls,tag='p')=>{const e=document.createElement(tag);e.textContent=t;e.className=cls;stageCard.append(e);return e;};
         line('READING COMPREHENSION','text-xs font-bold text-slateMuted');line('Read and understand','text-2xl font-black text-ink','h2');
-        line(rd.passageEs,'text-lg leading-relaxed text-ink py-4');line(rd.questionEn,'font-bold text-ink');
-        for(const option of rd.options){const b=document.createElement('button');b.type='button';b.className='skill-check-option';b.textContent=option;b.setAttribute('aria-pressed',String(state.readingAnswer===option));if(state.readingAnswer===option){b.style.setProperty('background','#0B1D36','important');b.style.setProperty('color','#FFFFFF','important');}b.disabled=state.readingSubmitted;b.onclick=()=>{state.readingAnswer=option;renderLessonStep();};stageCard.append(b);}
-        if(state.readingSubmitted){line((state.readingCorrect?'Correct. ':'Correct answer: '+rd.correct+'. ')+rd.explanation,'text-ink py-3');}
+        line(rd.passageEs,'reading-passage');line(rd.questionEn,'reading-question');
+        const choices=document.createElement('div');choices.className='reading-options';stageCard.append(choices);for(const option of rd.options){const b=document.createElement('button');b.type='button';b.className='skill-check-option';b.textContent=option;b.setAttribute('aria-pressed',String(state.readingAnswer===option));if(state.readingAnswer===option){b.style.setProperty('background','#0B1D36','important');b.style.setProperty('color','#FFFFFF','important');}b.disabled=state.readingSubmitted;b.onclick=()=>{state.readingAnswer=option;renderLessonStep();};if(state.readingSubmitted)b.dataset.answerState=option===rd.correct?'correct':option===state.readingAnswer?'incorrect':'neutral';choices.append(b);}
+        if(state.readingSubmitted){line(state.readingCorrect?'Correct answer':'Review the answer: '+rd.correct,'reading-feedback-title');line(rd.explanation.replace(/[«»]/g,''),'reading-feedback');}
         dockStatus.textContent=state.readingSubmitted?'Reading check complete.':'Read the passage and choose an answer.';
         primaryBtn.textContent=state.readingSubmitted?'Continue →':'Check answer';primaryBtn.disabled=!state.readingAnswer;if(replayBtn)replayBtn.classList.add('hidden');return;
       }
@@ -4224,7 +4232,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         `;
 
         dockStatus.textContent = 'Listen and shadow the full sentence aloud.';
-        primaryBtn.textContent = 'Next: Reflex Drill →';
+        primaryBtn.textContent = 'Continue to language patterns →';
       }
 
       // STAGE 3: ADAPTIVE PATTERN PRACTICE
@@ -4381,9 +4389,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           <div class="fade-in space-y-6">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldTint text-emeraldSoft">
-                Stage 5 · Live Spoken Check
+                06 · Speaking practice
               </span>
-              <span class="text-xs font-bold text-cobalt">Live exchange · five assessment dimensions</span>
+              <span class="text-xs font-bold text-cobalt">Live conversation</span>
             </div>
 
             <div class="p-5 rounded-2xl bg-paper border border-hairline space-y-2">
