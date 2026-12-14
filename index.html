@@ -1173,7 +1173,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home :is(#workspace-notebook,#workspace-assessment,#conversation-workspace):not(.hidden){max-width:1100px;margin-inline:auto;color:#0B1D36!important}
 #view-home :is(#workspace-notebook,#workspace-assessment,#conversation-workspace) h1{font-size:clamp(30px,4vw,46px)!important;line-height:1.15}
 @media(max-width:767px){#view-home #workspace-dashboard:not(.hidden){padding:20px 0 36px!important}#view-home #workspace-dashboard .learner-welcome{align-items:stretch;flex-direction:column;gap:16px}#view-home #workspace-dashboard .learner-level-control select{width:100%}#view-home #workspace-dashboard .learner-next #dashboard-generate-btn{width:100%}#view-home #workspace-dashboard .learner-quick{grid-template-columns:1fr;gap:4px}#view-home #workspace-dashboard .learner-performance .border-r{border-right:0!important}#view-home #workspace-dashboard .learner-performance .border-l{border-left:0!important}#view-home #workspace-tab-nav:not(.hidden){flex-wrap:wrap!important}}
-</style></head>
+</style><style id="readiness-benchmark-style">[data-readiness-benchmark]{margin:24px 0;padding:clamp(20px,3vw,32px);background:#fff!important;color:#0B1D36!important;border:1px solid #CBD5E1;border-radius:10px;display:grid;gap:12px}[data-readiness-benchmark] h2{font-size:clamp(23px,3vw,32px);font-weight:800;color:#0B1D36!important}[data-readiness-benchmark] p{color:#334155!important}.benchmark-kicker{font-size:12px;font-weight:800;letter-spacing:.1em;color:#795800!important}.benchmark-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.benchmark-skills>div{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:14px}.benchmark-track{grid-column:1/-1;height:6px;background:#E2E8F0;border-radius:6px;overflow:hidden}.benchmark-track i{display:block;height:100%;background:#0B1D36}.benchmark-note{font-size:13px;line-height:1.6}[data-readiness-benchmark] button{background:#F5B800!important;color:#0B1D36!important;min-height:48px;padding:12px 20px;border-radius:8px;font-weight:700;justify-self:start}@media(max-width:640px){.benchmark-skills{grid-template-columns:1fr}[data-readiness-benchmark] button{width:100%}}</style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
@@ -1220,7 +1220,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           <button type="button" onclick="showWorkspacePanel('assessment')" class="px-4 py-2.5 rounded-xl text-sm font-bold">Assessments</button>
         </nav>
       <section id="workspace-assessment" class="hidden py-8 space-y-5">
-        <h1 class="font-heading text-3xl font-black text-ink">Your assessments</h1>
+        <h1 class="font-heading text-3xl font-black text-ink">Your assessments</h1><section id="assessment-benchmark" data-readiness-benchmark aria-live="polite"></section>
         <p class="text-slateMuted">Respond to practical situations in writing, or use live conversation for spoken feedback. These are formative checks, not CEFR placement tests.</p>
         <button type="button" onclick="startRecallCheck()" class="px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold">Start written assessment</button><button type="button" onclick="prepareSpeakingAssessment()" class="ml-2 px-5 py-3 rounded-lg border border-hairline text-ink font-bold">Spoken conversation assessment</button>
         <button type="button" onclick="startListeningAssessment()" class="px-5 py-3 rounded-lg border border-hairline text-ink font-bold">Assess listening</button><div id="recall-check" aria-live="polite"></div><div id="assessment-speaking" class="hidden space-y-4"><p id="assessment-live-status" role="status"></p><button id="assessment-live-start" onclick="startLiveConversation('assessment')" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Start speaking</button><button id="assessment-live-end" disabled onclick="endLiveConversation()" class="px-5 py-3 rounded-lg border border-hairline text-ink">Finish &amp; grade</button><div id="assessment-live-transcript" class="space-y-2"></div><div id="assessment-live-feedback" class="hidden"></div><div id="assessment-live-actions" class="hidden"><button onclick="generatePracticalLesson(this)" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Continue learning →</button></div></div>
@@ -1236,7 +1236,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 <div class="learner-welcome"><div><p class="learner-eyebrow">YOUR TRAINING</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
 <section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue learning →</button><p id="dashboard-generate-status" role="status"></p></section>
 <div class="learner-quick"><button type="button" onclick="showWorkspacePanel('conversation')"><strong>Conversation practice</strong><span>Speak freely in Spanish →</span></button><button type="button" onclick="showCurriculumWorkspace()"><strong>Your lessons</strong><span>Explore your curriculum →</span></button></div>
-<details class="quiet-details learner-review"><summary>Review schedule · <span id="dashboard-review-count">0</span> due</summary><div class="learner-review-body"><p id="daily-training-focus"></p><p id="daily-training-review"></p><p id="dashboard-review-copy"></p><p>Next review: <strong id="dashboard-next-review"></strong></p></div></details>
+<section id="dashboard-benchmark" data-readiness-benchmark></section><details class="quiet-details learner-review"><summary>Review schedule · <span id="dashboard-review-count">0</span> due</summary><div class="learner-review-body"><p id="daily-training-focus"></p><p id="daily-training-review"></p><p id="dashboard-review-copy"></p><p>Next review: <strong id="dashboard-next-review"></strong></p></div></details>
 <details class="quiet-details learner-performance" open><summary>Your progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
@@ -2354,7 +2354,29 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const entries=independentEvidence(level).filter(x=>x.id!==id);
       entries.push({id,objective,scores,at:new Date().toISOString()});
       localStorage.setItem('nahtive-assessment-v1:'+state.user.id+':'+level,JSON.stringify(entries.slice(-100)));
+      renderReadinessBenchmark();
       const owner=state.user.id;void sbClient.from('learner_assessment_evidence').upsert({user_id:owner,level,evidence_id:id,objective,scores,recorded_at:entries.at(-1).at},{onConflict:'user_id,level,evidence_id'}).then(({error})=>{if(error)console.warn('Assessment saved locally; cloud sync pending',error);});
+    }
+    function renderReadinessBenchmark(){
+      if(!state.user)return;
+      const level=state.selectedLevel,levels=['A1','A2','B1','B2','C1','C2'],next=levels[levels.indexOf(level)+1];
+      const objectives=state.curriculumCatalog.filter(u=>u.level_code===level).flatMap(u=>u.objectives||[]);
+      const rows=new Map((state.curriculumProgress||[]).map(r=>[r.competency_id,r]));
+      const secure=objectives.filter(o=>['secure','mastered'].includes(rows.get(o.id)?.confidence)).length;
+      const coverage=objectives.length?100*secure/objectives.length:null;
+      const evidence=independentEvidence(level);
+      const domains=[['Listening','listening',25],['Vocabulary and grammar','language',20],['Sentence construction','construction',15],['Reading','reading',10],['Speaking','speaking',20],['Writing','written',10]];
+      const mean=(items,key)=>{const a=items.map(e=>e.scores[key]).filter(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100);return a.length>=3?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;};
+      const scores=domains.map(([label,key,weight])=>{let score=null;if(key==='language'){const a=mean(evidence.filter(e=>e.id.startsWith('written:')||e.id.startsWith('cumulative:')),'grammar'),b=mean(evidence.filter(e=>e.id.startsWith('written:')||e.id.startsWith('cumulative:')),'vocabulary');if(a!==null&&b!==null)score=Math.round((a+b)/2);}else if(key==='listening')score=mean(evidence.filter(e=>e.id.startsWith('listening:')),key);else if(key==='written')score=mean(evidence.filter(e=>e.id.startsWith('written:')),key);else if(key==='speaking')score=mean(evidence.filter(e=>e.id.startsWith('cumulative:')),key);else score=mean(evidence.filter(e=>e.id.startsWith('benchmark:')),key);return {label,key,weight,score};});
+      const complete=scores.every(x=>x.score!==null),overall=complete?Math.round(scores.reduce((a,x)=>a+x.score*x.weight/100,0)):null;
+      const retention=mean(evidence.filter(e=>e.id.startsWith('retention:')),'retention');
+      const ready=coverage!==null&&coverage>=85&&overall!==null&&overall>=80&&scores.every(x=>x.score>=70)&&retention!==null&&retention>=80;
+      const weak=scores.filter(x=>x.score!==null&&x.score<70).sort((a,b)=>a.score-b.score)[0];
+      const status=ready?(next?'Ready to consider '+next:'C2 internal benchmark met'):weak?'Focus on '+weak.label.toLowerCase(): 'Building evidence for '+(next||'C2 mastery');
+      for(const root of document.querySelectorAll('[data-readiness-benchmark]')){
+        root.innerHTML='<p class="benchmark-kicker">'+level+' · ADVANCEMENT BENCHMARK</p><h2>'+status+'</h2><p>Curriculum mastery: '+(coverage===null?'Not available':secure+' / '+objectives.length+' · '+Math.round(coverage)+'%')+' (goal 85%)</p><p>Overall benchmark: '+(overall===null?'Not enough evidence':overall+'%')+' (goal 80%)</p><div class="benchmark-skills">'+scores.map(x=>'<div><span>'+x.label+'</span><strong>'+(x.score===null?'Not assessed':x.score+'%')+'</strong><div class="benchmark-track"><i style="width:'+(x.score??0)+'%"></i></div></div>').join('')+'</div><p>Delayed retention: '+(retention===null?'Not assessed':retention+'%')+' (goal 80%)</p><p class="benchmark-note">Beta readiness indicator, not a CEFR certification. Each skill needs at least three assessment records and a score of 70%. Current listening, writing and speaking checks use familiar material; independent reading, construction and delayed retention benchmarks are not yet available.</p>';
+        if(root.id==='dashboard-benchmark'){const b=document.createElement('button');b.type='button';b.textContent='Open assessments →';b.onclick=()=>showWorkspacePanel('assessment');root.append(b);}
+      }
     }
     function currentTrainingProfile(level) {
       const guided=adaptiveTrainingProfile(level,state.curriculumCatalog.filter(u=>u.level_code===level).flatMap(u=>u.objectives||[]),state.curriculumProgress||[]);
@@ -3274,6 +3296,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       // Refresh the Overview's selected-level assignment whenever the learner returns.
       if (view === 'overview') renderWorkspaceDashboard();
       if (view === 'notebook') renderNotebook();
+      if(view==='assessment'||view==='overview')renderReadinessBenchmark();
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
         const active = button.getAttribute('onclick') === "showWorkspacePanel('" + view + "')";
         if (active) button.setAttribute('aria-current', 'page');
@@ -3327,6 +3350,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if (dashboardLevel) dashboardLevel.textContent = state.selectedLevel || 'A1';
       const dashboardSelect=document.getElementById('dashboard-level-select');if(dashboardSelect)dashboardSelect.value=state.selectedLevel||'A1';
       if (state.activeWorkspaceView === 'notebook') renderNotebook();
+      renderReadinessBenchmark();
       if (state.activeWorkspaceView !== 'overview') return;
 
       const metadata = state.user.user_metadata || {};
