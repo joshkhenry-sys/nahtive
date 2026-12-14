@@ -2309,6 +2309,26 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     let activeRecognition = null;
     let sbClient = null;
 
+    // Strip guillemets from rendered lesson text, including dynamically inserted feedback.
+    function stripDisplayGuillemets(node) {
+      if(node.nodeType===3){
+        if(!node.parentElement?.closest('script,style,textarea,[contenteditable]')&&/[«»]/.test(node.data))node.data=node.data.replace(/[«»]/g,'');
+      }else if(node.nodeType===1&&!node.matches('script,style,textarea,[contenteditable]')){
+        for(const child of node.childNodes)stripDisplayGuillemets(child);
+      }
+    }
+    function initDisplayGuillemets(){
+      stripDisplayGuillemets(document.body);
+      new MutationObserver(records=>{
+        for(const record of records){
+          if(record.type==='characterData')stripDisplayGuillemets(record.target);
+          else for(const node of record.addedNodes)stripDisplayGuillemets(node);
+        }
+      }).observe(document.body,{subtree:true,childList:true,characterData:true});
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initDisplayGuillemets,{once:true});
+    else initDisplayGuillemets();
+
     function escapeHtml(str) {
       return String(str || '').replace(/[«»]/g,'')
         .replace(/&/g, '&amp;')
