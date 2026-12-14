@@ -1173,7 +1173,48 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home :is(#workspace-notebook,#workspace-assessment,#conversation-workspace):not(.hidden){max-width:1100px;margin-inline:auto;color:#0B1D36!important}
 #view-home :is(#workspace-notebook,#workspace-assessment,#conversation-workspace) h1{font-size:clamp(30px,4vw,46px)!important;line-height:1.15}
 @media(max-width:767px){#view-home #workspace-dashboard:not(.hidden){padding:20px 0 36px!important}#view-home #workspace-dashboard .learner-welcome{align-items:stretch;flex-direction:column;gap:16px}#view-home #workspace-dashboard .learner-level-control select{width:100%}#view-home #workspace-dashboard .learner-next #dashboard-generate-btn{width:100%}#view-home #workspace-dashboard .learner-quick{grid-template-columns:1fr;gap:4px}#view-home #workspace-dashboard .learner-performance .border-r{border-right:0!important}#view-home #workspace-dashboard .learner-performance .border-l{border-left:0!important}#view-home #workspace-tab-nav:not(.hidden){flex-wrap:wrap!important}}
-</style><style id="readiness-benchmark-style">[data-readiness-benchmark]{margin:24px 0;padding:clamp(20px,3vw,32px);background:#fff!important;color:#0B1D36!important;border:1px solid #CBD5E1;border-radius:10px;display:grid;gap:12px}[data-readiness-benchmark] h2{font-size:clamp(23px,3vw,32px);font-weight:800;color:#0B1D36!important}[data-readiness-benchmark] p{color:#334155!important}.benchmark-kicker{font-size:12px;font-weight:800;letter-spacing:.1em;color:#795800!important}.benchmark-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.benchmark-skills>div{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:14px}.benchmark-track{grid-column:1/-1;height:6px;background:#E2E8F0;border-radius:6px;overflow:hidden}.benchmark-track i{display:block;height:100%;background:#0B1D36}.benchmark-note{font-size:13px;line-height:1.6}[data-readiness-benchmark] button{background:#F5B800!important;color:#0B1D36!important;min-height:48px;padding:12px 20px;border-radius:8px;font-weight:700;justify-self:start}@media(max-width:640px){.benchmark-skills{grid-template-columns:1fr}[data-readiness-benchmark] button{width:100%}}</style></head>
+</style><style id="readiness-benchmark-style">[data-readiness-benchmark]{margin:24px 0;padding:clamp(20px,3vw,32px);background:#fff!important;color:#0B1D36!important;border:1px solid #CBD5E1;border-radius:10px;display:grid;gap:12px}[data-readiness-benchmark] h2{font-size:clamp(23px,3vw,32px);font-weight:800;color:#0B1D36!important}[data-readiness-benchmark] p{color:#334155!important}.benchmark-kicker{font-size:12px;font-weight:800;letter-spacing:.1em;color:#795800!important}.benchmark-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.benchmark-skills>div{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:14px}.benchmark-track{grid-column:1/-1;height:6px;background:#E2E8F0;border-radius:6px;overflow:hidden}.benchmark-track i{display:block;height:100%;background:#0B1D36}.benchmark-note{font-size:13px;line-height:1.6}[data-readiness-benchmark] button{background:#F5B800!important;color:#0B1D36!important;min-height:48px;padding:12px 20px;border-radius:8px;font-weight:700;justify-self:start}@media(max-width:640px){.benchmark-skills{grid-template-columns:1fr}[data-readiness-benchmark] button{width:100%}}</style><style id="academy-experience-v4">
+/* Signed-in academy surfaces only. Keep public marketing unchanged. */
+#view-home:not(.premium-public) main:not(.public-home){width:100%!important;max-width:1200px!important;margin-inline:auto!important;padding-inline:clamp(20px,4vw,48px)!important;box-sizing:border-box}
+#view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){display:flex;flex-wrap:nowrap;overflow-x:auto;gap:18px!important;scrollbar-width:thin}
+#view-home:not(.premium-public) #workspace-tab-nav button{flex:none;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:12px 4px!important;white-space:nowrap}
+#view-home:not(.premium-public) #workspace-tab-nav button[aria-current="page"]{border-bottom-color:#C99500!important;color:#0B1D36!important;background:transparent!important}
+#view-home #workspace-dashboard .learner-next{position:relative;overflow:hidden}
+#view-home #workspace-dashboard .learner-next:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff16;border-radius:50%;right:-95px;top:-100px;box-shadow:0 0 0 32px #ffffff08,0 0 0 64px #ffffff05;pointer-events:none}
+#view-home #workspace-dashboard .learner-next>*{position:relative;z-index:1}
+#view-home #workspace-dashboard .learner-quick button:hover{border-bottom-color:#C99500!important}
+#view-home #workspace-dashboard .learner-quick button strong{font-size:19px}
+#view-home #workspace-dashboard [data-readiness-benchmark],#view-home #workspace-assessment [data-readiness-benchmark]{border:0!important;border-top:1px solid #CBD5E1!important;border-bottom:1px solid #CBD5E1!important;border-radius:0!important;padding:28px 0!important;background:transparent!important}
+#view-home .benchmark-skills{gap:24px!important}
+#view-home .benchmark-track{height:7px}
+#view-home #workspace-dashboard .learner-performance summary{padding-bottom:12px}
+#view-lesson #lesson-stage-card .academy-audio{background:#0B1D36!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:clamp(20px,4vw,32px)!important}
+#view-lesson #lesson-stage-card .academy-audio .text-emeraldSoft{color:#F5B800!important}
+#view-lesson #lesson-stage-card .academy-audio :is(.text-ink,.text-slateMuted){color:#E2E8F0!important}
+#view-lesson #lesson-stage-card .academy-audio button.bg-cobalt{background:#F5B800!important;color:#0B1D36!important}
+#view-lesson #lesson-stage-card .academy-audio button.bg-white{background:transparent!important;border:1px solid #94A3B8!important;color:#fff!important}
+#view-lesson #lesson-stage-card .answer-marker-selected{display:none!important}
+#view-lesson #lesson-stage-card .answer-choice{border-width:1px!important;transition:background .18s,border-color .18s}
+#view-lesson #lesson-stage-card .answer-choice:focus-visible{outline:2px solid #795800;outline-offset:3px}
+#view-lesson #lesson-activity-markers .activity-marker{border-radius:4px!important}
+#view-lesson #lesson-activity-markers .activity-marker.done{background:#F5B800!important;color:#0B1D36!important}
+#view-home #conversation-workspace .academy-conversation{background:#0B1D36!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:clamp(24px,4vw,48px)!important}
+#view-home #conversation-workspace .academy-conversation :is(h2,.text-ink){color:#fff!important}
+#view-home #conversation-workspace .academy-conversation .text-cobalt{color:#F5B800!important}
+#view-home #conversation-workspace .academy-conversation .text-slateMuted,#view-home #conversation-workspace #practice-live-status{color:#CBD5E1!important}
+#view-home #conversation-workspace #practice-live-start{background:#F5B800!important;color:#0B1D36!important;min-height:48px}
+#view-home #conversation-workspace #practice-live-end{background:transparent!important;color:#fff!important;border:1px solid #94A3B8!important;min-height:48px}
+#view-home #conversation-workspace #practice-live-transcript{background:#142A45!important;color:#fff!important;border:1px solid #475569!important;border-radius:8px!important}
+#view-home #conversation-workspace #practice-live-transcript .conversation-turn{background:#203B58!important;color:#fff!important;border:0!important}
+#view-home #conversation-workspace #practice-live-transcript .conversation-turn.user{background:#304A62!important}
+#view-home #conversation-workspace #practice-live-feedback{background:#fff!important;color:#0B1D36!important;border:0!important;border-radius:8px!important}
+#view-home #conversation-workspace #practice-live-feedback :is(p,div,span,strong,h2,h3,.text-ink,.text-slateMuted){color:#0B1D36!important}
+#view-home #conversation-workspace .academy-voice-emblem{display:flex;justify-content:center;padding:18px 0}
+#view-home #conversation-workspace #practice-live-status{text-align:center}
+@media(min-width:1024px){#view-home #workspace-dashboard .learner-next{padding-right:25%!important}#view-home #workspace-dashboard #adaptive-profile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){gap:14px!important}#view-home #workspace-dashboard .learner-next:after{display:none}#view-lesson #lesson-stage-card .academy-audio>div:last-child{flex-wrap:wrap}#view-home #conversation-workspace .academy-conversation button{flex:1}#view-home #workspace-assessment>button{margin:6px 0!important;width:100%;min-height:48px}}
+@media(prefers-reduced-motion:reduce){#view-lesson #lesson-stage-card .answer-choice{transition:none}}
+</style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
@@ -1213,9 +1254,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12 public-home">
       <nav id="workspace-tab-nav" class="hidden rounded-2xl p-2 flex flex-wrap gap-2" aria-label="Workspace sections">
-          <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Overview</button>
+          <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Learn</button>
           <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Lessons</button>
-          <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Practice</button>
+          <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Conversation</button>
           <button type="button" onclick="showWorkspacePanel('notebook')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Notebook</button>
           <button type="button" onclick="showWorkspacePanel('assessment')" class="px-4 py-2.5 rounded-xl text-sm font-bold">Assessments</button>
         </nav>
@@ -1237,7 +1278,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 <section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue learning →</button><p id="dashboard-generate-status" role="status"></p></section>
 <div class="learner-quick"><button type="button" onclick="showWorkspacePanel('conversation')"><strong>Conversation practice</strong><span>Speak freely in Spanish →</span></button><button type="button" onclick="showCurriculumWorkspace()"><strong>Your lessons</strong><span>Explore your curriculum →</span></button></div>
 <section id="dashboard-benchmark" data-readiness-benchmark></section><details class="quiet-details learner-review"><summary>Review schedule · <span id="dashboard-review-count">0</span> due</summary><div class="learner-review-body"><p id="daily-training-focus"></p><p id="daily-training-review"></p><p id="dashboard-review-copy"></p><p>Next review: <strong id="dashboard-next-review"></strong></p></div></details>
-<details class="quiet-details learner-performance" open><summary>Your progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
+<details class="quiet-details learner-performance" open><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
           <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Skills you can use reliably</div></div>
@@ -1265,12 +1306,12 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 </section>
       <section id="conversation-workspace" class="hidden pt-5 sm:pt-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">OPEN SPEAKING PRACTICE</div>
-            <h1 class="font-heading font-black text-3xl sm:text-4xl text-ink tracking-tight">Conversation, on your terms.</h1>
+          <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">CONVERSATION STUDIO</div>
+            <h1 class="font-heading font-black text-3xl sm:text-4xl text-ink tracking-tight">Make it a conversation.</h1>
             <p class="text-sm sm:text-base text-slateMuted max-w-2xl">Talk about everyday life, ideas, travel, culture, or whatever comes to mind. Your Conversation Practice partner responds naturally in Spanish and adapts to your selected level.</p></div>
           <div class="px-3 py-2 rounded-xl border border-hairline bg-card text-sm font-bold text-ink">Your level: <span id="practice-live-level">A2</span></div>
         </div>
-        <div class="rounded-3xl border border-hairline bg-card p-5 sm:p-8 space-y-5">
+        <div class="academy-conversation rounded-3xl border border-hairline bg-card p-5 sm:p-8 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"><div>
             <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Live voice conversation</div>
             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">Speak naturally. Follow the conversation.</h2>
@@ -1280,8 +1321,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
               <button id="practice-live-end" type="button" onclick="endLiveConversation()" disabled class="px-5 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">End conversation</button>
             </div>
           </div>
-          <div id="practice-live-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start whenever you're ready. Ñahtive will greet you in Spanish.</div>
-          <div id="practice-live-transcript" class="min-h-40 max-h-[520px] overflow-y-auto rounded-2xl bg-paper border border-hairline p-4 sm:p-5 space-y-3" aria-live="polite"><p class="text-sm text-slateMuted">Your conversation will appear here.</p></div>
+          <div class="academy-voice-emblem" aria-hidden="true"><svg viewBox="0 0 160 160" width="160" height="160"><circle cx="80" cy="80" r="76" fill="none" stroke="#F5B800" stroke-opacity=".15"/><circle cx="80" cy="80" r="61" fill="none" stroke="#F5B800" stroke-opacity=".35"/><circle cx="80" cy="80" r="46" fill="#F5B800" fill-opacity=".08"/><rect x="70" y="48" width="20" height="43" rx="10" fill="none" stroke="#F5B800" stroke-width="3"/><path d="M61 77v5a19 19 0 0 0 38 0v-5M80 101v13M68 114h24" stroke="#F5B800" stroke-width="3" stroke-linecap="round" fill="none"/></svg></div><div id="practice-live-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start whenever you're ready. Ñahtive will greet you in Spanish.</div>
+          <div id="practice-live-transcript" class="min-h-40 max-h-[520px] overflow-y-auto rounded-2xl bg-paper border border-hairline p-4 sm:p-5 space-y-3" aria-live="polite"><p class="text-sm text-slateMuted">Your conversation transcript will appear here.</p></div>
           <div id="practice-live-feedback" class="hidden rounded-2xl border border-hairline bg-paper p-4 text-sm text-ink" aria-live="polite"></div>
           <p class="text-xs text-slateMuted">This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.</p>
         </div>
@@ -1486,7 +1527,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       <button type="button" id="lesson-replay-btn" onclick="replayLastAudio()"
         class="px-3.5 py-2.5 rounded-2xl bg-card hover:bg-subtle border border-hairline text-xs sm:text-sm font-bold text-ink shrink-0 transition-colors"
         title="Replay audio (R)">
-        🔊 Replay
+        Replay
       </button>
     </header>
 
@@ -3381,7 +3422,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const generateStatus = document.getElementById('dashboard-generate-status');
       if (generateStatus && !generateStatus.dataset.error) {
         generateStatus.textContent = assignment
-          ? 'This is a curriculum objective, not a prewritten lesson. The lesson itself is generated when you click.'
+          ? 'Your next session is tailored to this objective.'
           : 'Your current objectives are complete; a review will be scheduled next.';
       }
       const profile = currentTrainingProfile(level);
@@ -3903,7 +3944,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       progressBar.style.width = progressPct + '%';
       progressBar.parentElement.setAttribute('aria-valuenow', String(progressPct));
       const markers = document.getElementById('lesson-activity-markers');
-      markers.innerHTML = visualRoute.map((stage,i) => '<span class="activity-marker '+(i < finished ? 'done' : i === currentIndex ? 'current' : 'upcoming')+'" aria-label="Activity '+(i+1)+': '+(i < finished ? 'completed' : i === currentIndex ? 'current' : 'upcoming')+'">'+(i < finished ? '✓' : i+1)+'</span>').join('');
+      markers.innerHTML = visualRoute.map((stage,i) => '<span class="activity-marker '+(i < finished ? 'done' : i === currentIndex ? 'current' : 'upcoming')+'" aria-label="Activity '+(i+1)+': '+(i < finished ? 'completed' : i === currentIndex ? 'current' : 'upcoming')+'">'+(i+1)+'</span>').join('');
       
 
       // STAGE 1: BLIND EAR DECODING
@@ -3918,7 +3959,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           <div class="fade-in space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-cobalt">
-                Stage 1 · ${escapeHtml(listeningTask)}
+                ${escapeHtml(listeningTask)}
               </span>
               <span class="text-xs font-semibold text-slateMuted">Listen first before unlocking text</span>
             </div>
@@ -3932,7 +3973,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             </div>
 
             <!-- Blind Audio Box -->
-            <div class="p-5 rounded-2xl bg-paper border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="academy-audio p-5 rounded-2xl bg-paper border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="space-y-1">
                 <div class="text-xs font-bold uppercase tracking-wider text-emeraldSoft">Spanish audio</div>
                 ${
@@ -3945,7 +3986,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
               <div class="flex items-center gap-2 shrink-0">
                 <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(bl.promptEs)}'))"
                   class="px-4 py-3 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold transition-colors">
-                  🔊 Listen
+                  <span aria-hidden="true">▶</span> Listen
                 </button>
                 ${
                   !state.step1TranscriptUnlocked
