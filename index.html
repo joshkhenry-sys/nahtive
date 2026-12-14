@@ -4770,19 +4770,21 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 
       // Level advancement is learner-controlled. One generated lesson is not proof of CEFR mastery.
       saveProgress();
+      let completionSyncFailed = false;
       try {
-        await syncCurriculumObjectiveProgress(lesson);
-        await Promise.all([syncProgressToSupabase(), syncGeneratedAttempt(lesson)]);
+        const results = await Promise.allSettled([syncCurriculumObjectiveProgress(lesson), syncProgressToSupabase(), syncGeneratedAttempt(lesson)]);
+        const failed = results.find(result => result.status === 'rejected');
+        if (failed) throw failed.reason;
       } catch (error) {
         console.error('Ñahtive completion tracking failed:', error);
-        alert('Lesson completed, but cloud tracking could not sync: ' + (error.message || 'unknown error'));
+        completionSyncFailed = true;
       }
       void intelligence;
       completingLesson = false;
       if (state.activeLesson !== lesson || state.user?.id !== owner) return;
       const stage = document.getElementById('lesson-stage-card');
       stage.innerHTML = '<div class="space-y-5 py-6"><div class="text-sm font-extrabold text-cobalt">LESSON COMPLETE</div><h2 class="font-heading text-3xl font-black text-ink">'+escapeHtml(lesson.title)+'</h2><div class="text-4xl font-black text-ink">'+Math.round(Number(score)||0)+'/100</div><p class="text-sm text-slateMuted">Speaking assessment</p><div style="height:8px;background:#F5B800;border-radius:8px"></div><p class="text-base text-ink">Continue with your next curriculum objective whenever you are ready.</p><p id="completion-generation-status" role="status" class="text-sm text-slateMuted"></p><button type="button" onclick="exitLessonToHome()" class="text-sm font-bold text-ink underline">Return to dashboard</button></div>';
-      document.getElementById('lesson-dock-status').textContent = 'Progress recorded on this device.';
+      document.getElementById('lesson-dock-status').textContent = completionSyncFailed ? 'Saved on this device. Some cloud progress could not sync.' : 'Progress recorded.';
       primary.textContent = 'Continue learning →';
       primary.disabled = false;
       primary.onclick = () => generatePracticalLesson(primary);
