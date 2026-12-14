@@ -1335,6 +1335,28 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-lesson #lesson-stage-card #language-lab #pattern-response::placeholder {color:#475569!important;-webkit-text-fill-color:#475569!important;}
 #view-lesson #lesson-stage-card #language-lab button {background:#F5B800!important;color:#0F172A!important;padding:12px 16px!important;border-radius:6px;}
 </style>
+<style id="training-editorial-contrast">
+#view-lesson {background:#FFFFFF!important;color:#0F172A!important;--text:#0F172A;--muted:#475569;}
+#view-lesson > header,#view-lesson > main,#view-lesson > footer,#view-lesson #lesson-stage-card {background:#FFFFFF!important;color:#0F172A!important;box-shadow:none!important;}
+#view-lesson #lesson-stage-card {border:0!important;border-radius:0!important;}
+#view-lesson :is(.text-ink,.text-slateMuted,.text-gray-900,.text-slate-900,.text-slate-800) {color:#0F172A!important;}
+#view-lesson :is(.bg-paper,.bg-card,.bg-subtle,.bg-blue-50,.bg-emeraldTint) {background:#F8FAFC!important;color:#0F172A!important;}
+#view-lesson :is(textarea,input:not([type=checkbox]):not([type=radio])) {background:#FFFFFF!important;color:#0F172A!important;-webkit-text-fill-color:#0F172A!important;opacity:1!important;border-color:#64748B!important;}
+#view-lesson :is(textarea,input)::placeholder {color:#475569!important;-webkit-text-fill-color:#475569!important;}
+#view-lesson #lesson-primary-btn,#view-lesson #shadow-record {background:#F5B800!important;color:#0F172A!important;border:0!important;border-radius:6px!important;box-shadow:none!important;}
+#view-lesson #lesson-primary-btn:disabled {background:#E2E8F0!important;color:#475569!important;opacity:1!important;}
+#view-lesson #lesson-stage-card .answer-choice {border-radius:6px!important;box-shadow:none!important;}
+#view-lesson #lesson-stage-card #language-lab {padding:16px 0!important;}
+#view-lesson #lesson-stage-card #language-lab .lab-base {background:#F1F5F9!important;color:#0F172A!important;border-radius:0!important;}
+#view-lesson #lesson-stage-card #language-lab .lab-base h2 {color:#0F172A!important;}
+#view-lesson #lesson-stage-card #language-lab .lab-base div {color:#475569!important;}
+#view-lesson #lesson-stage-card #language-lab #pattern-response {border:0!important;border-bottom:2px solid #B88600!important;border-radius:0!important;}
+#view-lesson #lesson-stage-card #shadow-result .pron-score-panel,#view-lesson #lesson-stage-card #shadow-result .pron-score-panel * {color:#FFFFFF!important;}
+#view-lesson #lesson-stage-card #shadow-result .pron-score-panel .pron-score-label {color:#F5B800!important;}
+#view-lesson #lesson-stage-card #shadow-result .pron-score-panel {background:#0F172A!important;}
+#view-lesson #lesson-header-title {color:#0F172A!important;}
+@media(max-width:640px){#view-lesson #lesson-stage-card {padding:12px!important;}#view-lesson #lesson-stage-card h2 {overflow-wrap:anywhere;}#view-lesson #lesson-primary-btn {min-height:48px!important;}}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -4454,7 +4476,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         if(state.activeLesson!==lesson||!result.isConnected)return;
         if(!Number.isFinite(output.score))throw Error('No pronunciation score returned.');
         const score=n=>Number.isFinite(n)?Math.round(n)+'/100':'Unavailable';
-        result.innerHTML='<div class="py-5 px-4" style="background:#0F172A;color:#fff"><div class="text-xs uppercase tracking-widest" style="color:#F5B800">Pronunciation score</div><div class="text-5xl font-black mt-2">'+score(output.score)+'</div><div class="text-sm mt-2">Focus on the lowest-scoring words below.</div></div>'+[['Accuracy',output.accuracy],['Fluency',output.fluency],['Completeness',output.completeness]].map(([label,n])=>'<div class="mt-3 flex justify-between text-ink"><span>'+label+'</span><strong>'+score(n)+'</strong></div><div class="h-1.5 rounded bg-hairline mt-1"><div class="h-full rounded" style="background:#F5B800;width:'+ (Number.isFinite(n)?Math.max(0,Math.min(100,n)):0)+'%"></div></div>').join('')+'<div class="mt-5 text-xs uppercase tracking-widest text-slateMuted">Word-level feedback</div><div class="flex flex-wrap gap-4 mt-3">'+(output.words||[]).map(w=>'<div><strong class="text-ink">'+escapeHtml(String(w.word||''))+'</strong><div class="text-sm text-slateMuted">'+score(w.accuracy)+' · '+escapeHtml(w.error&&w.error!=='None'?String(w.error):'Assessed')+'</div></div>').join('')+'</div>';
+        result.innerHTML='<div class="py-5 px-4 pron-score-panel" style="background:#0F172A;color:#fff"><div class="text-xs uppercase tracking-widest pron-score-label" style="color:#F5B800">Pronunciation score</div><div class="text-5xl font-black mt-2">'+score(output.score)+'</div><div class="text-sm mt-2">Focus on the lowest-scoring words below.</div></div>'+[['Accuracy',output.accuracy],['Fluency',output.fluency],['Completeness',output.completeness]].map(([label,n])=>'<div class="mt-3 flex justify-between text-ink"><span>'+label+'</span><strong>'+score(n)+'</strong></div><div class="h-1.5 rounded bg-hairline mt-1"><div class="h-full rounded" style="background:#F5B800;width:'+ (Number.isFinite(n)?Math.max(0,Math.min(100,n)):0)+'%"></div></div>').join('')+'<div class="mt-5 text-xs uppercase tracking-widest text-slateMuted">Word-level feedback</div><div class="flex flex-wrap gap-4 mt-3">'+(output.words||[]).map(w=>'<div><strong class="text-ink">'+escapeHtml(String(w.word||''))+'</strong><div class="text-sm text-slateMuted">'+score(w.accuracy)+' · '+escapeHtml(w.error&&w.error!=='None'?String(w.error):'Assessed')+'</div></div>').join('')+'</div>';
       }catch(e){if(result.isConnected)result.textContent='Speech assessment unavailable: '+e.message;}
       finally{if(button.isConnected)button.disabled=false;}
     }
