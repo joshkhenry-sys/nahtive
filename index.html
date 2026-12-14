@@ -4261,20 +4261,13 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
               </div>
             </div>
 
-            <div class="space-y-2.5">
-              ${state.step3ShuffledOptions.map(opt => {
-                const selected = state.step3Answer === opt;
-                const isRight = normalizeText(opt) === normalizeText(state.step3CorrectValue);
-                const answerState = state.step3Submitted ? (isRight ? 'correct' : (selected ? 'incorrect' : 'neutral')) : (selected ? 'selected' : 'default');
-                const marker = answerState === 'correct' ? '<span class="sr-only">Correct answer</span>' : answerState === 'incorrect' ? '<span class="sr-only">Your answer was incorrect</span>' : answerState === 'selected' ? '<span class="answer-marker answer-marker-selected">SELECTED</span>' : '';
-                return `
-                  <button type="button" aria-pressed="${selected}" data-answer-state="${answerState}"
-                    onclick="selectStage3Option(decodeArg('${encodeArg(opt)}'))"
-                    class="answer-choice w-full text-left p-4 rounded-2xl border-2 transition-all text-base">
-                    <span class="answer-choice-copy">${escapeHtml(opt)}</span>${marker}
-                  </button>
-                `;
-              }).join('')}
+            <div class="space-y-3 py-4 border-t border-hairline">
+              <label for="pattern-response" class="text-sm font-bold text-ink">Produce the new sentence</label>
+              <input id="pattern-response" type="text" lang="es" autocomplete="off" autocorrect="off" spellcheck="false" ${state.step3Submitted?'disabled':''} value="${escapeHtml(state.step3Answer||'')}" oninput="state.step3Answer=this.value" placeholder="Write your Spanish response…" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink">
+              ${state.step3Submitted ? '<p class="text-sm text-ink">Model response: <strong>'+escapeHtml(state.step3CorrectValue)+'</strong></p>' : '<details><summary class="text-sm text-slateMuted cursor-pointer">Need a hint?</summary><div class="space-y-2 mt-2">'+state.step3ShuffledOptions.map(opt=>'<button type="button" class="block text-left text-ink py-2" onclick="selectStage3Option(decodeArg(\''+encodeArg(opt)+'\'))">'+escapeHtml(opt)+'</button>').join('')+'</div></details>'}
+              <p class="text-sm text-slateMuted">Say your transformed sentence aloud before checking it.</p>
+              <button id="shadow-record" type="button" onclick="recordShadowSpeech()" class="px-4 py-3 rounded-lg font-bold" style="background:var(--gold,#F5B800);color:#0F172A">Record spoken response</button>
+              <div id="shadow-result" class="text-sm text-ink" aria-live="polite">Optional speech timing and pitch analysis.</div>
             </div>
 
             ${
@@ -4290,8 +4283,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 
         dockStatus.textContent = state.step3Submitted
           ? 'Reflex drill complete.'
-          : 'Pick the transformed sentence before the clock hits zero.';
-        primaryBtn.textContent = state.step3Submitted ? 'Next: Sentence Assembly →' : 'Check Reflex';
+          : 'Produce the transformed sentence, then check your response.';
+        primaryBtn.textContent = state.step3Submitted ? 'Next: Sentence Assembly →' : 'Check response';
       }
 
       // STAGE 4: RAPID SENTENCE ASSEMBLY
