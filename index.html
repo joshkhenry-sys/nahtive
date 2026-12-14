@@ -4180,7 +4180,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             </div>
 
             <section class="py-6 space-y-6" style="border-top:3px solid #F5B800">
-              <div class="text-xs font-bold uppercase tracking-widest text-slateMuted">02 — Speech studio</div>
+              <div class="text-xs font-bold uppercase tracking-widest text-slateMuted">02 — Pronunciation</div>
               <div class="flex gap-6 border-b border-hairline">
                 <button id="studio-speak-tab" type="button" onclick="switchSpeechStudio('speak')" class="pb-3 font-bold text-ink" style="border-bottom:3px solid #F5B800">Speak</button>
                 <button id="studio-type-tab" type="button" onclick="switchSpeechStudio('type')" class="pb-3 font-bold text-ink" style="border-bottom:3px solid transparent">Type</button>
@@ -4195,14 +4195,14 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
                 <div class="text-xs font-bold tracking-widest text-slateMuted">YOUR VOICE</div>
                 <canvas id="studio-wave" width="600" height="70" style="width:100%;height:70px" aria-label="Live microphone waveform"></canvas>
                 <div class="flex flex-col items-center gap-3">
-                  <button id="shadow-record" type="button" onclick="recordShadowSpeech()" class="px-6 py-4 rounded-full font-bold" style="background:#F5B800;color:#0F172A">Record yourself</button>
-                  <div id="shadow-result" class="text-sm text-slateMuted text-center" aria-live="polite">Listen, then repeat in your own voice.</div>
+                  <button id="shadow-record" type="button" onclick="recordShadowSpeech()" class="w-full px-6 py-4 rounded-lg font-bold" style="background:#F5B800;color:#0F172A">Record &amp; assess speech</button>
+                  <div id="shadow-result" class="text-sm text-slateMuted text-center" aria-live="polite">Listen to the model, then repeat the entire sentence.</div>
                 </div>
                 <div id="shadow-playback"></div>
               </div>
               <div id="studio-type" class="hidden space-y-4">
                 <h2 class="font-heading font-black text-3xl leading-tight text-ink">${escapeHtml(ch.shadowEn)}</h2>
-                <p class="text-sm text-slateMuted">Write the sentence in Spanish.</p>
+                <p class="text-sm text-slateMuted">Quiet practice · Write the sentence in Spanish. This checks written recall, not pronunciation.</p>
                 <textarea id="studio-written" lang="es" rows="3" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink" placeholder="Your Spanish response…"></textarea>
                 <button type="button" onclick="checkStudioWritten()" class="px-5 py-3 rounded-lg font-bold" style="background:#F5B800;color:#0F172A">Check response</button>
                 <p id="studio-written-result" class="text-sm text-ink" aria-live="polite"></p>
@@ -4421,6 +4421,32 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 
     function switchSpeechStudio(mode){if(shadowCapture)shadowCapture.stop();for(const name of ['speak','type']){document.getElementById('studio-'+name)?.classList.toggle('hidden',name!==mode);const tab=document.getElementById('studio-'+name+'-tab');if(tab)tab.style.borderBottomColor=name===mode?'#F5B800':'transparent';}}
     function checkStudioWritten(){const input=document.getElementById('studio-written'),out=document.getElementById('studio-written-result'),target=state.activeLesson?.chunkDrill?.shadowEs;if(!input||!out||!target||!input.value.trim())return;out.textContent=normalizeText(input.value)===normalizeText(target)?'Matches the model sentence.':'Compare with the model: '+target;}
+    let phonemeWorker;
+    async function testPhonemeRecording(pcm,rate,result,button,lesson){
+      button.disabled=true;
+      result.textContent='Preparing local speech model… First use may download about 318 MB.';
+      try{
+        const ctx=new OfflineAudioContext(1,Math.ceil(pcm.length*16000/rate),16000);
+        const buffer=ctx.createBuffer(1,pcm.length,rate);buffer.copyToChannel(pcm,0);
+        const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);source.start();
+        const audio=(await ctx.startRendering()).getChannelData(0);
+        if(!phonemeWorker)phonemeWorker=new Worker('./speech/phoneme-worker.mjs',{type:'module'});
+        const output=await new Promise((resolve,reject)=>{
+          const worker=phonemeWorker;
+          const timeout=setTimeout(()=>{worker.terminate();phonemeWorker=null;reject(new Error('Model timed out'));},300000);
+          worker.onmessage=({data})=>{if(data.kind==='progress'){if(result.isConnected)result.textContent='Loading local speech model… '+(Number.isFinite(data.progress)?Math.round(data.progress)+'%':'');return;}clearTimeout(timeout);data.kind==='result'?resolve(data.text):reject(new Error(data.message));};
+          worker.onerror=()=>{clearTimeout(timeout);worker.terminate();phonemeWorker=null;reject(new Error('Model could not run on this device'));};
+          worker.postMessage({audio},[audio.buffer]);
+        });
+        if(state.activeLesson!==lesson||!result.isConnected)return;
+        result.replaceChildren();
+        const heading=document.createElement('strong');heading.textContent='Speech analysis · experimental';heading.className='block text-lg font-bold text-ink';
+        const detected=document.createElement('p');detected.className='text-lg font-medium text-ink mt-3';detected.textContent='Detected sounds: '+(output||'No sounds recognized');
+        const note=document.createElement('p');note.className='text-xs text-slateMuted mt-3';note.textContent='Experimental phoneme recognition. Pronunciation grade unavailable until sound alignment is validated.';
+        result.append(heading,detected,note);
+      }catch(e){if(result.isConnected)result.textContent='Local speech analysis unavailable: '+e.message;}
+      finally{if(button.isConnected)button.disabled=false;}
+    }
     let shadowCapture = null;
     async function recordShadowSpeech() {
       const button=document.getElementById('shadow-record'), result=document.getElementById('shadow-result');
@@ -4436,7 +4462,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
         source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);sink=ctx.createGain();sink.gain.value=0;
         const chunks=[];let count=0;const rate=ctx.sampleRate;
-        const stop=()=>{cleanup();if(state.activeLesson!==lesson||!result.isConnected)return;button.disabled=false;button.textContent='Record again';try{const pcm=new Float32Array(count);let offset=0;for(const chunk of chunks){pcm.set(chunk,offset);offset+=chunk.length;}const m=analyzeSpeech(pcm,rate);result.textContent=m.sufficientSignal?'Recording complete. Listen back and compare with the example. Pronunciation scoring is not yet available.':'Not enough clear voiced audio. Try recording again.';const playback=document.getElementById('shadow-playback');if(playback){const wav=new ArrayBuffer(44+pcm.length*2),v=new DataView(wav);const str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};str(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,pcm.length*2,true);for(let i=0;i<pcm.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,pcm[i]))*32767,true);const old=playback.querySelector('audio');if(old)URL.revokeObjectURL(old.src);const audio=document.createElement('audio');audio.controls=true;audio.style.width='100%';audio.src=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));playback.replaceChildren(audio);}}catch{result.textContent='Could not analyze this recording. Try again.';}};
+        const stop=()=>{cleanup();if(state.activeLesson!==lesson||!result.isConnected)return;button.disabled=false;button.textContent=state.step===2?'Practice again':'Record again';try{const pcm=new Float32Array(count);let offset=0;for(const chunk of chunks){pcm.set(chunk,offset);offset+=chunk.length;}const m=analyzeSpeech(pcm,rate);result.textContent=m.sufficientSignal?'Recording complete. Listen back and compare with the example. Pronunciation scoring is not yet available.':'Not enough clear voiced audio. Try recording again.';const playback=document.getElementById('shadow-playback');if(playback){const wav=new ArrayBuffer(44+pcm.length*2),v=new DataView(wav);const str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};str(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,pcm.length*2,true);for(let i=0;i<pcm.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,pcm[i]))*32767,true);const old=playback.querySelector('audio');if(old)URL.revokeObjectURL(old.src);const audio=document.createElement('audio');audio.controls=true;audio.style.width='100%';audio.src=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));playback.replaceChildren(audio);}if(m.sufficientSignal&&state.step===2)testPhonemeRecording(pcm,rate,result,button,lesson);}catch{result.textContent='Could not analyze this recording. Try again.';}};
         shadowCapture={stop};processor.onaudioprocess=e=>{if(state.activeLesson!==lesson||!button.isConnected){cleanup();return;}const data=new Float32Array(e.inputBuffer.getChannelData(0));chunks.push(data);count+=data.length;const canvas=document.getElementById("studio-wave");if(canvas){const c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);c.strokeStyle="#D6A000";c.lineWidth=2;c.beginPath();for(let i=0;i<canvas.width;i++){const y=canvas.height/2+data[Math.floor(i*data.length/canvas.width)]*canvas.height/2;i?c.lineTo(i,y):c.moveTo(i,y);}c.stroke();}};
         source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);button.disabled=false;button.textContent='Stop & analyze';result.textContent='Recording… Speak the full Spanish sentence.';timer=setTimeout(stop,15000);
       }catch(e){cleanup();button.disabled=false;result.textContent='Microphone unavailable. Check browser permissions and try again.';}
