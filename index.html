@@ -3027,15 +3027,6 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       try {
         const level = state.selectedLevel || lesson?.level || 'A1';
         const lessonScenario = lesson?._activeOpi || lesson?.opiScenario;
-        const continuingAttempt = !practiceMode && !state.step5Passed &&
-          Array.isArray(state.liveConversation) && state.liveConversation.length > 0 &&
-          Boolean(state.step5FeedbackHtml);
-        const priorSpokenTurns = continuingAttempt
-          ? state.liveConversation.filter(turn => turn.speaker === 'You' && turn.source === 'microphone').map(turn => turn.text).join(' | ').slice(0, 1200)
-          : '';
-        const targetedFocus = continuingAttempt
-          ? String(state.liveConversationEvaluation?.nextFocus || 'Complete the missing part of the original speaking objective.')
-          : '';
         const baseSituation = lessonScenario?.situationEn;
         const lessonObjective = String(lesson?.curriculum?.objective || lesson?.title || '').slice(0,300);
         const targetLanguage = String(lessonScenario?.targetEs || '').slice(0,250);
@@ -3043,9 +3034,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         
         const situation = assessmentMode ? ('Conduct a cumulative speaking check. Ask one short natural Spanish question per situation, wait for response, then transition to the next situation. Do not give answers or coach. Cover all these familiar situations: '+assessment.lessons.map(l=>l.opiScenario.situationEn).join(' | ')).slice(0,1100) : practiceMode
           ? 'Open-ended Spanish conversation. Greet the learner naturally and ask what they would like to talk about. If they are unsure, offer one everyday topic such as plans, food, travel, culture, a recent experience, or an interesting opinion. Follow their interests, respond to what they actually say, ask one question at a time, and invite them to explain, clarify, compare, or give an example. Keep it spontaneous. Do not turn this into a lesson, quiz, or scripted role-play.'
-          : continuingAttempt
-            ? baseSituation + '\\n\\nFOCUSED CONTINUATION: This learner has already completed a spoken attempt. Their previous microphone-transcribed responses were: ' + priorSpokenTurns + '. The previous evaluator identified this remaining focus: ' + targetedFocus + '. Continue the same real-world conversation naturally and create a genuine opportunity for the learner to demonstrate that missing skill. Do not tell them the exact sentence to say, do not ask them to repeat a memorized model, and do not turn this into a quiz. Ask one natural follow-up question at a time, respond to what they actually say, and give them room to formulate their own answer.'
-            : baseSituation;
+          : baseSituation;
         if (!situation) throw new Error('This lesson is missing its live conversation scenario. Generate the lesson again.');
         stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         pc = new RTCPeerConnection();
@@ -3057,14 +3046,11 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         const channel = pc.createDataChannel('oai-events');
         liveVoiceSession = { pc, stream, dataChannel: channel, remoteAudio, ready: false, closing: false, closeResolver: null, closeTimeout: null, mode: assessmentMode?'assessment':practiceMode ? 'practice' : 'lesson', owner:state.user.id, assessment, level, situation, transcriptBuffers: { You: '', 'Conversation partner': '' }, transcriptTimers: {} };
         const activeSession = liveVoiceSession;
-        if (!continuingAttempt) {
-          state.liveConversation = [];
-          state.liveConversationEvaluation = null;
-          if (!practiceMode) { state.step5Passed = false; state.step5LiveTranscript = ''; state.step5ScorePct = 0; state.step5FeedbackHtml = ''; }
-        }
+        state.liveConversation = [];
+        state.liveConversationEvaluation = null;
+        if (!practiceMode) { state.step5RetrySession = null; state.step5Passed = false; state.step5LiveTranscript = ''; state.step5ScorePct = 0; state.step5FeedbackHtml = ''; saveActiveSession(); }
         const transcript = document.getElementById(transcriptId);
-        if (transcript && !continuingAttempt) transcript.innerHTML = '';
-        if (continuingAttempt && status) status.textContent = 'Continuing from your previous attempt. Your earlier spoken responses still count.';
+        if (transcript) transcript.innerHTML = '';
         const feedback = document.getElementById(assessmentMode?'assessment-live-feedback':'practice-live-feedback');
         if (practiceMode && feedback) { feedback.classList.add('hidden'); feedback.innerHTML = ''; }
         const flushTranscript = speaker => {
@@ -4440,7 +4426,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         primaryBtn.disabled = lessonConversationBusy;
         primaryBtn.textContent = lessonConversationBusy ? 'Grading conversation…' : liveVoiceSession ? 'Finish & grade conversation →' : state.step5Passed
           ? 'Complete lesson'
-          : state.step5RetrySession ? 'Retry assessment →' : state.step5FeedbackHtml ? 'Continue conversation →' : 'Start conversation →';
+          : state.step5RetrySession ? 'Retry assessment →' : state.step5FeedbackHtml ? 'Retry conversation →' : 'Start conversation →';
       }
     }
 
