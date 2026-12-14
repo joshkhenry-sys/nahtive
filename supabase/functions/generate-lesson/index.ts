@@ -105,6 +105,8 @@ function validateLesson(lesson: any, level: string): string[] {
   ];
   if (disallowed.some(term => serialized.includes(term))) errors.push("lesson subject matter violates the ordinary-life curriculum");
 
+  const audio = lesson?.blindListening?.promptEs;
+  if (typeof audio === "string" && (/^\s*¿[^?]+\?\s*$/.test(audio) || /^\s*(escucha|elige|selecciona|responde|contesta)\b/i.test(audio))) errors.push("blindListening.promptEs must be an answer-bearing Spanish passage, not a standalone question or learner instruction");
   const spanishPhrases = [
     lesson?.blindListening?.promptEs, lesson?.chunkDrill?.chunkEs, lesson?.chunkDrill?.shadowEs,
     lesson?.patternDrill?.baseEs, lesson?.assemble?.targetEs, lesson?.opiScenario?.targetEs
@@ -673,6 +675,7 @@ TRAINING DESIGN RULES
 - Use a progression of recognition → supported recall → controlled production → independent transfer. Do not jump a beginner from hearing a phrase directly into a long unscripted monologue.
 - Include retrieval of previously taught material when adaptive learner memory supplies it. Recycle it in a new context and avoid turning review into a repeat of the same script.
 - Teach language as usable chunks and patterns, not isolated word lists. Include collocation and pragmatic fit (who says it, to whom, and when).
+- blindListening.promptEs is ONLY the spoken Spanish source passage or dialogue, never a translation of questionEn, never an instruction to the learner. questionEn is a separate English comprehension question whose answer is explicitly supported by the source passage. A standalone question without an answer-bearing utterance is invalid. Example: promptEs: 'Soy Ana. Vivo en Bogotá.'; questionEn: 'Where does Ana live?'; correct: 'Bogotá'. Apply the same separation to variation listening fields.
 - Listening scripts must contain enough information to test the assigned listening skill. Distractors must be plausible but contradicted by the audio; never make the answer obvious through length or wording.
 - Grammar distractors must represent realistic learner errors, not nonsense Spanish. Explanations must explain why the correct form works and why the most tempting error does not.
 - Sentence assembly must train word order or phrase sequencing. Tiles must include every required target element exactly once, with no missing required words and no accidental duplicate answer tokens.
