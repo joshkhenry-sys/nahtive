@@ -1239,6 +1239,25 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #membership-plans #btn-activate-free{background:#fff!important;color:#0B1D36!important;border:1px solid #0B1D36!important}
 #membership-plans #btn-activate-pro{background:#F5B800!important;color:#0B1D36!important;border:0!important}
 @media(max-width:700px){#membership-plans .membership-grid{grid-template-columns:1fr!important;gap:24px!important}#membership-plans #tier-card-free,#membership-plans #tier-card-pro{padding:24px!important}#membership-plans #tier-card-free{padding-inline:0!important}}
+</style><style>
+#view-home #membership-plans.membership-editorial{background:#F5F7FA!important;color:#0B1D36!important;padding:clamp(24px,5vw,64px)!important;margin:24px auto!important;border:0!important;max-width:1100px!important;scroll-margin-top:120px}
+#view-home #membership-plans.membership-editorial .membership-intro{margin:0 0 32px!important;text-align:left!important}
+#view-home #membership-plans.membership-editorial .membership-intro h2{color:#0B1D36!important}
+#view-home #membership-plans.membership-editorial .membership-intro p{color:#334155!important}
+#view-home #membership-plans.membership-editorial .membership-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:16px!important}
+#view-home #membership-plans.membership-editorial #tier-card-free{background:#FFFFFF!important;color:#0B1D36!important;padding:clamp(24px,4vw,40px)!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#view-home #membership-plans.membership-editorial #tier-card-pro{background:#0B1D36!important;color:#FFFFFF!important;padding:clamp(24px,4vw,40px)!important;border:0!important;border-top:4px solid #F5B800!important;box-shadow:none!important;border-radius:0!important}
+#view-home #membership-plans.membership-editorial #tier-card-free :is(h3,p,small,li,span){color:#0B1D36!important}
+#view-home #membership-plans.membership-editorial #tier-card-pro :is(h3,p,small,li,span){color:#FFFFFF!important}
+#view-home #membership-plans.membership-editorial #tier-card-pro li span:first-child{color:#F5B800!important}
+#view-home #membership-plans.membership-editorial #tier-card-free li span:first-child{color:#166534!important}
+#view-home #membership-plans.membership-editorial #tier-card-free .membership-benefits{border-color:#CBD5E1!important}
+#view-home #membership-plans.membership-editorial #tier-card-pro .membership-benefits{border-color:#64748B!important}
+#view-home #membership-plans.membership-editorial #btn-activate-free{background:#E2E8F0!important;color:#0B1D36!important;border:0!important;opacity:1!important}
+#view-home #membership-plans.membership-editorial #btn-activate-pro{background:#F5B800!important;color:#0B1D36!important;border:0!important;opacity:1!important}
+#view-home #membership-plans.membership-editorial button:disabled{cursor:default;opacity:1!important}
+#view-home #membership-plans.membership-editorial button:focus-visible{outline:3px solid #2563EB;outline-offset:4px}
+@media(max-width:700px){#view-home #membership-plans.membership-editorial{padding:20px 12px!important;margin:12px auto!important}#view-home #membership-plans.membership-editorial .membership-grid{grid-template-columns:minmax(0,1fr)!important}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -3194,14 +3213,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       // This is a beta preview selector, not a payment or subscription system.
       if (badgeText) badgeText.textContent = 'Free and Premium memberships';
       if (freeCard && proCard && btnFree && btnPro) {
-        freeCard.className = isPro
-          ? 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all'
-          : 'p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all';
-        proCard.className = isPro
-          ? 'p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all'
-          : 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all';
-        btnFree.textContent = isPro ? 'Start learning free' : '✓ Free preview active'; btnFree.setAttribute('aria-pressed',String(!isPro));
-        btnPro.textContent = billingOwner===state.user?.id&&billingEntitlement?.founder ? 'Founder Premium' : billingOwner===state.user?.id&&['active','trialing'].includes(billingEntitlement?.subscription_status) ? 'Premium active' : 'Unlock Premium'; btnPro.setAttribute('aria-pressed',String(isPro));
+        freeCard.className = 'membership-plan'; proCard.className = 'membership-plan';
+        btnFree.textContent = isPro ? 'Free plan' : 'Current plan'; btnFree.disabled=!!state.user; btnFree.setAttribute('aria-pressed',String(!isPro));
+        btnPro.textContent = billingOwner===state.user?.id&&billingEntitlement?.founder ? 'Founder Premium' : billingOwner===state.user?.id&&['active','trialing'].includes(billingEntitlement?.subscription_status) ? 'Premium active' : 'Unlock Premium'; btnPro.setAttribute('aria-pressed',String(isPro)); btnPro.disabled=isPro;
       }
     }
 
