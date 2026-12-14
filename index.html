@@ -2336,6 +2336,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     // Reject instructional English accidentally placed in Spanish listening content.
     function validListeningText(value) {
       if (typeof value !== 'string' || !value.trim()) return false;
+      if (/^\s*¿[^?]+\?\s*$/.test(value) || /(?:^|[.!?]\s*)(escucha|elige|selecciona|responde|contesta)\b/i.test(value)) return false;
       return !/\b(?:listen before reading|listen to (?:the|this)|choose the|select the|the speaker|what does|where is|read the|answer the|transcript hidden)\b/i.test(value);
     }
 
