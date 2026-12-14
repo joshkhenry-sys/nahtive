@@ -4394,26 +4394,28 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
               <div class="text-xs font-medium text-slateMuted">Use this if you need a starting point. The conversation partner will ask follow-up questions, so respond in your own words.</div>
             </div>
 
-             <section id="live-conversation-panel" class="space-y-4">
-               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                 <div><div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Live conversation practice</div>
-                 <h3 class="font-heading text-lg font-extrabold text-ink mt-1">One short exchange at a time.</h3>
-                 <p class="text-sm text-slateMuted mt-1">Your conversation partner will speak first. ${learnerLevel === "A1" ? "Answer with a word or short phrase. Your partner will keep the exchange simple and help you continue." : learnerLevel === "A2" ? "Answer in a short sentence and add a simple detail when you can." : "Respond naturally, develop your ideas, and use follow-up questions to keep the exchange moving."} You can use the example above if you need a starting point.</p></div>
-                 <div class="flex flex-wrap gap-2 shrink-0">
-                   <button id="live-conversation-start" type="button" onclick="startLiveConversation()" class="px-4 py-3 rounded-xl bg-cobalt text-white text-sm font-bold">Start live conversation</button>
-                   <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-xl bg-white border border-hairline text-ink text-sm font-bold disabled:opacity-40">Finish &amp; grade</button>
-                 </div>
+             <section id="live-conversation-panel" class="space-y-5 py-5" style="border-top:3px solid var(--gold,#F5B800)">
+               <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">05 / Independent performance</div>
+               <h3 class="font-heading text-2xl sm:text-3xl font-extrabold text-ink">Speak naturally.</h3>
+               <p class="text-sm text-slateMuted">Listen to your partner and respond in Spanish. ${learnerLevel === "A1" ? "A word or short phrase is enough." : learnerLevel === "A2" ? "Use short sentences and simple details." : "Develop your ideas naturally."}</p>
+               <div class="flex items-center gap-3">
+                 <span aria-hidden="true" style="display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold,#F5B800);color:#0F172A;font-size:20px">🎙</span>
+                 <div id="live-conversation-status" class="text-sm font-semibold text-ink" aria-live="polite">Ready when you are. Start your microphone to begin.</div>
                </div>
-               <div id="live-conversation-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start a conversation when you are ready. Your browser will ask for microphone access.</div>
-               <div id="live-conversation-transcript" class="space-y-2" aria-live="polite">${conversationTranscriptHtml}</div>
-               <p class="pt-2 text-xs text-slateMuted">Microphone responses only are included in this speaking assessment.</p>
+               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                 <button id="live-conversation-start" type="button" onclick="startLiveConversation()" style="background:var(--gold,#F5B800);color:#0F172A" class="px-4 py-3 rounded-lg text-sm font-bold disabled:opacity-50">Start conversation</button>
+                 <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-lg border border-hairline text-ink text-sm font-bold disabled:opacity-40">Finish &amp; grade</button>
+               </div>
+               <details open class="py-3 border-t border-hairline">
+                 <summary class="text-sm font-bold text-ink cursor-pointer">Conversation transcript</summary>
+                 <div id="live-conversation-transcript" class="space-y-2 mt-3" aria-live="polite">${conversationTranscriptHtml}</div>
+               </details>
              </section>
-             <div class="p-4 rounded-2xl bg-paper border border-hairline space-y-2">
-              <div class="text-xs font-bold text-slateMuted">Speaking assessment</div>
-              <p class="text-sm text-ink">Use the live microphone conversation above. Respond to the partner using your microphone. Short, relevant answers are enough for beginner objectives; typed responses do not count.</p>
-              ${state.step5FeedbackHtml ? '<div class="pt-2 border-t border-hairline">' + state.step5FeedbackHtml + '</div>' : ''}
-              ${state.step5Passed ? '<div class="pt-3 border-t border-hairline text-sm font-bold text-cobalt">Speaking check passed · ' + state.step5ScorePct + '%</div>' : ''}
-            </div>
+             <section class="py-5 border-t border-hairline space-y-3">
+               <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Communication assessment</div>
+               ${state.step5FeedbackHtml ? '<div>' + state.step5FeedbackHtml + '</div>' : '<p class="text-sm text-slateMuted">Your feedback appears after the conversation. Only microphone responses count.</p>'}
+               ${state.step5Passed ? '<div class="text-sm font-bold text-ink">Speaking check passed · ' + state.step5ScorePct + '%</div>' : ''}
+             </section>
           </div>
         `;
 
