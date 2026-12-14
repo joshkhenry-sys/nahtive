@@ -4232,40 +4232,17 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         // Untimed production practice.
 
         stageCard.innerHTML = `
-          <div class="fade-in space-y-6">
-            <section class="py-5 space-y-4" style="border-top:3px solid var(--gold,#F5B800)">
-              <div class="text-xs font-bold uppercase tracking-wider text-slateMuted">Stage 3 · ${escapeHtml(patternTask)}</div>
-              <h2 class="font-heading font-black text-2xl text-ink">Change the sentence.</h2>
-              <div class="text-sm text-slateMuted">Starting sentence</div>
-              <div class="text-2xl font-bold text-ink">${escapeHtml(pd.baseEs)}</div>
-              <div class="text-lg font-bold text-ink">${escapeHtml(pd.cueEn)}</div>
-            </section>
-            <div class="space-y-3 py-4 border-t border-hairline">
-              <label for="pattern-response" class="text-sm font-bold text-ink">Your response</label>
-              <input id="pattern-response" type="text" lang="es" autocomplete="off" autocorrect="off" spellcheck="false" ${state.step3Submitted?'disabled':''} value="${escapeHtml(state.step3Answer||'')}" oninput="state.step3Answer=this.value" placeholder="Write your Spanish response…" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink">
-              ${state.step3Submitted ? '<p class="text-sm text-ink">Model response: <strong>'+escapeHtml(state.step3CorrectValue)+'</strong></p>' : '<details><summary class="text-sm text-slateMuted cursor-pointer">Need a hint?</summary><div class="space-y-2 mt-2">'+state.step3ShuffledOptions.map(opt=>'<button type="button" class="block text-left text-ink py-2" onclick="selectStage3Option(decodeArg(\''+encodeArg(opt)+'\'))">'+escapeHtml(opt)+'</button>').join('')+'</div></details>'}
-              <p class="text-sm text-slateMuted">Practice saying your answer aloud.</p>
-              <button id="shadow-record" type="button" onclick="recordShadowSpeech()" class="px-4 py-3 rounded-lg font-bold" style="background:var(--gold,#F5B800);color:#0F172A">Record spoken response</button>
-              <div id="shadow-result" class="text-sm text-ink" aria-live="polite">Record and listen back to your response.</div>
-            </div>
-
-            <div id="shadow-playback"></div>
-            <details class="py-3 border-t border-hairline"><summary class="text-sm font-bold text-ink cursor-pointer">Grammar help</summary><p class="text-sm text-slateMuted mt-2">${escapeHtml(pd.promptEn)} ${escapeHtml(pd.grammarNote||"")}</p></details>
-            ${
-              state.step3Submitted
-                ? `<div class="p-4 rounded-2xl ${state.step3Correct ? 'bg-emeraldTint border border-emeraldSoft/40' : 'bg-amber-50 border border-amber-300'} text-sm text-ink space-y-1">
-                    <div class="font-extrabold">${state.step3Correct ? 'Correct.' : 'Grammar note:'}</div>
-                    <div>${escapeHtml(pd.explanation)}</div>
-                  </div>`
-                : ''
-            }
-          </div>
+          <section class="fade-in py-6 space-y-6" style="border-top:3px solid #F5B800">
+            <div class="text-xs font-bold uppercase tracking-widest text-slateMuted">03 — Language patterns</div>
+            <div><div class="text-xs uppercase tracking-widest text-slateMuted mb-2">Starting sentence</div><h2 class="font-heading font-black text-3xl sm:text-4xl leading-tight text-ink">${escapeHtml(pd.baseEs)}</h2></div>
+            <div class="py-4 border-y border-hairline"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted mb-2">${escapeHtml(patternTask)}</div><p class="text-lg font-bold text-ink">${escapeHtml(pd.cueEn)}</p></div>
+            <label class="block text-sm font-bold text-ink" for="pattern-response">Your Spanish response</label>
+            <textarea id="pattern-response" rows="2" lang="es" autocomplete="off" spellcheck="false" ${state.step3Submitted?'disabled':''} oninput="state.step3Answer=this.value" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink text-lg" placeholder="Write your sentence…">${escapeHtml(state.step3Answer||'')}</textarea>
+            ${state.step3Submitted ? `<section class="pt-5 space-y-4 border-t border-hairline" aria-live="polite"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted">Pattern accuracy · one response</div><div class="flex items-baseline gap-3"><strong class="text-5xl font-black text-ink">${state.step3Correct?100:0}<span class="text-lg text-slateMuted">/100</span></strong><span class="font-bold text-ink">${state.step3Correct?'Correct':'Review the model'}</span></div><div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="background:#F5B800;width:${state.step3Correct?100:0}%"></div></div><div><div class="text-xs uppercase tracking-widest text-slateMuted">Model response</div><p class="text-xl font-bold text-ink">${escapeHtml(state.step3CorrectValue)}</p></div><p class="text-sm text-ink">${escapeHtml(pd.explanation||'')}</p></section>` : `<details class="py-3 border-t border-hairline"><summary class="text-sm font-bold text-ink cursor-pointer">Grammar help</summary><p class="text-sm text-slateMuted mt-2">${escapeHtml(pd.promptEn)} ${escapeHtml(pd.grammarNote||'')}</p></details>`}
+          </section>
         `;
-
-        dockStatus.textContent = state.step3Submitted
-          ? 'Reflex drill complete.'
-          : 'Produce the transformed sentence, then check your response.';
-        primaryBtn.textContent = state.step3Submitted ? 'Next: Sentence Assembly →' : 'Check response';
+        dockStatus.textContent = state.step3Submitted ? 'Pattern assessment complete.' : 'Apply the requested change.';
+        primaryBtn.textContent = state.step3Submitted ? 'Continue to sentence construction →' : 'Check response';
       }
 
       // STAGE 4: RAPID SENTENCE ASSEMBLY
