@@ -1325,7 +1325,17 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-lesson #live-conversation-panel{background:#F1F5F9!important;color:#142D50!important;padding:clamp(16px,3vw,28px)!important;border-radius:12px!important}#view-lesson #live-conversation-panel button{min-height:48px}#view-lesson #live-conversation-transcript{line-height:1.6}#view-lesson #live-conversation-transcript>div{padding:12px 16px;margin:8px 0;border-radius:8px;background:#fff;color:#142D50!important}
 #view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding:8px!important;background:#F1F5F9!important;border-radius:10px!important}#view-home:not(.premium-public) #workspace-tab-nav button{padding:12px 16px!important;color:#334155!important;white-space:nowrap;font-weight:750!important;border-radius:7px!important}#view-home:not(.premium-public) #workspace-tab-nav button[aria-current=page]{background:#142D50!important;color:#fff!important;border-bottom-color:#D4A000!important}#view-home #recall-check .skill-check-option{margin:10px 0!important}
 @media(max-width:640px){#view-lesson .academy-play-controls{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important}#view-lesson .academy-wave,#view-lesson #academy-audio-progress{grid-column:1/-1;width:100%}#view-lesson .academy-play-controls button{min-height:46px;white-space:normal}#view-lesson #live-conversation-panel button{width:100%}}
-</style><style>#view-home #dashboard-review-start:not(.hidden){display:block!important;width:100%;min-height:48px;background:#142D50!important;color:#fff!important;font-weight:750;border-radius:8px;padding:12px 18px;margin-top:16px}#view-home #dashboard-review-start:disabled{opacity:.5}</style></head>
+</style><style>#view-home #dashboard-review-start:not(.hidden){display:block!important;width:100%;min-height:48px;background:#142D50!important;color:#fff!important;font-weight:750;border-radius:8px;padding:12px 18px;margin-top:16px}#view-home #dashboard-review-start:disabled{opacity:.5}</style><style>
+#view-lesson #lesson-stage-card #language-lab {background:#FFFFFF!important;color:#0F172A!important;padding:20px!important;}
+#view-lesson #lesson-stage-card #language-lab :is(h2,p,label,strong,span,summary,button,div) {color:#0F172A!important;}
+#view-lesson #lesson-stage-card #language-lab .lab-base {background:#0F172A!important;color:#FFFFFF!important;}
+#view-lesson #lesson-stage-card #language-lab .lab-base h2 {color:#FFFFFF!important;}
+#view-lesson #lesson-stage-card #language-lab .lab-base div {color:#F5B800!important;}
+#view-lesson #lesson-stage-card #language-lab #pattern-response {background:#FFFFFF!important;color:#0F172A!important;border:1px solid #64748B!important;opacity:1!important;-webkit-text-fill-color:#0F172A!important;}
+#view-lesson #lesson-stage-card #language-lab #pattern-response::placeholder {color:#475569!important;-webkit-text-fill-color:#475569!important;}
+#view-lesson #lesson-stage-card #language-lab button {background:#F5B800!important;color:#0F172A!important;padding:12px 16px!important;border-radius:6px;}
+</style>
+</head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
@@ -4255,9 +4265,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         // Untimed production practice.
 
         stageCard.innerHTML = `
-          <section class="fade-in py-6 space-y-6" style="border-top:3px solid #F5B800">
+          <section class="fade-in py-6 space-y-6" id="language-lab" style="border-top:3px solid #F5B800">
             <div class="text-xs font-bold uppercase tracking-widest text-slateMuted">03 — Language Lab</div><div class="flex justify-between items-center"><h2 class="text-2xl font-black text-ink">${escapeHtml(pd.labMode||'Transform the sentence')}</h2><span class="text-sm font-bold text-slateMuted">${idx+1} / ${tasks.length}</span></div><div class="flex gap-2">${tasks.map((_,i)=>`<div class="h-1.5 flex-1 rounded-full" style="background:${i<=idx?'#F5B800':'#CBD5E1'}"></div>`).join('')}</div>
-            ${pd.baseEs?`<div class="p-5 rounded-lg" style="background:#0F172A;color:white"><div class="text-xs uppercase tracking-widest mb-2" style="color:#F5B800">Base structure</div><h2 class="font-heading font-black text-3xl sm:text-4xl leading-tight" style="color:white">${escapeHtml(pd.baseEs)}</h2></div>`:''}
+            ${pd.baseEs?`<div class="p-5 rounded-lg lab-base" style="background:#0F172A;color:white"><div class="text-xs uppercase tracking-widest mb-2" style="color:#F5B800">Base structure</div><h2 class="font-heading font-black text-3xl sm:text-4xl leading-tight" style="color:white">${escapeHtml(pd.baseEs)}</h2></div>`:''}
             <div class="py-4 border-y border-hairline"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted mb-2">${escapeHtml(patternTask)}</div><p class="text-lg font-bold text-ink">${escapeHtml(pd.cueEn)}</p></div>
             <label class="block text-sm font-bold text-ink" for="pattern-response">Your Spanish response</label>
             <textarea id="pattern-response" rows="2" lang="es" autocomplete="off" spellcheck="false" ${state.step3Submitted?'disabled':''} oninput="state.step3Answer=this.value" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink text-lg" placeholder="Write your sentence…">${escapeHtml(state.step3Answer||'')}</textarea>
