@@ -4430,11 +4430,11 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         const buffer=ctx.createBuffer(1,pcm.length,rate);buffer.copyToChannel(pcm,0);
         const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);source.start();
         const audio=(await ctx.startRendering()).getChannelData(0);
-        if(!phonemeWorker)phonemeWorker=new Worker('./speech/phoneme-worker.mjs',{type:'module'});
+        if(!phonemeWorker)phonemeWorker=new Worker('./speech/phoneme-worker.mjs?v=2',{type:'module'});
         const output=await new Promise((resolve,reject)=>{
           const worker=phonemeWorker;
           const timeout=setTimeout(()=>{worker.terminate();phonemeWorker=null;reject(new Error('Model timed out'));},300000);
-          worker.onmessage=({data})=>{if(data.kind==='progress'){if(result.isConnected)result.textContent='Loading local speech model… '+(Number.isFinite(data.progress)?Math.round(data.progress)+'%':'');return;}clearTimeout(timeout);data.kind==='result'?resolve(data.text):reject(new Error(data.message));};
+          worker.onmessage=({data})=>{if(data.kind==='progress'){if(result.isConnected)result.textContent=({initiate:'Preparing model file',download:'Downloading model file',progress:'Downloading model file',done:'Model file received',ready:'Model ready · analyzing speech',inference:'Analyzing recorded speech'}[data.status]||'Initializing speech runtime')+(data.file?' · '+data.file:'')+(Number.isFinite(data.progress)?' · '+Math.round(data.progress)+'%':'');return;}clearTimeout(timeout);data.kind==='result'?resolve(data.text):reject(new Error(data.message));};
           worker.onerror=()=>{clearTimeout(timeout);worker.terminate();phonemeWorker=null;reject(new Error('Model could not run on this device'));};
           worker.postMessage({audio},[audio.buffer]);
         });
