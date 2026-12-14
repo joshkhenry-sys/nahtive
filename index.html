@@ -1716,6 +1716,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           Sign in with Google to save your lessons and progress.
         </div>
         <div class="flex flex-wrap gap-2">
+          <div id="google-native-signin" class="w-full"></div>
           <button id="modal-google-sign-in" type="button" onclick="signInWithGoogleSupabase()"
             class="flex-1 py-2.5 px-4 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold transition-colors">
             Continue with Google
@@ -4935,6 +4936,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if (selectEl) selectEl.value = state.voicePersona;
       if (modal) modal.classList.remove('hidden');
       updateAccountUi();
+      if (!state.user) void prepareGoogleNativeSignIn();
     }
 
     function closeAccountModal() {
@@ -4952,6 +4954,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if(state.user)setTimeout(refreshBillingEntitlement,0);else{billingOwner=null;billingEntitlement=null;const b=document.getElementById('billing-membership');if(b)b.textContent='';const p=document.getElementById('billing-portal');if(p)p.hidden=true;}
       document.getElementById('modal-sign-out')?.classList.toggle('hidden',!state.user);
       document.getElementById('modal-google-sign-in')?.classList.toggle('hidden',!!state.user);
+      document.getElementById('google-native-signin')?.classList.toggle('hidden',!!state.user);
       const statusEl = document.getElementById('modal-sb-status');
       const userBox = document.getElementById('modal-user-box');
       const label = document.getElementById('account-status-label');
@@ -5106,6 +5109,44 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       }
     }
 
+    let googleNativeLoading=false;
+    let googleNativeScript;
+    async function prepareGoogleNativeSignIn() {
+      const root=document.getElementById('google-native-signin');
+      if(!root||state.user||googleNativeLoading)return;
+      googleNativeLoading=true;
+      try {
+        if(!window.google?.accounts?.id){
+          if(!googleNativeScript)googleNativeScript=new Promise((resolve,reject)=>{
+            const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;
+            script.onload=resolve;script.onerror=()=>{script.remove();googleNativeScript=null;reject(new Error('Google sign-in unavailable'));};document.head.appendChild(script);
+          });
+          await googleNativeScript;
+        }
+        const nonce=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+        const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce));
+        const hashedNonce=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+        if(state.user)return;
+        google.accounts.id.initialize({
+          client_id:'1051440693775-i6g725abiqhgkbl82g2n0ml4ruqqjr4i.apps.googleusercontent.com',
+          nonce:hashedNonce,ux_mode:'popup',auto_select:false,
+          callback:async response=>{
+            const box=document.getElementById('modal-user-box');
+            try{
+              if(!sbClient||!response.credential)throw new Error('Sign-in unavailable');
+              const {error}=await sbClient.auth.signInWithIdToken({provider:'google',token:response.credential,nonce});
+              if(error)throw error;
+              root.replaceChildren();
+              closeAccountModal();
+            }catch(e){if(box)box.textContent='Google sign-in could not complete. Try again or use the alternate sign-in.';void prepareGoogleNativeSignIn();}
+          }
+        });
+        root.replaceChildren();
+        google.accounts.id.renderButton(root,{theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:Math.min(320,Math.max(200,root.clientWidth||280))});
+        const fallback=document.getElementById('modal-google-sign-in');if(fallback)fallback.textContent='Alternate Google sign-in';
+      }catch(e){root.replaceChildren();}
+      finally{googleNativeLoading=false;}
+    }
     async function signInWithGoogleSupabase() {
       if (!sbClient) {
         updateAccountUi();
