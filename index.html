@@ -3834,7 +3834,14 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const v=lesson.variation;
       const second=v&&v.patternBaseEs&&v.patternCueEn&&v.patternCorrect?{baseEs:v.patternBaseEs,cueEn:v.patternCueEn,correct:v.patternCorrect,explanation:'Compare the requested change with the model response.',promptEn:''}:null;
       const original=lesson.patternDrill;
-      return [first,...[original,second].filter((p,i,arr)=>p&&normalizeText(p.correct)!==normalizeText(first.correct)&&arr.findIndex(q=>q&&normalizeText(q.correct)===normalizeText(p.correct))===i)];
+      const tasks=[first,...[original,second].filter((p,i,arr)=>p&&normalizeText(p.correct)!==normalizeText(first.correct)&&arr.findIndex(q=>q&&normalizeText(q.correct)===normalizeText(p.correct))===i)];
+      if((lesson.level||state.selectedLevel)==='A1'){
+        const words=first.correct.trim().split(/\s+/);
+        const at=Math.max(0,words.length-1);
+        const scaffold={...first,baseEs:words.map((w,i)=>i===at?'____':w).join(' '),cueEn:'Complete the Spanish sentence using the missing word. Write the full sentence.',promptEn:'Missing word: '+words[at],labMode:'Guided construction'};
+        return [scaffold,...tasks.map(p=>({...p,labMode:'Transform'})),{...first,baseEs:'',labMode:'Independent recall',cueEn:first.cueEn+' — recall your earlier response.',promptEn:'',grammarNote:''}];
+      }
+      return tasks.map(p=>({...p,labMode:'Transform'}));
     }
     function languageLabScore(answer,target){
       const a=normalizeText(answer).split(/\s+/).filter(Boolean),b=normalizeText(target).split(/\s+/).filter(Boolean);
@@ -3894,7 +3901,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       state.step2Listened = false;
       state.step2PhraseRevealed = false;
 
-      state.labIndex=0;state.labResults=[];
+      state.labIndex=0;state.labResults=[];state.labFirstResults=[];
       state.step3Answer = null;
       state.step3Submitted = false;
       state.step3Correct = false;
@@ -3942,7 +3949,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           step2PhraseRevealed: state.step2PhraseRevealed,
           liveConversation: state.liveConversation,
           liveConversationEvaluation: state.liveConversationEvaluation,
-          labIndex:state.labIndex||0,labResults:state.labResults||[],
+          labIndex:state.labIndex||0,labResults:state.labResults||[],labFirstResults:state.labFirstResults||[],
           step3Answer: state.step3Answer,
           step3Submitted: state.step3Submitted,
           step3Correct: state.step3Correct,
@@ -3975,7 +3982,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         state.step2PhraseRevealed = Boolean(raw.step2PhraseRevealed);
         state.liveConversation = Array.isArray(raw.liveConversation) ? raw.liveConversation : [];
         state.liveConversationEvaluation = raw.liveConversationEvaluation || null;
-        state.labIndex=raw.labIndex||0;state.labResults=raw.labResults||[];
+        state.labIndex=raw.labIndex||0;state.labResults=raw.labResults||[];state.labFirstResults=raw.labFirstResults||[];
         state.step3Answer = raw.step3Answer || null;
         state.step3Submitted = Boolean(raw.step3Submitted);
         state.step3Correct = Boolean(raw.step3Correct);
@@ -4249,12 +4256,12 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 
         stageCard.innerHTML = `
           <section class="fade-in py-6 space-y-6" style="border-top:3px solid #F5B800">
-            <div class="text-xs font-bold uppercase tracking-widest text-slateMuted">03 — Language Lab</div><div class="flex justify-between items-center"><h2 class="text-2xl font-black text-ink">Transform the sentence</h2><span class="text-sm font-bold text-slateMuted">${idx+1} / ${tasks.length}</span></div><div class="flex gap-2">${tasks.map((_,i)=>`<div class="h-1.5 flex-1 rounded-full" style="background:${i<=idx?'#F5B800':'#CBD5E1'}"></div>`).join('')}</div>
-            <div class="p-5 rounded-lg" style="background:#0F172A;color:white"><div class="text-xs uppercase tracking-widest mb-2" style="color:#F5B800">Base structure</div><h2 class="font-heading font-black text-3xl sm:text-4xl leading-tight" style="color:white">${escapeHtml(pd.baseEs)}</h2></div>
+            <div class="text-xs font-bold uppercase tracking-widest text-slateMuted">03 — Language Lab</div><div class="flex justify-between items-center"><h2 class="text-2xl font-black text-ink">${escapeHtml(pd.labMode||'Transform the sentence')}</h2><span class="text-sm font-bold text-slateMuted">${idx+1} / ${tasks.length}</span></div><div class="flex gap-2">${tasks.map((_,i)=>`<div class="h-1.5 flex-1 rounded-full" style="background:${i<=idx?'#F5B800':'#CBD5E1'}"></div>`).join('')}</div>
+            ${pd.baseEs?`<div class="p-5 rounded-lg" style="background:#0F172A;color:white"><div class="text-xs uppercase tracking-widest mb-2" style="color:#F5B800">Base structure</div><h2 class="font-heading font-black text-3xl sm:text-4xl leading-tight" style="color:white">${escapeHtml(pd.baseEs)}</h2></div>`:''}
             <div class="py-4 border-y border-hairline"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted mb-2">${escapeHtml(patternTask)}</div><p class="text-lg font-bold text-ink">${escapeHtml(pd.cueEn)}</p></div>
             <label class="block text-sm font-bold text-ink" for="pattern-response">Your Spanish response</label>
             <textarea id="pattern-response" rows="2" lang="es" autocomplete="off" spellcheck="false" ${state.step3Submitted?'disabled':''} oninput="state.step3Answer=this.value" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink text-lg" placeholder="Write your sentence…">${escapeHtml(state.step3Answer||'')}</textarea>
-            ${state.step3Submitted ? `<section class="pt-5 space-y-4 border-t border-hairline" aria-live="polite"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted">Written practice · sentence match</div><div class="flex items-baseline gap-3"><strong class="text-5xl font-black text-ink">${state.labResults?.[idx]??(state.step3Correct?100:0)}<span class="text-lg text-slateMuted">/100</span></strong><span class="font-bold text-ink">${state.step3Correct?'Correct':'Review the model'}</span></div><div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="background:#F5B800;width:${state.labResults?.[idx]??(state.step3Correct?100:0)}%"></div></div><div><div class="text-xs uppercase tracking-widest text-slateMuted">Model response</div><p class="text-xl font-bold text-ink">${escapeHtml(pd.correct)}</p></div><p class="text-sm text-ink">${escapeHtml(pd.explanation||'')}</p><button type="button" class="text-sm font-bold underline text-ink" onclick="state.step3Submitted=false;state.step3Answer=null;renderLessonStep()">Try this transformation again</button>${idx===tasks.length-1?`<div class="border-t border-hairline pt-4"><div class="text-xs uppercase tracking-widest text-slateMuted">Language Lab summary</div><strong class="text-3xl text-ink">${Math.round((state.labResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100</strong><p class="text-sm text-slateMuted">Average sentence match across ${tasks.length} exercises.</p></div>`:''}</section>` : `<details class="py-3 border-t border-hairline"><summary class="text-sm font-bold text-ink cursor-pointer">Grammar help</summary><p class="text-sm text-slateMuted mt-2">${escapeHtml(pd.promptEn)} ${escapeHtml(pd.grammarNote||'')}</p></details>`}
+            ${state.step3Submitted ? `<section class="pt-5 space-y-4 border-t border-hairline" aria-live="polite"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted">Written practice · model comparison</div><div class="flex items-baseline gap-3"><strong class="text-5xl font-black text-ink">${state.labResults?.[idx]??(state.step3Correct?100:0)}<span class="text-lg text-slateMuted">/100</span></strong><span class="font-bold text-ink">${state.step3Correct?'Correct':'Review the model'}</span></div><div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="background:#F5B800;width:${state.labResults?.[idx]??(state.step3Correct?100:0)}%"></div></div><div><div class="text-xs uppercase tracking-widest text-slateMuted">Model response</div><p class="text-xl font-bold text-ink">${escapeHtml(pd.correct)}</p></div><p class="text-sm text-ink">${escapeHtml(pd.explanation||'')}</p><button type="button" class="text-sm font-bold underline text-ink" onclick="state.step3Submitted=false;state.step3Answer=null;state.step3Correct=false;saveActiveSession();renderLessonStep()">Try this transformation again</button>${idx===tasks.length-1?`<div class="border-t border-hairline pt-4"><div class="text-xs uppercase tracking-widest text-slateMuted">Language Lab summary</div><strong class="text-3xl text-ink">${Math.round((state.labResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100</strong><p class="text-sm text-slateMuted">Latest attempt average across ${tasks.length} exercises. First attempt average: ${Math.round((state.labFirstResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100.</p></div>`:''}</section>` : `<details class="py-3 border-t border-hairline"><summary class="text-sm font-bold text-ink cursor-pointer">Grammar help</summary><p class="text-sm text-slateMuted mt-2">${escapeHtml(pd.promptEn)} ${escapeHtml(pd.grammarNote||'')}</p></details>`}
           </section>
         `;
         dockStatus.textContent = state.step3Submitted ? 'Pattern assessment complete.' : 'Apply the requested change.';
@@ -4551,7 +4558,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           state.step3Submitted = true;
           const tasks=languageLabTasks(lesson),idx=state.labIndex||0;
           state.step3CorrectValue=tasks[idx].correct;
-          state.labResults=state.labResults||[];state.labResults[idx]=languageLabScore(state.step3Answer,state.step3CorrectValue);
+          state.labResults=state.labResults||[];state.labResults[idx]=languageLabScore(state.step3Answer,state.step3CorrectValue);state.labFirstResults=state.labFirstResults||[];if(state.labFirstResults[idx]==null)state.labFirstResults[idx]=state.labResults[idx];
           state.step3Correct = normalizeText(state.step3Answer) === normalizeText(state.step3CorrectValue);
           renderLessonStep();
         } else {
