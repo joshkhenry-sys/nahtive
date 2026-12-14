@@ -63,6 +63,40 @@ function joinSpeechWav(clips: Uint8Array[]): Uint8Array {
   let offset=44;for(const c of clips){out.set(c,offset);offset+=c.length+pause;}
   return out;
 }
+// Bounded per-isolate cache. No learner audio is stored; only synthesized clips.
+const speechCache = new Map<string, { bytes: Uint8Array; expires: number }>();
+const pendingSpeech = new Map<string, Promise<Uint8Array>>();
+const CACHE_LIMIT = 8 * 1024 * 1024;
+let cacheBytes = 0;
+async function cachedSpeech(key: string, generate: () => Promise<Uint8Array>): Promise<Uint8Array> {
+  const hit = speechCache.get(key);
+  if (hit) {
+    speechCache.delete(key);
+    if (hit.expires > Date.now()) {
+      speechCache.set(key, hit);
+      return hit.bytes;
+    }
+    cacheBytes -= hit.bytes.length;
+  }
+  const pending = pendingSpeech.get(key);
+  if (pending) return pending;
+  const task = (async () => {
+    const bytes = await generate();
+    if (bytes.length > 0 && bytes.length <= CACHE_LIMIT) {
+      while (speechCache.size && (cacheBytes + bytes.length > CACHE_LIMIT || speechCache.size >= 128)) {
+        const oldest = speechCache.keys().next().value!;
+        cacheBytes -= speechCache.get(oldest)!.bytes.length;
+        speechCache.delete(oldest);
+      }
+      speechCache.set(key, { bytes, expires: Date.now() + 30 * 60 * 1000 });
+      cacheBytes += bytes.length;
+    }
+    return bytes;
+  })();
+  pendingSpeech.set(key, task);
+  try { return await task; } finally { pendingSpeech.delete(key); }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
@@ -86,17 +120,12 @@ Deno.serve(async (req: Request) => {
     const dialogue = turns.length >= 2 && turns.length <= 12;
     const lines = dialogue ? turns : [text];
     const clips = await Promise.all(lines.map(async (line, i) => {
+    const payload = { model: "gpt-4o-mini-tts", voice: dialogue && i % 2 ? "cedar" : "marin", input: line, instructions: "Speak only the exact text in natural, contemporary Latin American Spanish. Warm, expressive, conversational delivery, clear pronunciation, relaxed rhythm and natural pauses. Do not translate, paraphrase, or add words.", response_format: dialogue ? "pcm" : "wav", speed: 1.0 };
+    return cachedSpeech(JSON.stringify(payload), async () => {
     const response = await fetch("https://api.openai.com/v1/audio/speech", {
       method: "POST",
       headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "gpt-4o-mini-tts",
-        voice: dialogue && i % 2 ? "cedar" : "marin",
-        input: line,
-        instructions: "Speak only the exact text in natural, contemporary Latin American Spanish. Warm, expressive, conversational delivery, clear pronunciation, relaxed rhythm and natural pauses. Do not translate, paraphrase, or add words.",
-        response_format: dialogue ? "pcm" : "wav",
-        speed: 1.0
-      })
+      body: JSON.stringify(payload)
     });
     if (!response.ok) {
       const detail = await response.text();
@@ -104,6 +133,7 @@ Deno.serve(async (req: Request) => {
       throw Error("Speech provider returned " + response.status);
     }
     return new Uint8Array(await response.arrayBuffer());
+    });
     }));
     const bytes = dialogue ? joinSpeechWav(clips) : clips[0];
     let binary = "";
