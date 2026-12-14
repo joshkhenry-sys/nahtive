@@ -39,9 +39,9 @@ Deno.serve(async (req: Request) => {
   const learnerText = learnerMessages.map((turn: any) => turn.text).join(" ");
   const wordList = learnerText.trim().split(/\s+/).filter(Boolean);
   const uniqueWords = new Set(wordList.map((word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")).filter((word: string) => word.length > 1));
-  const learnerTurnsRequired = Number(input?.learnerTurnsRequired) === 2 || ["A1","A2"].includes(level) ? 2 : 3;
-  const minimumWords = level === "A1" ? 3 : level === "A2" ? 5 : 9;
-  const minimumUniqueWords = level === "A1" ? 2 : level === "A2" ? 3 : 4;
+  const learnerTurnsRequired = level === "A1" ? 1 : level === "A2" ? 2 : 3;
+  const minimumWords = level === "A1" ? 1 : level === "A2" ? 5 : 9;
+  const minimumUniqueWords = level === "A1" ? 1 : level === "A2" ? 3 : 4;
   const enoughEvidence = learnerTurns >= learnerTurnsRequired && wordList.length >= minimumWords && uniqueWords.size >= minimumUniqueWords;
   if (!enoughEvidence) return jsonResponse({
     sufficientEvidence: false, learnerTurns, spokenWordCount: wordList.length,
@@ -58,16 +58,16 @@ ${turns.map((turn: any) => turn.speaker + ": " + turn.text).join("\\n")}
 
 Return JSON only with keys:
 sufficientEvidence (boolean), taskCompletion, comprehensibility, turnTaking, languageControl, repairStrategy (integers 0-4), strengths (array of 1-3 strings), aboveTargetEvidence (array of 0-3 strings), nextFocus (string), evidence (array of strings), summary (string).
-Use these final-score weights: taskCompletion 30%, comprehensibility 25%, turnTaking 20%, languageControl 20%, repairStrategy 5%. Each category is an integer from 0 to 4: 0 = no usable evidence; 1 = very limited; 2 = emerging/partly successful; 3 = effective for the target level; 4 = consistently strong for the target level. Do not penalize the learner twice for the same error.
+Use these final-score weights: taskCompletion 30%, comprehensibility 25%, turnTaking 20%, languageControl 20%, repairStrategy 5%. Each category is an integer from 0 to 4: 0 = no usable evidence; 1 = very limited; 2 = emerging/partly successful; 3 = effective for the target level; 4 = consistently strong for the target level. Do not penalize the learner twice for the same error. A fully successful simple objective can earn 4 in each applicable category even with very brief answers. If no repair was necessary, assign repairStrategy 4 as a neutral full-credit convention for the existing weighted score, and state that repair was not tested. Do not deduct for optional expressions, untaught partner language, or skills outside the objective.
 CEFR CALIBRATION:
 - A1: judge whether the learner communicates the basic intended meaning with relevant words, short phrases, or simple sentences. Do NOT require reasons, explanations, storytelling, full sentences, varied tenses, complex grammar, or minimum detail. A simple relevant response can earn a strong task-completion score. Be tolerant of predictable beginner errors when meaning is clear.
-- A2: expect short connected everyday responses, simple details, and basic follow-up interaction. Do not require B1-level explanations or sustained narration.
+- A2: accept one or two simple sentences per turn, common vocabulary and understandable errors. Evaluate the taught communication goal, not advanced grammar, idiomatic fluency or elaborate explanations. Accept equivalent natural responses. If the partner asked an above-level or unrelated question, do not penalize the learner for failing it; explain the assessment limitation. Feedback should identify one priority correction and a short reusable example grounded in the actual transcript.
 - B1: expect independent everyday communication, connected ideas, reasons, clarification, and basic repair when needed.
 - B2: expect flexible handling of less predictable situations, qualification, negotiation, and tactful disagreement.
 - C1: expect precise register control, nuanced stance, implied meaning, and cohesive reformulation.
 - C2: expect near-native pragmatic flexibility, idiomatic precision, and control of subtle tone and implication.
 LEVEL-AWARE EVIDENCE: If the learner uses vocabulary, phrases, tense forms, connectors, or conversational strategies clearly beyond the target level, record specific examples in aboveTargetEvidence. Only include wording actually present in the transcript. Distinguish a sophisticated phrase attempted from one used accurately and independently. Above-level evidence is a strength signal, not automatic proof of next-level mastery. Do not lower the overall assessment simply because the learner attempted a more ambitious expression; assess communicative success first, then describe control issues precisely. Do not award high languageControl solely for complexity if the form is inaccurate.
-A memorized or repeated model sentence alone is not sufficient: check whether the learner responds meaningfully to follow-up questions and stays relevant. Do not confuse brevity with failure at A1. Score only what the learner was actually asked to do. Do not score accent, pronunciation, fluency speed, or acoustic quality: this is transcript-only. Never invent errors. Evidence must quote or closely reference actual learner wording. If fewer than ${learnerTurnsRequired} learner turns or no meaningful attempt, set sufficientEvidence false.`;
+A relevant reciprocal greeting or other short response may fully satisfy a narrow A1 objective even if it matches the model phrase. For broader objectives require evidence of the actual task, including relevant follow-ups when needed. Passing the minimum evidence gate does not imply task completion. Do not confuse brevity with failure at A1. Score only what the learner was actually asked to do. Do not score accent, pronunciation, fluency speed, or acoustic quality: this is transcript-only. Never invent errors. Evidence must quote or closely reference actual learner wording. If fewer than ${learnerTurnsRequired} learner turns or no meaningful attempt, set sufficientEvidence false.`;
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
