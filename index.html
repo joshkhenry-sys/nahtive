@@ -2937,6 +2937,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     }
 
     function replayLastAudio() {
+      if(state.step===3)return;
       const lesson = state.activeLesson;
       if (!lesson) return;
       const text = ({
@@ -3846,10 +3847,12 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const original=lesson.patternDrill;
       const tasks=[first,...[original,second].filter((p,i,arr)=>p&&normalizeText(p.correct)!==normalizeText(first.correct)&&arr.findIndex(q=>q&&normalizeText(q.correct)===normalizeText(p.correct))===i)];
       if((lesson.level||state.selectedLevel)==='A1'){
-        const words=first.correct.trim().split(/\s+/);
+        const target=first.correct.trim(),words=target.split(/\s+/);
         const at=Math.max(0,words.length-1);
-        const scaffold={...first,baseEs:words.map((w,i)=>i===at?'____':w).join(' '),cueEn:'Complete the Spanish sentence using the missing word. Write the full sentence.',promptEn:'Missing word: '+words[at],labMode:'Guided construction'};
-        return [scaffold,...tasks.map(p=>({...p,labMode:'Transform'})),{...first,baseEs:'',labMode:'Independent recall',cueEn:first.cueEn+' — recall your earlier response.',promptEn:'',grammarNote:''}];
+        const scaffold={...first,baseEs:words.map((w,i)=>i===at?'____':w).join(' '),cueEn:'Fill the blank with the missing word, then write the entire Spanish sentence.',promptEn:'Missing word: '+words[at],grammarNote:'',explanation:'The completed sentence is shown below.',labMode:'Guided construction'};
+        const transform={...first,labMode:'Transform',cueEn:first.cueEn, promptEn:first.promptEn||'Use the base sentence and make the requested change.'};
+        const recall={...first,baseEs:'',labMode:'Independent recall',cueEn:'Write the complete Spanish sentence you produced in the previous exercise, from memory.',promptEn:'Think back to the sentence you just transformed.',grammarNote:'',explanation:'Compare your recalled sentence with the model.'};
+        return [scaffold,transform,recall];
       }
       return tasks.map(p=>({...p,labMode:'Transform'}));
     }
@@ -4082,7 +4085,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const dockStatus = document.getElementById('lesson-dock-status');
       const primaryBtn = document.getElementById('lesson-primary-btn');
       const replayBtn = document.getElementById('lesson-replay-btn');
-      if (replayBtn) { replayBtn.disabled = state.step === 4 && !state.step4Correct; replayBtn.classList.toggle('hidden', state.step === 4 && !state.step4Correct); }
+      if (replayBtn) { replayBtn.disabled = state.step === 3 || (state.step === 4 && !state.step4Correct); replayBtn.classList.toggle('hidden', state.step === 3 || (state.step === 4 && !state.step4Correct)); }
       primaryBtn.disabled = false;
       primaryBtn.classList.remove('opacity-60','cursor-wait');
       primaryBtn.onclick = handlePrimaryLessonAction;
@@ -4261,7 +4264,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       else if (state.step === 3) {
         const tasks=languageLabTasks(lesson),idx=Math.min(state.labIndex||0,tasks.length-1),pd=tasks[idx];
         const patternLabels = { transform: 'Pattern transformation', error_correction: 'Find and repair the error', register_shift: 'Change the register', completion: 'Complete the thought' };
-        const patternTask = patternLabels[pd.activityType || lesson.patternDrill?.activityType] || 'Pattern practice';
+        const patternTask = pd.labMode || patternLabels[pd.activityType || lesson.patternDrill?.activityType] || 'Pattern practice';
         // Untimed production practice.
 
         stageCard.innerHTML = `
@@ -4274,7 +4277,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             ${state.step3Submitted ? `<section class="pt-5 space-y-4 border-t border-hairline" aria-live="polite"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted">Written practice · model comparison</div><div class="flex items-baseline gap-3"><strong class="text-5xl font-black text-ink">${state.labResults?.[idx]??(state.step3Correct?100:0)}<span class="text-lg text-slateMuted">/100</span></strong><span class="font-bold text-ink">${state.step3Correct?'Correct':'Review the model'}</span></div><div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="background:#F5B800;width:${state.labResults?.[idx]??(state.step3Correct?100:0)}%"></div></div><div><div class="text-xs uppercase tracking-widest text-slateMuted">Model response</div><p class="text-xl font-bold text-ink">${escapeHtml(pd.correct)}</p></div><p class="text-sm text-ink">${escapeHtml(pd.explanation||'')}</p><button type="button" class="text-sm font-bold underline text-ink" onclick="state.step3Submitted=false;state.step3Answer=null;state.step3Correct=false;saveActiveSession();renderLessonStep()">Try this transformation again</button>${idx===tasks.length-1?`<div class="border-t border-hairline pt-4"><div class="text-xs uppercase tracking-widest text-slateMuted">Language Lab summary</div><strong class="text-3xl text-ink">${Math.round((state.labResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100</strong><p class="text-sm text-slateMuted">Latest attempt average across ${tasks.length} exercises. First attempt average: ${Math.round((state.labFirstResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100.</p></div>`:''}</section>` : `<details class="py-3 border-t border-hairline"><summary class="text-sm font-bold text-ink cursor-pointer">Grammar help</summary><p class="text-sm text-slateMuted mt-2">${escapeHtml(pd.promptEn)} ${escapeHtml(pd.grammarNote||'')}</p></details>`}
           </section>
         `;
-        dockStatus.textContent = state.step3Submitted ? 'Pattern assessment complete.' : 'Apply the requested change.';
+        dockStatus.textContent = state.step3Submitted ? 'Response checked. Retry or continue.' : (pd.labMode==='Guided construction'?'Complete the sentence.':pd.labMode==='Independent recall'?'Recall the sentence without the model.':'Apply the requested change.');
         primaryBtn.textContent = state.step3Submitted ? (idx+1<tasks.length?'Next transformation →':'Continue training →') : 'Check response';
       }
 
