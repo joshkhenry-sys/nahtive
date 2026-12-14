@@ -1265,6 +1265,29 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home #membership-plans.membership-editorial #btn-activate-pro{transition:background .2s ease,transform .2s ease!important}
 @media(hover:hover) and (pointer:fine){#view-home #membership-plans.membership-editorial #tier-card-pro:hover{transform:translateY(-5px)!important;box-shadow:0 18px 38px rgba(11,29,54,.18)!important}#view-home #membership-plans.membership-editorial #tier-card-pro:hover::before{opacity:1}#view-home #membership-plans.membership-editorial #tier-card-free:hover{transform:translateY(-3px)!important;box-shadow:0 12px 26px rgba(11,29,54,.08)!important}#view-home #membership-plans.membership-editorial #btn-activate-pro:not(:disabled):hover{background:#FFD052!important;transform:translateY(-1px)}}
 @media(prefers-reduced-motion:reduce){#view-home #membership-plans.membership-editorial :is(#tier-card-free,#tier-card-pro,button){transition:none!important;transform:none!important}#view-home #membership-plans.membership-editorial #tier-card-pro::before{transition:none!important}}
+</style><style>
+#view-home #spanish-drill-studio.ns-drill-studio{max-width:820px!important;width:100%;margin:32px auto!important;padding:24px clamp(16px,3vw,28px)!important;background:#FFFFFF!important;color:#0B1D36!important;border:0!important;box-shadow:none!important;min-height:0!important}
+#view-home #spanish-drill-studio .ns-drill-heading{display:block!important;margin:0 0 16px!important;padding:0!important}
+#view-home #spanish-drill-studio #ns-drill-title{font-size:clamp(26px,4vw,36px)!important;line-height:1.15!important;margin:0 0 6px!important;color:#0B1D36!important}
+#view-home #spanish-drill-studio p{color:#334155!important}
+#view-home #spanish-drill-studio .ns-drill-tabs{display:flex!important;gap:8px!important;margin:0 0 16px!important;padding:0!important}
+#view-home #spanish-drill-studio .ns-drill-tabs button{flex:1;min-height:44px;background:#E2E8F0!important;color:#0B1D36!important;padding:10px!important;border:0!important;border-radius:6px!important;font-weight:700}
+#view-home #spanish-drill-studio .ns-drill-tabs button[aria-selected=true]{background:#0B1D36!important;color:#FFFFFF!important}
+#view-home #spanish-drill-studio .ns-drill-panel{padding:0!important;margin:0!important;min-height:0!important;background:#FFFFFF!important;border:0!important;box-shadow:none!important}
+#view-home #spanish-drill-studio .ns-drill-panel[hidden]{display:none!important}
+#view-home #spanish-drill-studio .ns-drill-context{display:flex!important;align-items:center;justify-content:space-between;gap:12px!important;padding:0 0 16px!important;margin:0!important;min-height:0!important}
+#view-home #spanish-drill-studio .ns-drill-context h3{font-size:22px!important;color:#0B1D36!important;margin:4px 0 6px!important}
+#view-home #spanish-drill-studio .ns-kicker,#view-home #spanish-drill-studio .ns-drill-label{color:#475569!important;font-size:11px!important;font-weight:800;letter-spacing:.07em}
+#view-home #spanish-drill-studio .ns-audio-button{background:#F5B800!important;color:#0B1D36!important;border:0!important;border-radius:6px!important;min-height:44px;padding:10px 16px!important;white-space:nowrap}
+#view-home #spanish-drill-studio .ns-drill-answer{background:#F1F5F9!important;border:0!important;border-radius:6px!important;padding:12px!important;margin:0 0 14px!important;min-height:0!important}
+#view-home #spanish-drill-studio .ns-demo-answer{min-height:48px!important;color:#334155!important;gap:8px!important}
+#view-home #spanish-drill-studio .ns-clear{color:#334155!important;background:transparent!important;text-decoration:underline}
+#view-home #spanish-drill-studio .ns-demo-tiles{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin:8px 0 16px!important}
+#view-home #spanish-drill-studio :is(.ns-demo-tiles,.ns-demo-answer,.ns-reply-options) button{background:#FFFFFF!important;color:#0B1D36!important;border:1px solid #94A3B8!important;border-radius:6px!important;padding:10px 14px!important;min-height:44px!important;margin:0!important}
+#view-home #spanish-drill-studio .ns-demo-tiles button:disabled{background:#E2E8F0!important;color:#475569!important;opacity:1!important}
+#view-home #spanish-drill-studio .ns-drill-footer{display:flex!important;flex-direction:column!important;gap:10px!important;margin:0!important;padding:0!important}
+#view-home #spanish-drill-studio .ns-check{width:100%!important;background:#0B1D36!important;color:#FFFFFF!important;border:0!important;border-radius:6px!important;min-height:48px!important;padding:12px!important}
+@media(max-width:600px){#view-home #spanish-drill-studio.ns-drill-studio{margin:16px auto!important;padding:16px!important}#view-home #spanish-drill-studio .ns-drill-context{align-items:flex-start;flex-direction:column!important}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1408,15 +1431,14 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       <section id="spanish-drill-studio" class="ns-drill-studio" aria-labelledby="ns-drill-title">
         <div class="ns-drill-heading">
           <div>
-            <span class="ns-kicker"></span>
             <h2 id="ns-drill-title">Try a quick lesson.</h2>
             <p>Listen, build a sentence and respond.</p>
           </div>
-          <span class="ns-drill-count"></span>
+          
         </div>
         <div class="ns-drill-tabs" role="tablist" aria-label="Practice type">
-          <button type="button" class="active" id="ns-tab-assemble" role="tab" aria-selected="true" aria-controls="ns-panel-assemble" onclick="nsShowDrill('assemble')">Sentence Assembly</button>
-          <button type="button" id="ns-tab-reply" role="tab" aria-selected="false" aria-controls="ns-panel-reply" onclick="nsShowDrill('reply')">Conversational Reply</button>
+          <button type="button" class="active" id="ns-tab-assemble" role="tab" aria-selected="true" aria-controls="ns-panel-assemble" onclick="nsShowDrill('assemble')">Build a sentence</button>
+          <button type="button" id="ns-tab-reply" role="tab" aria-selected="false" aria-controls="ns-panel-reply" onclick="nsShowDrill('reply')">Conversation</button>
         </div>
         <div id="ns-panel-assemble" class="ns-drill-panel" role="tabpanel" aria-labelledby="ns-tab-assemble">
           <div class="ns-drill-context">
@@ -1425,10 +1447,10 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           </div>
           <div class="ns-drill-answer">
             <div class="ns-drill-label">YOUR SPANISH SENTENCE</div>
-            <div id="ns-demo-answer" class="ns-demo-answer" aria-live="polite"><span>Tap the word tiles below to build the sentence…</span></div>
+            <div id="ns-demo-answer" class="ns-demo-answer" aria-live="polite"><span>Tap words to build your sentence.</span></div>
             <button type="button" class="ns-clear" onclick="nsResetDrill()">Clear selection</button>
           </div>
-          <div class="ns-drill-label">SPANISH WORD TILES</div>
+          <div class="ns-drill-label">WORD BANK</div>
           <div id="ns-demo-tiles" class="ns-demo-tiles" aria-label="Spanish word tiles">
             <button type="button" onclick="nsPickTile(this,'hacia')" aria-label="Add hacia">hacia</button>
             <button type="button" onclick="nsPickTile(this,'la')" aria-label="Add la">la</button>
