@@ -4397,15 +4397,15 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             </div>
 
              <section id="live-conversation-panel" class="space-y-5 py-5" style="border-top:3px solid var(--gold,#F5B800)">
-               <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">05 / Independent performance</div>
+               <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">06 / Independent performance</div>
                <h3 class="font-heading text-2xl sm:text-3xl font-extrabold text-ink">Speak naturally.</h3>
                <p class="text-sm text-slateMuted">Listen to your partner and respond in Spanish. ${learnerLevel === "A1" ? "A word or short phrase is enough." : learnerLevel === "A2" ? "Use short sentences and simple details." : "Develop your ideas naturally."}</p>
                <div class="flex items-center gap-3">
                  <span aria-hidden="true" style="display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold,#F5B800);color:#0F172A;font-size:20px">🎙</span>
-                 <div id="live-conversation-status" class="text-sm font-semibold text-ink" aria-live="polite">Ready when you are. Start your microphone to begin.</div>
+                 <div id="live-conversation-status" class="text-sm font-semibold text-ink" aria-live="polite">${state.step5RetrySession ? 'Conversation recorded. Retry the assessment below.' : state.step5Passed ? 'Speaking objective achieved.' : state.step5FeedbackHtml ? 'Conversation completed. Review your feedback.' : 'Ready when you are. Start your microphone to begin.'}</div>
                </div>
                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                 <button id="live-conversation-start" type="button" onclick="startLiveConversation()" style="background:var(--gold,#F5B800);color:#0F172A" class="px-4 py-3 rounded-lg text-sm font-bold disabled:opacity-50">Start conversation</button>
+                 <button id="live-conversation-start" type="button" onclick="state.step5RetrySession ? endLiveConversation() : startLiveConversation()" style="background:var(--gold,#F5B800);color:#0F172A" class="px-4 py-3 rounded-lg text-sm font-bold disabled:opacity-50">${state.step5RetrySession ? "Retry assessment" : state.step5FeedbackHtml ? "Retry conversation" : "Start conversation"}</button>
                  <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-lg border border-hairline text-ink text-sm font-bold disabled:opacity-40">Finish &amp; grade</button>
                </div>
                <details open class="py-3 border-t border-hairline">
