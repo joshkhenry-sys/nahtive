@@ -4179,45 +4179,26 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
               <span class="text-xs font-semibold text-slateMuted">${phraseMode === 'recall' ? 'Retrieve first, then reveal' : phraseMode === 'register' ? 'Notice who you would say this to' : phraseMode === 'contrast' ? 'Notice the difference in meaning' : 'Practice natural rhythm and linking'}</span>
             </div>
 
-            <div class="space-y-3 py-5">
-              <div class="text-xs font-bold uppercase tracking-wider text-cobalt">Core phrase</div>
-              <div class="font-heading font-black text-2xl sm:text-3xl text-ink">${phraseIsVisible ? escapeHtml(ch.chunkEs) : 'Spanish phrase hidden — retrieve it first'}</div>
-              <div class="text-sm text-slateMuted">${escapeHtml(ch.meaningEn)}</div>
-              ${!phraseIsVisible ? '<button type="button" onclick="revealStage2Phrase()" class="px-4 py-2.5 rounded-xl bg-cobalt text-white text-sm font-bold">Reveal Spanish phrase</button>' : ''}
-            </div>
-
-            ${Array.isArray(ch.vocabulary) && ch.vocabulary.length ? `
-              <div class="py-5 border-t border-hairline space-y-3">
-                <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Vocabulary in context</div>
-                <div class="divide-y divide-hairline">
-                  ${ch.vocabulary.map(item => `
-                    <div class="py-3 space-y-1">
-                      <div class="font-extrabold text-ink">${escapeHtml(item.es)}</div>
-                      <div class="text-sm font-semibold text-slateMuted">${escapeHtml(item.en)}</div>
-                      <div class="text-xs text-slateMuted">${escapeHtml(item.usage)}</div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>` : ''}
-
-            <div class="py-5 space-y-4" style="border-top:3px solid var(--gold,#F5B800)">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="space-y-1">
-                  <div class="text-xs font-bold uppercase tracking-wider text-cobalt">Listen and repeat</div>
-                  <div class="text-lg sm:text-xl font-extrabold text-ink">“${escapeHtml(ch.shadowEs)}”</div>
-                  <div class="text-sm text-slateMuted">${escapeHtml(ch.shadowEn)}</div>
-                </div>
-                <button type="button" onclick="playShadowSentence()"
-                  style="background:var(--gold,#F5B800);color:#0F172A" class="px-5 py-3.5 rounded-lg font-heading font-bold text-sm shrink-0 transition-colors">
-                  🔊 Listen &amp; shadow
-                </button>
+            <section class="py-6 space-y-5" style="border-top:3px solid var(--gold,#F5B800)">
+              <div class="text-xs font-bold uppercase tracking-wider text-slateMuted">Listen. Repeat. Refine.</div>
+              <h2 class="font-heading font-black text-3xl sm:text-4xl leading-tight text-ink">${escapeHtml(ch.shadowEs)}</h2>
+              <p class="text-sm text-slateMuted">${escapeHtml(ch.shadowEn)}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" onclick="playShadowSentence()" class="py-4 px-4 rounded-lg border border-hairline text-ink font-bold">▶ Listen to example</button>
+                <button id="shadow-record" type="button" onclick="recordShadowSpeech()" class="py-4 px-4 rounded-lg font-bold" style="background:var(--gold,#F5B800);color:#0F172A">Record yourself</button>
               </div>
-              <p class="text-xs text-slateMuted">
-                Listen once. Replay and speak along with the voice, matching its rhythm and word stress.
-              </p>
-              <button id="shadow-record" type="button" onclick="recordShadowSpeech()" class="px-4 py-3 rounded-lg border border-hairline text-ink font-bold">Record yourself</button>
-              <div id="shadow-result" class="text-sm text-ink" aria-live="polite">Record the sentence to measure your speech timing and pitch.</div>
-            </div>
+              <div id="shadow-result" class="text-sm text-ink py-3" aria-live="polite">Listen first, then repeat the sentence in your own voice.</div>
+              <div id="shadow-playback"></div>
+            </section>
+            <details class="py-4 border-t border-hairline">
+              <summary class="text-sm font-bold text-ink cursor-pointer">Phrase &amp; vocabulary support</summary>
+              <div class="space-y-3 pt-4">
+                <div class="text-xl font-bold text-ink">${phraseIsVisible ? escapeHtml(ch.chunkEs) : 'Retrieve the Spanish phrase first'}</div>
+                <div class="text-sm text-slateMuted">${escapeHtml(ch.meaningEn)}</div>
+                ${!phraseIsVisible ? '<button type="button" onclick="revealStage2Phrase()" class="text-sm font-bold text-ink">Reveal Spanish phrase</button>' : ''}
+                ${(ch.vocabulary||[]).map(item=>'<div class="py-3 border-t border-hairline"><strong class="text-ink">'+escapeHtml(item.es)+'</strong><span class="text-sm text-slateMuted"> — '+escapeHtml(item.en)+'</span><p class="text-sm text-slateMuted mt-1">'+escapeHtml(item.usage)+'</p></div>').join('')}
+              </div>
+            </details>
           </div>
         `;
 
@@ -4453,7 +4434,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
         source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);sink=ctx.createGain();sink.gain.value=0;
         const chunks=[];let count=0;const rate=ctx.sampleRate;
-        const stop=()=>{cleanup();if(state.activeLesson!==lesson||!result.isConnected)return;button.disabled=false;button.textContent='Record again';try{const pcm=new Float32Array(count);let offset=0;for(const chunk of chunks){pcm.set(chunk,offset);offset+=chunk.length;}const m=analyzeSpeech(pcm,rate);result.textContent=m.sufficientSignal?'Active speech: '+m.activeSeconds.toFixed(1)+' s · Internal pauses: '+m.internalPauseCount+' · Pitch variation: '+(m.pitchRangeSemitones?.toFixed(1)??'Unavailable')+' semitones. These are acoustic measurements, not pronunciation grades.':'Not enough clear voiced audio. Try recording again.';}catch{result.textContent='Could not analyze this recording. Try again.';}};
+        const stop=()=>{cleanup();if(state.activeLesson!==lesson||!result.isConnected)return;button.disabled=false;button.textContent='Record again';try{const pcm=new Float32Array(count);let offset=0;for(const chunk of chunks){pcm.set(chunk,offset);offset+=chunk.length;}const m=analyzeSpeech(pcm,rate);result.textContent=m.sufficientSignal?'Recording complete. Listen back and compare with the example. Pronunciation scoring is not yet available.':'Not enough clear voiced audio. Try recording again.';const playback=document.getElementById('shadow-playback');if(playback){const wav=new ArrayBuffer(44+pcm.length*2),v=new DataView(wav);const str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};str(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,pcm.length*2,true);for(let i=0;i<pcm.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,pcm[i]))*32767,true);const old=playback.querySelector('audio');if(old)URL.revokeObjectURL(old.src);const audio=document.createElement('audio');audio.controls=true;audio.style.width='100%';audio.src=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));playback.replaceChildren(audio);}}catch{result.textContent='Could not analyze this recording. Try again.';}};
         shadowCapture={stop};processor.onaudioprocess=e=>{if(state.activeLesson!==lesson||!button.isConnected){cleanup();return;}const data=new Float32Array(e.inputBuffer.getChannelData(0));chunks.push(data);count+=data.length;};
         source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);button.disabled=false;button.textContent='Stop & analyze';result.textContent='Recording… Speak the full Spanish sentence.';timer=setTimeout(stop,15000);
       }catch(e){cleanup();button.disabled=false;result.textContent='Microphone unavailable. Check browser permissions and try again.';}
