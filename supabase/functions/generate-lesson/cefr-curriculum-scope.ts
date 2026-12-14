@@ -38,8 +38,8 @@ const LEVEL_PROFILES: Record<CEFRLevel, LevelProfile> = {
     scaffolding: "Teach a small set of useful frames, contrast alternatives, then reduce prompts and require a personalized response.",
     complexity: "Everyday vocabulary, common present and past forms as taught, simple connectors, comparisons and basic reasons. Avoid stacking several new grammar systems.",
     stretch: "Increase choice, combine familiar structures, or add one predictable complication without turning the task into B1 spontaneous narration.",
-    listeningReviewWords: 85,
-    responseReviewWords: 25
+    listeningReviewWords: 40,
+    responseReviewWords: 16
   },
   B1: {
     learnerAssumption: "Can understand main points on familiar matters and produce connected language, though gaps and hesitation remain.",
