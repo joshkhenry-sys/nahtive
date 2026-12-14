@@ -1251,7 +1251,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         <a href="#membership-plans" onclick="return navigateHeader('pricing')" class="hover:text-teal-700 transition-colors">Plans &amp; Pricing</a>
       </nav>
       <div class="flex items-center gap-2 sm:gap-3">
-        <span id="plan-badge-text" class="inline-flex items-center px-3.5 py-2 rounded-full bg-blue-50 border border-cobalt/20 text-xs font-bold text-cobalt">Private beta · No charge</span>
+        <span id="plan-badge-text" class="inline-flex items-center px-3.5 py-2 rounded-full bg-blue-50 border border-cobalt/20 text-xs font-bold text-cobalt">Free and Premium memberships</span>
         <button type="button" onclick="showWorkspacePanel('overview')" id="workspace-nav-btn" class="hidden px-3.5 py-2 rounded-full bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition-colors">My workspace</button>
 
         <button type="button" onclick="openAccountModal()" id="home-account-btn"
@@ -1347,7 +1347,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
               Try a lesson
             </a>
           </div>
-          <p class="premium-hero-note">Beginner to advanced <span aria-hidden="true">·</span> No credit card required during beta</p>
+          <p class="premium-hero-note">Beginner to advanced <span aria-hidden="true">·</span> No credit card required for Free</p>
         </div>
 
         <div class="premium-demo lg:col-span-5"><div class="phone-status" aria-hidden="true"><span>9:41</span><span class="phone-camera"></span><svg width="48" height="13" viewBox="0 0 48 13" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="2.5" height="4" rx=".6"/><rect x="4" y="6" width="2.5" height="6" rx=".6"/><rect x="8" y="3" width="2.5" height="9" rx=".6"/><rect x="12" y="0" width="2.5" height="12" rx=".6"/><path d="M18 4 Q24 -1 30 4 M20 7 Q24 3 28 7 M22 9 Q24 7 26 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="24" cy="11" r="1"/><rect x="33" y="2" width="13" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1"/><rect x="35" y="4" width="9" height="5" rx=".7"/><rect x="47" y="5" width="1" height="3" rx=".5"/></svg></div><div class="phone-brand" aria-hidden="true"><strong>Ñ</strong>ahtive <span>A1 · Listening</span></div>
@@ -1490,7 +1490,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       
       <!-- MEMBERSHIP PLANS: BETA FULL ACCESS ($0) -->
       <section id="membership-plans" class="bg-card border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs space-y-6"><div class="membership-intro"><p class="membership-kicker">YOUR LANGUAGE. YOUR NEXT LEVEL.</p><h2>Serious training. Real-world ability.</h2><p>Go beyond memorization. Develop the Spanish skills to understand, respond and connect in the real world.</p></div><div class="membership-grid"><div id="tier-card-free" class="p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all"><div><p class="membership-kicker">BUILD YOUR FOUNDATION</p><h3>Ñahtive Free</h3><p class="membership-price">$0</p><p class="membership-description">Develop a consistent learning habit and build practical Spanish skills.</p><ul class="membership-benefits"><li><span aria-hidden="true">✓</span><span>3 new lessons every day</span></li><li><span aria-hidden="true">✓</span><span>Structured A1–C2 curriculum</span></li><li><span aria-hidden="true">✓</span><span>Natural Spanish audio</span></li><li><span aria-hidden="true">✓</span><span>Unlimited lesson review</span></li><li><span aria-hidden="true">✓</span><span>Progress saved across devices</span></li></ul></div><div><button type="button" onclick="activatePlan('free')" id="btn-activate-free">Start learning free</button><p class="membership-footnote">Learn at your own pace.</p></div></div><div id="tier-card-pro" class="p-7 rounded-3xl bg-blue-50/40 border-2 border-cobalt flex flex-col justify-between gap-6 shadow-xs transition-all"><div><p class="membership-kicker">UNLOCK YOUR POTENTIAL</p><h3>Ñahtive Premium</h3><p class="membership-price">$19.99 <small>/ month</small></p><p class="membership-anchor">About 67¢ a day · Cancel anytime</p><p class="membership-description">Develop your communication skills with the complete Spanish training experience.</p><ul class="membership-benefits"><li><span aria-hidden="true">✓</span><span>Unlimited new lessons across A1–C2</span></li><li><span aria-hidden="true">✓</span><span>Real conversation practice</span></li><li><span aria-hidden="true">✓</span><span>Speaking feedback</span></li><li><span aria-hidden="true">✓</span><span>Personalized progress and targeted review</span></li><li><span aria-hidden="true">✓</span><span>Speaking, listening and writing assessments</span></li><li><span aria-hidden="true">✓</span><span>Progress saved across devices</span></li></ul></div><div><button type="button" onclick="requestBilling('checkout')" id="btn-activate-pro">Unlock Premium</button><p class="membership-footnote">Monthly membership · Cancel anytime.</p></div></div></div><p class="membership-reassurance">Secure checkout · Cancel anytime.</p><p class="membership-closing">One language. A lifetime of possibilities.</p></section>
-    <section id="public-final-cta" class="public-final-cta"><h2>Make Spanish part of your life.</h2><button type="button" onclick="startFocusedLesson()" class="editorial-cta">Start learning free →</button><p>No credit card required during beta.</p></section>
+    <section id="public-final-cta" class="public-final-cta"><h2>Make Spanish part of your life.</h2><button type="button" onclick="startFocusedLesson()" class="editorial-cta">Start learning free →</button><p>No credit card required for Free.</p></section>
 </main>
   </div>
 
@@ -2607,7 +2607,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if((state.user?.id||null)===(user?.id||null)){state.user=user;return;}
       if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
       currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
-      state.user=user;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='pro';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
+      state.user=user;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
       document.getElementById('assessment-speaking')?.classList.add('hidden');document.getElementById('recall-check')?.replaceChildren();
       document.getElementById('view-lesson')?.classList.add('hidden');document.getElementById('view-home')?.classList.remove('hidden');
       loadProgress();
@@ -2623,7 +2623,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         if (saved.selectedLevel) state.selectedLevel = saved.selectedLevel;
 
         const savedPlan = localStorage.getItem(learnerStorageKey(KEYS.PLAN));
-        if (savedPlan === 'free' || savedPlan === 'pro') state.plan = savedPlan;
+        state.plan = 'free';
 
         const savedPersona = localStorage.getItem(learnerStorageKey(KEYS.VOICE_PERSONA));
         if (savedPersona && VOICE_PERSONAS[savedPersona]) state.voicePersona = savedPersona;
@@ -3177,7 +3177,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const btnPro = document.getElementById('btn-activate-pro');
 
       // This is a beta preview selector, not a payment or subscription system.
-      if (badgeText) badgeText.textContent = 'Private beta · No charge';
+      if (badgeText) badgeText.textContent = 'Free and Premium memberships';
       if (freeCard && proCard && btnFree && btnPro) {
         freeCard.className = isPro
           ? 'p-7 rounded-3xl bg-paper border border-hairline flex flex-col justify-between gap-6 transition-all'
@@ -3196,8 +3196,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const {data,error}=await sbClient.from('billing_entitlements').select('founder,subscription_status,stripe_customer_id').eq('user_id',owner).maybeSingle();
       if(error||state.user?.id!==owner)return;
       billingOwner=owner;billingEntitlement=data;
-      if(data?.founder||['active','trialing'].includes(data?.subscription_status)){state.plan='pro';renderPlanUi();}
-      const label=document.getElementById('billing-membership');if(label)label.textContent=data?.founder?'Founder · Complimentary Premium':data?.subscription_status==='active'?'Premium membership active':'Beta access';
+      state.plan=data?.founder||['active','trialing'].includes(data?.subscription_status)?'pro':'free';renderPlanUi();
+      const label=document.getElementById('billing-membership');if(label)label.textContent=data?.founder?'Founder · Complimentary Premium':data?.subscription_status==='active'?'Premium membership active':'Free membership';
       const portal=document.getElementById('billing-portal');if(portal)portal.hidden=!data?.stripe_customer_id||!!data?.founder;
     }
     async function requestBilling(action){
@@ -3208,7 +3208,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if(data?.url){const u=new URL(data.url);if(u.protocol==='https:'&&['checkout.stripe.com','billing.stripe.com'].includes(u.hostname))location.assign(u.href);}
     }
     function activatePlan(plan) {
-      state.plan = billingOwner===state.user?.id&&billingEntitlement?.founder ? 'pro' : plan === 'free' ? 'free' : 'pro';
+      state.plan = billingOwner===state.user?.id&&(billingEntitlement?.founder||['active','trialing'].includes(billingEntitlement?.subscription_status)) ? 'pro' : 'free';
       saveProgress();
       renderPlanUi();
     }
@@ -4737,7 +4737,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     function renderDailyAllowance(){const el=document.getElementById('daily-free-allowance');if(!el)return;el.textContent=state.user&&state.plan==='free'?Math.max(0,3-freeLessonCount(new Date().toISOString().slice(0,10)))+' of 3 new free lessons available today':'';el.hidden=!el.textContent;}
     function openTrainingUpgrade(){if(!state.user||state.plan!=='free')return;const d=document.getElementById('training-upgrade');if(!d.open)d.showModal();}
     function closeTrainingUpgrade(){document.getElementById('training-upgrade').close();}
-    function unlockTrainingBeta(){if(!state.user)return;activatePlan('pro');closeTrainingUpgrade();renderDailyAllowance();const p=document.getElementById('lesson-primary-btn');if(document.getElementById('completion-generation-status')&&p){p.textContent='Continue training →';p.onclick=()=>generatePracticalLesson(p);const n=document.querySelector('.completion-allowance');if(n)n.textContent='Premium beta unlocked. Continue training without daily lesson limits.';}else{const status=document.getElementById('dashboard-generate-status');if(status)status.textContent='Premium beta unlocked. Continue training whenever you are ready.';}}
+    function unlockTrainingBeta(){return requestBilling('checkout');}
     function freeLessonCount(day){try{const saved=JSON.parse(localStorage.getItem(learnerStorageKey('nahtive-free-generation-count'))||'null');if(saved?.day===day)return Math.max(0,Number(saved.count)||0);}catch(e){}return localStorage.getItem(learnerStorageKey('nahtive-free-generation-day'))===day?1:0;}
     async function signOutNahtive(){if(!sbClient||!state.user)return;const button=document.getElementById('modal-sign-out');const box=document.getElementById('modal-user-box');button.disabled=true;try{const {error}=await sbClient.auth.signOut({scope:'local'});if(error)throw error;closeAccountModal();window.location.replace(window.location.pathname);}catch(e){if(box)box.textContent='Could not sign out. Please try again.';}finally{button.disabled=false;}}
     function updateAccountUi() {
