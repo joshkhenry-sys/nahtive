@@ -3870,12 +3870,18 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const original=lesson.patternDrill;
       const tasks=[first,...[original,second].filter((p,i,arr)=>p&&normalizeText(p.correct)!==normalizeText(first.correct)&&arr.findIndex(q=>q&&normalizeText(q.correct)===normalizeText(p.correct))===i)];
       if((lesson.level||state.selectedLevel)==='A1'){
-        const target=first.correct.trim(),words=target.split(/\s+/);
-        const at=Math.max(0,words.length-1);
-        const scaffold={...first,baseEs:words.map((w,i)=>i===at?'____':w).join(' '),cueEn:'Fill the blank. Enter just the missing word or the complete sentence.',promptEn:'Missing word: '+words[at],grammarNote:'',explanation:'The completed sentence is shown below.',missingWord:words[at],labMode:'Guided construction'};
-        const transform={...first,labMode:'Transform',cueEn:first.cueEn, promptEn:first.promptEn||'Use the base sentence and make the requested change.'};
-        const recall={...first,baseEs:'',labMode:'Independent recall',cueEn:'Write the complete Spanish sentence you produced in the previous exercise, from memory.',promptEn:'Think back to the sentence you just transformed.',grammarNote:'',explanation:'Compare your recalled sentence with the model.'};
-        return [scaffold,transform,recall];
+        const base=first.baseEs.trim(),words=base.split(/\s+/);
+        const at=words.length-1;
+        const scaffold={...first,correct:base,baseEs:words.map((w,i)=>i===at?'____':w).join(' '),cueEn:'Complete the missing word. Enter the word or the full sentence.',promptEn:'Missing word: '+words[at],grammarNote:'',explanation:'Compare your response with the completed starting sentence.',missingWord:words[at],labMode:'Guided construction'};
+        const transform={...first,labMode:'Transform'};
+        const result=[];
+        if(normalizeText(base)!==normalizeText(first.correct))result.push(scaffold);
+        result.push(transform);
+        const used=new Set(result.map(p=>normalizeText(p.correct)));
+        const distinct=tasks.find(p=>!used.has(normalizeText(p.correct)));
+        if(distinct)result.push({...distinct,labMode:'Apply to a new sentence'});
+        else if(lesson.chunkDrill?.shadowEs&&lesson.chunkDrill?.shadowEn&&!used.has(normalizeText(lesson.chunkDrill.shadowEs)))result.push({baseEs:'',cueEn:'Write in Spanish: '+lesson.chunkDrill.shadowEn,correct:lesson.chunkDrill.shadowEs,promptEn:'Use the language practiced in this lesson.',grammarNote:'',explanation:'Compare meaning and grammar with the model.',labMode:'Independent production'});
+        return result;
       }
       return tasks.map(p=>({...p,labMode:'Transform'}));
     }
@@ -4590,7 +4596,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             return;
           }
           clearReflexTimer();
-          const tasks=languageLabTasks(lesson),idx=state.labIndex||0,pd=tasks[idx];
+          const tasks=languageLabTasks(lesson),idx=Math.min(state.labIndex||0,tasks.length-1),pd=tasks[idx];
           const btn=document.getElementById('lesson-primary-btn'),status=document.getElementById('lesson-dock-status');
           if(btn.disabled)return;btn.disabled=true;status.textContent='Assessing your Spanish…';
           const answer=state.step3Answer;
