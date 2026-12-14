@@ -1,0 +1,16 @@
+import { analyzeSpeech } from "../speech/acoustic.mjs";
+import assert from "node:assert/strict";
+const rate=16000;
+const tone=Float32Array.from({length:rate*2},(_,i)=>.2*Math.sin(2*Math.PI*200*i/rate));
+const result=analyzeSpeech(tone,rate);
+assert(result.sufficientSignal);
+assert(Math.abs(result.medianPitchHz-200)<8);
+assert.equal(result.internalPauseCount,0);
+const silence=analyzeSpeech(new Float32Array(rate),rate);
+assert.equal(silence.sufficientSignal,false);
+assert.equal(silence.medianPitchHz,null);
+const interrupted=new Float32Array(rate*3);
+interrupted.set(tone.subarray(0,rate),0);
+interrupted.set(tone.subarray(0,rate),rate*2);
+assert.equal(analyzeSpeech(interrupted,rate).internalPauseCount,1);
+console.log("Acoustic synthetic checks passed");
