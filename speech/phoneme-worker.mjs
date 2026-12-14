@@ -1,0 +1,13 @@
+import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+env.allowLocalModels=false;
+env.useBrowserCache=true;
+env.backends.onnx.wasm.numThreads=1;
+let model;
+self.onmessage=async ({data})=>{
+ try {
+  model ||= pipeline("automatic-speech-recognition","onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX",{dtype:"q8",device:"wasm",progress_callback:p=>self.postMessage({kind:"progress",status:p.status,progress:p.progress})});
+  const recognizer=await model;
+  const result=await recognizer(data.audio);
+  self.postMessage({kind:"result",text:result.text});
+ } catch(e){model=null;self.postMessage({kind:"error",message:String(e.message||e)});}
+};
