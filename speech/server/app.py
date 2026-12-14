@@ -1,10 +1,12 @@
-import os, io, secrets, threading
+import os, io, secrets, threading, urllib.request, urllib.error
+from fastapi.middleware.cors import CORSMiddleware
 import numpy as np
 import soundfile as sf
 import torch
 from fastapi import FastAPI, Header, HTTPException, Request
 from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=['https://www.nahtive.com','https://nahtive.com'], allow_methods=['POST','GET'], allow_headers=['Authorization','Content-Type'])
 MODEL = "facebook/wav2vec2-lv-60-espeak-cv-ft"
 lock = threading.Lock()
 processor = None
@@ -17,6 +19,8 @@ def health():
 @app.post("/phonemes")
 async def phonemes(request: Request, authorization: str = Header(default="")):
     key = os.environ.get("SPEECH_SERVICE_KEY", "")
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(401)
     if not key or not secrets.compare_digest(authorization, "Bearer " + key):
         raise HTTPException(401)
     data = bytearray()
