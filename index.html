@@ -3883,7 +3883,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         else if(lesson.chunkDrill?.shadowEs&&lesson.chunkDrill?.shadowEn&&!used.has(normalizeText(lesson.chunkDrill.shadowEs)))result.push({baseEs:'',cueEn:'Write in Spanish: '+lesson.chunkDrill.shadowEn,correct:lesson.chunkDrill.shadowEs,promptEn:'Use the language practiced in this lesson.',grammarNote:'',explanation:'Compare meaning and grammar with the model.',labMode:'Independent production'});
         return result;
       }
-      return tasks.map(p=>({...p,labMode:'Transform'}));
+      const seen=new Set();
+      const unique=tasks.filter(p=>{const key=normalizeText(p.correct);if(!key||seen.has(key))return false;seen.add(key);return true;});
+      return unique.map(p=>({...p,labMode:p.activityType==='register_shift'?'Register shift':p.activityType==='error_correction'?'Error correction':p.activityType==='completion'?'Complete the thought':'Transform'}));
     }
     function languageLabScore(answer,target){
       const a=normalizeText(answer).split(/\s+/).filter(Boolean),b=normalizeText(target).split(/\s+/).filter(Boolean);
