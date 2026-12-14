@@ -1214,7 +1214,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 @media(min-width:1024px){#view-home #workspace-dashboard .learner-next{padding-right:25%!important}#view-home #workspace-dashboard #adaptive-profile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){#view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){gap:14px!important}#view-home #workspace-dashboard .learner-next:after{display:none}#view-lesson #lesson-stage-card .academy-audio>div:last-child{flex-wrap:wrap}#view-home #conversation-workspace .academy-conversation button{flex:1}#view-home #workspace-assessment>button{margin:6px 0!important;width:100%;min-height:48px}}
 @media(prefers-reduced-motion:reduce){#view-lesson #lesson-stage-card .answer-choice{transition:none}}
-</style></head>
+</style><style id="academy-preview-detail">.academy-unit-progress{max-width:440px;margin:20px 0 0}.academy-unit-progress>div{display:flex;justify-content:space-between;color:#E2E8F0!important;font-size:13px}.academy-unit-progress strong{color:#fff!important}.academy-unit-progress progress,.academy-play-controls progress{appearance:none;width:100%;height:6px;border:0;border-radius:8px;overflow:hidden;background:#475569}.academy-unit-progress progress::-webkit-progress-bar,.academy-play-controls progress::-webkit-progress-bar{background:#475569}.academy-unit-progress progress::-webkit-progress-value,.academy-play-controls progress::-webkit-progress-value{background:#F5B800}.academy-unit-progress progress::-moz-progress-bar,.academy-play-controls progress::-moz-progress-bar{background:#F5B800}.academy-play-controls{flex-wrap:wrap;max-width:280px}.academy-play-controls progress{flex-basis:100%}#academy-history{margin:24px 0}.academy-history-title,.academy-history-dates{display:flex;justify-content:space-between;align-items:end;gap:12px;color:#475569;font-size:12px}.academy-history-title strong{font-size:36px;color:#0B1D36}.academy-history-title p{font-weight:700;letter-spacing:.08em;color:#795800!important}#academy-history svg{display:block;width:100%;max-height:260px;margin-top:12px}.academy-history-empty{color:#475569!important;font-size:14px;padding:16px 0;border-bottom:1px solid #CBD5E1}@media(max-width:640px){.academy-play-controls{width:100%;max-width:none}.academy-history-title{align-items:start;flex-direction:column}}</style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
@@ -1275,10 +1275,10 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       </section>
       <section id="workspace-dashboard" class="hidden learner-dashboard">
 <div class="learner-welcome"><div><p class="learner-eyebrow">YOUR TRAINING</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
-<section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue learning →</button><p id="dashboard-generate-status" role="status"></p></section>
+<section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><div class="academy-unit-progress"><div><span>Level mastery</span><strong id="academy-mastery-label">—</strong></div><progress id="academy-mastery" max="100" value="0" aria-label="Level mastery"></progress></div><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue learning →</button><p id="dashboard-generate-status" role="status"></p></section>
 <div class="learner-quick"><button type="button" onclick="showWorkspacePanel('conversation')"><strong>Conversation practice</strong><span>Speak freely in Spanish →</span></button><button type="button" onclick="showCurriculumWorkspace()"><strong>Your lessons</strong><span>Explore your curriculum →</span></button></div>
 <section id="dashboard-benchmark" data-readiness-benchmark></section><details class="quiet-details learner-review"><summary>Review schedule · <span id="dashboard-review-count">0</span> due</summary><div class="learner-review-body"><p id="daily-training-focus"></p><p id="daily-training-review"></p><p id="dashboard-review-copy"></p><p>Next review: <strong id="dashboard-next-review"></strong></p></div></details>
-<details class="quiet-details learner-performance" open><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
+<details class="quiet-details learner-performance" open><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="academy-history"></div><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Sessions completed</div><div id="dashboard-sessions" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Your training history</div></div>
           <div class="bg-transparent border-0 border-r border-hairline rounded-none px-4 py-2 first:pl-0 last:border-r-0"><div class="text-xs font-bold text-slateMuted">Secure objectives</div><div id="dashboard-secure" class="mt-2 font-heading text-3xl font-black text-ink">0</div><div class="text-xs text-slateMuted mt-1">Skills you can use reliably</div></div>
@@ -2419,6 +2419,16 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         if(root.id==='dashboard-benchmark'){const b=document.createElement('button');b.type='button';b.textContent='Open assessments →';b.onclick=()=>showWorkspacePanel('assessment');root.append(b);}
       }
     }
+    function renderAcademyHistory(level){
+      const root=document.getElementById('academy-history');if(!root)return;
+      const entries=independentEvidence(level).filter(e=>Number.isFinite(Date.parse(e.at))).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+      const days=new Map();for(const e of entries){const values=Object.values(e.scores).filter(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100);if(!values.length)continue;const day=e.at.slice(0,10);if(!days.has(day))days.set(day,[]);days.get(day).push(values.reduce((a,b)=>a+b,0)/values.length);}
+      const points=[...days].slice(-14).map(([day,v])=>({day,score:Math.round(v.reduce((a,b)=>a+b,0)/v.length)}));
+      if(points.length<2){root.innerHTML='<p class="academy-history-empty">Complete assessments on at least two different days to see your score history.</p>';return;}
+      const coords=points.map((p,i)=>[36+i*524/(points.length-1),16+(100-p.score)*1.25]);
+      const line=coords.map(p=>p.join(',')).join(' ');
+      root.innerHTML='<div class="academy-history-title"><div><p>ASSESSMENT HISTORY</p><strong>'+points.at(-1).score+'%</strong></div><span>Daily mean of recorded assessment scores</span></div><svg viewBox="0 0 580 170" role="img" aria-label="Assessment score history: '+points.map(p=>p.day+' '+p.score+' percent').join(', ')+'">'+[0,25,50,75,100].map(v=>'<line x1="36" x2="560" y1="'+(16+(100-v)*1.25)+'" y2="'+(16+(100-v)*1.25)+'" stroke="#E2E8F0"/><text x="0" y="'+(20+(100-v)*1.25)+'" font-size="10" fill="#475569">'+v+'</text>').join('')+'<polyline points="'+line+'" fill="none" stroke="#B88600" stroke-width="3" stroke-linejoin="round"/>'+coords.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#B88600"/>').join('')+'</svg><div class="academy-history-dates"><span>'+points[0].day+'</span><span>'+points.at(-1).day+'</span></div>';
+    }
     function currentTrainingProfile(level) {
       const guided=adaptiveTrainingProfile(level,state.curriculumCatalog.filter(u=>u.level_code===level).flatMap(u=>u.objectives||[]),state.curriculumProgress||[]);
       const entries=independentEvidence(level);
@@ -2750,6 +2760,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       player.loop = true;
       player.src = silentUrl;
       currentAudioObj = player;
+      player.addEventListener("timeupdate",()=>{const bar=document.getElementById("academy-audio-progress");if(bar&&currentAudioObj===player&&!player.loop&&Number.isFinite(player.duration)&&player.duration>0)bar.value=player.currentTime/player.duration;});
       try {
         const primePromise = player.play();
         if (primePromise && typeof primePromise.catch === 'function') primePromise.catch(() => {});
@@ -3408,6 +3419,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const scoredObjectives = objectives.map(objective => progressById.get(objective.id)?.current_score).filter(score => score !== null && score !== undefined && Number.isFinite(Number(score)));
       const averageScore = scoredObjectives.length ? Math.round(scoredObjectives.reduce((sum, score) => sum + Number(score), 0) / scoredObjectives.length) : null;
       const pct = objectives.length ? Math.round(secureCount / objectives.length * 100) : 0;
+      document.getElementById('academy-mastery').value=pct;document.getElementById('academy-mastery-label').textContent=objectives.length?pct+'%':'Not available';renderAcademyHistory(level);
       const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
       setText('dashboard-next-code', assignment ? `${assignment.unit.unit_code} · ${assignment.reviewMode ? 'REVIEW' : 'NEW'}` : `${level} · COMPLETE`);
       setText('dashboard-next-title', assignment ? assignment.objective.objective : 'Your current objective set is complete.');
@@ -3983,7 +3995,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
                     : `<div class="text-sm font-semibold text-slateMuted">Transcript hidden while you decode by ear.</div>`
                 }
               </div>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="academy-play-controls flex items-center gap-2 shrink-0"><progress id="academy-audio-progress" max="1" value="0" aria-label="Audio playback progress"></progress>
                 <button type="button" onclick="playNativeAudio(decodeArg('${encodeArg(bl.promptEs)}'))"
                   class="px-4 py-3 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold transition-colors">
                   <span aria-hidden="true">▶</span> Listen
