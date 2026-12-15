@@ -1385,6 +1385,18 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #account-modal .signin-legal{text-align:center;margin-top:16px}
 #account-modal .signin-legal a{color:#0F172A!important;text-decoration:underline}
 </style>
+<style id="signin-cleanup">
+#account-modal:not(.account-authenticated)>div{background:#fff!important;max-width:400px!important;padding:28px!important}
+#account-modal:not(.account-authenticated)>div>div:first-child{border:0!important;padding:0!important;justify-content:center!important;position:relative}
+#account-modal:not(.account-authenticated)>div>div:first-child>div>div:last-child{display:none!important}
+#account-modal:not(.account-authenticated)>div>div:first-child>button{position:absolute;right:0;top:0;background:transparent!important}
+#account-modal:not(.account-authenticated) .signin-status-row,#account-modal:not(.account-authenticated) .signin-footer,#account-modal:not(.account-authenticated):not(.signin-error) #modal-user-box{display:none!important}
+#account-modal:not(.account-authenticated) .signin-provider-area{background:transparent!important}
+#account-modal #modal-google-sign-in.native-ready{display:none!important}
+#account-modal .signin-intro{padding:0!important}
+#account-modal .signin-legal{font-size:12px!important}
+#account-modal.account-authenticated .signin-intro,#account-modal.account-authenticated .signin-legal{display:none!important}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1726,8 +1738,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 
       <!-- Account status & Google sign-in -->
       <div class="signin-intro"><h2>Welcome to Ñahtive</h2><p>Sign in to continue your Spanish training.</p></div>
-      <div class="signin-provider-area p-4 rounded-2xl bg-paper border border-hairline space-y-3">
-        <div class="flex items-center justify-between text-xs font-bold">
+      <div class="signin-provider-area space-y-3">
+        <div class="signin-status-row flex items-center justify-between text-xs font-bold">
           <span class="text-slateMuted">Sign-in status</span>
           <span id="modal-sb-status" class="text-cobalt">Not signed in</span>
         </div>
@@ -1768,7 +1780,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         <div id="learning-preferences-status" class="text-xs text-slateMuted" aria-live="polite">Personal memory is on. Collective contribution is off until you opt in.</div>
       </section>
 
-      <div class="pt-1 border-t border-hairline text-xs leading-relaxed text-slateMuted">
+      <div class="signin-footer pt-1 border-t border-hairline text-xs leading-relaxed text-slateMuted">
         Your lessons, scores, and progress will be saved to your account.
       </div>
     </div>
@@ -4991,6 +5003,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     function freeLessonCount(day){try{const saved=JSON.parse(localStorage.getItem(learnerStorageKey('nahtive-free-generation-count'))||'null');if(saved?.day===day)return Math.max(0,Number(saved.count)||0);}catch(e){}return localStorage.getItem(learnerStorageKey('nahtive-free-generation-day'))===day?1:0;}
     async function signOutNahtive(){if(!sbClient||!state.user)return;const button=document.getElementById('modal-sign-out');const box=document.getElementById('modal-user-box');button.disabled=true;try{const {error}=await sbClient.auth.signOut({scope:'local'});if(error)throw error;closeAccountModal();window.location.replace(window.location.pathname);}catch(e){if(box)box.textContent='Could not sign out. Please try again.';}finally{button.disabled=false;}}
     function updateAccountUi() {
+      document.getElementById("account-modal")?.classList.toggle("account-authenticated",!!state.user);
       if(state.user)setTimeout(refreshBillingEntitlement,0);else{billingOwner=null;billingEntitlement=null;const b=document.getElementById('billing-membership');if(b)b.textContent='';const p=document.getElementById('billing-portal');if(p)p.hidden=true;}
       document.getElementById('modal-sign-out')?.classList.toggle('hidden',!state.user);
       document.getElementById('modal-google-sign-in')?.classList.toggle('hidden',!!state.user);
@@ -5178,13 +5191,13 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
               if(error)throw error;
               root.replaceChildren();
               closeAccountModal();
-            }catch(e){if(box)box.textContent='Google sign-in could not complete. Try again or use the alternate sign-in.';void prepareGoogleNativeSignIn();}
+            }catch(e){if(box)box.textContent='Google sign-in could not complete. Try again or use the alternate sign-in.';document.getElementById('account-modal')?.classList.add('signin-error');document.getElementById('modal-google-sign-in')?.classList.remove('native-ready');}
           }
         });
         root.replaceChildren();
         google.accounts.id.renderButton(root,{theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:Math.min(320,Math.max(200,root.clientWidth||280))});
-        const fallback=document.getElementById('modal-google-sign-in');if(fallback)fallback.textContent='Alternate Google sign-in';
-      }catch(e){root.replaceChildren();}
+        const fallback=document.getElementById('modal-google-sign-in');if(fallback){fallback.textContent='Alternate Google sign-in';fallback.classList.add('native-ready');}
+      }catch(e){root.replaceChildren();document.getElementById('modal-google-sign-in')?.classList.remove('native-ready');}
       finally{googleNativeLoading=false;}
     }
     async function signInWithGoogleSupabase() {
