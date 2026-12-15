@@ -1438,6 +1438,19 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.learner-signed-in #conversation-workspace .academy-voice-emblem{margin:12px auto!important}
 #view-home.learner-signed-in #conversation-workspace .academy-voice-emblem svg{width:120px!important;height:120px!important}
 #view-home.learner-signed-in #conversation-workspace #practice-live-transcript{min-height:64px!important}
+</style><style id="signed-in-practice-refinement">
+#view-home.learner-signed-in #workspace-dashboard p,#view-home.learner-signed-in #conversation-workspace p,#view-home.learner-signed-in #workspace-progress p,#view-home.learner-signed-in #curriculum-path p{text-wrap:pretty}
+#view-home.learner-signed-in #workspace-dashboard h2,#view-home.learner-signed-in #conversation-workspace h1,#view-home.learner-signed-in #conversation-workspace h2{text-wrap:balance}
+#view-home.learner-signed-in #dashboard-generate-status:empty{display:none}
+#view-home.learner-signed-in .practice-tools{display:grid;gap:0;margin-top:16px!important}
+#view-home.learner-signed-in .practice-tool{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-top:1px solid #ded8ce;min-width:0}
+#view-home.learner-signed-in .practice-tool h2{font-size:18px;font-weight:800;margin:0;color:#0f172a}
+#view-home.learner-signed-in .practice-tool p{font-size:14px;color:#475569;margin:4px 0 0}
+#view-home.learner-signed-in .practice-tool button{font-size:14px;font-weight:700;color:#0f172a;padding:10px;min-height:44px;background:#fff2c2;border-radius:8px;flex-shrink:0}
+#view-home.learner-signed-in #conversation-workspace .academy-conversation{min-height:0!important}
+#view-home.learner-signed-in #conversation-workspace .academy-studio-actions{margin-top:8px!important}
+@media(min-width:768px){#view-home.learner-signed-in #conversation-workspace{max-width:820px;margin-inline:auto}#view-home.learner-signed-in .practice-tools{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:420px){#view-home.learner-signed-in .practice-tool{flex-wrap:wrap}#view-home.learner-signed-in .practice-tool button{margin-left:auto}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1493,7 +1506,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       <section id="workspace-dashboard" class="hidden learner-dashboard">
 <div class="learner-welcome"><div><p class="learner-eyebrow">YOUR TRAINING</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
 <section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><p id="daily-free-allowance" class="daily-free-allowance" aria-live="polite"></p><div class="academy-unit-progress"><div><span>Level mastery</span><strong id="academy-mastery-label">—</strong></div><progress id="academy-mastery" max="100" value="0" aria-label="Level mastery"></progress></div><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue training →</button><p id="dashboard-generate-status" role="status"></p></section>
-<details class="quiet-details learner-review"><summary>Review schedule · <span id="dashboard-review-count">0</span> due</summary><div class="learner-review-body"><p id="daily-training-focus"></p><p id="daily-training-review"></p><p id="dashboard-review-copy"></p><p>Next review: <strong id="dashboard-next-review"></strong></p><button type="button" id="dashboard-review-start" class="hidden" onclick="startFocusedLesson(document.getElementById('dashboard-generate-btn'))">Start next review →</button></div></details>
+<button id="today-reinforcement" class="workspace-secondary hidden" onclick="showWorkspacePanel('conversation')">Reinforcement ready →</button>
 </section>
 <section id="workspace-progress" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Your progress</h1><div class="academy-stats"><div><strong id="dashboard-sessions">0</strong><span>Sessions</span></div><div><strong id="dashboard-average-score">—</strong><span>Performance</span></div><div><strong id="dashboard-streak">0 days</strong><span>Practice streak</span></div><span id="dashboard-secure" class="sr-only"></span><span id="dashboard-level" class="sr-only"></span></div><section id="dashboard-benchmark" data-readiness-benchmark></section><button class="workspace-secondary" onclick="showWorkspacePanel('assessment')">Open assessments →</button><details class="quiet-details learner-performance"><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="academy-history"></div><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -1526,7 +1539,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           <div class="academy-studio-actions"><button id="practice-live-start" type="button" onclick="startLiveConversation('practice')" aria-label="Start talking"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg><span>Start talking</span></button><button id="practice-live-end" type="button" onclick="endLiveConversation()" disabled aria-label="End conversation"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>End conversation</span></button></div><div id="practice-live-feedback" class="hidden rounded-2xl border border-hairline bg-paper p-4 text-sm text-ink" aria-live="polite"></div>
           <p class="text-xs text-slateMuted">This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.</p>
         </div>
-      <button class="workspace-secondary" onclick="showWorkspacePanel('notebook')">Open language notebook →</button>
+      <div class="practice-tools"><section class="practice-tool"><div><h2>Reinforcement</h2><p id="reinforcement-summary" aria-live="polite">You're all caught up.</p></div><button type="button" id="dashboard-review-start" class="hidden" onclick="startFocusedLesson(this)">Start review →</button></section><section class="practice-tool"><div><h2>Language notebook</h2><p>Saved words and expressions.</p></div><button type="button" onclick="showWorkspacePanel('notebook')">Open notebook →</button></section></div>
 </section>
       <!-- HERO: CLEAR, HUMAN COPY -->
       <section id="voice-studio" class="pt-4 sm:pt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -3583,7 +3596,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[view]); });
       dashboard.classList.toggle('hidden', view !== 'overview');
       // Refresh the Overview's selected-level assignment whenever the learner returns.
-      if (view === 'overview') renderWorkspaceDashboard();
+      if (view === 'overview' || view === 'conversation') renderWorkspaceDashboard();
       if (view === 'notebook') renderNotebook();
       if(view==='assessment'||view==='overview'||view==='progress')renderReadinessBenchmark();
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
@@ -3591,7 +3604,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
-      targets[view].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.scrollTo({top:0,behavior:'auto'});
     }
 
     function showCurriculumWorkspace() { showWorkspacePanel('curriculum'); }
@@ -3663,9 +3676,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       document.getElementById('academy-mastery').value=pct;document.getElementById('academy-mastery-label').textContent=objectives.length?pct+'%':'Not available';renderAcademyHistory(level);
       const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
       setText('dashboard-next-code', assignment ? `${assignment.unit.unit_code} · ${assignment.reviewMode ? 'REVIEW' : 'NEW'}` : `${level} · COMPLETE`);
-      setText('dashboard-next-title', assignment ? assignment.objective.objective : 'Your current objective set is complete.');
-      setText('dashboard-next-outcome', assignment ? assignment.unit.communicative_outcome : 'Your next scheduled retention check will appear here.');
-      setText('dashboard-next-mode', assignment?.reviewMode ? 'Review lesson · generated for this skill' : 'New lesson · generated for this skill');
+      setText('dashboard-next-title', assignment ? (assignment.unit.title || assignment.objective.objective) : 'Training complete');
+      setText('dashboard-next-outcome', assignment ? assignment.unit.communicative_outcome : 'Your next review will appear when ready.');
+      setText('dashboard-next-mode', assignment?.reviewMode ? 'Skill review' : 'New lesson');
       const generateButton = document.getElementById('dashboard-generate-btn');
       if (generateButton) {
         generateButton.disabled = !assignment;
@@ -3685,7 +3698,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       setText('adaptive-focus',weak?.weakest?'Training focus: '+weak.weakest.objective:'Complete more objectives to establish your personal training focus.');
       setText('daily-training-focus',assignment ? (assignment.reviewMode?'Review: ':'Learn: ')+assignment.objective.objective : 'No current objective available.');
       setText('daily-training-review',due.length ? due.length+' scheduled reviews ready today.' : 'No scheduled reviews due today. Continue with your next objective.');
-      setText('dashboard-review-count', String(due.length));
+      setText('reinforcement-summary', due.length ? due.length + (due.length===1?' skill ready to practice':' skills ready to practice') : "You're all caught up."); const todayReview=document.getElementById('today-reinforcement');if(todayReview)todayReview.classList.toggle('hidden',!due.length);
       const reviewStart=document.getElementById('dashboard-review-start');if(reviewStart){reviewStart.classList.toggle('hidden',!due.length);reviewStart.disabled=!due.length||!assignment?.reviewMode;}
       if(generateButton&&!state.lessonGenerationInProgress)generateButton.textContent=due.length&&assignment?.reviewMode?'Start review →':'Continue training →';
       setText('dashboard-review-copy', due.length ? 'Start a review to practice this skill in a new situation. Complete the lesson to update your review schedule.' : 'No reviews are due right now. New learning continues while your next checks are scheduled.');
