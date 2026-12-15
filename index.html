@@ -1529,6 +1529,10 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 .speech-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:18px}.speech-metrics strong{font-size:22px;display:block}.speech-metrics small{display:block;font-size:12px;color:#475569}.speech-meter{height:4px;background:#e2e8f0;margin-top:7px;border-radius:4px;overflow:hidden}.speech-meter span{display:block;height:100%;background:#d5a000}
 .speech-focus,.speech-details{border-top:1px solid #d5d9df;padding:14px 0}.speech-focus h4{font-weight:700;margin-bottom:8px}.speech-focus-row,.speech-detail-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}.speech-word-audio{min-height:44px;padding:8px 12px;color:#785500;font-weight:700;text-decoration:underline}.speech-details summary{cursor:pointer;font-weight:600;color:#334155;min-height:44px;padding:10px 0}.speech-detail-row{font-size:13px;border-bottom:1px solid #e2e8f0}.speech-detail-row span:last-child{text-align:right;color:#475569}.speech-note{margin-top:10px}
 @media(max-width:767px){.speech-feedback-top{gap:12px}.speech-ring{width:88px;height:88px;flex-basis:88px}.speech-ring strong{font-size:27px}.speech-feedback h3{font-size:19px}.speech-metrics{gap:8px}.speech-metrics strong{font-size:20px}.speech-metrics small{font-size:11px}}
+</style><style id="desktop-more-visibility-fix">
+@media(min-width:768px){#view-home.learner-signed-in #workspace-tab-nav:not(.hidden) button.mobile-more-tab[onclick]{display:none!important}}
+#view-home.learner-signed-in #workspace-more .mobile-workspace-links button{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:16px 4px;border-bottom:1px solid #d5d9df;color:#0b1d36;min-height:64px}
+#view-home.learner-signed-in #workspace-more .mobile-workspace-links small{display:block;color:#475569;margin-top:4px}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -3674,6 +3678,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 function syncReviewLocation(){const row=document.getElementById('reinforcement-summary')?.closest('.practice-tool');const slot=document.getElementById('reinforcement-slot');const mobile=document.querySelector('#conversation-workspace .practice-tools');const dest=slot;if(row&&dest&&row.parentElement!==dest)dest.prepend(row);}
     window.addEventListener('resize',()=>{syncReviewLocation();if(window.innerWidth>=768&&state.activeWorkspaceView==='more')showWorkspacePanel('progress');});
     function showWorkspacePanel(view) {syncReviewLocation();
+      if(view==='more' && window.innerWidth>=768) view='progress';
       const main = document.querySelector('#view-home main');
       const dashboard = document.getElementById('workspace-dashboard');
       if (!main || !dashboard) return;
