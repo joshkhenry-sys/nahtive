@@ -1498,6 +1498,27 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.learner-signed-in #workspace-more .mobile-workspace-links button{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:16px 4px;border-bottom:1px solid #d5d9df;color:#0b1d36;min-height:64px}
 #workspace-more .mobile-workspace-links small{display:block;color:#475569;margin-top:4px}
 }
+</style><style id="flat-lesson-library">
+#library-search-wrap{display:none}
+#view-home.learner-signed-in #library-search-wrap{display:block}
+#view-home.learner-signed-in #curriculum-path .curriculum-workspace-detail>div:first-child{display:none!important}
+#view-home.learner-signed-in #curriculum-path .curriculum-workspace-detail>div:nth-child(3){padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#view-home.learner-signed-in #curriculum-current-unit,#view-home.learner-signed-in #curriculum-path .curriculum-workspace-detail>div:nth-child(3)>div:last-child,#view-home.learner-signed-in #adaptive-level-status,#view-home.learner-signed-in #adaptive-level-pct,#view-home.learner-signed-in #adaptive-level-bar{display:none!important}
+#view-home.learner-signed-in #level-tabs-container{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px!important}
+#view-home.learner-signed-in #level-tabs-container button{justify-content:center;padding:10px 2px!important;border:0!important;border-radius:6px!important;min-height:44px;background:transparent!important;color:#334155!important}
+#view-home.learner-signed-in #level-tabs-container button[aria-pressed=true]{background:#0b1d36!important;color:white!important}
+#view-home.learner-signed-in #level-tabs-container button span:nth-child(2){display:none}
+#view-home.learner-signed-in #lessons-grid{display:block!important}
+#library-search{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:16px;background:white;color:#0b1d36}
+.library-summary{font-size:13px;color:#475569;padding:8px 0 16px}
+.library-meter{display:block;width:100%;height:6px;accent-color:#b88a00;margin-top:8px}
+.library-unit{border-top:1px solid #d5d9df}
+.library-unit-heading,.library-row{display:flex;align-items:center;gap:12px;justify-content:space-between;text-align:left;width:100%;padding:16px 8px;color:#0b1d36;min-height:56px;cursor:pointer}
+.library-unit-heading{list-style:none;font-weight:700}.library-unit-heading::-webkit-details-marker{display:none}
+.library-unit-heading small,.library-row small{display:block;color:#475569;font-size:12px;font-weight:400;margin-top:4px}
+.library-row{padding:12px 10px;border-top:1px solid #e2e8f0;font-size:14px}
+.library-row-body{flex:1;min-width:0;overflow-wrap:anywhere}.library-row strong{font-weight:600}.library-mark{color:#946c00}.library-chevron{color:#64748b;font-size:20px}.library-current{background:#fff2c2;border-radius:6px}
+@media(max-width:767px){#view-home.learner-signed-in #curriculum-path{padding:12px!important}.library-row{padding:12px 6px}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1749,7 +1770,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         </div>
 
         <!-- Lessons Grid for Selected Level -->
-        <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div id="library-search-wrap"><label for="library-search" class="sr-only">Search lessons</label><input id="library-search" type="search" placeholder="Search lessons" oninput="renderLessonsGrid()" autocomplete="off"><p id="library-generation-status" role="status"></p></div><div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- Populated dynamically -->
         </div>
       </div></section>
@@ -2742,9 +2763,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       return (guidance[level]||guidance.A1)+' Keep the assigned curriculum objective primary. '+(weak?.weakest?'Where naturally compatible, reinforce this previously assessed same-level skill: '+String(weak.weakest.objective).slice(0,250)+'. Do not add a second required assessment objective. ':'')+' blindListening.promptEs must be actual spoken Spanish, never English instructions; the answer must be supported by the audio.';
     }
 
-    async function generatePracticalLesson(button) {
+    async function generatePracticalLesson(button, requestedObjectiveId) {
       const buttonDefaultText = button?.dataset?.defaultLabel || button?.textContent?.trim() || 'Generate lesson →';
-      const statuses = ['dashboard-generate-status', 'curriculum-generate-status', 'completion-generation-status']
+      const statuses = ['dashboard-generate-status', 'curriculum-generate-status', 'completion-generation-status','library-generation-status']
         .map(id => document.getElementById(id)).filter(Boolean);
       const setStatus = (message, isError = false) => {
         statuses.forEach(status => {
@@ -2789,7 +2810,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         }
         if(state.user?.id!==generationOwner)return;
         const requestedLevel = state.selectedLevel;
-        const assignment = getNextCurriculumAssignment(requestedLevel);
+        const assignment = requestedObjectiveId ? state.curriculumCatalog.filter(u=>u.level_code===requestedLevel).flatMap(unit=>(unit.objectives||[]).map(objective=>({unit,objective,reviewMode:false}))).find(x=>String(x.objective.id)===String(requestedObjectiveId)) : getNextCurriculumAssignment(requestedLevel);
         if (!assignment) throw new Error('No next objective is available for this level. Check your selected level or review schedule.');
         const { unit, objective, reviewMode } = assignment;
         // Resume the unfinished lesson for this exact objective instead of
@@ -3666,6 +3687,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       if (view === 'overview' || view === 'conversation' || view === 'reinforcement') renderWorkspaceDashboard();
       if (view === 'reinforcement') openDesktopReview();
       if (view === 'notebook') renderNotebook();
+      if(view==='curriculum') {renderLevelTabs();renderLessonsGrid();}
       if(view==='assessment'||view==='overview'||view==='progress')renderReadinessBenchmark();
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
         const active = button.getAttribute('onclick') === "showWorkspacePanel('" + (window.innerWidth>=768?view:({notebook:'more',assessment:'more',progress:'more',pricing:'more',method:'more'}[view]||view)) + "')";
@@ -3968,7 +3990,39 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       }
     }
 
+    const libraryOpenUnits=new Map();
+    function renderFlatLibrary(){
+      const grid=document.getElementById('lessons-grid');if(!grid)return;
+      const level=state.selectedLevel, lessons=allLessons.filter(l=>l.level===level), units=state.curriculumCatalog.filter(u=>u.level_code===level), done=new Set(state.completedIds), next=getNextCurriculumAssignment(level), query=(document.getElementById('library-search')?.value||'').trim().toLowerCase();
+      const key=state.user.id+':'+level, progress=new Map((state.curriculumProgress||[]).map(p=>[p.competency_id,p]));
+      const matches=(...values)=>!query||values.some(v=>String(v||'').toLowerCase().includes(query));
+      const linked=new Set(), completed=o=>lessons.some(l=>l.curriculum?.objectiveId===o.id&&done.has(l.id));
+      const total=units.reduce((n,u)=>n+(u.objectives||[]).length,0), count=units.reduce((n,u)=>n+(u.objectives||[]).filter(completed).length,0);
+      grid.replaceChildren();
+      const make=(tag,cls,value,parent=grid)=>{const e=document.createElement(tag);e.className=cls;if(value!=null)e.textContent=value;parent.append(e);return e;};
+      const summary=make('div','library-summary',count+' of '+total+' objectives completed');
+      const meter=make('progress','library-meter',null,summary);meter.max=total||1;meter.value=count;meter.setAttribute('aria-label','Completed objectives');
+      let shown=0;
+      function row(parent,title,status,active,action){const b=make('button','library-row'+(active?' library-current':''),null,parent);b.type='button';make('span','library-mark',status==='Completed'||status==='Mastered'?'✓':active?'▶':'○',b);const body=make('span','library-row-body',null,b);make('strong','',title,body);make('small','',status,body);make('span','library-chevron','›',b);b.onclick=()=>action(b);}
+      for(const unit of units){
+        const objectives=unit.objectives||[];
+        const entries=objectives.map(o=>{const saved=lessons.filter(l=>l.curriculum?.objectiveId===o.id);saved.forEach(l=>linked.add(l.id));return {o,saved};}).filter(({o,saved})=>matches(unit.title,o.objective,...saved.map(l=>l.title)));
+        if(!entries.length)continue;shown++;
+        const details=make('details','library-unit');details.open=!!query||(libraryOpenUnits.has(key)?libraryOpenUnits.get(key)===unit.id:next?.unit.id===unit.id);
+        const head=make('summary','library-unit-heading',null,details);const label=make('span','',null,head);make('strong','',unit.title,label);make('small','',objectives.filter(completed).length+' of '+objectives.length+' completed',label);make('span','library-chevron','⌄',head);
+        head.addEventListener('click',()=>{if(!query){libraryOpenUnits.set(key,details.open?null:unit.id);if(!details.open)grid.querySelectorAll('details').forEach(d=>{if(d!==details)d.open=false;});}});
+        for(const {o,saved} of entries){const lesson=saved.find(l=>!done.has(l.id))||saved[saved.length-1];const p=progress.get(o.id);const active=next?.objective.id===o.id;const status=lesson&&!done.has(lesson.id)?'Ready to continue':completed(o)?(p?.next_review_at&&Date.parse(p.next_review_at)<=Date.now()?'Review recommended':'Completed'):active?'Next objective':'Not started';
+          row(details,o.objective,status,active,b=>lesson?startLesson(lesson.id):generatePracticalLesson(b,o.id));
+          for(const extra of saved.filter(l=>l!==lesson))row(details,extra.title,done.has(extra.id)?'Completed':'Saved lesson',false,()=>startLesson(extra.id));
+        }
+      }
+      const extras=lessons.filter(l=>!linked.has(l.id)&&matches(l.title,l.summary));
+      if(extras.length){shown++;const d=make('details','library-unit');d.open=!!query||!units.length;make('summary','library-unit-heading','Other saved lessons',d);extras.forEach(l=>row(d,l.title,done.has(l.id)?'Completed':'Saved lesson',false,()=>startLesson(l.id)));}
+      if(!shown)make('p','text-slateMuted',query?'No matching lessons.': 'Curriculum is loading or unavailable. Try refreshing.');
+    }
     function renderLessonsGrid() {
+      if(state.user){renderFlatLibrary();return;}
+
       const grid = document.getElementById('lessons-grid');
       if (!grid) return;
 
