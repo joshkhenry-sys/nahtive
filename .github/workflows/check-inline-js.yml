@@ -24,6 +24,7 @@ jobs:
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
+          import json
 
           class InlineScripts(HTMLParser):
               def __init__(self):
@@ -34,6 +35,7 @@ jobs:
               def handle_starttag(self, tag, attrs):
                   if tag.lower() == "script":
                       attrs = dict(attrs)
+                      self.kind = (attrs.get("type") or "").strip().lower()
                       self.current = [] if "src" not in attrs else None
 
               def handle_data(self, data):
@@ -43,18 +45,24 @@ jobs:
               def handle_endtag(self, tag):
                   if tag.lower() == "script":
                       if self.current is not None:
-                          self.scripts.append("".join(self.current))
+                          source = "".join(self.current)
+                          if self.kind == "application/ld+json":
+                              json.loads(source)
+                          elif self.kind in ("", "text/javascript", "application/javascript", "module"):
+                              self.scripts.append((source, self.kind))
                       self.current = None
 
           parser = InlineScripts()
           parser.feed(Path("index.html").read_text(encoding="utf-8"))
           if not parser.scripts:
               raise SystemExit("No inline JavaScript blocks found")
-          for index, script in enumerate(parser.scripts):
-              Path(f"/tmp/inline-{index}.js").write_text(script, encoding="utf-8")
+          for index, (script, kind) in enumerate(parser.scripts):
+              suffix = "mjs" if kind == "module" else "js"
+              Path(f"/tmp/inline-{index}.{suffix}").write_text(script, encoding="utf-8")
           print(f"Extracted {len(parser.scripts)} inline script block(s)")
           PY
-          for file in /tmp/inline-*.js; do
+          shopt -s nullglob
+          for file in /tmp/inline-*.js /tmp/inline-*.mjs; do
             echo "Checking $file"
             node --check "$file"
           done
