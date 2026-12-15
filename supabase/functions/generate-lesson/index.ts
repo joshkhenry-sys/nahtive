@@ -91,6 +91,13 @@ function validateLesson(lesson: any, level: string): string[] {
       .replace(/[¿?¡!.,;:¿¡"'()]/g, "").split(/\s+/).filter(Boolean);
     const target = normalizeTokens(lesson.assemble.targetEs);
     const tiles = lesson.assemble.tiles.flatMap((x: string) => normalizeTokens(x));
+    const available = new Map<string, number>();
+    for (const token of tiles) available.set(token, (available.get(token) || 0) + 1);
+    for (const token of target) {
+      const remaining = available.get(token) || 0;
+      if (remaining === 0) { errors.push("assemble.tiles must contain every target word with the required multiplicity"); break; }
+      available.set(token, remaining - 1);
+    }
     const alreadyOrdered = target.length <= tiles.length &&
       target.every((token: string, index: number) => tiles[index] === token);
     if (alreadyOrdered) errors.push("assemble.tiles must be shuffled rather than already starting with the full target in order");
@@ -107,6 +114,10 @@ function validateLesson(lesson: any, level: string): string[] {
 
   const audio = lesson?.blindListening?.promptEs;
   if (typeof audio === "string" && (/^\s*¿[^?]+\?\s*$/.test(audio) || /^\s*(escucha|elige|selecciona|responde|contesta)\b/i.test(audio))) errors.push("blindListening.promptEs must be an answer-bearing Spanish passage, not a standalone question or learner instruction");
+  if (typeof audio === "string" && /(?:^|[.!?]\s+)(?:escucha antes de leer|escucha y (?:elige|responde)|la frase .{0,100} se pronuncia)/i.test(audio)) errors.push("blindListening.promptEs contains learner instructions or pronunciation commentary rather than source audio");
+  const pattern = lesson?.patternDrill;
+  if (isString(pattern?.baseEs) && isString(pattern?.correct) && ["transform","error_correction","register_shift"].includes(pattern.activityType) &&
+      clean(pattern.baseEs).toLowerCase() === clean(pattern.correct).toLowerCase()) errors.push("patternDrill must require a meaningful change from the base sentence");
   const spanishPhrases = [
     lesson?.blindListening?.promptEs, lesson?.chunkDrill?.chunkEs, lesson?.chunkDrill?.shadowEs,
     lesson?.patternDrill?.baseEs, lesson?.assemble?.targetEs, lesson?.opiScenario?.targetEs
@@ -121,8 +132,8 @@ function validateLesson(lesson: any, level: string): string[] {
     A1: [2, 12], A2: [3, 16], B1: [5, 20],
     B2: [7, 24], C1: [9, 28], C2: [10, 32]
   };
-  const [minWords, maxWords] = wordBands[level] || [1, 50];
-  if (targetWords.length < minWords || targetWords.length > maxWords) {
+  const [, maxWords] = wordBands[level] || [1, 50];
+  if (targetWords.length === 0 || targetWords.length > maxWords) {
     errors.push("opiScenario.targetEs should be a complete, concise model response appropriate to " + level);
   }
 
@@ -682,6 +693,9 @@ TRAINING DESIGN RULES
 - Stage 5 is a live performance, not a read-aloud test. The partner must listen to the learner's actual answer and respond to its meaning. For A1, use one short learner turn and at most one predictable follow-up; for A2+, extend interaction progressively, never imposing a three-turn minimum on a first-time beginner.
 - Do not grade accent identity. Prioritize task completion, intelligibility, comprehensibility, appropriate language, and successful interaction.
 - Difficulty must be calibrated to the selected CEFR level in both input and expected output. A1 success may be a relevant word or short phrase; higher levels require increasingly independent, connected, nuanced performance. Never use sentence length alone as a proxy for proficiency.
+- A1: familiar concrete language and short direct responses. A2: routine exchanges and simple descriptions. B1: connected narration and reasons. B2: supported viewpoints and spontaneous interaction. C1: flexible register, precision and implicit meaning. C2: subtle distinctions, idiomatic nuance and synthesis. Never increase difficulty merely by lengthening sentences.
+- Listening answer keys must be supported by the actual spoken passage; do not include pronunciation commentary, learner directions or the translated comprehension question in the recording.
+- Pattern transformations must change the base sentence meaningfully and explicitly identify the requested change. Do not repeat an identical target as a separate exercise.
 - Every stage must contribute evidence toward the SAME objective. If a task does not train or assess that objective, remove it.
 - Keep instructions in clear English. Spanish examples and dialogue must remain natural contemporary Latin American Spanish.
 
