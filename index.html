@@ -1456,6 +1456,22 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.learner-signed-in #conversation-workspace .practice-tool button{width:auto!important;max-width:100%;min-width:0;margin:0!important;white-space:normal;background:#FFF2C2!important;color:#0F172A!important;text-align:center;justify-self:end}
 #view-home.learner-signed-in #conversation-workspace .practice-tool button.hidden{display:none!important}
 @media(max-width:420px){#view-home.learner-signed-in #conversation-workspace .practice-tool{grid-template-columns:minmax(0,1fr)}#view-home.learner-signed-in #conversation-workspace .practice-tool button{justify-self:start}}
+</style><style id="workspace-unified-shell">
+#view-home.learner-signed-in:not(.premium-public)>div:first-child,#view-home.learner-signed-in:not(.premium-public)>header>nav,#view-home.learner-signed-in:not(.premium-public) #workspace-nav-btn,#view-home.learner-signed-in:not(.premium-public) #plan-badge-text,#view-home.learner-signed-in:not(.premium-public)>footer{display:none!important}
+#view-home.learner-signed-in:not(.premium-public)>header{position:relative!important;top:auto!important;width:100%!important;max-width:none!important;box-sizing:border-box;padding:16px 24px!important;margin:0!important;background:#fff;border-bottom:1px solid #ded8ce}
+#view-home.learner-signed-in:not(.premium-public) #account-status-label{font-size:0!important}
+#view-home.learner-signed-in:not(.premium-public) #account-status-label:after{content:"Account";font-size:14px}
+#view-home.learner-signed-in:not(.premium-public)>main>section:not(.hidden){min-width:0;box-sizing:border-box;max-width:100%;margin-top:0!important}
+#view-home.learner-signed-in:not(.premium-public)>main p{text-wrap:pretty}
+#view-home.learner-signed-in:not(.premium-public)>main h1,#view-home.learner-signed-in:not(.premium-public)>main h2{text-wrap:balance}
+@media(min-width:768px){
+#view-home.learner-signed-in:not(.premium-public)>main{display:grid!important;grid-template-columns:200px minmax(0,1fr);align-items:start;gap:32px!important;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:24px 32px 48px!important;box-sizing:border-box}
+#view-home.learner-signed-in:not(.premium-public) #workspace-tab-nav:not(.hidden){position:sticky!important;inset:auto!important;top:24px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;grid-column:1;grid-row:1;gap:8px!important;height:auto!important;min-height:0!important;max-height:none!important;width:100%!important;margin:0!important;padding:12px!important;box-sizing:border-box;background:#fff!important;border:1px solid #ded8ce!important;border-radius:12px!important}
+#view-home.learner-signed-in:not(.premium-public) #workspace-tab-nav button{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:12px!important;width:100%!important;height:48px!important;min-height:0!important;margin:0!important;padding:10px 12px!important;background:transparent!important;color:#334155!important;border:0!important;font-size:15px!important}
+#view-home.learner-signed-in:not(.premium-public) #workspace-tab-nav button[aria-current=page]{background:#fff2c2!important;color:#0f172a!important}
+#view-home.learner-signed-in:not(.premium-public)>main>section:not(.hidden){grid-column:2;grid-row:1;width:100%!important;max-width:960px!important;margin:0 auto!important}
+}
+@media(max-width:767px){#view-home.learner-signed-in:not(.premium-public)>header{padding:12px 16px!important}#view-home.learner-signed-in:not(.premium-public)>main{padding-top:16px!important}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1810,7 +1826,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         </div>
       </div>
 
-      <p class="signin-legal">By continuing, you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+      <nav id="workspace-account-links" class="hidden flex-wrap gap-4 text-sm" aria-label="Account resources"><a href="/resources">Resources</a><a href="/methodology">Methodology</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><p class="signin-legal">By continuing, you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
       <section id="learning-intelligence-settings" class="hidden rounded-2xl border border-hairline bg-subtle/50 p-4 space-y-4">
         <div>
           <div class="text-sm font-extrabold text-ink">Learning intelligence</div>
@@ -3619,7 +3635,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const main = document.querySelector('#view-home main');
       const dashboard = document.getElementById('workspace-dashboard');
       if (!main || !dashboard) return;
-      const signedIn = Boolean(state.user);
+      const signedIn = Boolean(state.user); const accountLinks=document.getElementById("workspace-account-links");if(accountLinks){accountLinks.classList.toggle("hidden",!signedIn);accountLinks.classList.toggle("flex",signedIn);}
       main.classList.toggle('public-home', !signedIn);
       document.getElementById("view-home").classList.toggle("learner-signed-in", signedIn);
       document.getElementById("view-home").classList.toggle("premium-public",!signedIn);
