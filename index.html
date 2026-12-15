@@ -1472,7 +1472,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.learner-signed-in:not(.premium-public)>main>section:not(.hidden){grid-column:2;grid-row:1;width:100%!important;max-width:960px!important;margin:0 auto!important}
 }
 @media(max-width:767px){#view-home.learner-signed-in:not(.premium-public)>header{padding:12px 16px!important}#view-home.learner-signed-in:not(.premium-public)>main{padding-top:16px!important}}
-</style></head>
+</style><style id="desktop-flat-nav">#workspace-tab-nav .desktop-extra-tab,#workspace-tab-nav .desktop-label{display:none!important}@media(min-width:768px){#view-home.learner-signed-in #workspace-tab-nav .desktop-extra-tab{display:flex!important}#view-home.learner-signed-in #workspace-tab-nav .desktop-label{display:inline!important}#workspace-tab-nav .mobile-label,#view-home.learner-signed-in #conversation-workspace .practice-tools,#view-home.learner-signed-in #workspace-notebook>button:first-child,#view-home.learner-signed-in #workspace-assessment>button:first-child,#view-home.learner-signed-in #workspace-progress>button[onclick="showWorkspacePanel('assessment')"]{display:none!important}#workspace-reinforcement .practice-tool{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}#workspace-reinforcement #dashboard-review-start{width:auto!important;margin:0!important}#view-home.learner-signed-in #workspace-tab-nav .desktop-extra-tab{padding-left:44px!important}}</style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
@@ -1511,8 +1511,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     </header>
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12 public-home">
-      <nav id="workspace-tab-nav" class="hidden" aria-label="Workspace sections"><button type="button" onclick="showWorkspacePanel('overview')" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Today</span></button><button type="button" onclick="showWorkspacePanel('curriculum')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2zM12 6v15"/></svg><span>Learn</span></button><button type="button" onclick="showWorkspacePanel('conversation')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span>Practice</span></button><button type="button" onclick="showWorkspacePanel('progress')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Progress</span></button></nav>
-      <section id="workspace-assessment" class="hidden py-8 space-y-5"><button class="workspace-secondary" onclick="showWorkspacePanel('progress')">← Progress</button>
+      <nav id="workspace-tab-nav" class="hidden" aria-label="Workspace sections"><button type="button" onclick="showWorkspacePanel('overview')" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Today</span></button><button type="button" onclick="showWorkspacePanel('curriculum')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2zM12 6v15"/></svg><span class="mobile-label">Learn</span><span class="desktop-label">Lessons</span></button><button type="button" onclick="showWorkspacePanel('conversation')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="mobile-label">Practice</span><span class="desktop-label">Converse</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('reinforcement')"><span>Reinforcement</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('notebook')"><span>Notebook</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('assessment')"><span>Assessments</span></button><button type="button" onclick="showWorkspacePanel('progress')"  ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Progress</span></button></nav>
+      <section id="workspace-reinforcement" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Reinforcement</h1><div id="reinforcement-slot"></div></section><section id="workspace-assessment" class="hidden py-8 space-y-5"><button class="workspace-secondary" onclick="showWorkspacePanel('progress')">← Progress</button>
         <h1 class="font-heading text-3xl font-black text-ink">Your assessments</h1><section id="assessment-benchmark" data-readiness-benchmark aria-live="polite"></section>
         <p class="text-slateMuted">Respond to practical situations in writing, or use live conversation for spoken feedback. These are formative checks, not CEFR placement tests.</p>
         <div id="recall-check" aria-live="polite"></div><div id="assessment-speaking" class="hidden space-y-4"><p id="assessment-live-status" role="status"></p><button id="assessment-live-start" onclick="startLiveConversation('assessment')" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Start speaking</button><button id="assessment-live-end" disabled onclick="endLiveConversation()" class="px-5 py-3 rounded-lg border border-hairline text-ink">Finish &amp; grade</button><div id="assessment-live-transcript" class="space-y-2"></div><div id="assessment-live-feedback" class="hidden"></div><div id="assessment-live-actions" class="hidden"><button onclick="generatePracticalLesson(this)" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Continue learning →</button></div></div>
@@ -1527,7 +1527,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       <section id="workspace-dashboard" class="hidden learner-dashboard">
 <div class="learner-welcome"><div><p class="learner-eyebrow">YOUR TRAINING</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
 <section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><p id="daily-free-allowance" class="daily-free-allowance" aria-live="polite"></p><div class="academy-unit-progress"><div><span>Level mastery</span><strong id="academy-mastery-label">—</strong></div><progress id="academy-mastery" max="100" value="0" aria-label="Level mastery"></progress></div><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue training →</button><p id="dashboard-generate-status" role="status"></p></section>
-<button id="today-reinforcement" class="workspace-secondary hidden" onclick="showWorkspacePanel('conversation')">Reinforcement ready →</button>
+<button id="today-reinforcement" class="workspace-secondary hidden" onclick="showWorkspacePanel(window.innerWidth>=768?'reinforcement':'conversation')">Reinforcement ready →</button>
 </section>
 <section id="workspace-progress" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Your progress</h1><div class="academy-stats"><div><strong id="dashboard-sessions">0</strong><span>Sessions</span></div><div><strong id="dashboard-average-score">—</strong><span>Performance</span></div><div><strong id="dashboard-streak">0 days</strong><span>Practice streak</span></div><span id="dashboard-secure" class="sr-only"></span><span id="dashboard-level" class="sr-only"></span></div><section id="dashboard-benchmark" data-readiness-benchmark></section><button class="workspace-secondary" onclick="showWorkspacePanel('assessment')">Open assessments →</button><details class="quiet-details learner-performance"><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="academy-history"></div><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -3598,12 +3598,15 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       }
     }
 
-    function showWorkspacePanel(view) {
+    function syncReviewLocation(){const row=document.getElementById('reinforcement-summary')?.closest('.practice-tool');const slot=document.getElementById('reinforcement-slot');const mobile=document.querySelector('#conversation-workspace .practice-tools');const dest=window.innerWidth>=768?slot:mobile;if(row&&dest&&row.parentElement!==dest)dest.prepend(row);}
+    window.addEventListener('resize',()=>{syncReviewLocation();if(window.innerWidth<768&&state.activeWorkspaceView==='reinforcement')showWorkspacePanel('conversation');});
+    function showWorkspacePanel(view) {syncReviewLocation();
       const main = document.querySelector('#view-home main');
       const dashboard = document.getElementById('workspace-dashboard');
       if (!main || !dashboard) return;
       const targets = {
         overview: dashboard,
+        reinforcement: document.getElementById('workspace-reinforcement'),
         progress: document.getElementById('workspace-progress'),
         notebook: document.getElementById('workspace-notebook'),
         assessment: document.getElementById('workspace-assessment'),
@@ -3617,11 +3620,11 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[view]); });
       dashboard.classList.toggle('hidden', view !== 'overview');
       // Refresh the Overview's selected-level assignment whenever the learner returns.
-      if (view === 'overview' || view === 'conversation') renderWorkspaceDashboard();
+      if (view === 'overview' || view === 'conversation' || view === 'reinforcement') renderWorkspaceDashboard();
       if (view === 'notebook') renderNotebook();
       if(view==='assessment'||view==='overview'||view==='progress')renderReadinessBenchmark();
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
-        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + ({notebook:'conversation',assessment:'progress'}[view]||view) + "')";
+        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + (window.innerWidth>=768?view:({notebook:'conversation',assessment:'progress',reinforcement:'conversation'}[view]||view)) + "')";
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
@@ -3631,6 +3634,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     function showCurriculumWorkspace() { showWorkspacePanel('curriculum'); }
 
     function renderWorkspaceDashboard() {
+      syncReviewLocation();
       renderDailyAllowance();
       const main = document.querySelector('#view-home main');
       const dashboard = document.getElementById('workspace-dashboard');
@@ -3650,12 +3654,13 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         if (workspaceNav) workspaceNav.classList.add('hidden');
         const conversationWorkspace = document.getElementById('conversation-workspace');
         if (conversationWorkspace) conversationWorkspace.classList.add('hidden');
-        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-progress' && el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace' && el.id !== 'workspace-notebook' && el.id !== 'workspace-assessment') el.classList.remove('hidden'); });
+        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-progress' && el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace' && el.id !== 'workspace-notebook' && el.id !== 'workspace-assessment' && el.id !== 'workspace-reinforcement') el.classList.remove('hidden'); });
         return;
       }
       if (workspaceNav) workspaceNav.classList.remove('hidden');
       const targets = {
         overview: dashboard,
+        reinforcement: document.getElementById('workspace-reinforcement'),
         progress: document.getElementById('workspace-progress'),
         notebook: document.getElementById('workspace-notebook'),
         assessment: document.getElementById('workspace-assessment'),
@@ -3667,7 +3672,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[state.activeWorkspaceView]); });
       dashboard.classList.toggle('hidden', state.activeWorkspaceView !== 'overview');
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
-        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + ({notebook:'conversation',assessment:'progress'}[state.activeWorkspaceView]||state.activeWorkspaceView) + "')";
+        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + (window.innerWidth>=768?state.activeWorkspaceView:({notebook:'conversation',assessment:'progress',reinforcement:'conversation'}[state.activeWorkspaceView]||state.activeWorkspaceView)) + "')";
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
@@ -3678,7 +3683,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const dashboardSelect=document.getElementById('dashboard-level-select');if(dashboardSelect)dashboardSelect.value=state.selectedLevel||'A1';
       if (state.activeWorkspaceView === 'notebook') renderNotebook();
       renderReadinessBenchmark();
-      if (state.activeWorkspaceView !== 'overview') return;
+      if (!['overview','conversation','reinforcement','progress'].includes(state.activeWorkspaceView)) return;
 
       const metadata = state.user.user_metadata || {};
       const learnerName = metadata.full_name || metadata.name || (state.user.email || 'learner').split('@')[0] || 'learner';
