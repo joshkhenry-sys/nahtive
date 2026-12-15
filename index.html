@@ -3666,11 +3666,12 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const label=document.getElementById('billing-membership');if(label)label.textContent=data?.founder?'Founder · Complimentary Premium':data?.subscription_status==='active'?'Premium membership active':'Free membership';
       const portal=document.getElementById('billing-portal');if(portal)portal.hidden=!data?.stripe_customer_id||!!data?.founder;
     }
+    function resumePendingCheckout(){if(!state.user)return;const pending=Number(sessionStorage.getItem('nahtive-pending-checkout')||0);sessionStorage.removeItem('nahtive-pending-checkout');if(pending&&Date.now()-pending<30*60*1000)void requestBilling('checkout');}
     async function requestBilling(action){
-      if(!state.user){document.getElementById('account-modal')?.classList.remove('hidden');return;}if(!sbClient)return;
+      if(!state.user){if(action==='checkout')sessionStorage.setItem('nahtive-pending-checkout',String(Date.now()));document.getElementById('account-modal')?.classList.remove('hidden');prepareGoogleNativeSignIn();return;}if(!sbClient)return;
       const {data,error}=await sbClient.functions.invoke('billing-checkout',{body:{action}});
-      if(error){alert('Billing is not available yet. Your beta access remains unchanged.');return;}
-      if(data?.founder){await refreshBillingEntitlement();return;}
+      if(error){let message='Checkout could not start. Please try again.';try{const detail=await error.context?.json();if(detail?.error)message=detail.error;}catch{}alert(message);return;}
+      if(data?.founder){await refreshBillingEntitlement();alert('Your account already has complimentary Founder Premium. No payment is required.');return;}
       if(data?.url){const u=new URL(data.url);if(u.protocol==='https:'&&['checkout.stripe.com','billing.stripe.com'].includes(u.hostname))location.assign(u.href);}
     }
     function activatePlan(plan) {
@@ -5503,7 +5504,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
           updateAccountUi();
           renderHomeView();
           if (event === 'SIGNED_IN' && session?.user) {
-            setTimeout(() => restoreCloudLearningData(), 0);
+            setTimeout(() => {resumePendingCheckout();void restoreCloudLearningData();}, 0);
           }
           if (event === 'SIGNED_OUT') {
             state.user = null;
@@ -5516,7 +5517,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         if (error) throw error;
         switchLearner(data.session?.user || null);
         updateAccountUi();
-        if (state.user) await restoreCloudLearningData();
+        if (state.user) {resumePendingCheckout();await restoreCloudLearningData();}
       } catch (error) {
         console.error('Ñahtive account initialization failed:', error);
         const statusEl = document.getElementById('modal-sb-status');
