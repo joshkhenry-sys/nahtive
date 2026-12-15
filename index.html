@@ -1607,6 +1607,22 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.premium-public:not(.learner-signed-in)>header>div:first-child>div:nth-child(2)>div:first-child{font-family:Georgia,serif!important;font-size:32px!important;color:#0b1d36!important}
 #view-home.premium-public:not(.learner-signed-in)>header>div:first-child>div:nth-child(2)>div:nth-child(2){display:none!important}
 @media(max-width:767px){#view-home.premium-public main.public-home #voice-studio>div.reference-copy:first-child{width:100%!important;padding:28px 24px!important}#view-home.premium-public main.public-home #voice-studio .culture-hero{position:relative!important;inset:auto;width:100%!important;height:300px!important}#view-home.premium-public main.public-home #voice-studio .culture-hero::after{background:linear-gradient(180deg,#faf8f5,transparent 25%)}#view-home.premium-public #learning-method .method-public{grid-template-columns:1fr!important}.reference-benefits{gap:12px}}
+</style><style id="reference-header-final">
+.reference-public-nav,.reference-start{display:none}
+#view-home.premium-public:not(.learner-signed-in)>div:first-child{display:none!important}
+#view-home.premium-public:not(.learner-signed-in)>header{position:relative!important;z-index:10;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:clamp(20px,4vw,60px)!important;padding:10px clamp(24px,6vw,96px)!important;min-height:64px!important;background:#faf8f5!important;border:0!important;box-shadow:none!important;margin:0!important;max-width:none!important}
+#view-home.premium-public:not(.learner-signed-in)>header>div:first-child>div:nth-child(2)>div:first-child{font-family:Georgia,serif!important;font-weight:700!important;font-size:clamp(30px,3vw,42px)!important;letter-spacing:-1px!important;color:#0b1d36!important}
+#view-home.premium-public:not(.learner-signed-in)>header>nav:not(.reference-public-nav){display:none!important}
+#view-home.premium-public:not(.learner-signed-in)>header>.reference-public-nav{display:flex!important;align-items:center;gap:clamp(18px,2.5vw,36px);margin-right:auto}
+#view-home.premium-public:not(.learner-signed-in)>header>.reference-public-nav a{color:#0b1d36!important;font-size:15px;font-weight:650;white-space:nowrap;text-decoration:none}
+#view-home.premium-public:not(.learner-signed-in)>header>div:last-child{margin-left:auto;gap:0!important;flex-shrink:0}
+#view-home.premium-public:not(.learner-signed-in) #plan-badge-text,#view-home.premium-public:not(.learner-signed-in) #account-status-dot{display:none!important}
+#view-home.premium-public:not(.learner-signed-in) #home-account-btn,#view-home.premium-public:not(.learner-signed-in) .reference-start{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:10px 19px!important;font-size:15px!important;font-weight:700!important;white-space:nowrap;border:1px solid #ded8ce!important;box-shadow:none!important}
+#view-home.premium-public:not(.learner-signed-in) #home-account-btn{background:#fffdf8!important;border-radius:8px 0 0 8px!important;color:#0b1d36!important}
+#view-home.premium-public:not(.learner-signed-in) #account-status-label{font-size:0!important;color:#0b1d36!important}
+#view-home.premium-public:not(.learner-signed-in) #account-status-label::after{content:"Log in";font-size:15px}
+#view-home.premium-public:not(.learner-signed-in) .reference-start{background:#d99a13!important;color:#0b1d36!important;border-radius:0 8px 8px 0!important}
+@media(max-width:767px){#view-home.premium-public:not(.learner-signed-in)>header{flex-wrap:wrap;gap:10px!important;padding:12px 18px!important}#view-home.premium-public:not(.learner-signed-in)>header>.reference-public-nav{order:3;width:100%;justify-content:center;gap:24px;padding:6px 0}#view-home.premium-public:not(.learner-signed-in)>header>.reference-public-nav a{font-size:13px}#view-home.premium-public:not(.learner-signed-in) #home-account-btn,#view-home.premium-public:not(.learner-signed-in) .reference-start{padding:8px 11px!important;font-size:13px!important}#view-home.premium-public:not(.learner-signed-in) #account-status-label::after{font-size:13px}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1632,7 +1648,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         <a href="#learning-method" onclick="return navigateHeader('method')" class="hover:text-teal-700 transition-colors">How It Works</a>
         <a href="#curriculum-path" onclick="return navigateHeader('curriculum')" class="hover:text-teal-700 transition-colors">Curriculum</a>
         <a href="#membership-plans" onclick="return navigateHeader('pricing')" class="hover:text-teal-700 transition-colors">Plans &amp; Pricing</a>
-      </nav>
+      </nav><nav class="reference-public-nav" aria-label="Explore Ñahtive"><a href="#spanish-drill-studio">Quick Lessons</a><a href="#curriculum-path">Courses</a><a href="#membership-plans">Membership</a></nav>
       <div class="flex items-center gap-2 sm:gap-3">
         <span id="plan-badge-text" class="inline-flex items-center px-3.5 py-2 rounded-full bg-blue-50 border border-cobalt/20 text-xs font-bold text-cobalt">Free and Premium memberships</span>
         <button type="button" onclick="showWorkspacePanel('overview')" id="workspace-nav-btn" class="hidden px-3.5 py-2 rounded-full bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition-colors">My workspace</button>
@@ -1641,7 +1657,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card hover:bg-subtle border border-hairline text-xs sm:text-sm font-semibold text-ink transition-colors">
           <span id="account-status-dot" class="w-2 h-2 rounded-full bg-cobalt"></span>
           <span id="account-status-label">Sign in</span>
-        </button>
+        </button><button class="reference-start" type="button" onclick="openAccountModal()">Start learning</button>
       </div>
     </header>
 
