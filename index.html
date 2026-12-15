@@ -1482,6 +1482,22 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.learner-signed-in #conversation-workspace #practice-live-transcript{min-height:140px!important;max-height:300px}
 #view-home.learner-signed-in #conversation-workspace .academy-voice-emblem svg{width:190px!important;height:190px!important}
 }
+</style><style id="mobile-workspace-refinement">
+#workspace-tab-nav .mobile-more-tab{display:none!important}
+@media(min-width:768px){#view-home.learner-signed-in #workspace-tab-nav .desktop-extra-tab{padding-left:12px!important}}
+@media(max-width:767px){
+#view-home.learner-signed-in:not(.premium-public) #workspace-tab-nav:not(.hidden){grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding-inline:4px!important}
+#view-home.learner-signed-in #workspace-tab-nav button{font-size:11px!important;letter-spacing:0!important;padding:3px 0!important}
+#view-home.learner-signed-in #workspace-tab-nav button[onclick="showWorkspacePanel('reinforcement')"],#view-home.learner-signed-in #workspace-tab-nav .mobile-more-tab{display:flex!important}
+#view-home.learner-signed-in #workspace-tab-nav button[onclick="showWorkspacePanel('notebook')"],#view-home.learner-signed-in #workspace-tab-nav button[onclick="showWorkspacePanel('assessment')"],#view-home.learner-signed-in #workspace-tab-nav button[onclick="showWorkspacePanel('progress')"]{display:none!important}
+#view-home.learner-signed-in #conversation-workspace .practice-tools{display:none!important}
+#view-home.learner-signed-in .learner-welcome{gap:12px!important}
+#view-home.learner-signed-in .learner-next{padding:18px!important}
+#view-home.learner-signed-in #desktop-recall textarea{font-size:16px;box-sizing:border-box}
+#view-home.learner-signed-in #desktop-recall button{min-height:44px;width:100%;margin-top:8px}
+#view-home.learner-signed-in #workspace-more .mobile-workspace-links button{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:16px 4px;border-bottom:1px solid #d5d9df;color:#0b1d36;min-height:64px}
+#workspace-more .mobile-workspace-links small{display:block;color:#475569;margin-top:4px}
+}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -1521,7 +1537,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     </header>
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12 public-home">
-      <nav id="workspace-tab-nav" class="hidden" aria-label="Workspace sections"><button type="button" onclick="showWorkspacePanel('overview')" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Today</span></button><button type="button" onclick="showWorkspacePanel('curriculum')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2zM12 6v15"/></svg><span class="mobile-label">Learn</span><span class="desktop-label">Lessons</span></button><button type="button" onclick="showWorkspacePanel('conversation')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="mobile-label">Practice</span><span class="desktop-label">Converse</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('reinforcement')"><span>Review</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('notebook')"><span>Notebook</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('assessment')"><span>Assessments</span></button><button type="button" onclick="showWorkspacePanel('progress')"  ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Progress</span></button></nav>
+      <nav id="workspace-tab-nav" class="hidden" aria-label="Workspace sections"><button type="button" onclick="showWorkspacePanel('overview')" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Today</span></button><button type="button" onclick="showWorkspacePanel('curriculum')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2zM12 6v15"/></svg><span class="mobile-label">Lessons</span><span class="desktop-label">Lessons</span></button><button type="button" onclick="showWorkspacePanel('conversation')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="mobile-label">Converse</span><span class="desktop-label">Converse</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('reinforcement')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 7M3 5v7h7"/></svg><span>Review</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('notebook')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8"/></svg><span>Notebook</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('assessment')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM8 12l3 3 5-6"/></svg><span>Assessments</span></button><button type="button" onclick="showWorkspacePanel('progress')"  ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Progress</span></button><button class="mobile-more-tab" type="button" onclick="showWorkspacePanel('more')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button></nav><section id="workspace-more" class="hidden space-y-4"><h1 class="font-heading text-3xl font-black text-ink">More</h1><div class="mobile-workspace-links"><button type="button" onclick="showWorkspacePanel('notebook')"><span><strong>Notebook</strong><small>Saved words and expressions</small></span><span aria-hidden="true">›</span></button><button type="button" onclick="showWorkspacePanel('assessment')"><span><strong>Assessments</strong><small>Check your proficiency</small></span><span aria-hidden="true">›</span></button><button type="button" onclick="showWorkspacePanel('progress')"><span><strong>Progress</strong><small>Track your development</small></span><span aria-hidden="true">›</span></button><button type="button" onclick="showWorkspacePanel('pricing')"><span><strong>Membership</strong><small>Free and Premium</small></span><span aria-hidden="true">›</span></button></div></section>
       <section id="workspace-reinforcement" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Review</h1><div id="reinforcement-slot" hidden></div><div id="desktop-recall" aria-live="polite"></div></section><section id="workspace-assessment" class="hidden py-8 space-y-5"><button class="workspace-secondary" onclick="showWorkspacePanel('progress')">← Progress</button>
         <h1 class="font-heading text-3xl font-black text-ink">Your assessments</h1><section id="assessment-benchmark" data-readiness-benchmark aria-live="polite"></section>
         <p class="text-slateMuted">Respond to practical situations in writing, or use live conversation for spoken feedback. These are formative checks, not CEFR placement tests.</p>
@@ -1537,7 +1553,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       <section id="workspace-dashboard" class="hidden learner-dashboard">
 <div class="learner-welcome"><div><p class="learner-eyebrow">YOUR TRAINING</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
 <section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><p id="daily-free-allowance" class="daily-free-allowance" aria-live="polite"></p><div class="academy-unit-progress"><div><span>Level mastery</span><strong id="academy-mastery-label">—</strong></div><progress id="academy-mastery" max="100" value="0" aria-label="Level mastery"></progress></div><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue training →</button><p id="dashboard-generate-status" role="status"></p></section>
-<button id="today-reinforcement" class="workspace-secondary hidden" onclick="showWorkspacePanel(window.innerWidth>=768?'reinforcement':'conversation')">Reinforcement ready →</button>
+<button id="today-reinforcement" class="workspace-secondary hidden" onclick="showWorkspacePanel('reinforcement')">Reinforcement ready →</button>
 </section>
 <section id="workspace-progress" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Your progress</h1><div class="academy-stats"><div><strong id="dashboard-sessions">0</strong><span>Sessions</span></div><div><strong id="dashboard-average-score">—</strong><span>Performance</span></div><div><strong id="dashboard-streak">0 days</strong><span>Practice streak</span></div><span id="dashboard-secure" class="sr-only"></span><span id="dashboard-level" class="sr-only"></span></div><section id="dashboard-benchmark" data-readiness-benchmark></section><button class="workspace-secondary" onclick="showWorkspacePanel('assessment')">Open assessments →</button><details class="quiet-details learner-performance"><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="academy-history"></div><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -3624,8 +3640,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
  const save=async passed=>{if(state.user?.id!==owner)return;yes.disabled=no.disabled=true;try{const id=q.item.objective.id;const {data:old,error:readError}=await sbClient.from('learner_competency_progress').select('*').eq('user_id',owner).eq('competency_id',id).single();if(readError)throw readError;const evidence=Array.isArray(old.evidence)?old.evidence:[];const prior=evidence.filter(e=>e.assessmentBasis==='desktop_self_review'&&e.criterionMet).length;const now=new Date().toISOString();const patch={evidence:[...evidence.slice(-19),{lessonId:q.lesson.id,criterionMet:passed,masteryEligible:false,assessmentBasis:'desktop_self_review',recordedAt:now}],next_review_at:new Date(Date.now()+(passed?[3,7,14,30][Math.min(prior,3)]:1)*86400000).toISOString(),updated_at:now};const {error}=await sbClient.from('learner_competency_progress').update(patch).eq('user_id',owner).eq('competency_id',id);if(error)throw error;state.curriculumProgress=state.curriculumProgress.map(x=>x.competency_id===id?{...x,...patch}:x);if(passed)score++;index++;if(state.activeWorkspaceView==='reinforcement')draw();}catch(e){add('p','Could not save review. Please retry.','text-red-700');yes.disabled=no.disabled=false;}};
  const yes=button('I recalled it',()=>save(true));const no=button('Needs practice',()=>save(false));});};draw();
 }
-function syncReviewLocation(){const row=document.getElementById('reinforcement-summary')?.closest('.practice-tool');const slot=document.getElementById('reinforcement-slot');const mobile=document.querySelector('#conversation-workspace .practice-tools');const dest=window.innerWidth>=768?slot:mobile;if(row&&dest&&row.parentElement!==dest)dest.prepend(row);}
-    window.addEventListener('resize',()=>{syncReviewLocation();if(window.innerWidth<768&&state.activeWorkspaceView==='reinforcement')showWorkspacePanel('conversation');});
+function syncReviewLocation(){const row=document.getElementById('reinforcement-summary')?.closest('.practice-tool');const slot=document.getElementById('reinforcement-slot');const mobile=document.querySelector('#conversation-workspace .practice-tools');const dest=slot;if(row&&dest&&row.parentElement!==dest)dest.prepend(row);}
+    window.addEventListener('resize',()=>{syncReviewLocation();if(window.innerWidth>=768&&state.activeWorkspaceView==='more')showWorkspacePanel('progress');});
     function showWorkspacePanel(view) {syncReviewLocation();
       const main = document.querySelector('#view-home main');
       const dashboard = document.getElementById('workspace-dashboard');
@@ -3633,6 +3649,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       const targets = {
         overview: dashboard,
         reinforcement: document.getElementById('workspace-reinforcement'),
+        more: document.getElementById('workspace-more'),
         progress: document.getElementById('workspace-progress'),
         notebook: document.getElementById('workspace-notebook'),
         assessment: document.getElementById('workspace-assessment'),
@@ -3647,11 +3664,11 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       dashboard.classList.toggle('hidden', view !== 'overview');
       // Refresh the Overview's selected-level assignment whenever the learner returns.
       if (view === 'overview' || view === 'conversation' || view === 'reinforcement') renderWorkspaceDashboard();
-      if (view === 'reinforcement' && window.innerWidth>=768) openDesktopReview();
+      if (view === 'reinforcement') openDesktopReview();
       if (view === 'notebook') renderNotebook();
       if(view==='assessment'||view==='overview'||view==='progress')renderReadinessBenchmark();
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
-        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + (window.innerWidth>=768?view:({notebook:'conversation',assessment:'progress',reinforcement:'conversation'}[view]||view)) + "')";
+        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + (window.innerWidth>=768?view:({notebook:'more',assessment:'more',progress:'more',pricing:'more',method:'more'}[view]||view)) + "')";
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
@@ -3673,6 +3690,8 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       const workspaceNav = document.getElementById('workspace-tab-nav');
       if (!signedIn) {
         dashboard.classList.add('hidden');
+        document.getElementById('workspace-more')?.classList.add('hidden');
+        document.getElementById('workspace-reinforcement')?.classList.add('hidden');
         document.getElementById('workspace-progress')?.classList.add('hidden');
         document.getElementById('workspace-notebook')?.classList.add('hidden');
         document.getElementById('workspace-assessment')?.classList.add('hidden');
@@ -3681,13 +3700,14 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         if (workspaceNav) workspaceNav.classList.add('hidden');
         const conversationWorkspace = document.getElementById('conversation-workspace');
         if (conversationWorkspace) conversationWorkspace.classList.add('hidden');
-        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-progress' && el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace' && el.id !== 'workspace-notebook' && el.id !== 'workspace-assessment' && el.id !== 'workspace-reinforcement') el.classList.remove('hidden'); });
+        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-progress' && el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace' && el.id !== 'workspace-notebook' && el.id !== 'workspace-assessment' && el.id !== 'workspace-reinforcement' && el.id !== 'workspace-more') el.classList.remove('hidden'); });
         return;
       }
       if (workspaceNav) workspaceNav.classList.remove('hidden');
       const targets = {
         overview: dashboard,
         reinforcement: document.getElementById('workspace-reinforcement'),
+        more: document.getElementById('workspace-more'),
         progress: document.getElementById('workspace-progress'),
         notebook: document.getElementById('workspace-notebook'),
         assessment: document.getElementById('workspace-assessment'),
@@ -3699,7 +3719,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[state.activeWorkspaceView]); });
       dashboard.classList.toggle('hidden', state.activeWorkspaceView !== 'overview');
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
-        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + (window.innerWidth>=768?state.activeWorkspaceView:({notebook:'conversation',assessment:'progress',reinforcement:'conversation'}[state.activeWorkspaceView]||state.activeWorkspaceView)) + "')";
+        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + (window.innerWidth>=768?state.activeWorkspaceView:({notebook:'more',assessment:'more',progress:'more',pricing:'more',method:'more'}[state.activeWorkspaceView]||state.activeWorkspaceView)) + "')";
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
