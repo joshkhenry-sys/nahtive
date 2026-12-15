@@ -1397,6 +1397,33 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #account-modal .signin-legal{font-size:12px!important}
 #account-modal.account-authenticated .signin-intro,#account-modal.account-authenticated .signin-legal{display:none!important}
 </style>
+<style id="mobile-workspace-fit">
+@media(max-width:767px){
+html,body{width:100%;max-width:100%;margin:0}
+#view-home:not(.premium-public){width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:clip}
+#view-home:not(.premium-public)>header{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;padding:12px 16px!important;gap:8px!important}
+#view-home:not(.premium-public)>header>div{min-width:0!important;gap:8px!important}
+#view-home:not(.premium-public)>header>div:first-child{flex:1}
+#view-home:not(.premium-public)>header>div:first-child>div:first-child{flex-shrink:0;width:36px!important;height:36px!important}
+#view-home:not(.premium-public) #workspace-nav-btn,#view-home:not(.premium-public) #plan-badge-text{display:none!important}
+#view-home:not(.premium-public) #home-account-btn{max-width:100px;min-height:44px;padding:8px 10px!important;overflow:hidden}
+#view-home:not(.premium-public) #account-status-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#view-home:not(.premium-public)>main{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;padding:0 16px 32px!important}
+#view-home:not(.premium-public)>main>*{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+#view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;padding:4px!important;overflow:visible!important;width:100%!important}
+#view-home:not(.premium-public) #workspace-tab-nav button{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;padding:8px 3px!important;font-size:12px!important;min-height:44px}
+#view-home #workspace-dashboard:not(.hidden){width:100%!important;min-width:0!important;grid-template-columns:minmax(0,1fr)!important;padding:16px 0 28px!important}
+#view-home #workspace-dashboard .learner-welcome h1{font-size:28px!important;line-height:1.2!important;overflow-wrap:anywhere}
+#view-home #workspace-dashboard .learner-level-control{width:100%!important;min-width:0!important}
+#view-home #workspace-dashboard .learner-level-control select{width:100%!important;max-width:100%!important;font-size:16px!important}
+#view-home #workspace-dashboard section.learner-next{padding:20px!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;gap:10px!important}
+#view-home #workspace-dashboard .learner-next #dashboard-next-title{font-size:24px!important;line-height:1.25!important;margin:8px 0!important;overflow-wrap:anywhere}
+#view-home #workspace-dashboard .learner-next :is(#dashboard-next-outcome,#dashboard-next-mode){font-size:15px!important;line-height:1.5!important}
+#view-home #workspace-dashboard .learner-next #dashboard-generate-btn{max-width:100%!important;width:100%!important;margin-top:8px!important}
+#view-home #workspace-dashboard .academy-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#view-home #workspace-dashboard :is(.learner-quick,.learner-performance,#adaptive-profile){min-width:0!important;max-width:100%!important;grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
