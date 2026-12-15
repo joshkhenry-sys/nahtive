@@ -1567,6 +1567,20 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.premium-public #curriculum-path .public-pathway>.editorial-kicker{color:#f5b800!important}
 @media(max-width:767px){#view-home.premium-public main.public-home #voice-studio:not(.hidden),#view-home.premium-public #learning-method .method-public{grid-template-columns:1fr!important}#view-home.premium-public .culture-hero{grid-column:1;min-height:320px} .culture-method-photo{min-height:240px} .culture-method-copy .editorial-steps button small{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.culture-phrase,.culture-curve path{animation:none!important}.culture-hero img,.culture-method-photo img{transition:none!important}}
+</style><style id="culture-hero-correction">
+#view-home.premium-public main.public-home #voice-studio:not(.hidden){isolation:isolate;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;background:#faf8f5!important;padding:0!important;gap:0!important;min-height:480px!important}
+#view-home.premium-public main.public-home #voice-studio::before,#view-home.premium-public main.public-home #voice-studio::after{display:none!important;content:none!important}
+#view-home.premium-public main.public-home #voice-studio>div:first-child{min-width:0!important;width:100%!important;max-width:none!important;padding:clamp(24px,5vw,76px)!important;background:transparent!important;grid-column:1!important}
+#view-home.premium-public main.public-home #voice-studio>div:first-child h1,#view-home.premium-public main.public-home #voice-studio>div:first-child h1 span{color:#0b1d36!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;max-width:100%!important;text-wrap:balance!important;font-size:clamp(32px,4vw,62px)!important;line-height:1.08!important}
+#view-home.premium-public main.public-home #voice-studio>div:first-child p,#view-home.premium-public main.public-home #voice-studio .premium-hero-note{color:#334155!important;max-width:100%!important;text-wrap:pretty}
+#view-home.premium-public main.public-home #voice-studio>div:first-child .bg-blue-50{color:#876400!important;background:transparent!important}
+#view-home.premium-public main.public-home #voice-studio .hero-spanish-underline::after{display:none!important}
+#view-home.premium-public main.public-home #voice-studio .culture-hero{width:100%;min-width:0;min-height:480px;position:relative;overflow:hidden;grid-column:2}
+#view-home.premium-public main.public-home #voice-studio .culture-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#faf8f5 0%,rgba(250,248,245,.72) 8%,transparent 32%);pointer-events:none}
+#view-home.premium-public main.public-home #voice-studio .culture-hero img{object-position:50% 35%}
+#view-home.premium-public main.public-home #voice-studio .culture-phrase{z-index:2;font-size:clamp(18px,2vw,26px);padding:10px 18px}
+#view-home.premium-public main.public-home #voice-studio .culture-hero figcaption{z-index:2;background:transparent;text-shadow:0 1px 4px #000;color:white;text-align:right}
+@media(max-width:767px){#view-home.premium-public main.public-home #voice-studio:not(.hidden){grid-template-columns:minmax(0,1fr)!important;min-height:0!important}#view-home.premium-public main.public-home #voice-studio .culture-hero{grid-column:1;min-height:320px}#view-home.premium-public main.public-home #voice-studio .culture-hero::after{background:linear-gradient(180deg,#faf8f5,transparent 25%)}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
