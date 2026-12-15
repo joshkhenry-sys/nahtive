@@ -1397,73 +1397,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #account-modal .signin-legal{font-size:12px!important}
 #account-modal.account-authenticated .signin-intro,#account-modal.account-authenticated .signin-legal{display:none!important}
 </style>
-<style id="mobile-workspace-fit">
-@media(max-width:767px){
-html,body{width:100%;max-width:100%;margin:0}
-#view-home:not(.premium-public){width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:clip}
-#view-home:not(.premium-public)>header{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;padding:12px 16px!important;gap:8px!important}
-#view-home:not(.premium-public)>header>div{min-width:0!important;gap:8px!important}
-#view-home:not(.premium-public)>header>div:first-child{flex:1}
-#view-home:not(.premium-public)>header>div:first-child>div:first-child{flex-shrink:0;width:36px!important;height:36px!important}
-#view-home:not(.premium-public) #workspace-nav-btn,#view-home:not(.premium-public) #plan-badge-text{display:none!important}
-#view-home:not(.premium-public) #home-account-btn{max-width:100px;min-height:44px;padding:8px 10px!important;overflow:hidden}
-#view-home:not(.premium-public) #account-status-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-#view-home:not(.premium-public)>main{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;padding:0 16px 32px!important}
-#view-home:not(.premium-public)>main>*{min-width:0!important;max-width:100%!important;box-sizing:border-box}
-#view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;padding:4px!important;overflow:visible!important;width:100%!important}
-#view-home:not(.premium-public) #workspace-tab-nav button{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;padding:8px 3px!important;font-size:12px!important;min-height:44px}
-#view-home #workspace-dashboard:not(.hidden){width:100%!important;min-width:0!important;grid-template-columns:minmax(0,1fr)!important;padding:16px 0 28px!important}
-#view-home #workspace-dashboard .learner-welcome h1{font-size:28px!important;line-height:1.2!important;overflow-wrap:anywhere}
-#view-home #workspace-dashboard .learner-level-control{width:100%!important;min-width:0!important}
-#view-home #workspace-dashboard .learner-level-control select{width:100%!important;max-width:100%!important;font-size:16px!important}
-#view-home #workspace-dashboard section.learner-next{padding:20px!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;gap:10px!important}
-#view-home #workspace-dashboard .learner-next #dashboard-next-title{font-size:24px!important;line-height:1.25!important;margin:8px 0!important;overflow-wrap:anywhere}
-#view-home #workspace-dashboard .learner-next :is(#dashboard-next-outcome,#dashboard-next-mode){font-size:15px!important;line-height:1.5!important}
-#view-home #workspace-dashboard .learner-next #dashboard-generate-btn{max-width:100%!important;width:100%!important;margin-top:8px!important}
-#view-home #workspace-dashboard .academy-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-#view-home #workspace-dashboard :is(.learner-quick,.learner-performance,#adaptive-profile){min-width:0!important;max-width:100%!important;grid-template-columns:minmax(0,1fr)!important}
-}
-</style>
-<style id="workspace-four-tabs">
-#view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;background:#fff!important;border:0!important;border-bottom:1px solid #CBD5E1!important;border-radius:0!important;padding:6px!important}
-#view-home:not(.premium-public) #workspace-tab-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#334155!important;background:transparent!important;border:0!important;border-radius:6px!important;padding:8px 3px!important;font-size:13px!important}
-#view-home:not(.premium-public) #workspace-tab-nav button[aria-current=page]{background:#FFF4C7!important;color:#0F172A!important}
-.workspace-secondary{color:#0F172A;background:transparent;border-bottom:1px solid #C99500;padding:10px 0;font-weight:700}
-#view-home #workspace-dashboard #dashboard-next-mode{font-size:13px!important}
-#view-home #workspace-dashboard .learner-next #dashboard-next-title{font-size:clamp(23px,3vw,32px)!important}
-#view-home #workspace-dashboard .learner-next #dashboard-next-outcome{font-size:15px!important}
-@media(max-width:767px){
-#view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){position:fixed!important;bottom:0;left:0;right:0;width:100%!important;max-width:100%!important;z-index:40;margin:0!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;border-top:1px solid #CBD5E1!important;box-sizing:border-box}
-#view-home:not(.premium-public)>main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
-#view-home:not(.premium-public) #workspace-tab-nav button{font-size:12px!important;min-height:52px}
-#view-home:not(.premium-public) #workspace-dashboard{gap:14px!important}
-}
-</style><style id="public-mobile-preview">
-@media(max-width:767px){
-#view-home:has(#voice-studio:not(.hidden))>main{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;padding-inline:16px!important}
-#view-home main #voice-studio:not(.hidden){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:24px!important;padding:24px 0!important;min-width:0!important;width:100%!important;box-sizing:border-box}
-#view-home main #voice-studio:not(.hidden)>div:first-child{grid-column:auto!important;padding:12px 0!important;border:0!important;background:transparent!important;box-shadow:none!important;min-width:0!important}
-#view-home main #voice-studio:not(.hidden)>div:first-child h1{font-size:clamp(32px,8vw,40px)!important;line-height:1.12!important}
-#view-home main #voice-studio:not(.hidden)>div:first-child p{font-size:16px!important;line-height:1.55!important}
-#view-home main #voice-studio:not(.hidden)>div:first-child button{min-height:48px!important}
-#view-home main #voice-studio:not(.hidden)>div.premium-demo{display:flex!important;flex-direction:column!important;grid-column:auto!important;gap:14px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:20px!important;background:#fff!important;color:#0F172A!important;border:1px solid #CBD5E1!important;border-radius:12px!important;box-shadow:none!important;transform:none!important}
-#view-home main #voice-studio:not(.hidden) .premium-demo::before,#view-home main #voice-studio:not(.hidden) .premium-demo::after,#view-home main #voice-studio:not(.hidden) .phone-status,#view-home main #voice-studio:not(.hidden) .phone-brand{display:none!important}
-#view-home main #voice-studio:not(.hidden) .premium-demo-top{display:flex!important;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#475569!important;font-size:12px!important}
-#view-home main #voice-studio:not(.hidden) .premium-demo h2{font-size:22px!important;line-height:1.25!important;color:#0F172A!important}
-#view-home main #voice-studio:not(.hidden) .premium-play{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;color:#0F172A!important;background:#F1F5F9!important;padding:10px!important;border-radius:8px!important}
-#view-home main #voice-studio:not(.hidden) .premium-play svg{width:80px!important;min-width:0!important;flex:1!important;height:32px!important}
-#view-home main #voice-studio:not(.hidden) .premium-play span:last-child{font-size:13px!important;white-space:nowrap}
-#view-home main #voice-studio:not(.hidden) .premium-options{display:grid!important;gap:8px!important}
-#view-home main #voice-studio:not(.hidden) .premium-options button{width:100%!important;min-height:48px!important;padding:12px!important;border:1px solid #CBD5E1!important;border-radius:6px!important;text-align:left!important;font-size:15px!important;line-height:1.4!important;color:#0F172A!important;background:#F8FAFC!important}
-#view-home main #voice-studio:not(.hidden) .premium-options button[data-result=correct]{background:#DCFCE7!important}
-#view-home main #voice-studio:not(.hidden) #premium-demo-feedback{font-size:14px!important;color:#334155!important}
-#view-home main #voice-studio:not(.hidden) .premium-demo-next{font-size:14px!important;color:#0F172A!important}
-#view-home main #spanish-drill-studio:not(.hidden){padding:24px 0!important;min-width:0!important;max-width:100%!important}
-#view-home main #spanish-drill-studio .ns-drill-tabs{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
-#view-home main #spanish-drill-studio .ns-drill-context{display:flex!important;flex-direction:column!important;gap:12px!important}
-#view-home main #spanish-drill-studio .ns-demo-tiles{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
-}
-</style></head>
+</head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
@@ -1502,13 +1436,19 @@ html,body{width:100%;max-width:100%;margin:0}
     </header>
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12 public-home">
-      <nav id="workspace-tab-nav" class="hidden" aria-label="Workspace sections"><button type="button" onclick="showWorkspacePanel('overview')" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Today</span></button><button type="button" onclick="showWorkspacePanel('curriculum')" ><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2zM12 6v15"/></svg><span>Learn</span></button><button type="button" onclick="showWorkspacePanel('conversation')" ><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span>Practice</span></button><button type="button" onclick="showWorkspacePanel('progress')" ><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Progress</span></button></nav>
-      <section id="workspace-assessment" class="hidden py-8 space-y-5"><button class="workspace-secondary" onclick="showWorkspacePanel('progress')">← Progress</button>
+      <nav id="workspace-tab-nav" class="hidden rounded-2xl p-2 flex flex-wrap gap-2" aria-label="Workspace sections">
+          <button type="button" onclick="showWorkspacePanel('overview')" aria-current="page" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Learn</button>
+          <button type="button" onclick="showWorkspacePanel('curriculum')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Lessons</button>
+          <button type="button" onclick="showWorkspacePanel('conversation')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Conversation</button>
+          <button type="button" onclick="showWorkspacePanel('notebook')" class="px-4 py-2.5 rounded-xl border border-transparent text-sm font-bold">Notebook</button>
+          <button type="button" onclick="showWorkspacePanel('assessment')" class="px-4 py-2.5 rounded-xl text-sm font-bold">Assessments</button>
+        </nav>
+      <section id="workspace-assessment" class="hidden py-8 space-y-5">
         <h1 class="font-heading text-3xl font-black text-ink">Your assessments</h1><section id="assessment-benchmark" data-readiness-benchmark aria-live="polite"></section>
         <p class="text-slateMuted">Respond to practical situations in writing, or use live conversation for spoken feedback. These are formative checks, not CEFR placement tests.</p>
         <div id="recall-check" aria-live="polite"></div><div id="assessment-speaking" class="hidden space-y-4"><p id="assessment-live-status" role="status"></p><button id="assessment-live-start" onclick="startLiveConversation('assessment')" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Start speaking</button><button id="assessment-live-end" disabled onclick="endLiveConversation()" class="px-5 py-3 rounded-lg border border-hairline text-ink">Finish &amp; grade</button><div id="assessment-live-transcript" class="space-y-2"></div><div id="assessment-live-feedback" class="hidden"></div><div id="assessment-live-actions" class="hidden"><button onclick="generatePracticalLesson(this)" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Continue learning →</button></div></div>
       </section>
-      <section id="workspace-notebook" class="hidden py-8 space-y-5"><button class="workspace-secondary" onclick="showWorkspacePanel('conversation')">← Conversation practice</button>
+      <section id="workspace-notebook" class="hidden py-8 space-y-5">
         <h1 class="font-heading text-3xl font-black text-ink">Your language notebook</h1>
         <p class="text-slateMuted">Revisit expressions from your completed lessons. Listen, recall and use them again.</p>
         <label for="notebook-search" class="text-sm font-bold text-ink">Search Spanish or English</label>
@@ -1518,11 +1458,9 @@ html,body{width:100%;max-width:100%;margin:0}
       <section id="workspace-dashboard" class="hidden learner-dashboard">
 <div class="learner-welcome"><div><p class="learner-eyebrow">YOUR TRAINING</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
 <section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><p id="daily-free-allowance" class="daily-free-allowance" aria-live="polite"></p><div class="academy-unit-progress"><div><span>Level mastery</span><strong id="academy-mastery-label">—</strong></div><progress id="academy-mastery" max="100" value="0" aria-label="Level mastery"></progress></div><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue training →</button><p id="dashboard-generate-status" role="status"></p></section>
-<div><strong id="dashboard-average-score">—</strong><span>Performance</span></div><div><strong id="dashboard-streak">0 days</strong><span>Practice streak</span></div><span id="dashboard-secure" class="sr-only"></span><span id="dashboard-level" class="sr-only"></span></div>
-<details class="quiet-details learner-review"><summary>Review schedule · <span id="dashboard-review-count">0</span> due</summary><div class="learner-review-body"><p id="daily-training-focus"></p><p id="daily-training-review"></p><p id="dashboard-review-copy"></p><p>Next review: <strong id="dashboard-next-review"></strong></p><button type="button" id="dashboard-review-start" class="hidden" onclick="startFocusedLesson(document.getElementById('dashboard-generate-btn'))">Start next review →</button></div></details>
-
-</section>
-      <section id="workspace-progress" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Your progress</h1><button class="workspace-secondary" onclick="showWorkspacePanel('assessment')">Open assessments →</button><div class="academy-stats"><div><strong id="dashboard-sessions">0</strong><span>Sessions</span></div><section id="dashboard-benchmark" data-readiness-benchmark></section><details class="quiet-details learner-performance"><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="academy-history"></div><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
+<div class="academy-stats"><div><strong id="dashboard-sessions">0</strong><span>Sessions</span></div><div><strong id="dashboard-average-score">—</strong><span>Performance</span></div><div><strong id="dashboard-streak">0 days</strong><span>Practice streak</span></div><span id="dashboard-secure" class="sr-only"></span><span id="dashboard-level" class="sr-only"></span></div><div class="learner-quick"><button type="button" onclick="showWorkspacePanel('conversation')"><strong>Conversation studio</strong><span>Develop spontaneous speaking skills.</span></button><button type="button" onclick="showCurriculumWorkspace()"><strong>Your lessons</strong><span>Explore your curriculum →</span></button></div>
+<section id="dashboard-benchmark" data-readiness-benchmark></section><details class="quiet-details learner-review"><summary>Review schedule · <span id="dashboard-review-count">0</span> due</summary><div class="learner-review-body"><p id="daily-training-focus"></p><p id="daily-training-review"></p><p id="dashboard-review-copy"></p><p>Next review: <strong id="dashboard-next-review"></strong></p><button type="button" id="dashboard-review-start" class="hidden" onclick="startFocusedLesson(document.getElementById('dashboard-generate-btn'))">Start next review →</button></div></details>
+<details class="quiet-details learner-performance" open><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="academy-history"></div><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 bg-transparent border-0 rounded-none p-0 sm:pr-10 space-y-5 shadow-none">
             <div class="flex items-center justify-between gap-3"><div><div class="text-xs font-extrabold uppercase tracking-[0.16em] text-cobalt">Your skills</div><h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink mt-1">Progress by skill</h2></div><span id="dashboard-objective-total" class="text-xs font-bold text-slateMuted">0 objectives</span></div>
@@ -1539,7 +1477,9 @@ html,body{width:100%;max-width:100%;margin:0}
             </div>
           </div>
         </div>
-      </div></details></section><section id="conversation-workspace" class="hidden pt-5 sm:pt-8 space-y-6"><button class="workspace-secondary" onclick="showWorkspacePanel('notebook')">Open language notebook →</button>
+      </div></details>
+</section>
+      <section id="conversation-workspace" class="hidden pt-5 sm:pt-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div class="space-y-2"><div class="text-xs font-extrabold uppercase tracking-[0.18em] text-cobalt">CONVERSATION STUDIO</div>
             <h1 class="font-heading font-black text-3xl sm:text-4xl text-ink tracking-tight">Make it a conversation.</h1>
@@ -3594,7 +3534,6 @@ html,body{width:100%;max-width:100%;margin:0}
       if (!main || !dashboard) return;
       const targets = {
         overview: dashboard,
-        progress: document.getElementById('workspace-progress'),
         notebook: document.getElementById('workspace-notebook'),
         assessment: document.getElementById('workspace-assessment'),
         curriculum: document.getElementById('curriculum-path'),
@@ -3609,13 +3548,13 @@ html,body{width:100%;max-width:100%;margin:0}
       // Refresh the Overview's selected-level assignment whenever the learner returns.
       if (view === 'overview') renderWorkspaceDashboard();
       if (view === 'notebook') renderNotebook();
-      if(view==='assessment'||view==='overview'||view==='progress')renderReadinessBenchmark();
+      if(view==='assessment'||view==='overview')renderReadinessBenchmark();
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
-        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + ({notebook:'conversation',assessment:'progress'}[view]||view) + "')";
+        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + view + "')";
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
-      window.scrollTo({top:0,behavior:'auto'});
+      targets[view].scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function showCurriculumWorkspace() { showWorkspacePanel('curriculum'); }
@@ -3631,7 +3570,6 @@ html,body{width:100%;max-width:100%;margin:0}
       const workspaceNav = document.getElementById('workspace-tab-nav');
       if (!signedIn) {
         dashboard.classList.add('hidden');
-        document.getElementById('workspace-progress')?.classList.add('hidden');
         document.getElementById('workspace-notebook')?.classList.add('hidden');
         document.getElementById('workspace-assessment')?.classList.add('hidden');
         recallCheck = null;
@@ -3639,13 +3577,12 @@ html,body{width:100%;max-width:100%;margin:0}
         if (workspaceNav) workspaceNav.classList.add('hidden');
         const conversationWorkspace = document.getElementById('conversation-workspace');
         if (conversationWorkspace) conversationWorkspace.classList.add('hidden');
-        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-progress' && el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace' && el.id !== 'workspace-notebook' && el.id !== 'workspace-assessment') el.classList.remove('hidden'); });
+        Array.from(main.children).forEach(el => { if (el.id !== 'workspace-dashboard' && el.id !== 'workspace-tab-nav' && el.id !== 'conversation-workspace' && el.id !== 'workspace-notebook' && el.id !== 'workspace-assessment') el.classList.remove('hidden'); });
         return;
       }
       if (workspaceNav) workspaceNav.classList.remove('hidden');
       const targets = {
         overview: dashboard,
-        progress: document.getElementById('workspace-progress'),
         notebook: document.getElementById('workspace-notebook'),
         assessment: document.getElementById('workspace-assessment'),
         curriculum: document.getElementById('curriculum-path'),
@@ -3656,7 +3593,7 @@ html,body{width:100%;max-width:100%;margin:0}
       Array.from(main.children).forEach(el => { if (el.id !== 'workspace-tab-nav') el.classList.toggle('hidden', el !== targets[state.activeWorkspaceView]); });
       dashboard.classList.toggle('hidden', state.activeWorkspaceView !== 'overview');
       document.querySelectorAll('#workspace-tab-nav button').forEach(button => {
-        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + ({notebook:'conversation',assessment:'progress'}[state.activeWorkspaceView]||state.activeWorkspaceView) + "')";
+        const active = button.getAttribute('onclick') === "showWorkspacePanel('" + state.activeWorkspaceView + "')";
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
