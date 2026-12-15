@@ -4354,8 +4354,16 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
     }
 
     function lessonReading(lesson){
-      const r=lesson.reading;if(r&&typeof r.passageEs==='string'&&Array.isArray(r.options)&&r.options.includes(r.correct))return r;
-      const b=lesson.blindListening;return {passageEs:b.promptEs,questionEn:b.questionEn,options:b.options,correct:b.correct,explanation:b.explanation||'Review the passage.'};
+      const r=lesson.reading;
+      if(!r||typeof r.passageEs!=='string'||!r.passageEs.trim())return null;
+      const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const listening=[lesson.blindListening,lesson._activeBlind].filter(Boolean);
+      const seenQ=new Set(listening.map(q=>norm(q.questionEn))),seenA=new Set(listening.map(q=>norm(q.correct)));
+      const valid=[r,...(Array.isArray(r.additionalQuestions)?r.additionalQuestions:[])].filter(q=>{
+        if(!q||!q.questionEn||!Array.isArray(q.options)||!q.options.includes(q.correct)||!norm(q.correct)||seenQ.has(norm(q.questionEn))||seenA.has(norm(q.correct)))return false;
+        seenQ.add(norm(q.questionEn));seenA.add(norm(q.correct));return true;
+      }).map(q=>({questionEn:q.questionEn,options:q.options,correct:q.correct,explanation:q.explanation||'Review the passage.'}));
+      return valid.length?{passageEs:r.passageEs,...valid[0],additionalQuestions:valid.slice(1)}:null;
     }
     function renderLessonStep() {
       const lesson = state.activeLesson;
@@ -4391,7 +4399,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       
 
       if(state.step===6){
-        const base=lessonReading(lesson);const qs=[base,...(Array.isArray(base.additionalQuestions)?base.additionalQuestions:[])];const rd={...base,...qs[state.readingIndex||0]};
+        const base=lessonReading(lesson);if(!base){state.readingSubmitted=false;state.readingResults=[];state.step=4;renderLessonStep();return;}const qs=[base,...base.additionalQuestions];if((state.readingIndex||0)>=qs.length){state.readingIndex=0;state.readingAnswer=null;state.readingSubmitted=false;state.readingResults=[];}const rd={...base,...qs[state.readingIndex||0]};
         stageCard.replaceChildren();
         const line=(t,cls,tag='p')=>{const e=document.createElement(tag);e.textContent=t;e.className=cls;stageCard.append(e);return e;};
         line('READING COMPREHENSION','text-xs font-bold text-slateMuted');line('Read and understand','text-2xl font-black text-ink','h2');
@@ -4890,7 +4898,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         return;
       }
 
-      if(state.step===6){if(!state.readingAnswer)return;const base=lessonReading(lesson),qs=[base,...(base.additionalQuestions||[])],i=state.readingIndex||0;if(!state.readingSubmitted){state.readingSubmitted=true;state.readingCorrect=state.readingAnswer===qs[i].correct;state.readingResults=state.readingResults||[];state.readingResults[i]=state.readingCorrect?100:0;renderLessonStep();}else if(i+1<qs.length){state.readingIndex=i+1;state.readingAnswer=null;state.readingSubmitted=false;renderLessonStep();}else{state.step=4;renderLessonStep();}return;}
+      if(state.step===6){if(!state.readingAnswer)return;const base=lessonReading(lesson);if(!base){state.readingSubmitted=false;state.readingResults=[];state.step=4;renderLessonStep();return;}const qs=[base,...base.additionalQuestions],i=state.readingIndex||0;if(!state.readingSubmitted){state.readingSubmitted=true;state.readingCorrect=state.readingAnswer===qs[i].correct;state.readingResults=state.readingResults||[];state.readingResults[i]=state.readingCorrect?100:0;renderLessonStep();}else if(i+1<qs.length){state.readingIndex=i+1;state.readingAnswer=null;state.readingSubmitted=false;renderLessonStep();}else{state.step=4;renderLessonStep();}return;}
       if (state.step === 4) {
         const builtStr = state.step4BuiltTiles.map(t => t.word).join(' ');
         const isMatch = normalizeText(builtStr) === normalizeText(lesson.assemble.targetEs);
