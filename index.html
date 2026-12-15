@@ -1337,7 +1337,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-lesson #live-conversation-panel{background:#F1F5F9!important;color:#142D50!important;padding:clamp(16px,3vw,28px)!important;border-radius:12px!important}#view-lesson #live-conversation-panel button{min-height:48px}#view-lesson #live-conversation-transcript{line-height:1.6}#view-lesson #live-conversation-transcript>div{padding:12px 16px;margin:8px 0;border-radius:8px;background:#fff;color:#142D50!important}
 #view-home:not(.premium-public) #workspace-tab-nav:not(.hidden){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding:8px!important;background:#F1F5F9!important;border-radius:10px!important}#view-home:not(.premium-public) #workspace-tab-nav button{padding:12px 16px!important;color:#334155!important;white-space:nowrap;font-weight:750!important;border-radius:7px!important}#view-home:not(.premium-public) #workspace-tab-nav button[aria-current=page]{background:#142D50!important;color:#fff!important;border-bottom-color:#D4A000!important}#view-home #recall-check .skill-check-option{margin:10px 0!important}
 @media(max-width:640px){#view-lesson .academy-play-controls{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important}#view-lesson .academy-wave,#view-lesson #academy-audio-progress{grid-column:1/-1;width:100%}#view-lesson .academy-play-controls button{min-height:46px;white-space:normal}#view-lesson #live-conversation-panel button{width:100%}}
-</style><style>#view-home #dashboard-review-start:not(.hidden){display:block!important;width:100%;min-height:48px;background:#142D50!important;color:#fff!important;font-weight:750;border-radius:8px;padding:12px 18px;margin-top:16px}#view-home #dashboard-review-start:disabled{opacity:.5}</style><style>
+</style><style>#view-home #dashboard-review-start:not(.hidden){display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;font-weight:750;border-radius:8px;padding:10px 14px}#view-home #dashboard-review-start:disabled{opacity:.5}</style><style>
 #view-lesson #lesson-stage-card #language-lab {background:#FFFFFF!important;color:#0F172A!important;padding:20px!important;}
 #view-lesson #lesson-stage-card #language-lab :is(h2,p,label,strong,span,summary,button,div) {color:#0F172A!important;}
 #view-lesson #lesson-stage-card #language-lab .lab-base {background:#0F172A!important;color:#FFFFFF!important;}
@@ -1449,8 +1449,13 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 #view-home.learner-signed-in .practice-tool button{font-size:14px;font-weight:700;color:#0f172a;padding:10px;min-height:44px;background:#fff2c2;border-radius:8px;flex-shrink:0}
 #view-home.learner-signed-in #conversation-workspace .academy-conversation{min-height:0!important}
 #view-home.learner-signed-in #conversation-workspace .academy-studio-actions{margin-top:8px!important}
-@media(min-width:768px){#view-home.learner-signed-in #conversation-workspace{max-width:820px;margin-inline:auto}#view-home.learner-signed-in .practice-tools{grid-template-columns:1fr 1fr;gap:24px}}
+@media(min-width:768px){#view-home.learner-signed-in #conversation-workspace{max-width:820px;margin-inline:auto}}
 @media(max-width:420px){#view-home.learner-signed-in .practice-tool{flex-wrap:wrap}#view-home.learner-signed-in .practice-tool button{margin-left:auto}}
+#view-home.learner-signed-in #conversation-workspace .practice-tools{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;box-sizing:border-box}
+#view-home.learner-signed-in #conversation-workspace .practice-tool{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;box-sizing:border-box;width:100%}
+#view-home.learner-signed-in #conversation-workspace .practice-tool button{width:auto!important;max-width:100%;min-width:0;margin:0!important;white-space:normal;background:#FFF2C2!important;color:#0F172A!important;text-align:center;justify-self:end}
+#view-home.learner-signed-in #conversation-workspace .practice-tool button.hidden{display:none!important}
+@media(max-width:420px){#view-home.learner-signed-in #conversation-workspace .practice-tool{grid-template-columns:minmax(0,1fr)}#view-home.learner-signed-in #conversation-workspace .practice-tool button{justify-self:start}}
 </style></head>
 <body class="antialiased min-h-screen flex flex-col">
 
