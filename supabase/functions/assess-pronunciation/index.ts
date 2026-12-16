@@ -1,6 +1,6 @@
 const headers={"Access-Control-Allow-Origin":"https://www.nahtive.com","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info, x-reference-text","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Vary":"Origin"};
 Deno.serve(async req=>{
- const h={...headers};if(req.headers.get("origin")==="https://nahtive.com")h["Access-Control-Allow-Origin"]="https://nahtive.com";
+ const h={...headers};const origin=req.headers.get("origin");if(origin && ["https://nahtive.com","https://localhost"].includes(origin))h["Access-Control-Allow-Origin"]=origin;
  const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:h});
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
