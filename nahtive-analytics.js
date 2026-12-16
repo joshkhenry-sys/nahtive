@@ -1,0 +1,143 @@
+(() => {
+  "use strict";
+  const ID = "G-DCNEP22KJ8";
+  const PREF = "nahtive-analytics-consent-v1";
+  const DISABLE = "ga-disable-" + ID;
+  const ORIGIN = "https://www.nahtive.com";
+  const PUBLIC_PATHS = new Set(["/pronunciation","/resources/latin-american-vs-spain-spanish","/resources/how-long-to-learn-spanish","/terms","/resources","/spanish-conjugation-trainer","/resources/improve-spanish-pronunciation","/spanish-level-test","/curriculum","/resources/stop-translating-spanish","/privacy","/resources/intensive-language-training","/resources/a1-vs-a2-spanish","/","/methodology","/spanish-conversation","/spanish-for-beginners","/free-spanish-lessons","/latin-american-spanish","/spanish-learning-app","/verbs/ser","/spanish-pronunciation","/spanish-irregular-verbs","/verbs/estar","/spanish-vocabulary-test","/verbs/hacer","/spanish-grammar","/verbs","/spanish-sentence-builder","/verbs/tener","/verbs/venir","/verbs/escuchar","/verbs/leer","/verbs/comer","/verbs/escribir","/verbs/querer","/verbs/ir","/verbs/hablar","/verbs/aprender","/verbs/trabajar","/verbs/vivir","/verbs/estudiar","/verbs/decir","/verbs/poder","/verbs/saber","/verbs/usar","/verbs/caminar","/verbs/buscar","/verbs/pedir","/verbs/necesitar","/verbs/empezar","/verbs/tomar","/verbs/sentir","/verbs/llegar","/verbs/viajar","/verbs/pensar","/verbs/dormir","/verbs/pagar","/verbs/comprar","/verbs/entender","/verbs/oir","/verbs/seguir","/verbs/llevar","/verbs/poner","/verbs/volver","/verbs/cerrar","/verbs/salir","/verbs/traer","/verbs/jugar","/verbs/conocer","/verbs/recibir","/verbs/dar","/verbs/ver","/verbs/encontrar","/verbs/abrir","/resources/spanish-introductions-phrases","/resources/por-vs-para","/resources/spanish-gustar","/resources/spanish-indirect-object-pronouns","/resources/ser-vs-estar","/resources/spanish-direct-object-pronouns","/resources/spanish-reflexive-verbs","/verbs/esperar","/resources/spanish-travel-phrases","/resources/saber-vs-conocer","/resources/spanish-shopping-phrases","/resources/preterite-vs-imperfect","/resources/spanish-present-subjunctive","/resources/spanish-future-ir-a","/resources/spanish-restaurant-phrases","/resources/colombian-spanish-phrases"]);
+  const EVENTS = new Set(["login", "lesson_start", "lesson_complete", "lesson_generated", "begin_checkout", "level_test_complete", "practice_answer_checked"]);
+  const DENIED = {analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"};
+  let preference = null, initialized = false, viewed = false, panel = null, cleanupTimer = null, pendingLogin = false;
+  const w = window, d = document;
+  try { preference = localStorage.getItem(PREF); } catch {}
+  if (!["granted","denied"].includes(preference)) preference = null;
+  w[DISABLE] = true;
+  const path = () => location.pathname.replace(/\/+$/, "") || "/";
+  const safePage = () => {
+    if (location.protocol !== "https:" || !["www.nahtive.com","nahtive.com"].includes(location.hostname) || !PUBLIC_PATHS.has(path())) return false;
+    // Do not initialize on OAuth callbacks, checkout-return URLs, or other query-bearing pages.
+    // Known public anchor fragments are safe; arbitrary fragments may contain session tokens.
+    if (location.search) return false;
+    return !location.hash || ["#main","#forms","#examples","#practice","#explanation"].includes(location.hash);
+  };
+  const sanitizedReferrer = () => {
+    try { const ref = new URL(d.referrer); return /^https?:$/.test(ref.protocol) ? ref.origin + "/" : ""; } catch {return "";}
+  };
+  const context = () => ({
+    page_location:ORIGIN + path(),
+    page_referrer:sanitizedReferrer(),
+    page_title:path() === "/" ? "Ñahtive | Spanish language training" : d.title.trim().slice(0,150)
+  });
+  function installTag() {
+    if (preference !== "granted" || !safePage()) return false;
+    if (!initialized) {
+      w.dataLayer = w.dataLayer || [];
+      w.gtag = w.gtag || function(){w.dataLayer.push(arguments);};
+      w.gtag("consent","default",DENIED);
+      w.gtag("set","ads_data_redaction",true);
+      w.gtag("set","url_passthrough",false);
+      w.gtag("consent","update",{...DENIED,analytics_storage:"granted"});
+      w.gtag("js",new Date());
+      w.gtag("config",ID,{...context(),send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+      w[DISABLE] = false;
+      const tag = d.createElement("script");
+      tag.async = true;
+      tag.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
+      tag.referrerPolicy = "no-referrer";
+      d.head.appendChild(tag);
+      initialized = true;
+    } else {
+      w[DISABLE] = false;
+    }
+    if (!viewed) {
+      w.gtag("event","page_view",{...context(),send_to:ID});
+      viewed = true;
+    }
+    if (pendingLogin) {pendingLogin=false;w.gtag('event','login',{...context(),send_to:ID,method:'google'});}
+    return true;
+  }
+  function track(name) {
+    if (preference !== "granted" || !EVENTS.has(name) || !installTag()) return false;
+    const payload = {...context(),send_to:ID};
+    if (name === "login") payload.method = "google";
+    // No arbitrary parameters are accepted: no emails, IDs, scores, text, audio, or session details.
+    w.gtag("event",name,payload);
+    return true;
+  }
+  const LOGIN_PENDING = "nahtive-analytics-login-pending-v1";
+  function markLoginStart() {
+    if(preference === "granted") try {sessionStorage.setItem(LOGIN_PENDING,String(Date.now()));} catch {}
+  }
+  function cancelLogin() {try {sessionStorage.removeItem(LOGIN_PENDING);} catch {}}
+  function settleLogin() {
+    let at=0;
+    try {at=Number(sessionStorage.getItem(LOGIN_PENDING)||0);sessionStorage.removeItem(LOGIN_PENDING);} catch {}
+    if(preference!=="granted" || !at || Date.now()-at>15*60*1000) return;
+    if(!track("login")) {pendingLogin=true;startWhenSafe();}
+  }
+  function removeAnalyticsCookies() {
+    const names = d.cookie.split(";").map(c=>c.trim().split("=")[0]).filter(name=>name==="_ga" || name==="_ga_"+ID.slice(2));
+    for (const name of names) for (const domain of ["","; domain=www.nahtive.com","; domain=nahtive.com","; domain=.nahtive.com"]) {
+      d.cookie=name+"=; Max-Age=0; path=/"+domain+"; SameSite=Lax; Secure";
+    }
+  }
+  function applyPreference(choice, persist=true) {
+    preference=choice;
+    if (persist) {try {localStorage.setItem(PREF,choice);} catch {}}
+    if (choice==="granted") {
+      if (initialized && safePage()) {
+        w[DISABLE]=false;
+        w.gtag("consent","update",{...DENIED,analytics_storage:"granted"});
+      }
+      startWhenSafe();
+    } else {
+      w[DISABLE]=true;
+      pendingLogin=false;cancelLogin();
+      if (cleanupTimer) {clearInterval(cleanupTimer);cleanupTimer=null;}
+      if (initialized) w.gtag("consent","update",DENIED);
+      removeAnalyticsCookies();
+    }
+    if (panel) {panel.remove();panel=null;}
+  }
+  function startWhenSafe() {
+    if (preference!=="granted") return;
+    if (installTag()) {if(cleanupTimer){clearInterval(cleanupTimer);cleanupTimer=null;}return;}
+    // Auth callbacks may clear their URL after the page loads. Retry briefly without sending anything.
+    if (!cleanupTimer) {let tries=0;cleanupTimer=setInterval(()=>{
+      if (preference!=="granted" || installTag() || ++tries>=30) {clearInterval(cleanupTimer);cleanupTimer=null;}
+    },500);}
+  }
+  const style = d.createElement("style");
+  style.textContent = "#nahtive-analytics-panel{position:fixed;z-index:2147483000;left:16px;right:16px;bottom:16px;max-width:560px;margin-left:auto;background:#FAF8F5;color:#0B1D36;border:1px solid #D8D3C8;border-top:3px solid #F5B800;border-radius:10px;padding:18px;box-shadow:0 8px 32px #0B1D3626;font:15px/1.5 system-ui,sans-serif;text-align:left}#nahtive-analytics-panel h2{font:750 19px/1.25 system-ui,sans-serif;margin:0 0 8px;color:#0B1D36}#nahtive-analytics-panel p{margin:0 0 12px;color:#334155;font-size:14px}#nahtive-analytics-panel a{color:#0B1D36;text-decoration:underline}#nahtive-analytics-panel .analytics-actions{display:flex;gap:9px;flex-wrap:wrap}#nahtive-analytics-panel button{font:700 14px/1.3 system-ui,sans-serif;flex:1;min-width:130px;min-height:44px;padding:10px 14px;border:1px solid #0B1D36!important;border-radius:6px;background:#FAF8F5!important;color:#0B1D36!important;cursor:pointer}#nahtive-analytics-panel button[data-choice=granted]{background:#F5B800!important;border-color:#F5B800!important}#nahtive-analytics-panel button:focus-visible,#nahtive-analytics-panel a:focus-visible,[data-nahtive-analytics-settings]:focus-visible{outline:3px solid #0D6972;outline-offset:3px}button[data-nahtive-analytics-settings]{font:inherit!important;background:transparent!important;color:inherit!important;border:0!important;text-decoration:underline!important;cursor:pointer;padding:0!important}";
+  d.head.appendChild(style);
+  function showPreferences(focus=false) {
+    if (panel) {if(focus)panel.querySelector("button")?.focus();return;}
+    panel=d.createElement("section");
+    panel.id="nahtive-analytics-panel";
+    panel.setAttribute("role","region");
+    panel.setAttribute("aria-label","Analytics preferences");
+    panel.innerHTML='<h2>Optional analytics</h2><p>Help us improve Ñahtive by allowing Google Analytics to measure page visits and basic actions. Your lesson answers, recordings and conversations are not sent. <a href="/privacy">Privacy policy</a>.</p><div class="analytics-actions"><button type="button" data-choice="denied">Decline analytics</button><button type="button" data-choice="granted">Allow analytics</button></div>';
+    panel.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>applyPreference(button.dataset.choice)));
+    d.body.appendChild(panel);
+    if(focus)panel.querySelector("button")?.focus();
+  }
+  function addSettingsLink() {
+    if(!d.querySelector("[data-nahtive-analytics-settings]")) {
+      const footer=d.querySelector('footer[aria-label="Website information"]') || d.querySelector("footer");
+      if(footer) {
+        const button=d.createElement("button");
+        button.type="button";
+        button.setAttribute("data-nahtive-analytics-settings","");
+        button.textContent="Analytics preferences";
+        footer.appendChild(button);
+      }
+    }
+    d.querySelectorAll("[data-nahtive-analytics-settings]").forEach(button=>button.addEventListener("click",()=>showPreferences(true)));
+  }
+  w.nahtiveAnalytics=Object.freeze({track,showPreferences,markLoginStart,cancelLogin,settleLogin});
+  w.addEventListener("hashchange",startWhenSafe);
+  w.addEventListener("popstate",startWhenSafe);
+  w.addEventListener("storage",event=>{if(event.key===PREF&&["granted","denied"].includes(event.newValue))applyPreference(event.newValue,false);});
+  function ready(){addSettingsLink();if(preference==="granted")startWhenSafe();else if(preference===null)showPreferences();}
+  if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
+})();
