@@ -2684,6 +2684,75 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         .trim();
     }
 
+    function getPronunciationTarget(lesson) {
+      const drill = lesson?.chunkDrill || {};
+      const text = value => typeof value === 'string' ? value.trim() : '';
+      const key = value => text(value).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const turns = value => {
+        const s = text(value);
+        if (!s) return [];
+        // Spanish dialogue uses a leading raya for every speaker. Preserve ordinary internal punctuation.
+        if (/^[—–]\s*/u.test(s)) return s.split(/[—–]/u).map(t => t.trim()).filter(Boolean);
+        if (/^-\s+/u.test(s) && /\s+-\s+/u.test(s)) return s.split(/(?:^|\s+)-\s+/u).map(t => t.trim()).filter(Boolean);
+        if (/[.!?]\s+[—–]\s*/u.test(s)) return s.split(/(?<=[.!?])\s+[—–]\s*/u).map(t => t.trim()).filter(Boolean);
+        const bulleted = s.split(/\r?\n/).filter(t => t.trim());
+        if (bulleted.length > 1 && bulleted.every(t => /^\s*[-—–]\s*/u.test(t))) return bulleted.map(t => t.replace(/^\s*[-—–]\s*/u, '').trim()).filter(Boolean);
+        // Support labeled turns in older generated lessons, including A/B, names and "Speaker 1".
+        const labels = [...s.matchAll(/(?:^|(?<=\n)|(?<=[.!?])\s+)(?:[A-ZÁÉÍÓÚÑ][\p{L}\d_-]*(?:[ \t]+[\p{L}\d_-]+){0,2}|(?:speaker|persona|hablante)\s*\d+)[ \t]*:[ \t]*/gu)];
+        if (labels.length >= 2 && labels[0].index === 0) return labels.map((m,i) => s.slice((m.index ?? 0) + m[0].length, labels[i+1]?.index ?? s.length).trim()).filter(Boolean);
+        if (labels.length === 1 && labels[0].index === 0) return [s.slice(labels[0][0].length).trim()].filter(Boolean);
+        return [s];
+      };
+      const shadow = text(drill.shadowEs), english = text(drill.shadowEn);
+      const sources = [lesson?.blindListening?.promptEs, lesson?._activeBlind?.promptEs].map(text).filter(Boolean);
+      const shadowTurns = turns(shadow);
+      const core = text(drill.chunkEs);
+      const speechKey = value => key(turns(value).join(' '));
+      const duplicatesListening = value => sources.some(source => speechKey(source) === speechKey(value));
+      const sourceIsDialogue = sources.some(source => turns(source).length > 1);
+      const fullDialogue = value => turns(value).length > 1 || (sourceIsDialogue && duplicatesListening(value));
+      const sameSource = duplicatesListening(shadow);
+      const cleanedShadow = shadowTurns.length === 1 ? shadowTurns[0] : '';
+      const safe = (value, avoidSource = true) => {
+        const parts = turns(value);
+        return parts.length === 1 && !fullDialogue(value) && (!avoidSource || !duplicatesListening(value)) ? parts[0] : '';
+      };
+      const pair = (es, en, avoidSource = true) => {
+        const phrase = safe(es, avoidSource);
+        const gloss = turns(en);
+        return phrase && gloss.length === 1 ? { es: phrase, en: gloss[0], isolated: true } : null;
+      };
+      // Normal single-speaker models remain unchanged. Separate a verbatim listening passage
+      // from productive practice whenever a shorter, taught expression is available.
+      if (cleanedShadow && !fullDialogue(shadow) && !sameSource && turns(english).length <= 1) {
+        return { es: cleanedShadow, en: turns(english)[0] || '', isolated: cleanedShadow !== shadow };
+      }
+      const corePair = pair(core, drill.meaningEn);
+      if (corePair) return corePair;
+      const englishTurns = turns(english);
+      if (shadowTurns.length > 1 && englishTurns.length === shadowTurns.length) {
+        for (let i = 0; i < shadowTurns.length; i++) {
+          const matched = pair(shadowTurns[i], englishTurns[i]);
+          if (matched) return matched;
+        }
+      }
+      for (const item of Array.isArray(drill.vocabulary) ? drill.vocabulary : []) {
+        const vocabularyPair = pair(item?.es, item?.en);
+        if (vocabularyPair) return vocabularyPair;
+      }
+      if (shadowTurns.length > 1) {
+        const phrase = shadowTurns.map(t => safe(t)).find(Boolean);
+        if (phrase) return { es: phrase, en: '', isolated: true };
+      }
+      if (cleanedShadow && !fullDialogue(shadow) && !sameSource) return { es: cleanedShadow, en: '', isolated: true };
+      const fallback = safe(lesson?.opiScenario?.targetEs) || safe(lesson?.assemble?.targetEs);
+      if (fallback) return { es: fallback, en: '', isolated: true };
+      // A single-speaker listening model can remain if no alternative exists. Never
+      // use an identified multi-speaker exchange as the pronunciation reference.
+      if (cleanedShadow && !fullDialogue(shadow) && !sourceIsDialogue && !/[.!?]\s+\S/u.test(cleanedShadow) && turns(english).length <= 1) return { es: cleanedShadow, en: turns(english)[0] || '', isolated: false };
+      return { es: '', en: '', isolated: true };
+    }
+
     // Reject instructional English accidentally placed in Spanish listening content.
     function validListeningText(value) {
       if (typeof value !== 'string' || !value.trim()) return false;
@@ -3317,7 +3386,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if (!lesson) return;
       const text = ({
         1: (lesson._activeBlind || lesson.blindListening)?.promptEs,
-        2: lesson.chunkDrill?.shadowEs,
+        2: getPronunciationTarget(lesson).es,
         3: (lesson._activePattern || lesson.patternDrill)?.baseEs,
         4: state.step4Correct ? lesson.assemble?.targetEs : null,
         5: (lesson._activeOpi || lesson.opiScenario)?.targetEs
@@ -3788,7 +3857,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       for (const lesson of lessons) {
         if (!completed.has(lesson.id)) continue;
         const ch = lesson.chunkDrill || {};
-        const phrases = [...(Array.isArray(ch.vocabulary)?ch.vocabulary:[]),{es:ch.shadowEs,en:ch.shadowEn}];
+        const target = getPronunciationTarget(lesson);
+        const phrases = [...(Array.isArray(ch.vocabulary)?ch.vocabulary:[]),{es:target.es,en:target.en}];
         for (const item of phrases) {
           if (typeof item?.es !== 'string' || typeof item?.en !== 'string' || !item.es.trim() || !item.en.trim()) continue;
           const key = item.es.trim().toLocaleLowerCase('es')+'|'+item.en.trim().toLowerCase();
@@ -4301,7 +4371,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         const used=new Set(result.map(p=>normalizeText(p.correct)));
         const distinct=tasks.find(p=>!used.has(normalizeText(p.correct)));
         if(distinct)result.push({...distinct,labMode:'Apply to a new sentence'});
-        else if(lesson.chunkDrill?.shadowEs&&lesson.chunkDrill?.shadowEn&&!used.has(normalizeText(lesson.chunkDrill.shadowEs)))result.push({baseEs:'',cueEn:'Write in Spanish: '+lesson.chunkDrill.shadowEn,correct:lesson.chunkDrill.shadowEs,promptEn:'Use the language practiced in this lesson.',grammarNote:'',explanation:'Compare meaning and grammar with the model.',labMode:'Independent production'});
+        else { const target=getPronunciationTarget(lesson); if(target.es&&target.en&&!used.has(normalizeText(target.es)))result.push({baseEs:'',cueEn:'Write in Spanish: '+target.en,correct:target.es,promptEn:'Use the language practiced in this lesson.',grammarNote:'',explanation:'Compare meaning and grammar with the model.',labMode:'Independent production'}); }
         return result;
       }
       const seen=new Set();
@@ -4663,6 +4733,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       // STAGE 2: SPOKEN CHUNK & SHADOWING
       else if (state.step === 2) {
         const ch = lesson.chunkDrill;
+        const target = getPronunciationTarget(lesson);
         const phraseMode = ch.practiceMode || 'shadow';
         const phraseModeLabels = { shadow: 'Listen and shadow', recall: 'Retrieve from meaning', register: 'Register and context', contrast: 'Meaning contrast' };
         const phraseIsVisible = phraseMode !== 'recall' || state.step2PhraseRevealed;
@@ -4675,40 +4746,41 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
               <span class="text-xs font-semibold text-slateMuted">${phraseMode === 'recall' ? 'Retrieve first, then reveal' : phraseMode === 'register' ? 'Notice who you would say this to' : phraseMode === 'contrast' ? 'Notice the difference in meaning' : 'Practice natural rhythm and linking'}</span>
             </div>
 
-            <section class="py-6 space-y-6" style="border-top:3px solid #F5B800">
+            ${target.es ? `<section class="py-6 space-y-6" style="border-top:3px solid #F5B800">
               <div class="text-xs font-bold uppercase tracking-widest text-slateMuted">02 — Pronunciation Studio</div>
               <div class="flex gap-6 border-b border-hairline">
                 <button id="studio-speak-tab" type="button" onclick="switchSpeechStudio('speak')" class="pb-3 font-bold text-ink" style="border-bottom:3px solid #F5B800">Speak</button>
-                <button id="studio-type-tab" type="button" onclick="switchSpeechStudio('type')" class="pb-3 font-bold text-ink" style="border-bottom:3px solid transparent">Type</button>
+                ${target.en ? `<button id="studio-type-tab" type="button" onclick="switchSpeechStudio('type')" class="pb-3 font-bold text-ink" style="border-bottom:3px solid transparent">Type</button>` : ''}
               </div>
               <div id="studio-speak" class="space-y-6">
-                <h2 class="font-heading font-black text-3xl sm:text-5xl leading-tight tracking-tight text-ink">${escapeHtml(ch.shadowEs)}</h2>
-                <p class="text-sm text-slateMuted">${escapeHtml(ch.shadowEn)}</p>
+                <h2 class="font-heading font-black text-3xl sm:text-5xl leading-tight tracking-tight text-ink">${escapeHtml(target.es)}</h2>
+                ${target.en ? `<p class="text-sm text-slateMuted">${escapeHtml(target.en)}</p>` : ''}
+                <p class="text-sm font-semibold text-ink">${target.isolated ? 'Practice this one speaker’s line, not the entire conversation.' : 'Practice the model phrase as one speaker.'}</p>
                 <div class="flex items-center gap-4 py-4 border-b border-hairline">
                   <button type="button" aria-label="Listen to example" onclick="playShadowSentence()" class="shrink-0 w-12 h-12 rounded-full font-bold" style="background:#0F172A;color:white">▶</button>
-                  <div class="flex-1"><div class="text-xs font-bold tracking-widest text-slateMuted">LISTEN &amp; REPEAT</div><div class="text-sm text-ink mt-1">Hear the model sentence</div></div>
+                  <div class="flex-1"><div class="text-xs font-bold tracking-widest text-slateMuted">LISTEN &amp; REPEAT</div><div class="text-sm text-ink mt-1">Hear your practice phrase</div></div>
                 </div>
                 <div class="text-xs font-bold tracking-widest text-slateMuted">YOUR TURN</div>
                 <canvas id="studio-wave" width="600" height="70" style="width:100%;height:70px" aria-label="Live microphone waveform"></canvas>
                 <div class="flex flex-col items-center gap-3">
                   <button id="shadow-record" type="button" onclick="recordShadowSpeech()" class="w-full px-6 py-4 rounded-lg font-bold" style="background:#F5B800;color:#0F172A">Start speaking</button>
-                  <div id="shadow-result" class="w-full text-sm text-slateMuted text-left border-t border-hairline pt-4" aria-live="polite">Listen to the model, then repeat the entire sentence.</div>
+                  <div id="shadow-result" class="w-full text-sm text-slateMuted text-left border-t border-hairline pt-4" aria-live="polite">Listen to the model, then repeat only the Spanish phrase above.</div>
                 </div>
                 
               </div>
               <div id="studio-type" class="hidden space-y-4">
-                <h2 class="font-heading font-black text-3xl leading-tight text-ink">${escapeHtml(ch.shadowEn)}</h2>
+                <h2 class="font-heading font-black text-3xl leading-tight text-ink">${escapeHtml(target.en)}</h2>
                 <p class="text-sm text-slateMuted">Quiet practice · Write the sentence in Spanish. This checks written recall, not pronunciation.</p>
                 <textarea id="studio-written" lang="es" rows="3" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink" placeholder="Your Spanish response…"></textarea>
                 <button type="button" onclick="checkStudioWritten()" class="px-5 py-3 rounded-lg font-bold" style="background:#F5B800;color:#0F172A">Check response</button>
                 <p id="studio-written-result" class="text-sm text-ink" aria-live="polite"></p>
               </div>
-            </section>
+            </section>` : `<section class="py-6 space-y-3" style="border-top:3px solid #F5B800"><h2 class="font-heading font-black text-2xl text-ink">Pronunciation practice</h2><p class="text-sm text-slateMuted">This lesson does not have a reliable single-speaker reference. Continue to practice the language patterns without recording both sides of the dialogue.</p></section>`}
             <details class="py-4 border-t border-hairline">
               <summary class="text-sm font-bold text-ink cursor-pointer">Phrase &amp; vocabulary support</summary>
               <div class="space-y-3 pt-4">
-                <div class="text-xl font-bold text-ink">${phraseIsVisible ? escapeHtml(ch.chunkEs) : 'Retrieve the Spanish phrase first'}</div>
-                <div class="text-sm text-slateMuted">${escapeHtml(ch.meaningEn)}</div>
+                <div class="text-xl font-bold text-ink">${phraseIsVisible ? escapeHtml(target.isolated ? target.es : ch.chunkEs) : 'Retrieve the Spanish phrase first'}</div>
+                <div class="text-sm text-slateMuted">${escapeHtml(target.isolated ? target.en : ch.meaningEn)}</div>
                 ${!phraseIsVisible ? '<button type="button" onclick="revealStage2Phrase()" class="text-sm font-bold text-ink">Reveal Spanish phrase</button>' : ''}
                 ${(ch.vocabulary||[]).map(item=>'<div class="py-3 border-t border-hairline"><strong class="text-ink">'+escapeHtml(item.es)+'</strong><span class="text-sm text-slateMuted"> — '+escapeHtml(item.en)+'</span><p class="text-sm text-slateMuted mt-1">'+escapeHtml(item.usage)+'</p></div>').join('')}
               </div>
@@ -4716,7 +4788,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
           </div>
         `;
 
-        dockStatus.textContent = 'Listen and shadow the full sentence aloud.';
+        dockStatus.textContent = target.es ? 'Repeat only the practice phrase above.' : 'Continue to language patterns.';
         primaryBtn.textContent = 'Continue to language patterns →';
       }
 
@@ -4818,7 +4890,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         const opi = lesson._activeOpi || lesson.opiScenario;
         const spokenModel = (typeof opi.targetEs === 'string' && opi.targetEs.trim())
           ? opi.targetEs.trim()
-          : (lesson.assemble?.targetEs || lesson.chunkDrill?.shadowEs || '');
+          : (lesson.assemble?.targetEs || getPronunciationTarget(lesson).es || '');
         const spokenModelArg = encodeArg(spokenModel);
         const learnerLevel = state.selectedLevel || lesson.level || 'A1';
         const conversationTranscriptHtml = (state.liveConversation || []).filter(turn => turn.speaker !== 'You' || turn.source === 'microphone').map(turn => '<div class="conversation-turn ' + (turn.speaker === 'You' ? 'user' : 'partner') + '"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1">' + escapeHtml(turn.speaker) + '</div><div class="text-sm text-ink">' + escapeHtml(turn.text) + '</div></div>').join('');
@@ -4893,9 +4965,9 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
     }
 
     function switchSpeechStudio(mode){if(shadowCapture)shadowCapture.stop();for(const name of ['speak','type']){document.getElementById('studio-'+name)?.classList.toggle('hidden',name!==mode);const tab=document.getElementById('studio-'+name+'-tab');if(tab)tab.style.borderBottomColor=name===mode?'#F5B800':'transparent';}}
-    function checkStudioWritten(){const input=document.getElementById('studio-written'),out=document.getElementById('studio-written-result'),target=state.activeLesson?.chunkDrill?.shadowEs;if(!input||!out||!target||!input.value.trim())return;out.textContent=normalizeText(input.value)===normalizeText(target)?'Matches the model sentence.':'Compare with the model: '+target;}
+    function checkStudioWritten(){const input=document.getElementById('studio-written'),out=document.getElementById('studio-written-result'),target=getPronunciationTarget(state.activeLesson).es;if(!input||!out||!target||!input.value.trim())return;out.textContent=normalizeText(input.value)===normalizeText(target)?'Matches the model sentence.':'Compare with the model: '+target;}
     let phonemeWorker;
-    async function testPhonemeRecording(pcm,rate,result,button,lesson){
+    async function testPhonemeRecording(pcm,rate,result,button,lesson,reference){
       button.disabled=true;result.textContent='Assessing your pronunciation…';
       try{
         const ctx=new OfflineAudioContext(1,Math.ceil(pcm.length*16000/rate),16000);
@@ -4908,7 +4980,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         for(let i=0;i<audio.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,audio[i]))*32767,true);
         const {data}=await sbClient.auth.getSession();
         if(!data.session)throw Error('Sign in again to assess speech.');
-        const response=await fetch('https://vhjnjajxfvpxvvdfxzmo.supabase.co/functions/v1/assess-pronunciation',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:sbClient.supabaseKey,'Content-Type':'audio/wav','x-reference-text':encodeURIComponent(lesson.chunkDrill.shadowEs)},body:wav,signal:AbortSignal.timeout(35000)});
+        const response=await fetch('https://vhjnjajxfvpxvvdfxzmo.supabase.co/functions/v1/assess-pronunciation',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:sbClient.supabaseKey,'Content-Type':'audio/wav','x-reference-text':encodeURIComponent(reference)},body:wav,signal:AbortSignal.timeout(35000)});
         const output=await response.json();
         if(!response.ok)throw Error(output.error||'Assessment returned '+response.status);
         if(state.activeLesson!==lesson||!result.isConnected)return;
@@ -4933,6 +5005,8 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       button.disabled=true;
       let stream,ctx,processor,source,sink,timer;
       const lesson=state.activeLesson;
+      const reference=getPronunciationTarget(lesson).es;
+      if(!reference){button.disabled=false;result.textContent='No single-speaker reference is available for this lesson.';return;}
       const cleanup=()=>{clearTimeout(timer);try{processor?.disconnect();source?.disconnect();sink?.disconnect();}catch{}stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});shadowCapture=null;};
       try{
         const {analyzeSpeech}=await import('./speech/acoustic.mjs');
@@ -4940,15 +5014,15 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
         source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);sink=ctx.createGain();sink.gain.value=0;
         const chunks=[];let count=0;const rate=ctx.sampleRate;
-        const stop=()=>{cleanup();if(state.activeLesson!==lesson||!result.isConnected)return;button.disabled=false;button.textContent=state.step===2?'Practice again':'Record again';try{const pcm=new Float32Array(count);let offset=0;for(const chunk of chunks){pcm.set(chunk,offset);offset+=chunk.length;}const m=analyzeSpeech(pcm,rate);result.textContent=m.sufficientSignal?'Recording complete. Preparing assessment…':'Not enough clear voiced audio. Try recording again.';if(m.sufficientSignal&&state.step===2)testPhonemeRecording(pcm,rate,result,button,lesson);}catch{result.textContent='Could not analyze this recording. Try again.';}};
+        const stop=()=>{cleanup();if(state.activeLesson!==lesson||!result.isConnected)return;button.disabled=false;button.textContent=state.step===2?'Practice again':'Record again';try{const pcm=new Float32Array(count);let offset=0;for(const chunk of chunks){pcm.set(chunk,offset);offset+=chunk.length;}const m=analyzeSpeech(pcm,rate);result.textContent=m.sufficientSignal?'Recording complete. Preparing assessment…':'Not enough clear voiced audio. Try recording again.';if(m.sufficientSignal&&state.step===2)testPhonemeRecording(pcm,rate,result,button,lesson,reference);}catch{result.textContent='Could not analyze this recording. Try again.';}};
         shadowCapture={stop};processor.onaudioprocess=e=>{if(state.activeLesson!==lesson||!button.isConnected){cleanup();return;}const data=new Float32Array(e.inputBuffer.getChannelData(0));chunks.push(data);count+=data.length;const canvas=document.getElementById("studio-wave");if(canvas){const c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);c.strokeStyle="#D6A000";c.lineWidth=2;c.beginPath();for(let i=0;i<canvas.width;i++){const y=canvas.height/2+data[Math.floor(i*data.length/canvas.width)]*canvas.height/2;i?c.lineTo(i,y):c.moveTo(i,y);}c.stroke();}};
-        source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);button.disabled=false;button.textContent='Finish recording';result.textContent='Recording… Speak the full Spanish sentence.';timer=setTimeout(stop,15000);
+        source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);button.disabled=false;button.textContent='Finish recording';result.textContent='Recording… Speak only the practice phrase above.';timer=setTimeout(stop,15000);
       }catch(e){cleanup();button.disabled=false;result.textContent='Microphone unavailable. Check browser permissions and try again.';}
     }
     function playShadowSentence() {
       if (!state.activeLesson) return;
       state.step2Listened = true;
-      playNativeAudio(state.activeLesson.chunkDrill.shadowEs);
+      playNativeAudio(getPronunciationTarget(state.activeLesson).es);
     }
 
     function revealStage2Phrase() {
@@ -5015,7 +5089,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
           state._step1Opts = null;
           state.step = 2;
           renderLessonStep();
-          playNativeAudio(lesson.chunkDrill.shadowEs);
+          playNativeAudio(getPronunciationTarget(lesson).es);
         }
         return;
       }

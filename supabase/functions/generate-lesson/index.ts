@@ -20,6 +20,91 @@ function isString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function getPronunciationTarget(lesson: any) {
+      const drill = lesson?.chunkDrill || {};
+      const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+      const key = (value: unknown) => text(value).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const turns = (value: unknown): string[] => {
+        const s = text(value);
+        if (!s) return [];
+        // Spanish dialogue uses a leading raya for every speaker. Preserve ordinary internal punctuation.
+        if (/^[—–]\s*/u.test(s)) return s.split(/[—–]/u).map(t => t.trim()).filter(Boolean);
+        if (/^-\s+/u.test(s) && /\s+-\s+/u.test(s)) return s.split(/(?:^|\s+)-\s+/u).map(t => t.trim()).filter(Boolean);
+        if (/[.!?]\s+[—–]\s*/u.test(s)) return s.split(/(?<=[.!?])\s+[—–]\s*/u).map(t => t.trim()).filter(Boolean);
+        const bulleted = s.split(/\r?\n/).filter(t => t.trim());
+        if (bulleted.length > 1 && bulleted.every(t => /^\s*[-—–]\s*/u.test(t))) return bulleted.map(t => t.replace(/^\s*[-—–]\s*/u, '').trim()).filter(Boolean);
+        // Support labeled turns in older generated lessons, including A/B, names and "Speaker 1".
+        const labels = [...s.matchAll(/(?:^|(?<=\n)|(?<=[.!?])\s+)(?:[A-ZÁÉÍÓÚÑ][\p{L}\d_-]*(?:[ \t]+[\p{L}\d_-]+){0,2}|(?:speaker|persona|hablante)\s*\d+)[ \t]*:[ \t]*/gu)];
+        if (labels.length >= 2 && labels[0].index === 0) return labels.map((m,i) => s.slice((m.index ?? 0) + m[0].length, labels[i+1]?.index ?? s.length).trim()).filter(Boolean);
+        if (labels.length === 1 && labels[0].index === 0) return [s.slice(labels[0][0].length).trim()].filter(Boolean);
+        return [s];
+      };
+      const shadow = text(drill.shadowEs), english = text(drill.shadowEn);
+      const sources = [lesson?.blindListening?.promptEs, lesson?._activeBlind?.promptEs].map(text).filter(Boolean);
+      const shadowTurns = turns(shadow);
+      const core = text(drill.chunkEs);
+      const speechKey = (value: unknown) => key(turns(value).join(' '));
+      const duplicatesListening = (value: unknown) => sources.some(source => speechKey(source) === speechKey(value));
+      const sourceIsDialogue = sources.some(source => turns(source).length > 1);
+      const fullDialogue = (value: unknown) => turns(value).length > 1 || (sourceIsDialogue && duplicatesListening(value));
+      const sameSource = duplicatesListening(shadow);
+      const cleanedShadow = shadowTurns.length === 1 ? shadowTurns[0] : '';
+      const safe = (value: unknown, avoidSource = true) => {
+        const parts = turns(value);
+        return parts.length === 1 && !fullDialogue(value) && (!avoidSource || !duplicatesListening(value)) ? parts[0] : '';
+      };
+      const pair = (es: unknown, en: unknown, avoidSource = true) => {
+        const phrase = safe(es, avoidSource);
+        const gloss = turns(en);
+        return phrase && gloss.length === 1 ? { es: phrase, en: gloss[0], isolated: true } : null;
+      };
+      // Normal single-speaker models remain unchanged. Separate a verbatim listening passage
+      // from productive practice whenever a shorter, taught expression is available.
+      if (cleanedShadow && !fullDialogue(shadow) && !sameSource && turns(english).length <= 1) {
+        return { es: cleanedShadow, en: turns(english)[0] || '', isolated: cleanedShadow !== shadow };
+      }
+      const corePair = pair(core, drill.meaningEn);
+      if (corePair) return corePair;
+      const englishTurns = turns(english);
+      if (shadowTurns.length > 1 && englishTurns.length === shadowTurns.length) {
+        for (let i = 0; i < shadowTurns.length; i++) {
+          const matched = pair(shadowTurns[i], englishTurns[i]);
+          if (matched) return matched;
+        }
+      }
+      for (const item of Array.isArray(drill.vocabulary) ? drill.vocabulary : []) {
+        const vocabularyPair = pair(item?.es, item?.en);
+        if (vocabularyPair) return vocabularyPair;
+      }
+      if (shadowTurns.length > 1) {
+        const phrase = shadowTurns.map(t => safe(t)).find(Boolean);
+        if (phrase) return { es: phrase, en: '', isolated: true };
+      }
+      if (cleanedShadow && !fullDialogue(shadow) && !sameSource) return { es: cleanedShadow, en: '', isolated: true };
+      const fallback = safe(lesson?.opiScenario?.targetEs) || safe(lesson?.assemble?.targetEs);
+      if (fallback) return { es: fallback, en: '', isolated: true };
+      // A single-speaker listening model can remain if no alternative exists. Never
+      // use an identified multi-speaker exchange as the pronunciation reference.
+      if (cleanedShadow && !fullDialogue(shadow) && !sourceIsDialogue && !/[.!?]\s+\S/u.test(cleanedShadow) && turns(english).length <= 1) return { es: cleanedShadow, en: turns(english)[0] || '', isolated: false };
+      return { es: '', en: '', isolated: true };
+    }
+
+function normalizeGeneratedPronunciation(lesson: any) {
+  const drill = lesson?.chunkDrill;
+  if (!drill) return;
+  const target = getPronunciationTarget(lesson);
+  if (target.es && target.en) {
+    drill.shadowEs = target.es;
+    drill.shadowEn = target.en;
+  }
+  // A malformed core chunk may also contain the full listening exchange.
+  const coreTarget = getPronunciationTarget({ ...lesson, chunkDrill: { ...drill, shadowEs: drill.chunkEs, shadowEn: drill.meaningEn } });
+  if (coreTarget.isolated && target.es && target.en) {
+    drill.chunkEs = coreTarget.es && coreTarget.en ? coreTarget.es : target.es;
+    drill.meaningEn = coreTarget.es && coreTarget.en ? coreTarget.en : target.en;
+  }
+}
+
 function validateLesson(lesson: any, level: string): string[] {
   const errors: string[] = [];
   const required = [
@@ -115,6 +200,8 @@ function validateLesson(lesson: any, level: string): string[] {
   const audio = lesson?.blindListening?.promptEs;
   if (typeof audio === "string" && (/^\s*¿[^?]+\?\s*$/.test(audio) || /^\s*(escucha|elige|selecciona|responde|contesta)\b/i.test(audio))) errors.push("blindListening.promptEs must be an answer-bearing Spanish passage, not a standalone question or learner instruction");
   if (typeof audio === "string" && /(?:^|[.!?]\s+)(?:escucha antes de leer|escucha y (?:elige|responde)|la frase .{0,100} se pronuncia)/i.test(audio)) errors.push("blindListening.promptEs contains learner instructions or pronunciation commentary rather than source audio");
+  const pronunciation = getPronunciationTarget(lesson);
+  if (!pronunciation.es || !pronunciation.en || pronunciation.es !== lesson?.chunkDrill?.shadowEs?.trim() || pronunciation.en !== lesson?.chunkDrill?.shadowEn?.trim()) errors.push("chunkDrill.shadowEs and shadowEn must be one natural utterance by one speaker with its matching English meaning, never an entire dialogue or speaker labels");
   const pattern = lesson?.patternDrill;
   if (isString(pattern?.baseEs) && isString(pattern?.correct) && ["transform","error_correction","register_shift"].includes(pattern.activityType) &&
       clean(pattern.baseEs).toLowerCase() === clean(pattern.correct).toLowerCase()) errors.push("patternDrill must require a meaningful change from the base sentence");
@@ -640,6 +727,7 @@ LANGUAGE QUALITY — NON-NEGOTIABLE
   * C2: near-native precision in idiom, tone, implication and rhetorical control; nuanced but still plausible spoken language, never artificial complexity.
 - The same single real-world communication objective must run through all five stages. Stage 1 listening, Stage 2 core phrase, Stage 3 grammar/pattern transformation, Stage 4 sentence assembly, and Stage 5 independent scenario must reinforce the SAME situation, useful language and level-appropriate structure. Do not make the stages five unrelated mini-lessons.
 - Stage 2 must explicitly teach 2–5 useful words or short expressions with accurate English meanings and a brief usage note (register, collocation, or context). These must be useful in THIS lesson, not generic filler.
+- SINGLE-SPEAKER PRONUNCIATION CONTRACT: blindListening.promptEs may contain both speakers and uses one leading Spanish raya (—) per dialogue turn. chunkDrill.chunkEs and chunkDrill.shadowEs must each be ONE natural utterance by ONE speaker, drawn from or adapted from the listening context. Never put the entire exchange, both question and a different speaker's answer, speaker names/labels, or dialogue dashes in either field. shadowEn must translate exactly that one shadowEs utterance, and meaningEn must translate chunkEs. Example: listening '— ¿Qué desea? — Quiero un café, por favor.'; shadowEs 'Quiero un café, por favor.'; shadowEn 'I would like a coffee, please.' The learner only records the selected speaker's own words. Prefer the useful learner-side turn that rehearses the objective; keep it short at A1/A2. A single-speaker listening passage remains valid.
 - Stage 3 must include a concise, accurate grammarNote explaining the actual form being practiced, when it is used, and one common learner error to avoid. Keep it level-appropriate and in clear English.
 - Stage 5 MUST contain a complete, natural Spanish model response (not English, not a description, and never blank) that directly answers its English situation. The model answer must reuse or naturally adapt the core phrase taught in Stage 2 and the language pattern practiced in Stage 3; Stage 4 should rehearse a useful part of that response. Keep its length within the CEFR band: A1 2–12 words; A2 3–16; B1 5–20; B2 7–24; C1 9–28; C2 10–32.
 - Stage 5 must also provide 1–3 genuinely different, natural acceptedResponses that complete the same communicative task. They must not be trivial punctuation or single-word edits of targetEs. These are examples, not exhaustive answers.
@@ -714,6 +802,7 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
 
   try {
     let lesson = await requestLesson(apiKey, model, prompt, schema);
+    normalizeGeneratedPronunciation(lesson);
     shuffleAssemblyIfOrdered(lesson);
     let validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope)];
 
@@ -725,6 +814,7 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
         "\n\nRepair the complete lesson. Preserve the assigned curriculum objective, ordinary-life scenario, selected CEFR level, natural Latin American Spanish, and five-stage instructional sequence. " + (cefrScope ? "MANDATORY CEFR/UNIT SCOPE: " + JSON.stringify(cefrScope) + ". Repair within these exact boundaries; do not add untaught language or increase the task demand. " : "") + (a1Scope ? "A1 PILOT MICRO-SCOPE: " + JSON.stringify({code:a1Scope.code, objective:a1Scope.objective, newLanguage:a1Scope.newLanguage, reviewLanguage:a1Scope.reviewLanguage, mustNotRequire:a1Scope.mustNotRequire, listeningLimit:a1Scope.listeningLimit, speakingLimit:a1Scope.speakingLimit}) + ". " : "") + "Return only the complete corrected JSON object.\n\nPrevious lesson:\n" +
         JSON.stringify(lesson);
       lesson = await requestLesson(apiKey, model, repairPrompt, schema);
+      normalizeGeneratedPronunciation(lesson);
       shuffleAssemblyIfOrdered(lesson);
       validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope)];
     }
