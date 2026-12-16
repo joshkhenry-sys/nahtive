@@ -11,8 +11,8 @@ function passage() {
  const audio={...field(),currentTime:0,playbackRate:1,preservesPitch:false,paused:true,playCalls:0,pauseCalls:0,
    play(){this.playCalls++;this.paused=false;this.fire("playing");return Promise.resolve();},
    pause(){this.pauseCalls++;this.paused=true;},load(){this.error=null;}};
- const fields={"[data-speak]":field(),"[data-stop]":field(),"[data-speed]":field("0.8"),".audio-status":field(),"[data-recording]":audio};
- return {audio,fields,querySelector:s=>fields[s]};
+ const fields={"[data-speak]":field(),"[data-stop]":field(),"[data-speed]":field("0.8"),".audio-status":field(),"[data-recording]":audio,".transcript":{...field(),hidden:true},".transcript-lock":field()};
+ return {audio,fields,questions:[],querySelector:s=>fields[s],querySelectorAll(s){return s===".listening-question"?this.questions:[];}};
 }
 function setup() {
  const p=passage(),q=passage();
@@ -43,6 +43,7 @@ test("switching, stopping, replay and finishing",()=>{
  q.fields["[data-speak]"].fire("click");
  assert.equal(p.audio.paused,true);assert.equal(p.audio.currentTime,0);
  assert.equal(p.fields["[data-stop]"].disabled,true);
+ assert.equal(p.fields[".transcript"].hidden,true);
  q.fields["[data-stop]"].fire("click");
  assert.equal(q.audio.paused,true);
  assert.match(q.fields[".audio-status"].textContent,/stopped/);
@@ -57,6 +58,7 @@ test("playback errors restore controls and permit retry",async()=>{
  p.fields["[data-speak]"].fire("click");
  await Promise.resolve();
  assert.match(p.fields[".audio-status"].textContent,/couldn't start/);
+ assert.equal(p.fields[".transcript"].hidden,false);
  assert.equal(p.fields["[data-speak]"].disabled,false);
  p.audio.play=play;
  p.fields["[data-speak]"].fire("click");
@@ -79,26 +81,94 @@ test("all six lessons have two distinct versioned public MP3 recordings, disclos
    urls.add(m[1]);
   });
   assert.equal([...html.matchAll(/class="transcript-es"/g)].length,2);
+  assert.equal([...html.matchAll(/<details class="transcript" hidden>/g)].length,2);
+  assert.doesNotMatch(html,/<summary>Show answer<\/summary>/);
   assert.match(html,/AI-generated recordings/);
   assert.doesNotMatch(html,/available Spanish voice on your browser/);
  }
  assert.equal(urls.size,12);
  assert.doesNotMatch(lessonScript,/speechSynthesis|SpeechSynthesisUtterance/);
 });
-test("listening check reports incorrect and correct responses, tracks event name only",()=>{
- const {form,option,out,events}=setup();
- form.fire("submit");assert.equal(out.dataset.status,"retry");
- option.value="1";form.fire("submit");assert.equal(out.dataset.status,"correct");
- assert.deepEqual(events,["practice_answer_checked","practice_answer_checked"]);
-});
-test("existing text practice script recognizes correct and accent-sensitive answers",()=>{
- const input=field("hable"),out=field(),form=field(),events=[];
- form.dataset={answer:"hablé",reason:"Use preterite."};
- form.querySelector=s=>s==="input"?input:out;
- const document={querySelectorAll:()=>[form],querySelector:()=>null};
+function practiceForm({listening=false,answer="hablé",passage=null}={}) {
+ const input=field(),out=field(),button=field(),form=field();
+ form.classList={contains:name=>name==="listening-question"&&listening};
+ form.dataset=listening ? {correct:"1",solution:"Bogotá",reason:"Explanation."} : {answer,reason:"Use preterite."};
+ form.querySelector=s=>s===".feedback"?out:s==='button[type="submit"]'?button:s==="details"?null:input;
+ form.querySelectorAll=s=>s==="input"?[input]:[];
+ form.closest=()=>passage;
+ if(passage)passage.questions.push(form);
+ return {form,input,out,button};
+}
+function initPractice(forms) {
+ const events=[];
+ const document={querySelectorAll:()=>forms.map(f=>f.form),querySelector:()=>null};
  vm.runInNewContext(practiceScript,{document,window:{nahtiveAnalytics:{track:name=>events.push(name)}}});
- form.fire("submit");assert.match(out.textContent,/Check the written accent/);
- input.value="hablé";form.fire("submit");assert.equal(out.dataset.status,"correct");
- input.value="wrong";form.fire("submit");assert.equal(out.dataset.status,"retry");
- assert.equal(events.length,3);
+ return events;
+}
+test("typed practice withholds solution on first wrong or accent-only mistake; duplicate and blank attempts do not advance",()=>{
+ const f=practiceForm(),events=initPractice([f]);
+ f.input.value="  ";f.form.fire("submit");assert.equal(events.length,0);
+ f.input.value="hable";f.form.fire("submit");
+ assert.match(f.out.textContent,/Check the written accent/);assert.doesNotMatch(f.out.textContent,/hablé/);
+ assert.equal(f.button.disabled,false);
+ f.input.value=" HABLE ";f.form.fire("submit");assert.match(f.out.textContent,/different answer/);assert.equal(events.length,1);
+ f.input.value="hablar";f.form.fire("submit");assert.equal(f.out.dataset.status,"review");assert.match(f.out.textContent,/Correct answer: hablé/);
+ assert.equal(f.button.disabled,true);assert.equal(f.input.disabled,true);
+ f.form.fire("submit");assert.equal(events.length,2);
 });
+test("correct first and second attempts give explanation without requiring a retry",()=>{
+ const a=practiceForm(),b=practiceForm(),events=initPractice([a,b]);
+ a.input.value="hablé";a.form.fire("submit");assert.match(a.out.textContent,/Correct! Use preterite/);
+ b.input.value="hablar";b.form.fire("submit");assert.doesNotMatch(b.out.textContent,/hablé|Use preterite/);
+ b.input.value="hablé";b.form.fire("submit");assert.match(b.out.textContent,/Correct on your second attempt/);
+ assert.equal(b.form.dataset.resolved,"true");assert.equal(events.length,3);
+});
+test("listening transcript unlocks only after valid attempts at every question in its own passage",()=>{
+ const p=passage(),q=passage(),a=practiceForm({listening:true,passage:p}),b=practiceForm({listening:true,passage:p}),c=practiceForm({listening:true,passage:p}),other=practiceForm({listening:true,passage:q});
+ const events=initPractice([a,b,c,other]);
+ a.form.fire("submit");assert.equal(a.form.dataset.attempted,undefined);
+ a.input.value="0";a.form.fire("submit");assert.match(a.out.textContent,/Listen again/);assert.doesNotMatch(a.out.textContent,/Bogotá|Explanation/);
+ a.form.fire("submit");assert.match(a.out.textContent,/different answer/);assert.equal(events.length,1);
+ b.input.value="1";b.form.fire("submit");assert.equal(p.fields[".transcript"].hidden,true);
+ assert.match(p.fields[".transcript-lock"].textContent,/2 of 3/);
+ c.input.value="2";c.form.fire("submit");assert.equal(p.fields[".transcript"].hidden,false);
+ assert.match(p.fields[".transcript-lock"].textContent,/Transcript unlocked/);assert.equal(q.fields[".transcript"].hidden,true);
+ a.input.value="2";a.form.fire("submit");assert.match(a.out.textContent,/Correct answer: Bogotá — Explanation/);
+ assert.equal(a.button.disabled,true);assert.equal(events.length,4);
+});
+function inlineScript(path) {
+ const html=readFileSync(new URL("../"+path,import.meta.url),"utf8");
+ return {html,code:html.match(/<script>([\s\S]*?)<\/script>/)[1]};
+}
+function mockElement(value="") {
+ return {...field(value),hidden:false,children:[],open:false,
+  replaceChildren(){this.children=[];},append(child){this.children.push(child);},focus(){},
+  insertRow(){const row={insertCell(){const cell={textContent:""};return cell;}};this.children.push(row);return row;},
+  click(){if(!this.disabled)this.onclick?.();}};
+}
+test("conjugation trainer hides its reference until a correct answer or two different errors",()=>{
+ const {html,code}=inlineScript("spanish-conjugation-trainer/index.html");
+ assert.match(html,/<details id="reference" hidden>/);
+ const ids=Object.fromEntries(["verb","tense","prompt","answer","feedback","check","reference","table"].map(id=>[id,mockElement()]));
+ ids.verb.value="hablar";ids.tense.value="0";
+ const random=Object.create(Math);random.random=()=>0;
+ vm.runInNewContext(code,{document:{getElementById:id=>ids[id]},Math:random});
+ assert.equal(ids.reference.hidden,true);
+ ids.answer.value="hablar";ids.check.click();assert.match(ids.feedback.textContent,/Try again/);assert.equal(ids.reference.hidden,true);
+ ids.check.click();assert.match(ids.feedback.textContent,/different answer/);assert.equal(ids.reference.hidden,true);
+ ids.answer.value="hablas";ids.check.click();assert.match(ids.feedback.textContent,/Model answer: hablo/);assert.equal(ids.reference.hidden,false);
+ ids.check.click();assert.equal(ids.reference.hidden,true);assert.equal(ids.reference.open,false);
+});
+for(const [path,correct] of [["spanish-vocabulary-test/index.html","tomorrow"],["spanish-sentence-builder/index.html","Vivo en México."]]){
+ test(path+" supports retry and retains first-attempt scoring",()=>{
+  const {html,code}=inlineScript(path);
+  assert.match(html,/First-attempt score/);
+  const ids=Object.fromEntries(["answers","feedback","next","progress","count","question"].map(id=>[id,mockElement()]));
+  vm.runInNewContext(code,{document:{getElementById:id=>ids[id],createElement:()=>mockElement()}});
+  let opts=ids.answers.children;
+  opts.find(o=>o.textContent!==correct).click();assert.match(ids.feedback.textContent,/Try another answer/);assert.equal(ids.next.hidden,true);
+  assert.doesNotMatch(ids.feedback.textContent,new RegExp(correct.replace(/[.*+?^$\x7B\x7D()|[\]\\]/g,"\\$&")));
+  opts.find(o=>o.textContent===correct).click();assert.match(ids.feedback.textContent,/Correct on your second attempt/);assert.equal(ids.next.hidden,false);
+  ids.next.click();opts=ids.answers.children;opts[0].click();if(ids.next.hidden)opts.find(o=>!o.disabled).click();assert.equal(ids.next.hidden,false);
+ });
+}

@@ -33,3 +33,10 @@ select:focus-visible{outline:3px solid #0A6972;outline-offset:3px}
 
 .speak-button:disabled{opacity:.75;cursor:default;background:var(--yellow)}
 .note{border-left-color:var(--yellow)}
+/* Attempt-first practice feedback */
+.feedback[data-status=review]{color:var(--ink)}
+.practice-form button:disabled,.listening-question button:disabled{background:#E9E3D8;color:var(--ink);cursor:default}
+.practice-form input:disabled{background:#F1EEE8;color:var(--ink)}
+.transcript[hidden]{display:none!important}
+.transcript-lock{font-size:14px;color:var(--muted);margin:18px 0 0}
+.practice-form details[hidden],.listening-question details[hidden]{display:none!important}

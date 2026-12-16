@@ -14,12 +14,20 @@
    try { audio.pause(); audio.currentTime = 0; } catch {}
  };
  const rate = card => card.querySelector("[data-speed]").value === "0.8" ? 0.8 : 1;
- function finish(state, message, resetAudio = true) {
+ function allowReading(card) {
+   const transcript = card.querySelector(".transcript");
+   const status = card.querySelector(".transcript-lock");
+   if (!transcript || !status || !transcript.hidden) return;
+   transcript.hidden = false;
+   status.textContent = "Audio unavailable? You can use the transcript for reading practice instead.";
+ }
+ function finish(state, message, resetAudio = true, readingFallback = false) {
    if (current !== state) return;
    current = null;
    clearTimeout(state.timer);
    if (resetAudio) reset(state.audio);
    update(state.card, message);
+   if (readingFallback) allowReading(state.card);
  }
  function stop(message = "Audio stopped.") {
    if (current) finish(current, message);
@@ -28,6 +36,7 @@
    const audio = card.querySelector("[data-recording]");
    if (!audio || typeof audio.play !== "function") {
      update(card, "Audio isn't available on this device. Open the transcript for reading practice.");
+     allowReading(card);
      return;
    }
    stop();
@@ -39,14 +48,14 @@
    const state = {card, audio, timer: null};
    current = state;
    update(card, "Loading Spanish audio…", true);
-   state.timer = setTimeout(() => finish(state, "Audio is taking too long to load. Try again or open the transcript."), 15000);
+   state.timer = setTimeout(() => finish(state, "Audio is taking too long to load. Try again or open the transcript.", true, true), 15000);
    try {
      const promise = audio.play();
      if (promise && typeof promise.catch === "function") promise.catch(() => {
-       finish(state, "Playback couldn't start. Try again or open the transcript.");
+       finish(state, "Playback couldn't start. Try again or open the transcript.", true, true);
      });
    } catch {
-     finish(state, "Playback couldn't start. Try again or open the transcript.");
+     finish(state, "Playback couldn't start. Try again or open the transcript.", true, true);
    }
  }
  for (const card of cards) {
@@ -68,26 +77,14 @@
      const state = current;
      clearTimeout(state.timer);
      update(card, "Buffering Spanish audio…", true);
-     state.timer = setTimeout(() => finish(state, "Audio is taking too long to load. Try again or open the transcript."), 15000);
+     state.timer = setTimeout(() => finish(state, "Audio is taking too long to load. Try again or open the transcript.", true, true), 15000);
    });
    audio.addEventListener("ended", () => {
      if (current?.audio === audio) finish(current, "Finished. Answer the questions or play again.", false);
    });
    audio.addEventListener("error", () => {
-     if (current?.audio === audio) finish(current, "Audio is temporarily unavailable. Try again or open the transcript.");
+     if (current?.audio === audio) finish(current, "Audio is temporarily unavailable. Try again or open the transcript.", true, true);
    });
  }
  window.addEventListener("pagehide", () => stop());
- for (const form of document.querySelectorAll(".listening-question")) {
-   form.addEventListener("submit", event => {
-     event.preventDefault();
-     const choice = form.querySelector('input[type="radio"]:checked');
-     if (!choice) return;
-     const out = form.querySelector(".feedback");
-     const correct = choice.value === form.dataset.correct;
-     out.dataset.status = correct ? "correct" : "retry";
-     out.textContent = correct ? "Correct! " + form.dataset.reason : "Not quite. Listen again or open Show answer for an explanation.";
-     window.nahtiveAnalytics?.track("practice_answer_checked");
-   });
- }
 })();
