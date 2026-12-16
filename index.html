@@ -2,6 +2,22 @@
 <html lang="en">
 <head>
   <script>if (location.hostname === 'nahtive.vercel.app' || location.hostname === 'nahtive.com') location.replace('https://www.nahtive.com' + location.pathname + location.search + location.hash);</script>
+  <script>
+  // Capture only the expected billing return, before external scripts can see its query string.
+  (()=>{try {
+    if(location.hostname!=="www.nahtive.com"||location.protocol!=="https:"||location.pathname!=="/"||location.hash)return;
+    const q=new URLSearchParams(location.search), billing=q.get("billing"), id=q.get("session_id");
+    const key="nahtive-purchase-return-v1";
+    if(billing==="success"&&q.size===2&&/^cs_live_[A-Za-z0-9]{10,240}$/.test(id||"")){
+      try{if(localStorage.getItem("nahtive-analytics-consent-v1")==="granted")
+        sessionStorage.setItem(key,JSON.stringify({id,at:Date.now()}));}catch{}
+      history.replaceState(history.state,"","/");
+    }else if(q.size===1&&["success","cancel"].includes(billing)){
+      try{if(billing==="cancel")sessionStorage.removeItem(key);}catch{}
+      history.replaceState(history.state,"","/");
+    }
+  }catch{}})();
+  </script>
   <meta charset="UTF-8" /><script>try{if(localStorage.getItem("sb-vhjnjajxfvpxvvdfxzmo-auth-token")||location.hash.includes("access_token="))document.documentElement.classList.add("session-restoring")}catch{}</script><style>html.session-restoring #view-home,html.session-restoring #view-lesson{visibility:hidden!important}html.session-restoring body{background:#faf8f0!important}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Learn Spanish Online for Free | Ñahtive</title>
@@ -3741,6 +3757,29 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const portal=document.getElementById('billing-portal');if(portal)portal.hidden=!data?.stripe_customer_id||!!data?.founder;
     }
     function resumePendingCheckout(){if(!state.user)return;const pending=Number(sessionStorage.getItem('nahtive-pending-checkout')||0);sessionStorage.removeItem('nahtive-pending-checkout');if(pending&&Date.now()-pending<30*60*1000)void requestBilling('checkout');}
+    document.addEventListener("DOMContentLoaded",()=>void settleBillingPurchase());
+    window.addEventListener("focus",()=>void settleBillingPurchase());
+    let verifyingBillingPurchase=false;
+    async function settleBillingPurchase(){
+      if(verifyingBillingPurchase||!state.user||!sbClient)return;
+      const key="nahtive-purchase-return-v1";
+      let pending;
+      try{pending=JSON.parse(sessionStorage.getItem(key)||"null");}catch{return;}
+      if(!pending)return;
+      if(!window.nahtiveAnalytics?.analyticsAllowed()||!/^cs_live_[A-Za-z0-9]{10,240}$/.test(pending.id||"")||!Number.isFinite(pending.at)||Date.now()-pending.at>24*60*60*1000){
+        try{sessionStorage.removeItem(key);}catch{}return;
+      }
+      verifyingBillingPurchase=true;
+      const owner=state.user.id;
+      try{
+        const {data,error}=await sbClient.functions.invoke("billing-checkout",{body:{action:"verify_purchase",session_id:pending.id}});
+        if(error||state.user?.id!==owner||!window.nahtiveAnalytics?.analyticsAllowed())return;
+        if(data?.purchase&&window.nahtiveAnalytics.trackPurchase(data.purchase)){
+          try{sessionStorage.removeItem(key);}catch{}
+          void refreshBillingEntitlement();
+        }
+      }catch{}finally{verifyingBillingPurchase=false;}
+    }
     async function requestBilling(action){
       if(!state.user){if(action==='checkout')sessionStorage.setItem('nahtive-pending-checkout',String(Date.now()));document.getElementById('account-modal')?.classList.remove('hidden');prepareGoogleNativeSignIn();return;}if(!sbClient)return;
       const {data,error}=await sbClient.functions.invoke('billing-checkout',{body:{action}});
@@ -5587,7 +5626,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
           renderHomeView();
           if (event === 'SIGNED_IN' && session?.user) {
             window.nahtiveAnalytics?.settleLogin();
-            setTimeout(() => {resumePendingCheckout();void restoreCloudLearningData();}, 0);
+            setTimeout(() => {resumePendingCheckout();void settleBillingPurchase();void restoreCloudLearningData();}, 0);
           }
           if (event === 'SIGNED_OUT') {
             state.user = null;
@@ -5600,7 +5639,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         if (error) throw error;
         switchLearner(data.session?.user || null);
         updateAccountUi();
-        if (state.user) {window.nahtiveAnalytics?.settleLogin();resumePendingCheckout();await restoreCloudLearningData();}
+        if (state.user) {window.nahtiveAnalytics?.settleLogin();resumePendingCheckout();void settleBillingPurchase();await restoreCloudLearningData();}
       } catch (error) {
         console.error('Ñahtive account initialization failed:', error);
         const statusEl = document.getElementById('modal-sb-status');

@@ -56,6 +56,25 @@
     if (pendingLogin) {pendingLogin=false;w.gtag('event','login',{...context(),send_to:ID,method:'google'});}
     return true;
   }
+  const PUR_RETURN = "nahtive-purchase-return-v1";
+  const sentPurchases = new Set();
+  function analyticsAllowed() { return preference === "granted" && safePage(); }
+  function trackPurchase(purchase) {
+    if (!analyticsAllowed() || !purchase ||
+        !/^np_[a-f0-9]{64}$/.test(purchase.transaction_id || "") ||
+        !/^[A-Z]{3}$/.test(purchase.currency || "") ||
+        typeof purchase.value !== "number" || !Number.isFinite(purchase.value) || purchase.value <= 0)
+      return false;
+    if (sentPurchases.has(purchase.transaction_id)) return true;
+    if (!installTag()) return false;
+    w.gtag("event","purchase",{
+      ...context(),send_to:ID,transaction_id:purchase.transaction_id,
+      currency:purchase.currency,value:purchase.value,
+      items:[{item_id:"nahtive-premium-monthly",item_name:"Ñahtive Premium",price:purchase.value,quantity:1}]
+    });
+    sentPurchases.add(purchase.transaction_id);
+    return true;
+  }
   function track(name) {
     if (preference !== "granted" || !EVENTS.has(name) || !installTag()) return false;
     const payload = {...context(),send_to:ID};
@@ -93,6 +112,7 @@
     } else {
       w[DISABLE]=true;
       pendingLogin=false;cancelLogin();
+      try { sessionStorage.removeItem(PUR_RETURN); } catch {}
       if (cleanupTimer) {clearInterval(cleanupTimer);cleanupTimer=null;}
       if (initialized) w.gtag("consent","update",DENIED);
       removeAnalyticsCookies();
@@ -116,7 +136,7 @@
     panel.id="nahtive-analytics-panel";
     panel.setAttribute("role","region");
     panel.setAttribute("aria-label","Analytics preferences");
-    panel.innerHTML='<h2>Optional analytics</h2><p>Help us improve Ñahtive by allowing Google Analytics to measure page visits and basic actions. Your lesson answers, recordings and conversations are not sent. <a href="/privacy">Privacy policy</a>.</p><div class="analytics-actions"><button type="button" data-choice="denied">Decline analytics</button><button type="button" data-choice="granted">Allow analytics</button></div>';
+    panel.innerHTML='<h2>Optional analytics</h2><p>Help us improve Ñahtive by allowing Google Analytics to measure page visits, basic actions and verified initial membership purchases. Your lesson answers, recordings and conversations are not sent. <a href="/privacy">Privacy policy</a>.</p><div class="analytics-actions"><button type="button" data-choice="denied">Decline analytics</button><button type="button" data-choice="granted">Allow analytics</button></div>';
     panel.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>applyPreference(button.dataset.choice)));
     d.body.appendChild(panel);
     if(focus)panel.querySelector("button")?.focus();
@@ -134,7 +154,7 @@
     }
     d.querySelectorAll("[data-nahtive-analytics-settings]").forEach(button=>button.addEventListener("click",()=>showPreferences(true)));
   }
-  w.nahtiveAnalytics=Object.freeze({track,showPreferences,markLoginStart,cancelLogin,settleLogin});
+  w.nahtiveAnalytics=Object.freeze({track,trackPurchase,analyticsAllowed,showPreferences,markLoginStart,cancelLogin,settleLogin});
   w.addEventListener("hashchange",startWhenSafe);
   w.addEventListener("popstate",startWhenSafe);
   w.addEventListener("storage",event=>{if(event.key===PREF&&["granted","denied"].includes(event.newValue))applyPreference(event.newValue,false);});
