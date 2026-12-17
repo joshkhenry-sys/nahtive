@@ -135,8 +135,75 @@ function applySignin(s){
  return s.replace('</head>',signinStyle+'\n</head>');
 }
 
+// Load the same brand fonts before the runtime utility stylesheet has to scan the
+// application. The paint guard is fail-open; it does not interfere with session restoration.
+const paintMarker='id="nahtive-first-paint-v1"';
+const earlyPaint=`<link rel="preload" href="/assets/fonts/nunito-latin.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin.woff" as="font" type="font/woff" crossorigin>
+<style id="nahtive-first-paint-v1">
+  html{background:#FAF8F5;color-scheme:light}
+  :where(.hidden){display:none!important}
+  html.nahtive-first-paint body{visibility:hidden!important}
+  html.nahtive-first-paint.nahtive-native #nahtive-native-startup{visibility:visible!important}
+  @layer nahtive-identity {
+    #account-modal:not(.account-authenticated) .signin-intro h2{font-family:var(--nahtive-display,Nunito,Inter,system-ui,sans-serif)!important;font-weight:800!important}
+  }
+</style>
+<script id="nahtive-first-paint-runtime">
+(()=> {
+  const root=document.documentElement;
+  root.classList.add('nahtive-first-paint');
+  let probe=null,finished=false,frame=0;
+  const deadline=setTimeout(release,1500);
+  function release(){
+    if(finished)return;
+    finished=true;
+    clearTimeout(deadline);
+    if(frame)cancelAnimationFrame(frame);
+    if(probe)probe.remove();
+    root.classList.remove('nahtive-first-paint');
+  }
+  function ready(){
+    if(finished)return;
+    // The Tailwind CDN creates its utilities dynamically, sometimes after the first
+    // browser paint. A small offscreen probe confirms the actual layout rules exist.
+    probe=document.createElement('div');
+    probe.className='w-9 flex';
+    probe.setAttribute('aria-hidden','true');
+    probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;left:-1000px;top:0';
+    document.body.appendChild(probe);
+    let fontsReady=!document.fonts;
+    if(document.fonts){
+      Promise.allSettled([
+        document.fonts.load('800 27px Nunito'),
+        document.fonts.load('400 16px Inter'),
+        document.fonts.load('700 16px Inter')
+      ]).then(()=>{fontsReady=true;});
+    }
+    function check(){
+      if(finished)return;
+      const css=getComputedStyle(probe);
+      const width=2.25*parseFloat(getComputedStyle(root).fontSize);
+      const layoutReady=css.display==='flex'&&Math.abs(parseFloat(css.width)-width)<1;
+      if(fontsReady&&layoutReady){release();return;}
+      frame=requestAnimationFrame(check);
+    }
+    check();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});
+  else ready();
+})();
+</script>`;
+function applyFirstPaint(s){
+ if(s.includes(paintMarker))return s;
+ const identity=extract(s,/<link id="nahtive-identity-v1"[^>]*>/,'brand stylesheet');
+ s=s.replace(identity,'');
+ const earlyIdentity=identity.replace(/identity\.css\?v=[^"]+/, 'identity.css?v=20261217-2');
+ return one(s,/<meta charset="UTF-8"\s*\/?>/gi,'<meta charset="UTF-8" />\n'+earlyPaint+'\n'+earlyIdentity+'\n','early document head');
+}
+
 function transform(s) {
- if(s.includes(marker))return applySignin(s);
+ if(s.includes(marker))return applyFirstPaint(applySignin(s));
  const start=s.indexOf('<div id="account-modal"');const end=s.indexOf('<script',start);
  if(start<0||end<0)throw Error('Account modal not found');
  let modal=s.slice(start,end);
@@ -198,7 +265,7 @@ function transform(s) {
  s=one(s,/const accountUpgrade=document\.getElementById\('account-upgrade'\);if\(accountUpgrade\)accountUpgrade\.hidden=!state\.user\|\|isPro;/g,'renderAccountMembership();','plan UI hook');
  s=one(s,/const label=document\.getElementById\('billing-membership'\);if\(label\)label\.textContent=data\?\.founder\?'Founder · Complimentary Premium':data\?\.subscription_status==='active'\?'Premium membership active':'Free membership';/g,'renderAccountMembership();','membership entitlement hook');
  s=s.replace('</head>',style+'\n</head>');
- return applySignin(s);
+ return applyFirstPaint(applySignin(s));
 }
 module.exports={transform};
 if(require.main===module){
@@ -206,9 +273,9 @@ if(require.main===module){
  const original=fs.readFileSync(file,'utf8');
  if(!fs.existsSync(path.join(path.dirname(file),'assets','brand','icon.svg')))throw Error('Install the approved Ñahtive brand assets first. No changes saved.');
  const next=transform(original);
- if(original===next){console.log('Account and sign-in design already installed.');process.exit(0);}
+ if(original===next){console.log('Account and sign-in design plus font-loading improvements already installed.');process.exit(0);}
  const backup=path.join(path.dirname(path.dirname(path.resolve(file))),'.nahtive-account-settings-backup.html');
  if(!fs.existsSync(backup))fs.writeFileSync(backup,original);
  fs.writeFileSync(file+'.account-tmp',next);fs.renameSync(file+'.account-tmp',file);
- console.log('Account and sign-in design installed. Existing sign-in, lesson, and billing code retained.');
+ console.log('Account and sign-in design plus font-loading improvements installed. Existing sign-in, lesson, and billing code retained.');
 }
