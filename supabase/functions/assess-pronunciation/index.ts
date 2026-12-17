@@ -63,7 +63,7 @@ async function paidAICharge(userId:string|null,service:string,units=1):Promise<{
 }
 
 Deno.serve(async req=>{
- const h={...headers};const origin=req.headers.get("origin");if(origin && ["https://nahtive.com","https://localhost"].includes(origin))h["Access-Control-Allow-Origin"]=origin;
+ const h={...headers};const origin=req.headers.get("origin");if(origin && ["https://nahtive.com","https://localhost","capacitor://localhost"].includes(origin))h["Access-Control-Allow-Origin"]=origin;
  const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:h});
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
