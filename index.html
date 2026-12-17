@@ -1967,6 +1967,22 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
   }
 }
 </style>
+<style id="nahtive-app-footer-v1">
+@layer nahtive-app-footer {
+  html.nahtive-native #view-home > footer[aria-label="Website information"],
+  html[data-nahtive-native-footerless] #view-home > footer[aria-label="Website information"],
+  #view-home.learner-signed-in > footer[aria-label="Website information"]{display:none!important}
+}
+#account-modal .account-analytics-preferences{
+  display:block;max-width:100%;background:transparent;color:#0B1D36!important;
+  font:inherit;font-weight:600;text-align:left;text-decoration:underline;
+  text-underline-offset:3px;border:0;border-radius:4px;padding:7px 0;cursor:pointer;
+  min-height:44px;
+}
+#account-modal .account-analytics-preferences:focus-visible{outline:2px solid #0B1D36;outline-offset:3px}
+#account-modal .signin-legal .account-analytics-preferences{margin:4px auto 0;padding:8px 4px;text-align:center;font-size:12px}
+</style>
+<script id="nahtive-app-footer-detect">(()=>{try{if(location.protocol==='capacitor:'||window.Capacitor?.isNativePlatform?.())document.documentElement.setAttribute('data-nahtive-native-footerless','');}catch{}})();</script>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -2284,7 +2300,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         </div>
       </div>
 
-      <p class="signin-legal">By continuing, you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+      <p class="signin-legal">By continuing, you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.<button class="account-analytics-preferences" type="button" onclick="window.nahtiveAnalytics?.showPreferences(true)">Analytics preferences</button></p>
       
 
       <div class="account-body account-signed-in-only">
@@ -2310,7 +2326,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         </label>
         <div id="learning-preferences-status" class="text-xs text-slateMuted" aria-live="polite">Personal memory is on. Collective contribution is off until you opt in.</div>
       </section></div></details>
-  <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.6c0 4.3 3.1 7.8 7.5 9.4 4.4-1.6 7.5-5.1 7.5-9.4V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacy &amp; data</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="mailto:joshk.henry@gmail.com">Privacy questions and requests</a></div></details>
+  <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.6c0 4.3 3.1 7.8 7.5 9.4 4.4-1.6 7.5-5.1 7.5-9.4V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacy &amp; data</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><button class="account-analytics-preferences" type="button" onclick="window.nahtiveAnalytics?.showPreferences(true)">Analytics preferences</button><a href="mailto:joshk.henry@gmail.com">Privacy questions and requests</a></div></details>
   <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a2.9 2.9 0 1 1 4.6 2.3c-1.2.9-1.7 1.2-1.7 2.7M12 17.3h.01"/></svg><span>Help &amp; support</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><nav id="workspace-account-links" class="hidden flex-wrap gap-4 text-sm" aria-label="Account resources"><a href="/resources">Resources</a><a href="/methodology">Methodology</a></nav><div class="account-native-help"><a href="https://www.nahtive.com/resources/">Resources</a><a href="https://www.nahtive.com/methodology/">Methodology</a></div></div></details>
   </div>
   <button id="modal-sign-out" type="button" onclick="signOutNahtive()" class="hidden w-full min-h-[44px] border border-slate-500 bg-white text-ink font-bold px-4 py-3 rounded-lg">Sign out</button>
