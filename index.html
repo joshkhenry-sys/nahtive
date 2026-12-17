@@ -1929,6 +1929,44 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
  }
 }
 </style>
+<style id="nahtive-speaking-contrast-v1">
+@layer nahtive-speaking-contrast {
+  #view-lesson #lesson-stage-card #live-conversation-panel{
+    background:#F1F5F9!important;color:#0B1D36!important;
+  }
+  #view-lesson #lesson-stage-card #live-conversation-panel #live-conversation-status{
+    color:#334155!important;
+  }
+  /* Important declarations in this layer override earlier unlayered Android
+     focus/compact rules, including their more-specific transparent background. */
+  #view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel{
+    display:flex!important;flex-direction:column!important;gap:10px!important;
+    background:#0B1D36!important;color:#FFFFFF!important;
+    border:0!important;border-radius:16px!important;box-shadow:none!important;
+    padding:17px 18px!important;min-width:0!important;
+  }
+  #view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel .speaking-practice-voice{
+    display:flex!important;align-items:center!important;gap:14px!important;
+  }
+  #view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel [data-speaking-status-heading]{
+    color:#FFFFFF!important;font-size:18px!important;line-height:1.25!important;
+    margin:0 0 4px!important;
+  }
+  #view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel #live-conversation-status{
+    color:#DCE6F3!important;font-size:14.5px!important;line-height:1.45!important;
+    overflow-wrap:anywhere!important;
+  }
+  #view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel .speaking-practice-icon{
+    background:#F5B800!important;color:#0B1D36!important;border:0!important;
+  }
+  #view-lesson #lesson-stage-card .speaking-practice-v2[data-live-phase="error"] #live-conversation-panel .speaking-practice-icon{
+    background:#FFE6A3!important;color:#0B1D36!important;
+  }
+  @media(max-width:360px){
+    #view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel{padding:13px!important;}
+  }
+}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
