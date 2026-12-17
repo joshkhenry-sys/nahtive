@@ -1,0 +1,40 @@
+/* Ñahtive identity — approved December 17, 2026.
+   Locally hosted, licensed typefaces; no external font requests. */
+@font-face{font-family:Inter;src:url('../fonts/inter-latin.woff') format('woff');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:Nunito;src:url('../fonts/nunito-latin.woff') format('woff');font-style:normal;font-weight:200 1000;font-display:swap}
+:root{--nahtive-body:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--nahtive-display:Nunito,Inter,system-ui,sans-serif}
+/* Layered important declarations intentionally win over legacy page-specific 
+   typography overrides. This changes type only, not lesson/player layout. */
+@layer nahtive-identity {
+  body{font-family:var(--nahtive-body)!important;font-weight:400!important}
+  :is(input,textarea,select){font-family:var(--nahtive-body)!important;font-weight:400!important}
+  :is(h1,h2,h3,h4,h5,h6,.font-heading,[role="heading"]){font-family:var(--nahtive-body)!important;font-weight:700!important}
+  /* Editorial pages and the public homepage use the rounded display face. */
+  body:not(:has(#view-home)) main :is(h1,h2,h3,h4){font-family:var(--nahtive-display)!important;font-weight:800!important}
+  #view-home.premium-public:not(.learner-signed-in) main.public-home :is(h1,h2,h3,h4,.font-heading){font-family:var(--nahtive-display)!important;font-weight:800!important}
+  #view-home.premium-public:not(.learner-signed-in) :is(.premium-demo,#spanish-drill-studio) :is(h1,h2,h3,h4,.font-heading){font-family:var(--nahtive-body)!important;font-weight:700!important}
+  /* The greeting is the approved branded welcome headline. */
+  #workspace-dashboard .learner-welcome h1,#native-welcome-title{font-family:var(--nahtive-display)!important;font-weight:800!important}
+  #view-lesson :is(h1,h2,h3,h4,.font-heading,#lesson-header-title),#dashboard-next-title{font-family:var(--nahtive-body)!important;font-weight:700!important}
+  :is(button,[role="button"],.button,.cta,.reference-start,.reference-actions a,.workspace-secondary){font-family:var(--nahtive-body)!important;font-weight:600!important}
+  /* Route-specific header variants; preserve the existing DOM for navigation. */
+  #view-home>header .nahtive-header-icon{padding:0!important;box-shadow:none!important;background:transparent!important;border:0!important;width:42px!important;height:42px!important;flex:0 0 42px!important;display:none!important}
+  #view-home>header .nahtive-header-icon img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+  #view-home>header .nahtive-header-text{display:block!important;flex:none!important}
+  #view-home>header .nahtive-header-text>div:first-child{display:flex!important;align-items:center!important;line-height:1!important}
+  #view-home>header .nahtive-header-text>div:nth-child(2){display:none!important}
+  #view-home>header .nahtive-wordmark{display:block!important;width:clamp(120px,15vw,164px)!important;height:auto!important;max-width:100%!important;object-fit:contain!important}
+  #view-home.learner-signed-in>header .nahtive-header-icon{display:block!important}
+  #view-home.learner-signed-in>header .nahtive-header-text{display:none!important}
+  #view-home>header .nahtive-header-brand{gap:0!important;flex-shrink:0!important}
+  #account-modal .nahtive-account-icon{display:none!important}
+  #account-modal .nahtive-wordmark{display:block!important;width:140px!important;height:auto!important}
+  .nahtive-site-brand{display:inline-flex!important;align-items:center!important;line-height:1!important}
+  .nahtive-site-brand img{display:block!important;width:142px!important;height:auto!important;max-width:100%!important}
+  .native-welcome-brand .nahtive-wordmark{width:158px!important;height:auto!important;display:block!important}
+  #nahtive-native-startup .nahtive-startup-wordmark{width:clamp(160px,59vw,270px)!important;height:auto!important;display:block!important}
+  @media(max-width:380px){
+    #view-home>header .nahtive-wordmark{width:116px!important}
+    .nahtive-site-brand img{width:124px!important}
+  }
+}
