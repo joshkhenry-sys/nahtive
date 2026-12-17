@@ -73,7 +73,16 @@ function transform(src) {
         }
         state.liveConversation = [];`);
   replaceOnce("document.getElementById('nahtive-live-audio')?.remove(); liveVoiceSession = null;", "document.getElementById('nahtive-live-audio')?.remove(); liveVoiceSession?.cleanupIosAudioTest?.(); document.getElementById('nahtive-ios-audio-test')?.remove(); liveVoiceSession = null;");
-  replaceOnce("session.closing = true;\n      if (session.mode === 'lesson')", "session.closing = true;\n      session.cleanupIosAudioTest?.();\n      if (session.mode === 'lesson')");
+  // Layout installers can change the statements following session.closing.
+  // Scope the optional eager cleanup to the end function; the timer also self-cleans.
+  const endStart = src.indexOf('async function endLiveConversation()');
+  if (endStart !== -1) {
+    const closeStart = src.indexOf('session.closing = true;', endStart);
+    if (closeStart !== -1 && closeStart - endStart < 1000) {
+      const after = closeStart + 'session.closing = true;'.length;
+      src = src.slice(0, after) + '\n      session.cleanupIosAudioTest?.();' + src.slice(after);
+    }
+  }
   return src;
 }
 module.exports={transform};
