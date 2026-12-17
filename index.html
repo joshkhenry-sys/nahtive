@@ -1861,6 +1861,76 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 </style>
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/icon-48.png?v=20261217">
 <link id="nahtive-identity-v1" rel="stylesheet" href="/assets/brand/identity.css?v=20261217">
+<style id="nahtive-account-v1">
+@layer nahtive-account {
+  #account-modal:not(.account-authenticated) .account-signed-in-only,
+  #account-modal.account-authenticated .account-signin-brand,
+  #account-modal.account-authenticated .signin-status-row,
+  #account-modal.account-authenticated .signin-actions,
+  #account-modal.account-authenticated .signin-footer,
+  #account-modal.account-authenticated .signin-provider-area:has(#modal-user-box:empty){display:none!important}
+  #account-modal.account-authenticated:not(.hidden){background:rgba(11,29,54,.40)!important}
+  #account-modal.account-authenticated>.account-settings-shell{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:0!important;max-width:480px!important;width:100%!important;max-height:min(92dvh,810px)!important;overflow:auto!important;overscroll-behavior:contain!important;background:#F8F7F3!important;color:#0B1D36!important;border:1px solid #E0DFD8!important;border-radius:24px!important;padding:0!important;box-shadow:0 22px 80px #0B1D3630!important}
+  #account-modal.account-authenticated>.account-settings-shell>*{margin:0!important}
+  #account-modal.account-authenticated .account-settings-header{position:sticky!important;top:0!important;z-index:2!important;background:#F8F7F3!important;flex-shrink:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:16px 24px!important;border-bottom:1px solid #E0DFD8!important}
+  #account-modal .account-heading{display:flex;align-items:center;gap:12px}
+  #account-modal .account-heading img{display:block;width:38px;height:38px;object-fit:contain}
+  #account-modal .account-heading h2{font-size:20px;letter-spacing:-.035em;margin:0;color:#0B1D36;line-height:1.2}
+  #account-modal.account-authenticated .account-close{background:transparent!important;border:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;color:#0B1D36!important;min-width:44px!important;min-height:44px!important;font-size:22px!important}
+  #account-modal.account-authenticated .account-close:hover{background:#EEEEE8!important}
+  #account-modal.account-authenticated .signin-provider-area{background:transparent!important;padding:12px 24px 0!important}
+  #account-modal.account-authenticated #modal-user-box{color:#963823!important;font-size:13px!important;line-height:1.4!important}
+  #account-modal .account-body{display:flex;flex-direction:column;gap:23px;padding:22px 24px 24px;min-width:0;flex:1}
+  #account-modal .account-profile{text-align:center;display:grid;justify-items:center;gap:6px;min-width:0;padding:0 0 2px}
+  #account-modal .account-avatar{display:grid;place-items:center;width:68px;height:68px;border:1px solid #D8D9D4;border-radius:50%;background:#FFF;color:#0B1D36;margin-bottom:6px}
+  #account-modal .account-avatar svg{width:34px;height:34px}
+  #account-modal #account-display-name{font-size:24px;line-height:1.25;letter-spacing:-.035em;color:#0B1D36;margin:0;overflow-wrap:anywhere}
+  #account-modal #account-display-email{font-size:14px;line-height:1.5;color:#536071;max-width:100%;margin:0;overflow-wrap:anywhere}
+  #account-modal .account-membership-card{background:#0B1D36;border-radius:19px;color:#FFF;padding:20px;min-width:0}
+  #account-modal .account-membership-card #billing-membership{color:#FFF!important;font-size:21px!important;font-weight:700!important;letter-spacing:-.025em;line-height:1.25;margin:0 0 5px!important}
+  #account-modal #account-membership-detail{font-size:14px;line-height:1.5;color:#D8E0EA;margin:0}
+  #account-modal .account-membership-card details{margin-top:17px}
+  #account-modal summary{cursor:pointer;list-style:none;user-select:none}
+  #account-modal summary::-webkit-details-marker{display:none}
+  #account-modal summary:focus-visible,#account-modal button:focus-visible,#account-modal a:focus-visible{outline:2px solid #997100;outline-offset:3px}
+  #account-modal .account-plan-summary{display:flex;align-items:center;justify-content:center;gap:8px;background:#F5B800;color:#0B1D36;min-height:46px;border-radius:11px;text-align:center;font-size:14px;font-weight:600;padding:12px}
+  #account-modal .account-plan-summary .account-chevron{width:18px;height:18px;transform:rotate(90deg)}
+  #account-modal details[open]>.account-plan-summary .account-chevron{transform:rotate(-90deg)}
+  #account-modal .account-plan-options{display:grid;gap:12px;margin-top:15px;color:#D8E0EA;font-size:13px;line-height:1.5}
+  #account-modal .account-plan-options p{margin:0}
+  #account-modal .account-plan-options button:not([hidden]){width:100%;min-height:44px;border:1px solid #8997A9!important;background:transparent!important;color:#FFF!important;border-radius:9px!important;padding:10px 12px!important;font-size:13px!important}
+  #account-modal .account-plan-options [hidden]{display:none!important}
+  html.nahtive-native #account-modal .account-plan-options :is(#account-upgrade,#billing-portal){display:none!important}
+  #account-modal .account-rows{border-top:1px solid #DFE0D9}
+  #account-modal .account-row{border-bottom:1px solid #DFE0D9}
+  #account-modal .account-row>summary{display:flex;align-items:center;gap:12px;color:#0B1D36;font-weight:600;font-size:15px;padding:14px 2px;min-height:58px;box-sizing:border-box}
+  #account-modal .account-row>summary>svg:first-child{width:22px;height:22px;flex:0 0 22px}
+  #account-modal .account-row>summary .account-chevron{margin-left:auto;width:19px;height:19px;color:#687484;flex:0 0 19px}
+  #account-modal .account-row[open]>summary .account-chevron{transform:rotate(90deg)}
+  #account-modal .account-row-body{padding:0 2px 16px 36px;color:#536071;font-size:13px;line-height:1.55}
+  #account-modal .account-row-body a{display:block;color:#0B1D36;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:7px 0;overflow-wrap:anywhere}
+  #account-modal #learning-intelligence-settings{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important}
+  #account-modal #learning-intelligence-settings input{accent-color:#F5B800!important;min-width:18px;min-height:18px}
+  #account-modal .account-row-body #workspace-account-links:not(.hidden){display:grid!important;gap:0!important}
+  html.nahtive-native #account-modal #workspace-account-links{display:none!important}
+  #account-modal .account-native-help{display:none!important}
+  html.nahtive-native #account-modal .account-native-help{display:block!important}
+  #account-modal.account-authenticated #modal-sign-out:not(.hidden){margin-top:auto!important;width:100%!important;min-height:48px!important;border:1px solid #A3ADB9!important;color:#0B1D36!important;background:transparent!important;border-radius:11px!important;font-size:15px!important;padding:12px!important}
+  #account-modal.account-authenticated #modal-sign-out:hover{background:#EEEEE8!important}
+  #account-modal.account-authenticated #modal-sign-out:disabled{opacity:.55}
+  body:has(#account-modal.account-authenticated:not(.hidden)){overflow:hidden!important}
+  @media(max-width:767px){
+    #account-modal.account-authenticated:not(.hidden){padding:0!important;align-items:stretch!important;justify-content:stretch!important}
+    #account-modal.account-authenticated:not(.hidden)>.account-settings-shell{height:100dvh!important;max-height:100dvh!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+    #account-modal.account-authenticated .account-settings-header{padding:calc(12px + env(safe-area-inset-top,0px)) 20px 12px!important}
+    #account-modal .account-body{padding:23px 20px calc(22px + env(safe-area-inset-bottom,0px));gap:23px}
+  }
+  html.nahtive-native #account-modal.account-authenticated:not(.hidden){padding:0!important;align-items:stretch!important;justify-content:stretch!important;z-index:90!important}
+  html.nahtive-native #account-modal.account-authenticated:not(.hidden)>.account-settings-shell{height:100dvh!important;max-height:100dvh!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+  html.nahtive-native #account-modal.account-authenticated .account-settings-header{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
+  html.nahtive-native #account-modal .account-body{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -2151,17 +2221,17 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
   <!-- ACCOUNT, VOICE STUDIO & SUPABASE CLOUD SYNC MODAL                     -->
   <!-- ===================================================================== -->
   <dialog id="training-upgrade" aria-labelledby="training-upgrade-title"><div class="upgrade-content"><button type="button" class="upgrade-close" onclick="closeTrainingUpgrade()" aria-label="Close upgrade">×</button><p class="upgrade-kicker">YOUR DAILY TRAINING</p><h2 id="training-upgrade-title">Your daily training is complete.<br>Keep your momentum.</h2><p>You've reached today's three-new-lesson allowance. Unlock unlimited new lessons and keep building your Spanish.</p><div class="upgrade-segments" aria-label="Three of three new lessons used"><span>Lesson 1</span><span>Lesson 2</span><span>Lesson 3</span></div><div class="upgrade-price"><p>Ñahtive Premium</p><strong>$19.99 <small>/ month</small></strong><span>About 67¢ a day · Cancel anytime</span></div><ul><li>Unlimited new lessons</li><li>Live conversation practice</li><li>Personalized training and detailed feedback</li><li>Speaking, listening and writing assessments</li></ul><button type="button" class="upgrade-cta" onclick="requestBilling('checkout')">Unlock Premium · $19.99/mo →</button><p class="upgrade-note">Secure checkout · Cancel anytime.</p><button type="button" class="upgrade-dismiss" onclick="closeTrainingUpgrade()">Not now · Return tomorrow for free</button><button type="button" class="upgrade-dismiss" onclick="closeTrainingUpgrade();exitLessonToHome();showWorkspacePanel('curriculum')">Review previous lessons</button></div></dialog>
-  <div id="account-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-2xs">
-    <div class="bg-card border border-hairline rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-hairline pb-4">
-        <div class="flex items-center gap-3">
+  <div id="account-modal" role="dialog" aria-modal="true" aria-label="Account" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-2xs">
+    <div class="account-settings-shell bg-card border border-hairline rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="account-settings-header flex items-center justify-between border-b border-hairline pb-4">
+        <div class="account-signin-brand flex items-center gap-3">
           <div class="nahtive-account-icon" aria-hidden="true"><img src="/assets/brand/icon.svg" alt="Ñahtive" width="42" height="42"></div>
           <div>
             <div><img class="nahtive-wordmark" src="/assets/brand/wordmark.svg" alt="Ñahtive"></div>
             <div class="text-xs font-semibold text-slateMuted mt-1">Your journey to Spanish proficiency.</div>
           </div>
         </div>
-        <button type="button" onclick="closeAccountModal()" aria-label="Close sign-in" class="w-9 h-9 rounded-xl bg-subtle hover:bg-zinc-200 text-ink font-bold">✕</button>
+        <div class="account-heading account-signed-in-only"><img src="/assets/brand/icon.svg" alt="Ñahtive" width="38" height="38"><h2>Account</h2></div><button type="button" onclick="closeAccountModal()" aria-label="Close account" class="account-close w-9 h-9 rounded-xl bg-subtle hover:bg-zinc-200 text-ink font-bold">✕</button>
       </div>
 
       <!-- Account status & Google sign-in -->
@@ -2171,25 +2241,28 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
           <span class="text-slateMuted">Sign-in status</span>
           <span id="modal-sb-status" class="text-cobalt">Not signed in</span>
         </div>
-        <button id="account-upgrade" type="button" hidden style="background:#F5B800;color:#0B1D36;border-radius:8px;padding:10px 16px;font-weight:700" onclick="requestBilling('checkout')">Upgrade to Premium · $19.99/mo</button><p id="billing-membership" class="text-sm font-bold text-ink" aria-live="polite"></p><button id="billing-portal" hidden type="button" class="text-sm font-bold text-ink" onclick="requestBilling('portal')">Manage subscription</button><div id="modal-user-box" class="text-xs text-slateMuted">
+        <div id="modal-user-box" role="status" aria-live="polite" class="text-xs text-slateMuted">
           Sign in with Google to save your lessons and progress.
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="signin-actions flex flex-wrap gap-2">
           <div id="google-native-signin" class="w-full"></div>
           <button id="modal-google-sign-in" type="button" onclick="signInWithGoogleSupabase()"
             class="flex-1 py-2.5 px-4 rounded-xl bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-bold transition-colors">
             Continue with Google
           </button>
-          <button id="modal-sign-out" type="button" onclick="signOutNahtive()" class="hidden w-full min-h-[44px] border border-slate-500 bg-white text-ink font-bold px-4 py-3 rounded-lg">Sign out</button>
+          
         </div>
       </div>
 
-      <nav id="workspace-account-links" class="hidden flex-wrap gap-4 text-sm" aria-label="Account resources"><a href="/resources">Resources</a><a href="/methodology">Methodology</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><p class="signin-legal">By continuing, you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
-      <section id="learning-intelligence-settings" class="hidden rounded-2xl border border-hairline bg-subtle/50 p-4 space-y-4">
-        <div>
-          <div class="text-sm font-extrabold text-ink">Learning intelligence</div>
-          <p class="text-xs text-slateMuted mt-1">Choose how Ñahtive uses your learning activity to improve your experience.</p>
-        </div>
+      <p class="signin-legal">By continuing, you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+      
+
+      <div class="account-body account-signed-in-only">
+  <div class="account-profile"><div class="account-avatar"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 21v-2.4a7.2 7.2 0 0 1 14.4 0V21"/></svg></div><h3 id="account-display-name">Your account</h3><p id="account-display-email"></p></div>
+  <div class="account-membership-card"><p id="billing-membership" class="text-sm font-bold text-ink" aria-live="polite"></p><p id="account-membership-detail"></p><details><summary class="account-plan-summary">View membership <svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-plan-options"><p id="account-plan-benefits"></p><button id="account-upgrade" type="button" hidden style="background:#F5B800;color:#0B1D36;border-radius:8px;padding:10px 16px;font-weight:700" onclick="requestBilling('checkout')">Upgrade to Premium · $19.99/mo</button><button id="billing-portal" hidden type="button" class="text-sm font-bold text-ink" onclick="requestBilling('portal')">Manage subscription</button></div></details></div>
+  <div class="account-rows">
+  <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#F8F7F3"/><circle cx="15" cy="12" r="2" fill="#F8F7F3"/><circle cx="10" cy="18" r="2" fill="#F8F7F3"/></svg><span>Learning preferences</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><section id="learning-intelligence-settings" class="hidden rounded-2xl border border-hairline bg-subtle/50 p-4 space-y-4">
+        
         <label class="flex items-start gap-3 cursor-pointer">
           <input id="personalization-enabled" type="checkbox" class="mt-1 h-4 w-4 accent-[#2AB7A9]" checked onchange="saveLearningPreferences()" />
           <span class="min-w-0">
@@ -2206,8 +2279,12 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
           </span>
         </label>
         <div id="learning-preferences-status" class="text-xs text-slateMuted" aria-live="polite">Personal memory is on. Collective contribution is off until you opt in.</div>
-      </section>
-
+      </section></div></details>
+  <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.6c0 4.3 3.1 7.8 7.5 9.4 4.4-1.6 7.5-5.1 7.5-9.4V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacy &amp; data</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="mailto:joshk.henry@gmail.com">Privacy questions and requests</a></div></details>
+  <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a2.9 2.9 0 1 1 4.6 2.3c-1.2.9-1.7 1.2-1.7 2.7M12 17.3h.01"/></svg><span>Help &amp; support</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><nav id="workspace-account-links" class="hidden flex-wrap gap-4 text-sm" aria-label="Account resources"><a href="/resources">Resources</a><a href="/methodology">Methodology</a></nav><div class="account-native-help"><a href="https://www.nahtive.com/resources/">Resources</a><a href="https://www.nahtive.com/methodology/">Methodology</a></div></div></details>
+  </div>
+  <button id="modal-sign-out" type="button" onclick="signOutNahtive()" class="hidden w-full min-h-[44px] border border-slate-500 bg-white text-ink font-bold px-4 py-3 rounded-lg">Sign out</button>
+ </div>
       <div class="signin-footer pt-1 border-t border-hairline text-xs leading-relaxed text-slateMuted">
         Your lessons, scores, and progress will be saved to your account.
       </div>
@@ -3863,7 +3940,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       const isPro = state.plan === 'pro';
       const upgrade = document.getElementById('workspace-upgrade'); if(upgrade){const visible=!!state.user&&!isPro;upgrade.hidden=!visible;upgrade.style.display=visible?'flex':'none';}
       const headerUpgrade=document.getElementById('header-upgrade');if(headerUpgrade)headerUpgrade.hidden=!state.user||isPro;
-      const accountUpgrade=document.getElementById('account-upgrade');if(accountUpgrade)accountUpgrade.hidden=!state.user||isPro;
+      renderAccountMembership();
       const badgeText = document.getElementById('plan-badge-text');
       const freeCard = document.getElementById('tier-card-free');
       const proCard = document.getElementById('tier-card-pro');
@@ -3887,7 +3964,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       if(error||state.user?.id!==owner)return;
       billingOwner=owner;billingEntitlement=data;
       state.plan=data?.founder||['active','trialing'].includes(data?.subscription_status)?'pro':'free';renderPlanUi();
-      const label=document.getElementById('billing-membership');if(label)label.textContent=data?.founder?'Founder · Complimentary Premium':data?.subscription_status==='active'?'Premium membership active':'Free membership';
+      renderAccountMembership();
       const portal=document.getElementById('billing-portal');if(portal)portal.hidden=!data?.stripe_customer_id||!!data?.founder;
     }
     function resumePendingCheckout(){if(!state.user)return;const pending=Number(sessionStorage.getItem('nahtive-pending-checkout')||0);sessionStorage.removeItem('nahtive-pending-checkout');if(pending&&Date.now()-pending<30*60*1000)void requestBilling('checkout');}
@@ -5708,8 +5785,30 @@ async function paidAIRequestError(error,fallback){
     function unlockTrainingBeta(){return requestBilling('checkout');}
 
     async function signOutNahtive(){if(!sbClient||!state.user)return;const button=document.getElementById('modal-sign-out');const box=document.getElementById('modal-user-box');button.disabled=true;try{const {error}=await sbClient.auth.signOut({scope:'local'});if(error)throw error;closeAccountModal();window.location.replace(window.location.pathname);}catch(e){if(box)box.textContent='Could not sign out. Please try again.';}finally{button.disabled=false;}}
+    function renderAccountMembership() {
+      const label=document.getElementById('billing-membership'),detail=document.getElementById('account-membership-detail'),benefits=document.getElementById('account-plan-benefits');
+      if(!label||!detail||!benefits)return;
+      const confirmed=!!state.user&&billingOwner===state.user.id;
+      const pro=state.plan==='pro';
+      const quotaKnown=!!state.user&&state.dailyQuota?.owner===state.user.id;
+      const known=confirmed||quotaKnown;
+      label.textContent=!known?'Checking membership…':confirmed&&billingEntitlement?.founder?'Founder Premium':pro?confirmed&&billingEntitlement?.subscription_status==='trialing'?'Premium trial':'Premium membership':'Free membership';
+      detail.textContent=!known?'Your current plan will appear here.':pro?'Unlimited new lessons':'3 new lessons daily';
+      benefits.textContent=!known?'Membership details are loading.':pro?'Access the full curriculum, conversation practice and personalized learning feedback.':'Explore the A1–C2 curriculum, review past lessons, and save your progress.';
+      const upgrade=document.getElementById('account-upgrade');
+      if(upgrade)upgrade.hidden=!state.user||!known||pro;
+    }
+    function renderAccountIdentity(){
+      const name=document.getElementById('account-display-name'),email=document.getElementById('account-display-email');
+      const user=state.user,metadata=user?.user_metadata||{};
+      if(name)name.textContent=user?(metadata.full_name||metadata.name||'Your account'):'Your account';
+      if(email)email.textContent=user?.email||'';
+      if(!user)document.querySelectorAll('#account-modal .account-body details[open]').forEach(el=>el.open=false);
+      renderAccountMembership();
+    }
     function updateAccountUi() {
       document.getElementById("account-modal")?.classList.toggle("account-authenticated",!!state.user);
+      renderAccountIdentity();
       if(state.user)setTimeout(refreshBillingEntitlement,0);else{billingOwner=null;billingEntitlement=null;const b=document.getElementById('billing-membership');if(b)b.textContent='';const p=document.getElementById('billing-portal');if(p)p.hidden=true;}
       document.getElementById('modal-sign-out')?.classList.toggle('hidden',!state.user);
       document.getElementById('modal-google-sign-in')?.classList.toggle('hidden',!!state.user);
@@ -5725,7 +5824,7 @@ async function paidAIRequestError(error,fallback){
       }
       if (state.user) {
         if (statusEl) statusEl.textContent = 'Signed in';
-        if (userBox) userBox.textContent = 'Signed in as ' + (state.user.email || 'Google account') + '. Your lessons and learning results sync to your account.';
+        if (userBox) userBox.textContent = '';
         if (label) label.textContent = state.user.email || 'Signed in';
         const workspaceNav = document.getElementById('workspace-nav-btn');
         if (workspaceNav) workspaceNav.classList.remove('hidden');
