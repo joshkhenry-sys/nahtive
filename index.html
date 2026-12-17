@@ -3077,11 +3077,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           startLesson(existingLesson.id);
           return;
         }
-        // Beta preview only: actual paid entitlement must be enforced by the server.
-        if(state.plan==='free'){
-          const day=new Date().toISOString().slice(0,10);
-          if(freeLessonCount(day)>=3){setStatus('');openTrainingUpgrade();return;}
-        }
+        // The server is the only authority for the daily generation limit.
+        const generationRequest = getLessonGenerationRequest(generationOwner, requestedLevel, objective.id, reviewMode);
         const recentLessons = allLessons.slice(-6).map(lesson => ({
           title: lesson.title,
           listening: lesson.blindListening?.promptEs || '',
@@ -3092,6 +3089,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         }));
         const { data, error } = await sbClient.functions.invoke('generate-lesson', {
           body: {
+            requestId: generationRequest.id,
             level: requestedLevel,
             curriculumUnit: {
               id: unit.id, code: unit.unit_code, title: unit.title,
@@ -3114,8 +3112,10 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           try {
             const details = await error.context?.json();
             if (details?.error) message = details.error;
+            if(state.user?.id!==generationOwner)return;
+            if(details?.quota)applyLessonQuota(details.quota,generationOwner);
+            if(details?.code==='daily_lesson_limit'){setStatus('');openTrainingUpgrade();return;}
           } catch (_e) {}
-          if(state.plan==='free'&&/daily.{0,40}(?:limit|allowance)|(?:three|3).{0,30}(?:free|lesson)|free.{0,40}(?:limit|allowance)/i.test(message)){setStatus('');openTrainingUpgrade();return;}
           // Provider and infrastructure details stay in diagnostics, never in learner-facing UI.
           message = String(message)
             .replace(/OpenAI/gi, 'lesson service')
@@ -3124,6 +3124,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           throw new Error(message);
         }
         if(state.user?.id!==generationOwner)return;
+        if(data?.quota)applyLessonQuota(data.quota,generationOwner);
         const lesson = data?.lesson;
         if (lesson?.level !== requestedLevel) {
           throw new Error(`Ñahtive returned a ${lesson?.level || 'missing-level'} lesson when ${requestedLevel} was selected. Your level was not changed; please retry.`);
@@ -3145,10 +3146,9 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
           masteryThreshold: Number(objective.mastery_threshold || 80), reviewMode
         };
         lesson.summary = lesson.summary || 'A structured Spanish training session aligned to your curriculum.';
-        allLessons.push(lesson);
-        window.nahtiveAnalytics?.track('lesson_generated');
-        if(state.plan==='free'){const day=new Date().toISOString().slice(0,10);localStorage.setItem(learnerStorageKey('nahtive-free-generation-count'),JSON.stringify({day,count:freeLessonCount(day)+1}));}
+        if(!allLessons.some(item=>item.id===lesson.id)){allLessons.push(lesson);window.nahtiveAnalytics?.track('lesson_generated');}
         persistGeneratedLessons();
+        try{localStorage.removeItem(generationRequest.key);}catch(_e){}
         renderHomeView();
         startLesson(lesson.id);
         // A cloud-save hiccup must not prevent the learner from opening a
@@ -3163,6 +3163,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         setStatus(error.message || 'Could not generate a lesson. Please try again.', true);
       } finally {
         state.lessonGenerationInProgress = false;
+        if(state.user?.id===generationOwner)void refreshDailyQuota();
         if (button) button.classList.remove('opacity-60','cursor-wait');
         if (button && (button.id !== 'lesson-primary-btn' || button.onclick !== handlePrimaryLessonAction)) {
           button.disabled = false;
@@ -3177,6 +3178,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       if((state.user?.id||null)===(user?.id||null)){state.user=user;return;}
       if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
       currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
+      state.dailyQuota=null;state.dailyQuotaError=false;state.dailyQuotaRevision=(state.dailyQuotaRevision||0)+1;
       state.user=user;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
       document.getElementById('assessment-speaking')?.classList.add('hidden');document.getElementById('recall-check')?.replaceChildren();
       document.getElementById('view-lesson')?.classList.add('hidden');document.getElementById('view-home')?.classList.remove('hidden');
@@ -3749,6 +3751,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     let billingOwner=null,billingEntitlement=null;
     async function refreshBillingEntitlement(){
       const owner=state.user?.id;if(!owner||!sbClient)return;
+      void refreshDailyQuota();
       const {data,error}=await sbClient.from('billing_entitlements').select('founder,subscription_status,stripe_customer_id').eq('user_id',owner).maybeSingle();
       if(error||state.user?.id!==owner)return;
       billingOwner=owner;billingEntitlement=data;
@@ -5461,7 +5464,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       primary.textContent = 'Continue learning →';
       primary.disabled = false;
       primary.onclick = () => generatePracticalLesson(primary);
-      if(state.plan==='free'&&state.user){const remaining=Math.max(0,3-freeLessonCount(new Date().toISOString().slice(0,10)));const notice=document.createElement('p');notice.className='completion-allowance';notice.textContent=remaining?remaining+' new free lesson'+(remaining===1?'':'s')+' remaining today.':'Your daily new lesson allowance is complete. Keep training with Premium, or review previous lessons.';document.getElementById('lesson-stage-card').append(notice);if(!remaining){primary.textContent='Explore Premium →';primary.onclick=openTrainingUpgrade;if(lesson.generated)openTrainingUpgrade();}}
+      if(state.plan==='free'&&state.user){const remaining=remainingDailyLessons();if(remaining!==null){const notice=document.createElement('p');notice.className='completion-allowance';notice.textContent=remaining?remaining+' new free lesson'+(remaining===1?'':'s')+' remaining today.':'You have used today’s 3 new free lessons. Review previous lessons or unlock Premium.';document.getElementById('lesson-stage-card').append(notice);}}
       document.getElementById('lesson-replay-btn')?.classList.add('hidden');
     }
 
@@ -5482,11 +5485,59 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       if (modal) modal.classList.add('hidden');
     }
 
-    function renderDailyAllowance(){const el=document.getElementById('daily-free-allowance');if(!el)return;el.textContent=state.user&&state.plan==='free'?Math.max(0,3-freeLessonCount(new Date().toISOString().slice(0,10)))+' of 3 new free lessons available today':'';el.hidden=!el.textContent;}
+    // SERVER_LESSON_QUOTA_V2
+    function remainingDailyLessons(){
+      const q=state.dailyQuota;
+      return q?.owner===state.user?.id&&q?.day===new Date().toISOString().slice(0,10)&&Number.isInteger(q.remaining)?q.remaining:null;
+    }
+    function applyLessonQuota(q,owner){
+      if(state.user?.id!==owner||!q||typeof q.is_premium!=='boolean'||!/^\d{4}-\d{2}-\d{2}$/.test(q.day)||(!q.is_premium&&(!Number.isInteger(q.remaining)||q.remaining<0||q.remaining>3)))return false;
+      state.dailyQuota={owner,day:q.day,remaining:q.is_premium?null:q.remaining};
+      state.dailyQuotaError=false;
+      state.dailyQuotaRevision=(state.dailyQuotaRevision||0)+1;
+      const plan=q.is_premium?'pro':'free';
+      if(state.plan!==plan){state.plan=plan;renderPlanUi();}else renderDailyAllowance();
+      return true;
+    }
+    async function refreshDailyQuota(){
+      const owner=state.user?.id;
+      if(!owner||!sbClient)return;
+      if(state.dailyQuotaFetch?.owner===owner)return state.dailyQuotaFetch.promise;
+      const revision=state.dailyQuotaRevision||0;
+      const token={owner,promise:null};
+      state.dailyQuotaFetch=token;
+      token.promise=(async()=>{
+        try{
+          const {data,error}=await sbClient.functions.invoke('generate-lesson',{body:{action:'quota'}});
+          if(state.user?.id!==owner||(state.dailyQuotaRevision||0)!==revision)return;
+          if(error||!applyLessonQuota(data?.quota,owner))throw new Error('Quota status unavailable');
+        }catch(e){if(state.user?.id===owner&&(state.dailyQuotaRevision||0)===revision){state.dailyQuotaError=true;renderDailyAllowance();}}
+        finally{if(state.dailyQuotaFetch===token)state.dailyQuotaFetch=null;}
+      })();
+      return token.promise;
+    }
+    function getLessonGenerationRequest(owner,level,objective,reviewMode){
+      const key='nahtive-pending-generation-v2:'+owner+':'+level+':'+encodeURIComponent(objective)+':'+String(!!reviewMode);
+      try{
+        const saved=JSON.parse(localStorage.getItem(key)||'null');
+        if(saved?.id&&Date.now()-saved.createdAt<86400000)return {key,id:saved.id};
+      }catch(_e){}
+      const id=crypto.randomUUID();
+      try{localStorage.setItem(key,JSON.stringify({id,createdAt:Date.now()}));}catch(_e){}
+      return {key,id};
+    }
+    function renderDailyAllowance(){
+      const el=document.getElementById('daily-free-allowance');if(!el)return;
+      const remaining=remainingDailyLessons();
+      el.textContent=state.user&&state.plan==='free'?(remaining===null?(state.dailyQuotaError?'Daily allowance unavailable · retry shortly':'Checking daily lesson allowance…'):remaining+' of 3 new free lessons available today'):'';
+      el.hidden=!el.textContent;
+    }
+    window.addEventListener('focus',()=>void refreshDailyQuota());
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refreshDailyQuota();});
     function openTrainingUpgrade(){if(!state.user||state.plan!=='free')return;const d=document.getElementById('training-upgrade');if(!d.open)d.showModal();}
     function closeTrainingUpgrade(){document.getElementById('training-upgrade').close();}
     function unlockTrainingBeta(){return requestBilling('checkout');}
-    function freeLessonCount(day){try{const saved=JSON.parse(localStorage.getItem(learnerStorageKey('nahtive-free-generation-count'))||'null');if(saved?.day===day)return Math.max(0,Number(saved.count)||0);}catch(e){}return localStorage.getItem(learnerStorageKey('nahtive-free-generation-day'))===day?1:0;}
+
     async function signOutNahtive(){if(!sbClient||!state.user)return;const button=document.getElementById('modal-sign-out');const box=document.getElementById('modal-user-box');button.disabled=true;try{const {error}=await sbClient.auth.signOut({scope:'local'});if(error)throw error;closeAccountModal();window.location.replace(window.location.pathname);}catch(e){if(box)box.textContent='Could not sign out. Please try again.';}finally{button.disabled=false;}}
     function updateAccountUi() {
       document.getElementById("account-modal")?.classList.toggle("account-authenticated",!!state.user);
