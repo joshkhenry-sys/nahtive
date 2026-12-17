@@ -410,6 +410,24 @@ async function requestLesson(apiKey: string, model: string, prompt: string, sche
 const adaptiveSupabaseUrl = Deno.env.get("SUPABASE_URL") || "";
 const adaptiveServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
+// Service-only quota RPCs. Fail closed before any paid generation call.
+async function lessonQuotaRpc(name: string, args: Record<string, unknown>): Promise<any> {
+  if (!adaptiveSupabaseUrl || !adaptiveServiceKey) throw new Error("Quota service is unavailable.");
+  const response = await fetch(adaptiveSupabaseUrl + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: { apikey: adaptiveServiceKey, Authorization: "Bearer " + adaptiveServiceKey, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  if (!response.ok) {
+    console.error("Lesson quota RPC failed:", name, response.status);
+    throw new Error("Lesson allowance could not be verified. Please try again.");
+  }
+  const data = await response.json();
+  if (!data || typeof data !== "object") throw new Error("Lesson allowance could not be verified.");
+  return data;
+}
+const lessonRequestUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function adaptiveRows(path: string): Promise<any[]> {
   if (!adaptiveSupabaseUrl || !adaptiveServiceKey) return [];
   try {
@@ -565,13 +583,6 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Your sign-in session is invalid. Sign in again and retry." }, 401);
   }
 
-  const apiKey = Deno.env.get("OPENAI_API_KEY");
-  if (!apiKey) {
-    return jsonResponse({
-      error: "Lesson generation is coded but not activated yet. Add OPENAI_API_KEY to Supabase Edge Function Secrets."
-    }, 503);
-  }
-
   let input: any;
   try {
     input = await req.json();
@@ -579,6 +590,24 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Request body must be valid JSON." }, 400);
   }
 
+  if (!lessonRequestUuid.test(authenticatedUserId)) return jsonResponse({ error: "Invalid sign-in session." }, 401);
+  if (input?.action === "quota") {
+    try {
+      return jsonResponse({ quota: await lessonQuotaRpc("lesson_generation_quota", { p_user: authenticatedUserId }) });
+    } catch (error) {
+      console.error("Lesson quota status unavailable:", error);
+      return jsonResponse({ error: "Daily lesson allowance is temporarily unavailable.", code: "quota_unavailable" }, 503);
+    }
+  }
+  const apiKey = Deno.env.get("OPENAI_API_KEY");
+  if (!apiKey) {
+    return jsonResponse({
+      error: "Lesson generation is coded but not activated yet. Add OPENAI_API_KEY to Supabase Edge Function Secrets."
+    }, 503);
+  }
+
+  const requestId = input?.requestId ?? crypto.randomUUID();
+  if (typeof requestId !== "string" || !lessonRequestUuid.test(requestId)) return jsonResponse({ error: "Invalid generation request ID." }, 400);
   const level = String(input?.level || "").toUpperCase();
   if (!allowedLevels.includes(level)) return jsonResponse({ error: "A valid selected CEFR level (A1–C2) is required. Ñahtive will not silently default to A2." }, 400);
 
@@ -800,6 +829,21 @@ LESSON FORMAT VARIETY
 Return only JSON matching the supplied schema. Set level to exactly ${level}. Spanish should be idiomatic and concise. Do not include teacher/instructor directions or speak as an instructor.
 `;
 
+  // The account's reservation is checked before invoking the model, even
+  // for older app builds and callers that bypass the user interface.
+  let reservation: any;
+  try {
+    reservation = await lessonQuotaRpc("reserve_lesson_generation_v2", { p_user: authenticatedUserId, p_request: requestId });
+  } catch (error) {
+    console.error("Lesson quota reservation failed:", error);
+    return jsonResponse({ error: "Lesson allowance could not be verified. Please try again.", code: "quota_unavailable", retryable: true }, 503);
+  }
+  if (reservation.status === "limit") return jsonResponse({ error: "Your daily limit of 3 new free lessons has been reached. Review previous lessons or unlock Premium.", code: "daily_lesson_limit", quota: reservation.quota }, 429);
+  if (reservation.status === "completed" && reservation.lesson) return jsonResponse({ lesson: reservation.lesson, quota: reservation.quota });
+  if (reservation.status === "in_progress") return jsonResponse({ error: "Your lesson is already being created. Please retry shortly.", code: "generation_in_progress", quota: reservation.quota, retryable: true }, 409);
+  if (reservation.status !== "reserved") return jsonResponse({ error: "Lesson allowance could not be verified. Please try again.", code: "quota_unavailable", retryable: true }, 503);
+
+  let finalized = false;
   try {
     let lesson = await requestLesson(apiKey, model, prompt, schema);
     normalizeGeneratedPronunciation(lesson);
@@ -836,12 +880,29 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
     lesson.id = `GEN-${crypto.randomUUID()}`;
     lesson.code = `${level}.GEN`;
     lesson.generated = true;
-    return jsonResponse({ lesson });
+    const finished = await lessonQuotaRpc("finish_lesson_generation_v2", {
+      p_user: authenticatedUserId, p_request: requestId, p_success: true, p_result: lesson
+    });
+    if (finished.status !== "completed") throw new Error("The lesson reservation expired. Please try again.");
+    finalized = true;
+    return jsonResponse({ lesson, quota: finished.quota });
   } catch (error) {
     console.error("Lesson generation request failed:", error);
     const status = Number((error as any)?.status || 0);
     const retryable = [429, 500, 502, 503, 504].includes(status);
     const message = error instanceof Error ? error.message : "Lesson generation failed unexpectedly. Try again.";
     return jsonResponse({ error: message, retryable }, retryable ? 503 : 500);
+  } finally {
+    if (!finalized) {
+      try {
+        await lessonQuotaRpc("finish_lesson_generation_v2", {
+          p_user: authenticatedUserId, p_request: requestId, p_success: false, p_result: null
+        });
+      } catch (error) {
+        // A crash, timeout or network outage leaves a reservation recoverable
+        // by the database's stale-reservation expiry path.
+        console.error("Lesson reservation cleanup will retry on expiry:", error);
+      }
+    }
   }
 });
