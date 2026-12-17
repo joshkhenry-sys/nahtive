@@ -1825,6 +1825,42 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
 html.nahtive-native #view-lesson #lesson-stage-card .speaking-result{padding:3px 0!important;gap:15px!important;}
 @media(max-width:350px){#view-lesson #lesson-stage-card .speaking-result-heading{padding:17px 14px;gap:12px;}#view-lesson #lesson-stage-card .speaking-result-score{width:82px;height:82px;}#view-lesson #lesson-stage-card .speaking-result-score strong{font-size:31px!important;}}
 </style>
+<style id="nahtive-speaking-practice-v2">
+#view-lesson #lesson-stage-card .speaking-practice-v2{display:flex;flex-direction:column;max-width:640px;margin:0 auto!important;gap:15px!important;min-width:0;padding:3px 0!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2>*{margin:0!important;min-width:0;}
+#view-lesson #lesson-stage-card .speaking-practice-task{display:flex;flex-direction:column;gap:7px;}
+#view-lesson #lesson-stage-card .speaking-practice-kicker{font-size:13px!important;font-weight:750!important;color:#536174!important;line-height:1.35!important;margin:0!important;}
+#view-lesson #lesson-stage-card .speaking-practice-task h2{font-size:clamp(25px,6.4vw,33px)!important;font-weight:800!important;letter-spacing:-.035em!important;line-height:1.22!important;color:#0b1d36!important;margin:0!important;overflow-wrap:anywhere;}
+#view-lesson #lesson-stage-card .speaking-practice-task>p:last-child{font-size:16px!important;color:#475569!important;line-height:1.5!important;margin:0!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel{display:flex!important;flex-direction:column!important;gap:10px!important;background:#0b1d36!important;color:#fff!important;border:0!important;border-radius:16px!important;box-shadow:none!important;padding:17px 18px!important;min-width:0;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel>*{margin:0!important;min-width:0;}
+#view-lesson #lesson-stage-card .speaking-practice-voice{display:flex;align-items:center;gap:14px;}
+#view-lesson #lesson-stage-card .speaking-practice-icon{display:grid;place-items:center;flex:0 0 50px;width:50px;height:50px;background:#f5b800!important;color:#0b1d36!important;border-radius:50%;position:relative;}
+#view-lesson #lesson-stage-card .speaking-practice-icon svg{display:block;width:24px;height:24px;}
+#view-lesson #lesson-stage-card .speaking-practice-voice h3{font-size:18px!important;font-weight:800!important;line-height:1.25!important;color:white!important;margin:0 0 3px!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-status{font-size:14.5px!important;line-height:1.45!important;color:#d5deea!important;overflow-wrap:anywhere;}
+#view-lesson #lesson-stage-card .speaking-practice-v2[data-live-phase="live"] .speaking-practice-icon{box-shadow:0 0 0 5px #f5b8002e;}
+#view-lesson #lesson-stage-card .speaking-practice-v2[data-live-phase="live"] .speaking-practice-icon::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;background:#36c98f;border:2px solid #0b1d36;border-radius:50%;}
+#view-lesson #lesson-stage-card .speaking-practice-v2[data-live-phase="error"] .speaking-practice-icon{background:#ffe6a3!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 .speaking-practice-engine-controls{display:none!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 details{padding:0!important;margin:0!important;border-top:1px solid #d8dce0!important;border-radius:0!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 details>summary{cursor:pointer;min-height:48px;box-sizing:border-box;padding:13px 0;font-size:15px!important;font-weight:750!important;color:#0b1d36!important;line-height:1.4!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 details>div{display:flex;flex-direction:column;gap:9px;padding:0 0 10px;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 details>div>*{margin:0!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 .speaking-practice-model{font-size:21px!important;font-weight:800!important;line-height:1.35!important;color:#0b1d36!important;overflow-wrap:anywhere;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 .speaking-practice-hint{font-size:14px!important;line-height:1.5!important;color:#536174!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 .speaking-practice-listen{display:flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:9px 13px;background:#fff!important;color:#0b1d36!important;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;font-size:14px;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 .speaking-practice-listen:disabled{opacity:0.55;cursor:not-allowed;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-transcript{max-height:240px!important;overflow-y:auto!important;overscroll-behavior:contain;}
+#view-lesson #lesson-stage-card .speaking-practice-v2 .speaking-practice-feedback{font-size:15px!important;line-height:1.45!important;color:#0b1d36!important;padding:10px 12px;border-left:3px solid #f5b800;background:#fff9e6!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2[data-live-phase="ready"] [data-speaking-transcript]:not([data-has-turns="true"]),
+#view-lesson #lesson-stage-card .speaking-practice-v2[data-live-phase="connecting"] [data-speaking-transcript]:not([data-has-turns="true"]),
+#view-lesson #lesson-stage-card .speaking-practice-v2[data-live-phase="error"] [data-speaking-transcript]:not([data-has-turns="true"]){display:none!important;}
+#view-lesson #lesson-stage-card .speaking-practice-v2:is([data-live-phase="connecting"],[data-live-phase="live"],[data-live-phase="grading"]) .speaking-practice-feedback:empty{display:none!important;}
+html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2{gap:14px!important;padding:0!important;}
+html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel{padding:16px!important;}
+@media(max-width:360px){#view-lesson #lesson-stage-card .speaking-practice-v2 #live-conversation-panel{padding:13px!important;}#view-lesson #lesson-stage-card .speaking-practice-icon{width:44px;height:44px;flex-basis:44px;}}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -3581,6 +3617,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-result{padding:3px
       const lesson = state.activeLesson;
       if (!practiceMode && !lesson) return;
       if (!sbClient || !state.user) { openAccountModal(); return; }
+      if(!practiceMode&&document.querySelector('#lesson-stage-card .speaking-result'))renderGuidedSpeakingPractice(lesson,document.getElementById('lesson-stage-card'),document.getElementById('lesson-primary-btn'),document.getElementById('lesson-dock-status'),document.getElementById('lesson-replay-btn'),true);
       const startId = assessmentMode ? 'assessment-live-start' : practiceMode ? 'practice-live-start' : 'live-conversation-start';
       const statusId = assessmentMode ? 'assessment-live-status' : practiceMode ? 'practice-live-status' : 'live-conversation-status';
       const endId = assessmentMode ? 'assessment-live-end' : practiceMode ? 'practice-live-end' : 'live-conversation-end';
@@ -3594,7 +3631,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-result{padding:3px
       if (start) { start.disabled = true; start.textContent = 'Connecting…'; }
       if (status) status.textContent = 'Requesting microphone access and connecting securely…';
       const primary = document.getElementById('lesson-primary-btn');
-      if (!practiceMode) { lessonConversationBusy = true; if (primary) { primary.disabled = true; primary.textContent = 'Connecting…'; } }
+      if (!practiceMode) { setLessonSpeakingPhase('connecting');lessonConversationBusy = true; if (primary) { primary.disabled = true; primary.textContent = 'Connecting…'; } }
       let stream = null, pc = null;
       try {
         const level = state.selectedLevel || lesson?.level || 'A1';
@@ -3639,7 +3676,8 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-result{padding:3px
           let message; try { message = JSON.parse(event.data); } catch { return; }
           if (message.type === 'session.started') {
             if (liveVoiceSession === activeSession) activeSession.ready = true;
-            if (status) status.textContent = practiceMode ? 'Connected. Speak naturally in Spanish; your conversation partner will follow your lead.' : 'Live conversation active · Listen, then answer naturally in Spanish.';
+            if(!practiceMode)setLessonSpeakingPhase('live');
+            if (status) status.textContent = practiceMode ? 'Connected. Speak naturally in Spanish; your conversation partner will follow your lead.' : 'Listen to your partner and respond in Spanish.';
             if (start) { start.disabled = true; start.textContent = 'Microphone active'; } if (end) end.disabled = false;
           } else if (message.type === 'session.input_transcript.delta') {
             flushTranscript('Conversation partner');
@@ -3681,10 +3719,11 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-result{padding:3px
         console.error('Ñahtive GPT-Live connection failed:', error);
         try { pc?.close(); } catch {} stream?.getTracks().forEach(track => track.stop());
         document.getElementById('nahtive-live-audio')?.remove(); liveVoiceSession = null;
+        if(!practiceMode)setLessonSpeakingPhase('error');
         if (status) status.textContent = error.message || 'Could not start the live conversation.';
         if (start) { start.disabled = false; start.textContent = practiceMode ? 'Start talking' : 'Start live conversation'; } if (end) end.disabled = true;
       } finally {
-        if (!practiceMode) { lessonConversationBusy = false; if (primary) { primary.disabled = false; primary.textContent = liveVoiceSession ? 'Finish & grade conversation →' : 'Start conversation →'; } }
+        if (!practiceMode) { lessonConversationBusy = false; if (primary) { primary.disabled = false; primary.textContent = liveVoiceSession ? 'Finish & grade' : 'Start conversation'; } }
       }
     }
 
@@ -3693,7 +3732,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-result{padding:3px
       state.step5RetrySession = null;
       session.closing = true;
       clearTimeout(session.usageTimer);
-      if (session.mode === 'lesson') { lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
+      if (session.mode === 'lesson') { setLessonSpeakingPhase('grading');lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
       const assessmentMode=session.mode==='assessment';
       const practiceMode = session.mode === 'practice'||assessmentMode;
       try {
@@ -4744,6 +4783,58 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       }).map(q=>({questionEn:q.questionEn,options:q.options,correct:q.correct,explanation:q.explanation||'Review the passage.'}));
       return valid.length?{passageEs:r.passageEs,...valid[0],additionalQuestions:valid.slice(1)}:null;
     }
+    function setLessonSpeakingPhase(phase){
+  const root=document.querySelector('#lesson-stage-card .speaking-practice-v2');
+  if(!root)return;
+  root.dataset.livePhase=phase;
+  const heading=root.querySelector('[data-speaking-status-heading]');
+  const labels={ready:'Ready to speak',connecting:'Connecting…',live:'Microphone active',grading:'Reviewing your conversation',error:'Unable to connect',retry:'Ready to grade'};
+  if(heading)heading.textContent=labels[phase]||labels.ready;
+  const listen=root.querySelector('.speaking-practice-listen');
+  if(listen)listen.disabled=['connecting','live','grading'].includes(phase);
+  const previous=root.querySelector('.speaking-practice-feedback');
+  if(previous&&['connecting','live'].includes(phase))previous.hidden=true;
+}
+function renderGuidedSpeakingPractice(lesson,stageCard,primaryBtn,dockStatus,replayBtn,freshRetry=false){
+  if(!lesson||!stageCard||!primaryBtn||!dockStatus)return;
+  const opi=lesson._activeOpi||lesson.opiScenario||{};
+  const spokenModel=typeof opi.targetEs==='string'&&opi.targetEs.trim()?opi.targetEs.trim():(lesson.assemble?.targetEs||getPronunciationTarget(lesson).es||'');
+  const learnerLevel=state.selectedLevel||lesson.level||'A1';
+  const phase=state.step5RetrySession&&!freshRetry?'retry':liveVoiceSession?.closing?'grading':liveVoiceSession?'live':lessonConversationBusy?'grading':'ready';
+  const passed=!freshRetry&&state.step5Passed&&hasStage5Attempt();
+  const turns=freshRetry?[]:(state.liveConversation||[]).filter(turn=>turn.speaker!=='You'||turn.source==='microphone');
+  const guidance=learnerLevel==='A1'?'Listen, then respond in Spanish. A short phrase is enough.':learnerLevel==='A2'?'Listen, then respond in simple Spanish sentences.':'Listen, respond naturally, and develop your ideas in Spanish.';
+  const micIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5M12 18.5v3M8.5 21.5h7"/></svg>';
+  const retry=phase==='retry';
+  stageCard.innerHTML=`<section class="speaking-practice-v2" data-live-phase="${phase}" aria-label="Speaking practice">
+    <div class="speaking-practice-task">
+      <p class="speaking-practice-kicker">Your situation</p>
+      <h2>${escapeHtml(opi.situationEn||'Respond in Spanish.')}</h2>
+      <p>${escapeHtml(guidance)}</p>
+    </div>
+    <section id="live-conversation-panel" aria-label="Voice conversation">
+      <div class="speaking-practice-voice">
+        <span class="speaking-practice-icon" aria-hidden="true">${micIcon}</span>
+        <div><h3 data-speaking-status-heading>${retry?'Ready to grade':'Ready to speak'}</h3><div id="live-conversation-status" role="status" aria-live="polite">${retry?'Your spoken exchange is saved. Retry the assessment without recording again.':phase==='live'?'Listen to your partner and respond in Spanish.':phase==='grading'?'Reviewing your spoken exchange…':'Your conversation partner will speak first.'}</div></div>
+      </div>
+      <div class="speaking-practice-engine-controls" hidden>
+        <button id="live-conversation-start" type="button" onclick="state.step5RetrySession?endLiveConversation():startLiveConversation()">Start conversation</button>
+        <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled>Finish &amp; grade</button>
+      </div>
+    </section>
+    ${spokenModel||opi.hintEn?`<details><summary>Need a phrase to get started?</summary><div>
+       ${opi.hintEn?'<p class="speaking-practice-hint">'+escapeHtml(opi.hintEn)+'</p>':''}
+       ${spokenModel?'<p class="speaking-practice-model" lang="es">'+escapeHtml(spokenModel)+'</p><button type="button" class="speaking-practice-listen" onclick="playNativeAudio(decodeArg(\''+encodeArg(spokenModel)+'\'))">▶ Listen to example</button>':''}
+    </div></details>`:''}
+    <details data-speaking-transcript data-has-turns="${turns.length>0}"><summary>Conversation transcript</summary><div id="live-conversation-transcript" aria-live="polite">${turns.map(turn=>'<div class="conversation-turn '+(turn.speaker==='You'?'user':'partner')+'"><div class="text-xs font-bold text-slateMuted">'+escapeHtml(turn.speaker)+'</div><div class="text-sm text-ink">'+escapeHtml(turn.text)+'</div></div>').join('')}</div></details>
+    ${!freshRetry&&!retry&&state.step5FeedbackHtml?'<div class="speaking-practice-feedback">'+state.step5FeedbackHtml+'</div>':''}
+  </section>`;
+  setLessonSpeakingPhase(phase);
+  if(replayBtn)replayBtn.classList.add('hidden');
+  dockStatus.textContent='';
+  primaryBtn.disabled=lessonConversationBusy;
+  primaryBtn.textContent=lessonConversationBusy?'Grading conversation…':liveVoiceSession?'Finish & grade':passed?'Complete lesson':retry?'Retry assessment':state.step5FeedbackHtml&&!freshRetry?'Try conversation again':'Start conversation';
+}
     function renderFocusedSpeakingResult(stage,primary,dock,replay){
   if(!state.step5FeedbackHtml||liveVoiceSession||state.step5RetrySession)return false;
   const parsed=document.createElement('template');
@@ -5075,72 +5166,10 @@ async function paidAIRequestError(error,fallback){
         primaryBtn.textContent = state.step4Correct ? 'Next: Spoken Check →' : 'Check Sentence';
       }
 
-      // STAGE 5: LIVE SPOKEN CHECK & GRADING
+      // STAGE 5: FOCUSED LIVE SPEAKING PRACTICE
       else if (state.step === 5) {
         if(renderFocusedSpeakingResult(stageCard,primaryBtn,dockStatus,replayBtn))return;
-        const opi = lesson._activeOpi || lesson.opiScenario;
-        const spokenModel = (typeof opi.targetEs === 'string' && opi.targetEs.trim())
-          ? opi.targetEs.trim()
-          : (lesson.assemble?.targetEs || getPronunciationTarget(lesson).es || '');
-        const spokenModelArg = encodeArg(spokenModel);
-        const learnerLevel = state.selectedLevel || lesson.level || 'A1';
-        const conversationTranscriptHtml = (state.liveConversation || []).filter(turn => turn.speaker !== 'You' || turn.source === 'microphone').map(turn => '<div class="conversation-turn ' + (turn.speaker === 'You' ? 'user' : 'partner') + '"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-1">' + escapeHtml(turn.speaker) + '</div><div class="text-sm text-ink">' + escapeHtml(turn.text) + '</div></div>').join('');
-        stageCard.innerHTML = `
-          <div class="fade-in space-y-6">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldTint text-emeraldSoft">
-                06 · Speaking practice
-              </span>
-              <span class="text-xs font-bold text-cobalt">Live conversation</span>
-            </div>
-
-            <div class="p-5 rounded-2xl bg-paper border border-hairline space-y-2">
-              <div class="text-xs font-bold uppercase tracking-wider text-slateMuted">Real-World Situation</div>
-              <div class="text-base sm:text-lg font-extrabold text-ink">${escapeHtml(opi.situationEn)}</div>
-              <div class="text-xs sm:text-sm font-semibold text-cobalt pt-1">${escapeHtml(opi.hintEn)}</div>
-            </div>
-
-            <div class="p-5 rounded-2xl bg-cobalt/5 border border-cobalt/20 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-3"><div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Useful opening phrase · optional support</div><button type="button" onclick="playNativeAudio(decodeArg('${spokenModelArg}'))" class="px-3 py-2 rounded-lg bg-white border border-hairline text-sm font-bold text-ink">🔊 Listen</button></div>
-              <div class="text-lg sm:text-xl font-extrabold leading-relaxed text-ink">${escapeHtml(spokenModel)}</div>
-              <div class="text-xs font-medium text-slateMuted">Use this if you need a starting point. The conversation partner will ask follow-up questions, so respond in your own words.</div>
-            </div>
-
-             <section id="live-conversation-panel" class="space-y-5 py-5" style="border-top:3px solid var(--gold,#F5B800)">
-               <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">06 / Independent performance</div>
-               <h3 class="font-heading text-2xl sm:text-3xl font-extrabold text-ink">Speak naturally.</h3>
-               <p class="text-sm text-slateMuted">Listen to your partner and respond in Spanish. ${learnerLevel === "A1" ? "A word or short phrase is enough." : learnerLevel === "A2" ? "Use short sentences and simple details." : "Develop your ideas naturally."}</p>
-               <div class="flex items-center gap-3">
-                 <span aria-hidden="true" style="display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold,#F5B800);color:#0F172A;font-size:20px">🎙</span>
-                 <div id="live-conversation-status" class="text-sm font-semibold text-ink" aria-live="polite">${state.step5RetrySession ? 'Conversation recorded. Retry the assessment below.' : state.step5Passed ? 'Speaking objective achieved.' : state.step5FeedbackHtml ? 'Conversation completed. Review your feedback.' : 'Ready when you are. Start your microphone to begin.'}</div>
-               </div>
-               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                 <button id="live-conversation-start" type="button" onclick="state.step5RetrySession ? endLiveConversation() : startLiveConversation()" style="background:var(--gold,#F5B800);color:#0F172A" class="px-4 py-3 rounded-lg text-sm font-bold disabled:opacity-50">${state.step5RetrySession ? "Retry assessment" : state.step5FeedbackHtml ? "Retry conversation" : "Start conversation"}</button>
-                 <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled class="px-4 py-3 rounded-lg border border-hairline text-ink text-sm font-bold disabled:opacity-40">Finish &amp; grade</button>
-               </div>
-               <details open class="py-3 border-t border-hairline">
-                 <summary class="text-sm font-bold text-ink cursor-pointer">Conversation transcript</summary>
-                 <div id="live-conversation-transcript" class="space-y-2 mt-3" aria-live="polite">${conversationTranscriptHtml}</div>
-               </details>
-             </section>
-             <section class="py-5 border-t border-hairline space-y-3">
-               <div class="text-xs font-extrabold uppercase tracking-wider text-cobalt">Communication assessment</div>
-               ${state.step5FeedbackHtml ? '<div>' + state.step5FeedbackHtml + '</div>' : '<p class="text-sm text-slateMuted">Your feedback appears after the conversation. Only microphone responses count.</p>'}
-               ${state.step5Passed ? '<div class="text-sm font-bold text-ink">Speaking check passed · ' + state.step5ScorePct + '%</div>' : ''}
-             </section>
-          </div>
-        `;
-
-        const stage5Attempted = hasStage5Attempt();
-        dockStatus.textContent = state.step5Passed
-          ? 'Speaking objective met · ' + state.step5ScorePct + '%'
-          : stage5Attempted
-            ? 'Spoken attempt recorded. Reach 70% to complete this lesson; you can retry the conversation.'
-            : 'Use the microphone for a real conversation. Typed replies do not count.';
-        primaryBtn.disabled = lessonConversationBusy;
-        primaryBtn.textContent = lessonConversationBusy ? 'Grading conversation…' : liveVoiceSession ? 'Finish & grade conversation →' : state.step5Passed
-          ? 'Complete lesson'
-          : state.step5RetrySession ? 'Retry assessment →' : state.step5FeedbackHtml ? 'Retry conversation →' : 'Start conversation →';
+        renderGuidedSpeakingPractice(lesson,stageCard,primaryBtn,dockStatus,replayBtn);
       }
     }
 
