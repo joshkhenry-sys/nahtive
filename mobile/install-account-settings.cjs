@@ -87,8 +87,56 @@ function one(s, pattern, value, label) {
 function extract(s, pattern,label){
  const m=s.match(pattern);if(!m)throw Error('Missing '+label+'; no changes saved.');return m[0];
 }
+// Sign-in shares the warm-paper account palette and approved Ñ icon. The official Google
+// identity element remains untouched; native login callbacks and fallback actions stay intact.
+const signinMarker='id="nahtive-signin-v2"';
+const signinStyle=`<style id="nahtive-signin-v2">
+@layer nahtive-signin {
+  #account-modal:not(.account-authenticated):not(.hidden){background:rgba(11,29,54,.52)!important;padding:16px!important;align-items:center!important;justify-content:center!important}
+  #account-modal:not(.account-authenticated)>.account-settings-shell{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;max-width:420px!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;overscroll-behavior:contain!important;background:#F8F7F3!important;color:#0B1D36!important;border:1px solid #E0DFD8!important;border-radius:24px!important;padding:26px 30px 28px!important;box-shadow:0 22px 80px #0B1D3630!important}
+  #account-modal:not(.account-authenticated)>.account-settings-shell>*{margin:0!important}
+  #account-modal:not(.account-authenticated) .account-settings-header{display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;flex-shrink:0!important;border:none!important;padding:0!important;min-height:64px!important;background:transparent!important}
+  #account-modal:not(.account-authenticated) .account-signin-brand{display:flex!important;align-items:center!important;justify-content:center!important}
+  #account-modal:not(.account-authenticated) .signin-brand-mark{display:block!important;width:64px!important;height:64px!important;object-fit:contain!important}
+  #account-modal:not(.account-authenticated) .account-close{position:absolute!important;top:-4px!important;right:-8px!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-height:44px!important;min-width:44px!important;background:transparent!important;border:0!important;border-radius:50%!important;color:#0B1D36!important;font-size:21px!important}
+  #account-modal:not(.account-authenticated) .account-close:hover{background:#EDECE6!important}
+  #account-modal:not(.account-authenticated) .signin-intro{text-align:center!important;padding:22px 0 24px!important}
+  #account-modal:not(.account-authenticated) .signin-intro h2{font-size:clamp(22px,5vw,27px)!important;line-height:1.18!important;letter-spacing:-.04em!important;color:#0B1D36!important;font-weight:700!important;margin:0 0 8px!important}
+  #account-modal:not(.account-authenticated) .signin-intro p{font-size:15px!important;line-height:1.5!important;color:#536071!important;margin:0!important}
+  #account-modal:not(.account-authenticated) .signin-provider-area{background:transparent!important;border:0!important;padding:0!important}
+  #account-modal:not(.account-authenticated) .signin-actions{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;width:100%!important;margin:0!important}
+  #account-modal:not(.account-authenticated) #google-native-signin:not(.hidden):not(:empty){display:flex!important;justify-content:center!important;width:100%!important;min-height:40px!important;max-width:100%!important;margin:0!important}
+  #account-modal:not(.account-authenticated) #google-native-signin:empty{min-height:0!important;height:0!important;margin:0!important}
+  #account-modal:not(.account-authenticated) #modal-google-sign-in:not(.hidden):not(.native-ready){display:flex!important;align-items:center!important;justify-content:center!important;background:#FFF!important;border:1px solid #AEB7C1!important;color:#0B1D36!important;border-radius:10px!important;width:100%!important;max-width:320px!important;min-height:48px!important;padding:12px 16px!important;font-size:14px!important;line-height:1.3!important}
+  #account-modal:not(.account-authenticated) #modal-google-sign-in:not(.hidden):not(.native-ready):hover{background:#F0F2F3!important}
+  #account-modal:not(.account-authenticated) #modal-google-sign-in.native-ready{display:none!important}
+  #account-modal:not(.account-authenticated) #google-native-signin:not(:empty) + #modal-google-sign-in:not(.hidden):not(.native-ready){margin-top:10px!important}
+  #account-modal:not(.account-authenticated) #modal-user-box{color:#536071!important;font-size:13px!important;line-height:1.45!important;text-align:center!important;margin:0 0 12px!important}
+  #account-modal:not(.account-authenticated).signin-error #modal-user-box{color:#963823!important}
+  #account-modal:not(.account-authenticated) .signin-legal{font-size:12px!important;text-align:center!important;line-height:1.55!important;color:#536071!important;padding:20px 0 0!important;margin:0!important}
+  #account-modal:not(.account-authenticated) .signin-legal a{font-weight:600!important;color:#0B1D36!important;text-decoration:underline!important;text-underline-offset:3px!important}
+  @media(max-width:420px){
+    #account-modal:not(.account-authenticated):not(.hidden){padding:12px!important}
+    #account-modal:not(.account-authenticated)>.account-settings-shell{padding:24px 18px 26px!important;border-radius:20px!important;max-height:calc(100dvh - 24px)!important}
+    #account-modal:not(.account-authenticated) .account-close{right:-4px!important}
+  }
+  html.nahtive-native #account-modal:not(.account-authenticated):not(.hidden)>.account-settings-shell{max-height:min(86dvh,720px)!important}
+}
+</style>`;
+function applySignin(s){
+ if(s.includes(signinMarker))return s;
+ const start=s.indexOf('<div id="account-modal"'),end=s.indexOf('<script',start);
+ if(start<0||end<0)throw Error('Sign-in modal not found; no changes saved.');
+ let modal=s.slice(start,end);
+ const old=/<div class="account-signin-brand flex items-center gap-3">[\s\S]*?(?=<div class="account-heading account-signed-in-only">)/g;
+ modal=one(modal,old,'<div class="account-signin-brand"><img class="signin-brand-mark" src="/assets/brand/icon.svg" alt="Ñahtive" width="64" height="64"></div>\n        ','sign-in brand header');
+ modal=modal.replace('Sign in to continue your Spanish training.','Continue your Spanish training.');
+ s=s.slice(0,start)+modal+s.slice(end);
+ return s.replace('</head>',signinStyle+'\n</head>');
+}
+
 function transform(s) {
- if(s.includes(marker))return s;
+ if(s.includes(marker))return applySignin(s);
  const start=s.indexOf('<div id="account-modal"');const end=s.indexOf('<script',start);
  if(start<0||end<0)throw Error('Account modal not found');
  let modal=s.slice(start,end);
@@ -150,7 +198,7 @@ function transform(s) {
  s=one(s,/const accountUpgrade=document\.getElementById\('account-upgrade'\);if\(accountUpgrade\)accountUpgrade\.hidden=!state\.user\|\|isPro;/g,'renderAccountMembership();','plan UI hook');
  s=one(s,/const label=document\.getElementById\('billing-membership'\);if\(label\)label\.textContent=data\?\.founder\?'Founder · Complimentary Premium':data\?\.subscription_status==='active'\?'Premium membership active':'Free membership';/g,'renderAccountMembership();','membership entitlement hook');
  s=s.replace('</head>',style+'\n</head>');
- return s;
+ return applySignin(s);
 }
 module.exports={transform};
 if(require.main===module){
@@ -158,9 +206,9 @@ if(require.main===module){
  const original=fs.readFileSync(file,'utf8');
  if(!fs.existsSync(path.join(path.dirname(file),'assets','brand','icon.svg')))throw Error('Install the approved Ñahtive brand assets first. No changes saved.');
  const next=transform(original);
- if(original===next){console.log('Account settings already installed.');process.exit(0);}
+ if(original===next){console.log('Account and sign-in design already installed.');process.exit(0);}
  const backup=path.join(path.dirname(path.dirname(path.resolve(file))),'.nahtive-account-settings-backup.html');
  if(!fs.existsSync(backup))fs.writeFileSync(backup,original);
  fs.writeFileSync(file+'.account-tmp',next);fs.renameSync(file+'.account-tmp',file);
- console.log('Account settings installed. Existing sign-in, lesson, and billing code retained.');
+ console.log('Account and sign-in design installed. Existing sign-in, lesson, and billing code retained.');
 }
