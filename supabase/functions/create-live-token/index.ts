@@ -18,6 +18,36 @@ function authenticated(req: Request): boolean {
     return claims.role === "authenticated" && Boolean(claims.sub);
   } catch { return false; }
 }
+
+// Account-based cost guard: service-only RPC, atomic across all devices.
+async function paidAIUser(req: Request): Promise<string | null> {
+  const authorization=req.headers.get("Authorization")||"";
+  const url=Deno.env.get("SUPABASE_URL")||"", key=Deno.env.get("SUPABASE_ANON_KEY")||"";
+  if(!authorization.startsWith("Bearer ")||!url||!key)return null;
+  try {
+    const r=await fetch(url+"/auth/v1/user",{headers:{Authorization:authorization,apikey:key}});
+    if(!r.ok)return null;
+    const u=await r.json();
+    return typeof u?.id==="string"?u.id:null;
+  }catch{return null;}
+}
+async function paidAICharge(userId:string|null,service:string,units=1):Promise<{status:number;body:any;quota?:any}>{
+  if(service!=="public_speech"&&(!userId||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId))))return {status:401,body:{error:"Sign in again."}};
+  const url=Deno.env.get("SUPABASE_URL")||"", key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
+  try{
+    if(!url||!key)throw Error("Quota configuration missing");
+    const r=await fetch(url+"/rest/v1/rpc/consume_ai_service_usage",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({p_user:userId,p_service:service,p_units:units}),signal:AbortSignal.timeout(8000)});
+    if(!r.ok)throw Error("Quota RPC returned "+r.status);
+    const q=await r.json();
+    if(typeof q?.allowed!=="boolean")throw Error("Invalid allowance");
+    if(q.allowed)return {status:200,body:null,quota:q};
+    const labels:Record<string,string>={pronunciation:"pronunciation assessments",writing:"AI writing assessments",live_conversation:"live conversations",conversation_assessment:"conversation assessments",speech_generation:"new audio generations",personalization:"personalized analysis",public_speech:"public audio previews"};
+    const serviceLabel=labels[service]||"AI requests";
+    const message=service==="public_speech"?"Today's public audio preview allowance has been reached.":("Today's allowance for "+serviceLabel+" has been reached. Keep reviewing saved lessons; this allowance resets at midnight UTC.");
+    return {status:429,body:{error:message,code:"ai_daily_limit",quota:q}};
+  }catch(err){console.error("Paid AI allowance verification failed:",service,String(err));return {status:503,body:{error:"Usage allowance temporarily unavailable. Please retry.",code:"ai_quota_unavailable"}};}
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
@@ -49,6 +79,8 @@ Deno.serve(async (req: Request) => {
     const instructions = mode === "practice"
       ? practiceMethod + "Context: " + situation + ". Selected level: " + level + ". " + levelMethod + teachingContract
       : roleplayMethod + "Scenario: " + situation + ". Selected level: " + level + ". " + levelMethod + " " + assessmentMethod + teachingContract;
+    const account=await paidAIUser(req);
+    const allowance=await paidAICharge(account,"live_conversation",1);if(allowance.status!==200)return jsonResponse(allowance.body,allowance.status);
     const response = await fetch("https://api.openai.com/v1/live/sessions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
@@ -70,7 +102,7 @@ Deno.serve(async (req: Request) => {
       const detail = payload?.error?.message || "OpenAI could not start the live session. Check GPT-Live access for this project.";
       return jsonResponse({ error: String(detail).slice(0, 500) }, 502);
     }
-    return jsonResponse({ sdp: payload.transport.sdp, sessionId: payload.session?.id || null, model: "gpt-live-1.1" });
+    return jsonResponse({ sdp: payload.transport.sdp, sessionId: payload.session?.id || null, model: "gpt-live-1.1", quota:allowance.quota, sessionMaxSeconds:allowance.quota?.is_premium?600:240 });
   } catch (error) {
     console.error("OpenAI Live session exception:", error);
     return jsonResponse({ error: "Live conversation is temporarily unavailable." }, 500);

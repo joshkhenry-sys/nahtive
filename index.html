@@ -1801,6 +1801,30 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
   html.nahtive-native #view-lesson:not(.hidden)>main{padding-top:9px!important;padding-bottom:9px!important;}
 }
 </style>
+<style id="nahtive-speaking-result-v2">
+#view-lesson #lesson-stage-card .speaking-result{display:flex;flex-direction:column;gap:17px!important;padding:4px 0!important;max-width:640px;margin:0 auto!important;}
+#view-lesson #lesson-stage-card .speaking-result>*{margin:0!important;min-width:0;}
+#view-lesson #lesson-stage-card .speaking-result-heading{background:#0b1d36!important;color:#fff!important;border-radius:17px;padding:22px 20px;display:flex;gap:19px;align-items:center;}
+#view-lesson #lesson-stage-card .speaking-result-score{flex:0 0 auto;display:grid;place-items:center;width:96px;height:96px;border-radius:50%;border:5px solid #f5b800;background:#132944!important;color:#fff!important;text-align:center;line-height:1;}
+#view-lesson #lesson-stage-card .speaking-result-score strong{color:#fff!important;font-size:37px!important;line-height:1;font-weight:850;display:block;}
+#view-lesson #lesson-stage-card .speaking-result-score small{color:#bdc9d8!important;font-size:11px;font-weight:700;display:block;margin-top:5px;}
+#view-lesson #lesson-stage-card .speaking-result-heading h2{font-size:clamp(21px,5.5vw,29px)!important;line-height:1.17!important;color:#fff!important;font-weight:800!important;margin:0 0 5px!important;}
+#view-lesson #lesson-stage-card .speaking-result-heading p{font-size:13.5px!important;color:#cbd5e1!important;line-height:1.45!important;margin:0!important;}
+#view-lesson #lesson-stage-card .speaking-result-focus{border-left:3px solid #f5b800;padding:3px 0 3px 14px;}
+#view-lesson #lesson-stage-card .speaking-result-focus h3{font-size:15px!important;line-height:1.35!important;font-weight:800!important;color:#0f172a!important;margin:0 0 6px!important;}
+#view-lesson #lesson-stage-card .speaking-result-focus p{font-size:17px!important;line-height:1.5!important;color:#0f172a!important;margin:0!important;}
+#view-lesson #lesson-stage-card .speaking-result-details{border-top:1px solid #d8dce0!important;padding:0!important;min-width:0;}
+#view-lesson #lesson-stage-card .speaking-result-details>summary{min-height:48px;box-sizing:border-box;padding:13px 0;color:#0f172a!important;font-size:15px!important;font-weight:750;cursor:pointer;line-height:1.45;}
+#view-lesson #lesson-stage-card .speaking-result-details>div{padding:0 0 12px;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere;}
+#view-lesson #lesson-stage-card .speaking-result-details p,#view-lesson #lesson-stage-card .speaking-result-details li{font-size:14px!important;line-height:1.55!important;}
+#view-lesson #lesson-stage-card .speaking-result-transcript{max-height:320px;overflow-y:auto;overscroll-behavior:contain;}
+#view-lesson #lesson-stage-card .speaking-result-transcript>div{padding:9px 10px;background:#f1f5f9;color:#0f172a;border-radius:7px;}
+#view-lesson #lesson-stage-card .speaking-result-transcript>div strong{display:block;font-size:11px;color:#536174;margin-bottom:4px;}
+#view-lesson #lesson-stage-card .speaking-result-transcript>div p{margin:0;}
+#view-lesson #lesson-stage-card .speaking-result-note{font-size:13px!important;color:#536174!important;line-height:1.5!important;}
+html.nahtive-native #view-lesson #lesson-stage-card .speaking-result{padding:3px 0!important;gap:15px!important;}
+@media(max-width:350px){#view-lesson #lesson-stage-card .speaking-result-heading{padding:17px 14px;gap:12px;}#view-lesson #lesson-stage-card .speaking-result-score{width:82px;height:82px;}#view-lesson #lesson-stage-card .speaking-result-score strong{font-size:31px!important;}}
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -2037,7 +2061,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
       
       <!-- MEMBERSHIP PLANS: BETA FULL ACCESS ($0) -->
       <section aria-labelledby="free-tools-title" style="background:#FAF8F5;color:#0F172A;padding:48px 24px"><div style="max-width:960px;margin:auto"><p style="color:#785500;font-weight:800;font-size:12px;letter-spacing:.12em">EXPERIENCE ÑAHTIVE</p><h2 id="free-tools-title" style="font-size:clamp(28px,5vw,42px);line-height:1.15;font-weight:800;color:#0F172A;margin:12px 0">Discover what you're capable of.</h2><p style="color:#334155;margin-bottom:24px">Explore free Spanish training tools. No account required.</p><div style="border-top:1px solid #D8D3C8;padding:20px 0"><h3 style="font-size:22px;font-weight:800;color:#0F172A">Find your Spanish level</h3><p style="color:#334155">Try a written placement screening and discover a suggested starting point.</p><a href="/spanish-level-test" style="display:inline-block;margin-top:10px;font-weight:800;color:#0F172A;text-decoration:underline">Take the free assessment →</a></div><div style="border-top:1px solid #D8D3C8;padding:20px 0"><h3 style="font-size:22px;font-weight:800;color:#0F172A">Master Spanish verb patterns</h3><p style="color:#334155">Practice common regular and irregular verbs in three tenses.</p><a href="/spanish-conjugation-trainer" style="display:inline-block;margin-top:10px;font-weight:800;color:#0F172A;text-decoration:underline">Practice conjugation →</a></div></div></section>
-<section id="membership-plans" class="membership-editorial"><div class="membership-intro"><h2>Choose your membership.</h2><p>Practical Spanish, at your pace.</p></div><div class="membership-grid"><div id="tier-card-free"><div><h3>Free</h3><p class="membership-price">$0 <small>/ month</small></p><p class="membership-description">Build a daily learning habit.</p><ul class="membership-benefits"><li><span>✓</span><span>3 new lessons daily</span></li><li><span>✓</span><span>A1–C2 curriculum and natural audio</span></li><li><span>✓</span><span>Unlimited lesson review</span></li><li><span>✓</span><span>Saved progress</span></li></ul></div><div><button type="button" onclick="activatePlan('free')" id="btn-activate-free">Start learning free</button></div></div><div id="tier-card-pro"><div><h3>Premium</h3><p class="membership-price">$19.99 <small>/ month</small></p><p class="membership-description">Train without daily lesson limits.</p><ul class="membership-benefits"><li><span>✓</span><span>Everything in Free</span></li><li><span>✓</span><span>Unlimited new lessons</span></li><li><span>✓</span><span>Live conversation and speaking feedback</span></li><li><span>✓</span><span>Personalized review and assessments</span></li></ul></div><div><button type="button" onclick="requestBilling('checkout')" id="btn-activate-pro">Unlock Premium</button><p class="membership-footnote">Secure checkout. Cancel anytime.</p></div></div></div></section>
+<section id="membership-plans" class="membership-editorial"><div class="membership-intro"><h2>Choose your membership.</h2><p>Practical Spanish, at your pace.</p></div><div class="membership-grid"><div id="tier-card-free"><div><h3>Free</h3><p class="membership-price">$0 <small>/ month</small></p><p class="membership-description">Build a daily learning habit.</p><ul class="membership-benefits"><li><span>✓</span><span>3 new lessons daily</span></li><li><span>✓</span><span>A1–C2 curriculum and natural audio</span></li><li><span>✓</span><span>Unlimited lesson review</span></li><li><span>✓</span><span>12 pronunciation checks daily</span></li><li><span>✓</span><span>Saved progress</span></li></ul></div><div><button type="button" onclick="activatePlan('free')" id="btn-activate-free">Start learning free</button></div></div><div id="tier-card-pro"><div><h3>Premium</h3><p class="membership-price">$19.99 <small>/ month</small></p><p class="membership-description">Train without daily lesson limits.</p><ul class="membership-benefits"><li><span>✓</span><span>Everything in Free</span></li><li><span>✓</span><span>Unlimited new lessons</span></li><li><span>✓</span><span>Live conversation and speaking feedback</span></li><li><span>✓</span><span>Personalized review and assessments</span></li></ul></div><div><button type="button" onclick="requestBilling('checkout')" id="btn-activate-pro">Unlock Premium</button><p class="membership-footnote">Secure checkout. Cancel anytime.</p></div></div></div></section>
     <section id="public-final-cta" class="public-final-cta"><h2>Make Spanish part of <span style="white-space:nowrap">your life.</span></h2><button type="button" onclick="startFocusedLesson()" class="editorial-cta">Start learning free →</button><p>No credit card required for Free.</p></section>
 </main>
 
@@ -3251,7 +3275,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
     function learnerStorageKey(key){return key+':owner:'+(state.user?.id||'guest');}
     function switchLearner(user){
       if((state.user?.id||null)===(user?.id||null)){state.user=user;return;}
-      if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
+      if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;clearTimeout(session.usageTimer);Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
       currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
       state.dailyQuota=null;state.dailyQuotaError=false;state.dailyQuotaRevision=(state.dailyQuotaRevision||0)+1;
       state.user=user;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
@@ -3419,9 +3443,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
           if (previewStatus) previewStatus.textContent = 'Generating natural Spanish audio…';
           const result = await sbClient.functions.invoke('generate-speech', { body: { text: cleanText, voice: 'marin', ...(isDialogue ? { dialogue: true } : {}) } });
           if (result.error) {
-            let message = result.error.message || 'Audio request failed.';
-            try { const detail = await result.error.context?.json(); message = detail?.error || message; } catch (_e) {}
-            throw new Error(message);
+            throw await paidAIRequestError(result.error,'Audio request failed.');
           }
           if (!result.data?.audio) throw new Error(result.data?.error || 'No audio was returned.');
           encodedAudio = result.data.audio;
@@ -3466,6 +3488,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
         if (currentAudioObj === player) currentAudioObj = null;
         if (player._nahtiveObjectUrl) URL.revokeObjectURL(player._nahtiveObjectUrl);
         if (player._nahtiveSilentUrl) URL.revokeObjectURL(player._nahtiveSilentUrl);
+        if(error.code==='ai_daily_limit'&&!document.getElementById('view-lesson')?.classList.contains('hidden')){const dock=document.getElementById('lesson-dock-status');if(dock)dock.textContent=error.message;}
         if (badge) badge.textContent = 'Audio unavailable · Retry';
         if (previewStatus) previewStatus.textContent = 'Audio unavailable: ' + (error.message || 'Please try again.');
         const feedback = document.getElementById('voice-persona-feedback');
@@ -3652,6 +3675,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
         }
         if (!result.data?.sdp) throw new Error(result.data?.error || "The conversation connection couldn't be started. Please try again.");
         await pc.setRemoteDescription({ type: 'answer', sdp: result.data.sdp });
+        activeSession.usageTimer=setTimeout(()=>{if(liveVoiceSession===activeSession&&!activeSession.closing)void endLiveConversation();},Math.max(30,Math.min(600,Number(result.data.sessionMaxSeconds)||240))*1000);
         if (status) status.textContent = 'Connecting to your conversation partner…'; if (end) end.disabled = false;
       } catch (error) {
         console.error('Ñahtive GPT-Live connection failed:', error);
@@ -3668,6 +3692,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
       const session = liveVoiceSession || state.step5RetrySession; if (!session || session.closing) return;
       state.step5RetrySession = null;
       session.closing = true;
+      clearTimeout(session.usageTimer);
       if (session.mode === 'lesson') { lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
       const assessmentMode=session.mode==='assessment';
       const practiceMode = session.mode === 'practice'||assessmentMode;
@@ -3787,7 +3812,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
         } catch (error) {
           const message = error.message || 'Conversation assessment is temporarily unavailable.';
           if (practiceMode) { if (status) status.textContent = message; }
-          else { state.step5Passed = false; state.step5RetrySession = { mode: 'lesson', level, situation: scenario, ready: false }; state.step5FeedbackHtml = '<p>Assessment temporarily unavailable. Your spoken exchange is retained. Retry assessment without speaking again.</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
+          else { state.step5Passed = false; state.step5RetrySession = { mode: 'lesson', level, situation: scenario, ready: false }; state.step5FeedbackHtml = '<p>'+escapeHtml(message)+' Your spoken exchange is retained. Retry assessment without speaking again.</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
         }
       } else {
         const message = 'Not enough spoken conversation yet. Use your microphone for at least ' + requiredTurns + ' turns and say a few complete thoughts. Typed text does not count.';
@@ -3962,10 +3987,10 @@ html.nahtive-native #view-lesson #lesson-stage-card .native-balanced-assembly .a
       form.onsubmit=async e=>{e.preventDefault();if(button.disabled||recallCheck!==check||check.owner!==state.user?.id)return;const answer=input.value.trim();if(!answer)return;button.disabled=true;status.textContent='Reviewing your response…';
         try{
           const {data,error}=await sbClient.functions.invoke('evaluate-written',{body:{level:check.level,scenario:q.en,objective:q.objective,answer}});
-          if(error||typeof data?.feedback!=='string')throw Error('Assessment unavailable');
+          if(error)throw await paidAIRequestError(error,'Assessment unavailable');if(typeof data?.feedback!=='string')throw Error('Assessment unavailable');
           if(recallCheck!==check||check.owner!==state.user?.id||check.level!==state.selectedLevel)return;
           if(!data.scores||!['written','grammar','vocabulary'].every(k=>typeof data.scores[k]==='number'&&Number.isFinite(data.scores[k])&&data.scores[k]>=0&&data.scores[k]<=100))throw Error('Missing scores');recordIndependentEvidence(check.level,'written:'+q.id,q.objective,data.scores);check.results.push({en:q.en,answer,feedback:data.feedback,score:data.scores.written});check.index++;renderRecallCheck();
-        }catch(e){status.textContent='Assessment unavailable. Your answer is retained; please retry.';}finally{button.disabled=false;}
+        }catch(e){status.textContent=e.code==='ai_daily_limit'?e.message+' Your answer is retained.':'Assessment unavailable. Your answer is retained; please retry.';}finally{button.disabled=false;}
       };
     }
 
@@ -4719,6 +4744,52 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       }).map(q=>({questionEn:q.questionEn,options:q.options,correct:q.correct,explanation:q.explanation||'Review the passage.'}));
       return valid.length?{passageEs:r.passageEs,...valid[0],additionalQuestions:valid.slice(1)}:null;
     }
+    function renderFocusedSpeakingResult(stage,primary,dock,replay){
+  if(!state.step5FeedbackHtml||liveVoiceSession||state.step5RetrySession)return false;
+  const parsed=document.createElement('template');
+  parsed.innerHTML=state.step5FeedbackHtml;
+  const feedback=parsed.content.firstElementChild;
+  const headline=feedback?.firstElementChild?.textContent?.trim()||'';
+  if(!/^(Conversation objective met|Keep building this skill)\s*·\s*\d+\/100/.test(headline))return false;
+  const score=Math.max(0,Math.min(100,Math.round(Number(state.step5ScorePct)||0)));
+  const passed=state.step5Passed&&hasStage5Attempt();
+  const focus=[...feedback.children].find(el=>el.firstElementChild?.textContent?.trim()==='Next focus:');
+  let focusText=focus?.textContent?.replace(/^Next focus:\s*/i,'').trim()||'';
+  focus?.remove();
+  feedback.firstElementChild?.remove();
+  stage.innerHTML=`<section class="speaking-result" aria-label="Speaking assessment result">
+    <div class="speaking-result-heading">
+      <div class="speaking-result-score" aria-label="${score} out of 100"><div><strong>${score}</strong><small>OUT OF 100</small></div></div>
+      <div><h2>${passed?'Objective achieved':'Keep practicing'}</h2><p>${passed?'Speaking assessment passed.':'A score of 70 or higher is needed to pass.'}</p></div>
+    </div>
+    ${focusText?'<div class="speaking-result-focus"><h3>Next focus</h3><p>'+escapeHtml(focusText)+'</p></div>':''}
+    <details class="speaking-result-details"><summary>Assessment feedback</summary><div data-speaking-feedback></div></details>
+    <details class="speaking-result-details" data-speaking-transcript-details><summary>Conversation transcript</summary><div class="speaking-result-transcript"></div></details>
+  </section>`;
+  const detail=stage.querySelector('[data-speaking-feedback]');
+  for(const node of [...feedback.children])detail.append(node);
+  const transcript=stage.querySelector('.speaking-result-transcript');
+  for(const turn of (state.liveConversation||[])){
+    if(turn.speaker==='You'&&turn.source!=='microphone')continue;
+    if(!String(turn.text||'').trim())continue;
+    const row=document.createElement('div'),speaker=document.createElement('strong'),copy=document.createElement('p');
+    speaker.textContent=turn.speaker==='You'?'You':'Conversation partner';
+    copy.textContent=String(turn.text);row.append(speaker,copy);transcript.append(row);
+  }
+  if(!transcript.children.length)stage.querySelector('[data-speaking-transcript-details]').hidden=true;
+  if(replay)replay.classList.add('hidden');
+  dock.textContent='';
+  primary.disabled=lessonConversationBusy;
+  primary.textContent=lessonConversationBusy?'Saving feedback…':passed?'Complete lesson':'Try conversation again';
+  return true;
+}
+async function paidAIRequestError(error,fallback){
+  let detail=null;
+  try{detail=await error?.context?.json();}catch(_e){}
+  const e=new Error(detail?.error||error?.message||fallback);
+  e.code=detail?.code||'';
+  return e;
+}
     function renderLessonStep() {
       const lesson = state.activeLesson;
       if (!lesson) return;
@@ -5006,6 +5077,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
 
       // STAGE 5: LIVE SPOKEN CHECK & GRADING
       else if (state.step === 5) {
+        if(renderFocusedSpeakingResult(stageCard,primaryBtn,dockStatus,replayBtn))return;
         const opi = lesson._activeOpi || lesson.opiScenario;
         const spokenModel = (typeof opi.targetEs === 'string' && opi.targetEs.trim())
           ? opi.targetEs.trim()
@@ -5101,7 +5173,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         if(!data.session)throw Error('Sign in again to assess speech.');
         const response=await fetch('https://vhjnjajxfvpxvvdfxzmo.supabase.co/functions/v1/assess-pronunciation',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:sbClient.supabaseKey,'Content-Type':'audio/wav','x-reference-text':encodeURIComponent(reference)},body:wav,signal:AbortSignal.timeout(35000)});
         const output=await response.json();
-        if(!response.ok)throw Error(output.error||'Assessment returned '+response.status);
+        if(!response.ok){const error=new Error(output.error||'Assessment returned '+response.status);error.code=output.code;throw error;}
         if(state.activeLesson!==lesson||!result.isConnected)return;
         if(!Number.isFinite(output.score))throw Error('No pronunciation score returned.');
         const score=n=>Number.isFinite(n)?Math.round(n)+'/100':'Unavailable';
@@ -5112,8 +5184,9 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         const metrics=[['Accuracy',output.accuracy],['Fluency',output.fluency],['Completeness',output.completeness]];
         result.innerHTML='<div class="speech-feedback"><div class="speech-feedback-top"><div class="speech-ring" style="--speech-score:'+n+'%"><div><strong>'+Math.round(raw)+'</strong><small>OUT OF 100</small></div></div><div><div class="speech-kicker">SPEAKING PERFORMANCE</div><h3>'+band+'</h3><p>'+ (n>=80?'Keep building clear, confident speech.':'Listen to the model and try again at your own pace.')+'</p></div></div><div class="speech-metrics">'+metrics.map(([label,v])=>'<div><strong>'+ (Number.isFinite(v)?Math.round(v)+'%':'—')+'</strong><small>'+label+'</small><div class="speech-meter"><span style="width:'+(Number.isFinite(v)?Math.max(0,Math.min(100,v)):0)+'%"></span></div></div>').join('')+'</div><div class="speech-focus"><h4>Suggested practice</h4>'+ (focus.length?focus.map(w=>'<div class="speech-focus-row"><div><strong>'+escapeHtml(String(w.word))+'</strong><p>Compare with the reference pronunciation.</p></div><button type="button" class="speech-word-audio" aria-label="Listen to reference word">Listen</button></div>').join(''):'<p>No specific low-scoring words identified. Keep practicing the full phrase.</p>')+'</div><details class="speech-details"><summary>Detailed speech analysis</summary>'+words.map(w=>'<div class="speech-detail-row"><span>'+escapeHtml(String(w.word||''))+'</span><span>'+score(w.accuracy)+(w.error&&w.error!=='None'?' · '+escapeHtml(String(w.error)):'')+'</span></div>').join('')+'<p class="speech-note">Acoustic estimates may vary with regional pronunciation and recording quality.</p></details></div>';
         result.querySelectorAll('.speech-word-audio').forEach((b,i)=>b.onclick=()=>playNativeAudio(String(focus[i].word)));
+        if(output.quota?.is_premium===false&&Number.isInteger(output.quota.remaining)&&output.quota.remaining<=3){const note=document.createElement('p');note.className='text-sm text-slateMuted';note.textContent=output.quota.remaining+' pronunciation checks remaining today.';result.append(note);}
 
-      }catch(e){if(result.isConnected)result.textContent='Speech assessment unavailable: '+e.message;}
+      }catch(e){if(result.isConnected)result.textContent=e.code==='ai_daily_limit'?e.message:'Speech assessment unavailable: '+e.message;}
       finally{if(button.isConnected)button.disabled=false;}
     }
     let shadowCapture = null;
@@ -5237,7 +5310,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
               result={score:100,task:100,grammar:100,construction:100,spelling:100,feedback:'Correct response.',correction:pd.correct};
             }else{
               const {data,error}=await sbClient.functions.invoke('assess-writing',{body:{answer,target:pd.correct,cue:pd.cueEn,base:pd.baseEs||'',level:lesson.level}});
-              if(error||!Number.isFinite(data?.score))throw Error('Assessment unavailable');
+              if(error)throw await paidAIRequestError(error,'Assessment unavailable');if(!Number.isFinite(data?.score))throw Error('Assessment unavailable');
               result=data;
             }
             if(state.activeLesson!==lesson||state.step!==3||(state.labIndex||0)!==idx)return;
@@ -5245,7 +5318,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
             state.labFeedback=result;state.labResults=state.labResults||[];state.labResults[idx]=result.score;
             state.labFirstResults=state.labFirstResults||[];if(state.labFirstResults[idx]==null)state.labFirstResults[idx]=result.score;
             state.step3Correct=result.score>=90&&result.task>=90;
-          }catch(e){status.textContent='Assessment unavailable. Your answer is saved; check again.';btn.disabled=false;return;}
+          }catch(e){status.textContent=e.code==='ai_daily_limit'?e.message+' Your answer is retained.':'Assessment unavailable. Your answer is saved; check again.';btn.disabled=false;return;}
           renderLessonStep();
         } else {
           const tasks=languageLabTasks(lesson);if((state.labIndex||0)+1<tasks.length){state.labIndex=(state.labIndex||0)+1;state.step3Answer=null;state.step3Submitted=false;state.step3Correct=false;state.step3CorrectValue=tasks[state.labIndex].correct;renderLessonStep();return;}

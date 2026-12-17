@@ -19,6 +19,36 @@ function authenticated(req: Request): boolean {
     return claims.role === "authenticated" && Boolean(claims.sub);
   } catch { return false; }
 }
+
+// Account-based cost guard: service-only RPC, atomic across all devices.
+async function paidAIUser(req: Request): Promise<string | null> {
+  const authorization=req.headers.get("Authorization")||"";
+  const url=Deno.env.get("SUPABASE_URL")||"", key=Deno.env.get("SUPABASE_ANON_KEY")||"";
+  if(!authorization.startsWith("Bearer ")||!url||!key)return null;
+  try {
+    const r=await fetch(url+"/auth/v1/user",{headers:{Authorization:authorization,apikey:key}});
+    if(!r.ok)return null;
+    const u=await r.json();
+    return typeof u?.id==="string"?u.id:null;
+  }catch{return null;}
+}
+async function paidAICharge(userId:string|null,service:string,units=1):Promise<{status:number;body:any;quota?:any}>{
+  if(service!=="public_speech"&&(!userId||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId))))return {status:401,body:{error:"Sign in again."}};
+  const url=Deno.env.get("SUPABASE_URL")||"", key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
+  try{
+    if(!url||!key)throw Error("Quota configuration missing");
+    const r=await fetch(url+"/rest/v1/rpc/consume_ai_service_usage",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({p_user:userId,p_service:service,p_units:units}),signal:AbortSignal.timeout(8000)});
+    if(!r.ok)throw Error("Quota RPC returned "+r.status);
+    const q=await r.json();
+    if(typeof q?.allowed!=="boolean")throw Error("Invalid allowance");
+    if(q.allowed)return {status:200,body:null,quota:q};
+    const labels:Record<string,string>={pronunciation:"pronunciation assessments",writing:"AI writing assessments",live_conversation:"live conversations",conversation_assessment:"conversation assessments",speech_generation:"new audio generations",personalization:"personalized analysis",public_speech:"public audio previews"};
+    const serviceLabel=labels[service]||"AI requests";
+    const message=service==="public_speech"?"Today's public audio preview allowance has been reached.":("Today's allowance for "+serviceLabel+" has been reached. Keep reviewing saved lessons; this allowance resets at midnight UTC.");
+    return {status:429,body:{error:message,code:"ai_daily_limit",quota:q}};
+  }catch(err){console.error("Paid AI allowance verification failed:",service,String(err));return {status:503,body:{error:"Usage allowance temporarily unavailable. Please retry.",code:"ai_quota_unavailable"}};}
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
@@ -43,10 +73,10 @@ Deno.serve(async (req: Request) => {
   const minimumWords = level === "A1" ? 1 : level === "A2" ? 5 : 9;
   const minimumUniqueWords = level === "A1" ? 1 : level === "A2" ? 3 : 4;
   const enoughEvidence = learnerTurns >= learnerTurnsRequired && wordList.length >= minimumWords && uniqueWords.size >= minimumUniqueWords;
-  if (!enoughEvidence) return jsonResponse({
+  if (!enoughEvidence) return jsonResponse({ evaluation: {
     sufficientEvidence: false, learnerTurns, spokenWordCount: wordList.length,
     message: "There is not enough microphone-based conversation yet. Use your microphone for at least " + learnerTurnsRequired + " turns and give a few complete responses. Typed messages are not included in the speaking assessment."
-  });
+  }});
   const mode = input?.mode === "open_practice" ? "open-ended conversation practice" : "scenario-based speaking assessment";
   const objectiveContext = formatObjectiveContext(input);
   const prompt = `Assess this learner's spoken Spanish in a ${mode} using ONLY microphone-transcribed learner turns and the conversation context. This is formative feedback, not CEFR certification. Typed learner messages have already been excluded.
@@ -69,10 +99,12 @@ CEFR CALIBRATION:
 LEVEL-AWARE EVIDENCE: If the learner uses vocabulary, phrases, tense forms, connectors, or conversational strategies clearly beyond the target level, record specific examples in aboveTargetEvidence. Only include wording actually present in the transcript. Distinguish a sophisticated phrase attempted from one used accurately and independently. Above-level evidence is a strength signal, not automatic proof of next-level mastery. Do not lower the overall assessment simply because the learner attempted a more ambitious expression; assess communicative success first, then describe control issues precisely. Do not award high languageControl solely for complexity if the form is inaccurate.
 A relevant reciprocal greeting or other short response may fully satisfy a narrow A1 objective even if it matches the model phrase. For broader objectives require evidence of the actual task, including relevant follow-ups when needed. Passing the minimum evidence gate does not imply task completion. Do not confuse brevity with failure at A1. Score only what the learner was actually asked to do. Do not score accent, pronunciation, fluency speed, or acoustic quality: this is transcript-only. Never invent errors. Evidence must quote or closely reference actual learner wording. If fewer than ${learnerTurnsRequired} learner turns or no meaningful attempt, set sufficientEvidence false.`;
   try {
+    const account=await paidAIUser(req);
+    const allowance=await paidAICharge(account,"conversation_assessment",1);if(allowance.status!==200)return jsonResponse(allowance.body,allowance.status);
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "gpt-6-luna", input: prompt, text: { format: { type: "json_object" } }, max_output_tokens: 1200 })
+      body: JSON.stringify({ model: "gpt-6-luna", reasoning: { effort: "none" }, input: prompt, text: { format: { type: "json_object" } }, max_output_tokens: 2400 })
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -82,7 +114,7 @@ A relevant reciprocal greeting or other short response may fully satisfy a narro
     const raw = typeof payload.output_text === "string" ? payload.output_text :
       (payload.output || []).flatMap((item: any) => item?.content || []).filter((part: any) => part?.type === "output_text").map((part: any) => part.text).join("");
     if (!raw) return jsonResponse({ error: "OpenAI returned no evaluation." }, 502);
-    const result = JSON.parse(raw);
+    const result = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""));
     for (const key of ["taskCompletion","comprehensibility","turnTaking","languageControl","repairStrategy"]) result[key] = Math.max(0, Math.min(4, Math.round(Number(result[key]) || 0)));
     result.aboveTargetEvidence = Array.isArray(result.aboveTargetEvidence) ? result.aboveTargetEvidence.slice(0,3).map(String) : [];
     result.sufficientEvidence = Boolean(result.sufficientEvidence);
