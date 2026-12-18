@@ -31,12 +31,12 @@ async function paidAIUser(req: Request): Promise<string | null> {
     return typeof u?.id==="string"?u.id:null;
   }catch{return null;}
 }
-async function paidAICharge(userId:string|null,service:string,units=1):Promise<{status:number;body:any;quota?:any}>{
+async function paidAICharge(userId:string|null,service:string,mode:string,lessonId:string|null,situation:string):Promise<{status:number;body:any;quota?:any}>{
   if(service!=="public_speech"&&(!userId||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId))))return {status:401,body:{error:"Sign in again."}};
   const url=Deno.env.get("SUPABASE_URL")||"", key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
   try{
     if(!url||!key)throw Error("Quota configuration missing");
-    const r=await fetch(url+"/rest/v1/rpc/consume_ai_service_usage",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({p_user:userId,p_service:service,p_units:units}),signal:AbortSignal.timeout(8000)});
+    const r=await fetch(url+"/rest/v1/rpc/consume_live_conversation_usage",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({p_user:userId,p_mode:mode,p_lesson_id:lessonId,p_situation:situation}),signal:AbortSignal.timeout(8000)});
     if(!r.ok)throw Error("Quota RPC returned "+r.status);
     const q=await r.json();
     if(typeof q?.allowed!=="boolean")throw Error("Invalid allowance");
@@ -62,7 +62,8 @@ Deno.serve(async (req: Request) => {
     const offer = typeof body?.sdp === "string" ? body.sdp : "";
     if (!situation) return jsonResponse({ error: "This lesson has no conversation situation to practice." }, 400);
     if (!offer || offer.length > 100000) return jsonResponse({ error: "The browser did not provide a valid audio connection offer." }, 400);
-    const mode = body?.mode === "practice" ? "practice" : "lesson";
+    const mode = body?.mode === "practice" ? "practice" : body?.mode === "assessment" ? "assessment" : "lesson";
+    const lessonId = mode === "lesson" && typeof body?.lessonId === "string" && body.lessonId.length <= 128 ? body.lessonId : null;
     const levelGuidance: Record<string, string> = {
       A2: "Use familiar everyday situations and high-frequency vocabulary. Speak in short, natural turns (usually 4–9 words), mostly present tense with simple past/future only when the context calls for it. Ask one concrete question at a time. Accept a short sentence; invite one extra detail only after the learner answers. Avoid idioms, abstract discussion, and stacked questions.",
       B1: "Assume the learner can manage everyday conversation independently. Use natural connected speech, common past and future forms, reasons, explanations, and clarification. Ask follow-ups that require the learner to narrate, explain a choice, or solve a practical problem. Do not simplify everything to beginner phrases.",
@@ -80,7 +81,7 @@ Deno.serve(async (req: Request) => {
       ? practiceMethod + "Context: " + situation + ". Selected level: " + level + ". " + levelMethod + teachingContract
       : roleplayMethod + "Scenario: " + situation + ". Selected level: " + level + ". " + levelMethod + " " + assessmentMethod + teachingContract;
     const account=await paidAIUser(req);
-    const allowance=await paidAICharge(account,"live_conversation",1);if(allowance.status!==200)return jsonResponse(allowance.body,allowance.status);
+    const allowance=await paidAICharge(account,"live_conversation",mode,lessonId,situation);if(allowance.status!==200)return jsonResponse(allowance.body,allowance.status);
     const response = await fetch("https://api.openai.com/v1/live/sessions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
