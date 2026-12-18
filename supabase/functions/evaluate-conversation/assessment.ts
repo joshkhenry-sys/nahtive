@@ -41,3 +41,27 @@ export function formatObjectiveContext(input: unknown): string {
     "Prioritize task completion against the target objective and its evidence. Judge language control in proportion to the target CEFR level. Do not demand skills outside the objective or award a pass merely for producing unrelated fluent Spanish.",
   ].join("\n");
 }
+
+
+// Preserve the 0–4 rubric fields used by existing clients; the current client uses
+// the versioned final score and explicit task gate rather than reconstructing a grade.
+export function speechEvidencePolicy(level:string, extended:boolean) {
+  if (!extended) return {learnerTurnsRequired:1,minimumWords:1,minimumUniqueWords:1};
+  return level==="A1" ? {learnerTurnsRequired:1,minimumWords:1,minimumUniqueWords:1}
+    : level==="A2" ? {learnerTurnsRequired:2,minimumWords:5,minimumUniqueWords:3}
+    : {learnerTurnsRequired:3,minimumWords:9,minimumUniqueWords:4};
+}
+export function scoreConversation(level:string, result:Record<string,any>) {
+  const weights:Record<string,number> = level==="A1" ? {taskCompletion:45,comprehensibility:30,languageControl:15,turnTaking:10,repairStrategy:0}
+    : level==="A2" ? {taskCompletion:40,comprehensibility:30,languageControl:20,turnTaking:10,repairStrategy:0}
+    : level==="B1" ? {taskCompletion:35,comprehensibility:25,languageControl:25,turnTaking:10,repairStrategy:5}
+    : {taskCompletion:30,comprehensibility:25,languageControl:25,turnTaking:15,repairStrategy:5};
+  const tested = {turnTaking:result.turnTakingTested!==false,repairStrategy:result.repairTested===true};
+  if(!tested.turnTaking)weights.turnTaking=0;
+  if(!tested.repairStrategy)weights.repairStrategy=0;
+  const total=Object.values(weights).reduce((a,b)=>a+b,0);
+  let score=Math.round(Object.entries(weights).reduce((sum,[key,weight])=>sum+weight*Math.max(0,Math.min(4,Number(result[key])||0)),0)*25/total);
+  const taskMet=result.taskCompletion>=3 && result.comprehensibility>=2;
+  if(!taskMet)score=Math.min(score,69);
+  return {score,objectiveMet:taskMet&&score>=70,rubricVersion:"phase1-v1",turnTakingTested:tested.turnTaking,repairTested:tested.repairStrategy,...(!tested.turnTaking?{turnTaking:4}:{}),...(!tested.repairStrategy?{repairStrategy:4}:{})};
+}

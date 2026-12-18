@@ -171,3 +171,37 @@ export function validateCEFRScope(lesson: any, scope: ReturnType<typeof getCEFRS
   }
   return errors;
 }
+
+
+export function getProgressionBand(level: string, curriculumUnit: any, objective: any) {
+  const id = String(objective?.id || "");
+  const code = String(curriculumUnit?.code || "");
+  const match = id.match(/^([A-C][12])-U(\d{2})-OBJ(\d+)$/);
+  const unitMatch = code.match(/^([A-C][12])\.(\d{2})$/);
+  const unit = match?.[1]===level ? Number(match[2]) : unitMatch?.[1]===level ? Number(unitMatch[2]) : 1;
+  const step = match?.[1]===level ? Number(match[3]) : 1;
+  if (level === "A1") return unit===1
+    ? { band:"foundation", listeningWords:30, shadowWords:9, responseWords:12, guidance:"One familiar name, place, number or greeting. Present-tense chunks only. One explicit detail; one short question or response. If the Objective is the A1.01 pilot, obey its narrower micro-scope." }
+    : { band:"foundation_to_A2", listeningWords:40, shadowWords:12, responseWords:12, guidance:"Build toward A2 using familiar present-tense needs, time and routine. Teach one new form. Join two familiar short ideas with y or a simple time expression only if the assigned objective calls for it. Do not introduce past narration as a hidden prerequisite." };
+  if (level === "A2") return unit===1 && step<=2
+    ? { band:"A2_entry_bridge", listeningWords:40, shadowWords:13, responseWords:16, guidance:"Bridge from A1: use familiar activities, days, times, ir/querer/poder and a single plan frame. Teach the time-check phrase before use. 2-3 short turns; ask one main question, not a chain of questions. Reuse the same frame with a different time or activity. Only introduce a new form if the objective needs it. No specialized words or unexplained past tense." }
+    : { band:"A2_developing", listeningWords:52, shadowWords:16, responseWords:16, guidance:"Use familiar routine exchanges; add one reason, alternative or recent event only when the assigned objective requires it. Introduce essential words before the learner must produce them; one new grammar target, common connectors. No spontaneous multi-clause argument." };
+  if(level==="B1") return unit===1 && step<=2
+    ? { band:"B1_entry_bridge", listeningWords:62, shadowWords:20, responseWords:20, guidance:"Bridge from A2 through simple connected explanations: a familiar everyday problem, one cause, one practical next step. Use common words and previously taught tense forms. Prioritize a single connector like porque; avoid technical vocabulary or demanding a debate. Invite a natural follow-up only if the objective is not complete." }
+    : { band:"B1_developing", listeningWords:78, shadowWords:24, responseWords:20, guidance:"Build connected narration and explanations with one or two familiar time frames, reasons and clarification when needed. New vocabulary must support the concrete goal; do not increase difficulty by simply adding rare words or extra tasks." };
+  return null;
+}
+export function validateProgressionBand(lesson:any, band: ReturnType<typeof getProgressionBand>):string[] {
+  if(!band)return [];
+  const problems:string[]=[];
+  const fields:[string,unknown,number][]=[
+    ["listening",lesson?.blindListening?.promptEs,band.listeningWords],
+    ["pronunciation model",lesson?.chunkDrill?.shadowEs,band.shadowWords],
+    ["independent speaking model",lesson?.opiScenario?.targetEs,band.responseWords]
+  ];
+  for(const [name,value,limit] of fields){
+    const count=typeof value==="string"?(value.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)||[]).length:0;
+    if(count>limit)problems.push(band.band+" "+name+" has "+count+" words; limit "+limit+". Simplify without removing the required communicative content.");
+  }
+  return problems;
+}

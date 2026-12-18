@@ -3154,6 +3154,25 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       return copy;
     }
 
+
+    // NAHTIVE_CURRICULUM_PHASE1_V1 — objective-based lesson grading and preserved Spanish spelling.
+    function phase1SpeakingEvidence(level,extended){
+      if(!extended)return {turns:1,words:1,unique:1};
+      return level==='A1'?{turns:1,words:1,unique:1}:level==='A2'?{turns:2,words:5,unique:3}:{turns:3,words:9,unique:4};
+    }
+    function phase1WritingKey(value){
+      return String(value||'').normalize('NFC').toLocaleLowerCase('es').replace(/[¿?¡!.,;:()"“”]/g,'').replace(/\s+/g,' ').trim();
+    }
+    function phase1WritingThreshold(level){return level==='A1'?80:level==='A2'?85:90;}
+    function phase1ConversationResult(evaluation){
+      const legacy=Math.round((Number(evaluation.taskCompletion||0)*.30+Number(evaluation.comprehensibility||0)*.25+Number(evaluation.turnTaking||0)*.20+Number(evaluation.languageControl||0)*.20+Number(evaluation.repairStrategy||0)*.05)*25);
+      const eligible=Number(evaluation.taskCompletion)>=3&&Number(evaluation.comprehensibility)>=2;
+      const reported=Number.isFinite(evaluation.score)?Math.max(0,Math.min(100,Math.round(evaluation.score))):legacy;
+      const score=eligible?reported:Math.min(69,reported);
+      const met=eligible&&score>=70&&evaluation.objectiveMet!==false;
+      return {score,met};
+    }
+
     function normalizeText(str) {
       return String(str || '')
         .toLowerCase()
@@ -3470,7 +3489,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
     function calibratedLearnerFocus(level) {
       const guidance = {
         A1:'Absolute beginner: one narrow familiar task, short present-tense or memorized expressions, typically 3–7 words per partner turn, one question at a time. Teach every essential word before testing. Accept short relevant answers and natural variants. No unfamiliar follow-ups, idioms or grammar terminology in Spanish.',
-        A2:'Simple routine exchanges, familiar vocabulary, short linked sentences, common past or future expressions only when taught. One question at a time; accept natural variants.',
+        A2:'Bridge from A1: reuse familiar sentence frames and one new communication move. Simple routine exchanges, familiar vocabulary, short linked sentences, common past or future expressions only when taught. One question at a time; accept natural variants.',
         B1:'Connected speech on familiar topics, explanations and straightforward narration; introduce only objective-relevant complexity.',
         B2:'Sustained interaction, viewpoints and supporting reasons, natural discourse and varied structures without obscure vocabulary.',
         C1:'Flexible precise language, nuanced argument and register appropriate to the task.',
@@ -4114,7 +4133,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       if (!practiceMode) { setLessonSpeakingPhase('connecting');lessonConversationBusy = true; if (primary) { primary.disabled = true; primary.textContent = 'Connecting…'; } }
       let stream = null, pc = null;
       try {
-        const level = state.selectedLevel || lesson?.level || 'A1';
+        const level = practiceMode ? (state.selectedLevel || 'A1') : (lesson?.level || state.selectedLevel || 'A1');
         const lessonScenario = lesson?._activeOpi || lesson?.opiScenario;
         const baseSituation = lessonScenario?.situationEn;
         const lessonObjective = String(lesson?.curriculum?.objective || lesson?.title || '').slice(0,300);
@@ -4241,7 +4260,8 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       });
       const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You' && turn.source === 'microphone');
       const level = session.level || state.selectedLevel || 'A1';
-      const requiredTurns = level === 'A1' ? 1 : level === 'A2' ? 2 : 3;
+      const policy=phase1SpeakingEvidence(level,practiceMode);
+      const requiredTurns=policy.turns;
       const scenario = session.situation || 'Open Spanish conversation';
       liveVoiceSession = null;
       try { session.stream?.getTracks().forEach(track => track.stop()); session.pc?.close(); session.remoteAudio?.remove(); } catch (_e) {}
@@ -4256,8 +4276,8 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       if (!practiceMode) state.step5LiveTranscript = learnerText;
       const words = learnerText.trim().split(/\s+/).filter(Boolean);
       const uniqueWords = new Set(words.map(word => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).filter(word => word.length > 1));
-      const minWords = level === 'A1' ? 1 : level === 'A2' ? 5 : 9;
-      const minUniqueWords = level === 'A1' ? 1 : level === 'A2' ? 3 : 4;
+      const minWords=policy.words;
+      const minUniqueWords=policy.unique;
       const enoughSpeech = learnerTurns.length >= requiredTurns && words.length >= minWords && uniqueWords.size >= minUniqueWords;
       if (sbClient && state.user && enoughSpeech) {
         try {
@@ -4265,7 +4285,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
           const curriculum = state.activeLesson?.curriculum || {};
           const result = await sbClient.functions.invoke('evaluate-conversation', { body: {
             turns, level, learnerTurnsRequired: requiredTurns, scenario,
-            mode: assessmentMode?'lesson_assessment':practiceMode ? 'open_practice' : 'lesson_assessment',
+            mode: assessmentMode?'cumulative_assessment':practiceMode ? 'open_practice' : 'lesson_assessment',
             lessonTitle: assessmentMode?'Cumulative speaking assessment':practiceMode ? 'Open conversation practice' : (state.activeLesson?.title || ''),
             unitTitle: practiceMode ? '' : (curriculum.unitTitle || ''),
             objective: practiceMode ? null : {
@@ -4280,12 +4300,12 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
           }
           const evaluation = result.data?.evaluation || null; state.liveConversationEvaluation = evaluation;
           if (evaluation?.sufficientEvidence) {
-            const score = Math.round((Number(evaluation.taskCompletion||0)*0.30 + Number(evaluation.comprehensibility||0)*0.25 + Number(evaluation.turnTaking||0)*0.20 + Number(evaluation.languageControl||0)*0.20 + Number(evaluation.repairStrategy||0)*0.05) * 25);
+            const {score,met:objectiveMet}=phase1ConversationResult(evaluation);
             const strengths = (evaluation.strengths || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
             const evidence = (evaluation.evidence || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
             const aboveTarget = (evaluation.aboveTargetEvidence || []).map(item => '<li>' + escapeHtml(item) + '</li>').join('');
             const aboveTargetSection = aboveTarget ? '<div><strong>Skills showing beyond this lesson level</strong><ul class="list-disc pl-5">' + aboveTarget + '</ul><p class="text-xs text-slateMuted">These show range, not automatic next-level mastery. We also check consistency and accuracy.</p></div>' : '';
-            const feedback = '<div class="space-y-3"><div class="font-extrabold">' + (score >= 70 ? 'Conversation objective met' : 'Keep building this skill') + ' · ' + score +
+            const feedback = '<div class="space-y-3"><div class="font-extrabold">' + (objectiveMet ? 'Conversation objective met' : 'Keep building this skill') + ' · ' + score +
               '/100</div><p>' + escapeHtml(evaluation.summary || '') + '</p>' + aboveTargetSection + '<div><strong>What worked</strong><ul class="list-disc pl-5">' + strengths +
               '</ul></div><div><strong>Evidence from your spoken turns</strong><ul class="list-disc pl-5">' + evidence +
               '</ul></div><div><strong>Next focus:</strong> ' + escapeHtml(evaluation.nextFocus || '') +
@@ -4316,13 +4336,13 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
                 }});
               } catch (memoryError) { console.warn('Conversation learning memory update skipped:', memoryError); }
             } else {
-              state.step5ScorePct = score; state.step5Passed = score >= 70; state.step5FeedbackHtml = feedback;
+              state.step5ScorePct = score; state.step5Passed = objectiveMet; state.step5FeedbackHtml = feedback;
               try { if(state.activeLesson) recordIndependentEvidence(level,'spoken:'+state.activeLesson.id,state.activeLesson.curriculum?.objective||state.activeLesson.title,{speaking:score}); } catch(e) { console.warn('Assessment history could not be saved',e); }
               if (status) status.textContent = state.step5Passed ? 'Speaking check passed. You can complete the lesson.' : 'Speaking check not passed yet. Review the feedback and try again.';
               saveActiveSession(); renderLessonStep();
             }
           } else {
-            const message = evaluation?.message || 'Please have a longer conversation with at least ' + requiredTurns + ' spoken turns.';
+            const message = evaluation?.message || (practiceMode?'Keep speaking so there is enough evidence to review the exchange.':'The recorded exchange did not provide enough evidence of this task. Try the task again.');
             if (practiceMode) { if (status) status.textContent = message; }
             else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
           }
@@ -4332,7 +4352,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
           else { state.step5Passed = false; state.step5RetrySession = { mode: 'lesson', level, situation: scenario, ready: false }; recordSpeakingAllowance(error,'assessment',false,allowanceOwner,allowanceLessonId); state.step5FeedbackHtml = '<p>'+escapeHtml(message)+' Your spoken exchange is retained. Retry assessment without speaking again.</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
         }
       } else {
-        const message = 'Not enough spoken conversation yet. Use your microphone for at least ' + requiredTurns + ' turns and say a few complete thoughts. Typed text does not count.';
+        const message = practiceMode?'Not enough spoken conversation yet. Use your microphone and respond to the partner. Typed text does not count.':'No usable spoken response was captured. Check the microphone and try again. A short relevant answer can be enough for this lesson.';
         if (practiceMode) { if (status) status.textContent = message; }
         else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
       }
@@ -5533,7 +5553,7 @@ function renderGuidedSpeakingPractice(lesson,stageCard,primaryBtn,dockStatus,rep
   if(!lesson||!stageCard||!primaryBtn||!dockStatus)return;
   const opi=lesson._activeOpi||lesson.opiScenario||{};
   const spokenModel=typeof opi.targetEs==='string'&&opi.targetEs.trim()?opi.targetEs.trim():(lesson.assemble?.targetEs||getPronunciationTarget(lesson).es||'');
-  const learnerLevel=state.selectedLevel||lesson.level||'A1';
+  const learnerLevel=lesson.level||state.selectedLevel||'A1';
   const phase=state.step5RetrySession&&!freshRetry?'retry':liveVoiceSession?.closing?'grading':liveVoiceSession?'live':lessonConversationBusy?'grading':'ready';
   const passed=!freshRetry&&state.step5Passed&&hasStage5Attempt();
   const turns=freshRetry?[]:(state.liveConversation||[]).filter(turn=>turn.speaker!=='You'||turn.source==='microphone');
@@ -5925,11 +5945,12 @@ async function paidAIRequestError(error,fallback){
     }
 
     function hasStage5Attempt() {
-      const level = state.selectedLevel || state.activeLesson?.level || 'A1';
-      const requiredTurns = level === 'A1' ? 1 : level === 'A2' ? 2 : 3;
+      const level = state.activeLesson?.level || state.selectedLevel || 'A1';
+      const policy=phase1SpeakingEvidence(level,false);
+      const requiredTurns=policy.turns;
       const turns = (state.liveConversation || []).filter(turn => turn && turn.speaker === 'You' && turn.source === 'microphone' && typeof turn.text === 'string' && turn.text.trim());
       const spokenWords = turns.map(turn => turn.text).join(' ').trim().split(/\s+/).filter(Boolean);
-      const minimumWords = level === 'A1' ? 1 : level === 'A2' ? 5 : 9;
+      const minimumWords=policy.words;
       return turns.length >= requiredTurns && spokenWords.length >= minimumWords;
     }
 
@@ -5977,7 +5998,7 @@ async function paidAIRequestError(error,fallback){
           const answer=state.step3Answer;
           try{
             let result;
-            if(pd.missingWord&&normalizeText(answer)===normalizeText(pd.missingWord)||normalizeText(answer)===normalizeText(pd.correct)){
+            if((pd.missingWord&&phase1WritingKey(answer)===phase1WritingKey(pd.missingWord))||phase1WritingKey(answer)===phase1WritingKey(pd.correct)){
               result={score:100,task:100,grammar:100,construction:100,spelling:100,feedback:'Correct response.',correction:pd.correct};
             }else{
               const {data,error}=await sbClient.functions.invoke('assess-writing',{body:{answer,target:pd.correct,cue:pd.cueEn,base:pd.baseEs||'',level:lesson.level}});
@@ -5986,14 +6007,14 @@ async function paidAIRequestError(error,fallback){
             }
             if(state.activeLesson!==lesson||state.step!==3||(state.labIndex||0)!==idx)return;
             state.step3Submitted=true;state.step3CorrectValue=pd.correct;
-            state.labFeedback=result;state.labResults=state.labResults||[];state.labResults[idx]=result.score;
+            state.labFeedback=result;state.labResults=state.labResults||[];state.labResults[idx]=result.task>=90?result.score:Math.min(result.score,79);
             state.labFirstResults=state.labFirstResults||[];if(state.labFirstResults[idx]==null)state.labFirstResults[idx]=result.score;
-            state.step3Correct=result.score>=90&&result.task>=90;
+            state.step3Correct=result.score>=phase1WritingThreshold(lesson.level)&&result.task>=90;
           }catch(e){status.textContent=e.code==='ai_daily_limit'?e.message+' Your answer is retained.':'Assessment unavailable. Your answer is saved; check again.';btn.disabled=false;return;}
           renderLessonStep();
         } else {
           const tasks=languageLabTasks(lesson);if((state.labIndex||0)+1<tasks.length){state.labIndex=(state.labIndex||0)+1;state.step3Answer=null;state.step3Submitted=false;state.step3Correct=false;state.step3CorrectValue=tasks[state.labIndex].correct;renderLessonStep();return;}
-          state.step3Correct=(state.labResults||[]).length===tasks.length&&state.labResults.every(x=>x>=90);
+          state.step3Correct=(state.labResults||[]).length===tasks.length&&state.labResults.every(x=>x>=phase1WritingThreshold(lesson.level));
           state.step = 6;
           renderLessonStep();
         }

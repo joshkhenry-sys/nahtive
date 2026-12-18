@@ -88,8 +88,9 @@ export function validateA1Scope(lesson: any, scope: A1Scope | null): string[] {
   if (scope.code === "A1.01.01" && targetWords.length > 7) {
     errors.push("A1.01.01 independent response must remain a single short name phrase or question");
   }
-  if (scope.code === "A1.01.04" && targetWords.length > 10) {
+  if (scope.code === "A1.01.PRG" && targetWords.length > 10) {
     errors.push("A1 greeting/closing performance must remain brief");
   }
   return errors;
 }
+

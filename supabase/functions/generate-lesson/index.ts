@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { getA1Scope, validateA1Scope } from "./a1-curriculum-scope.ts";
-import { getCEFRScope, validateCEFRScope } from "./cefr-curriculum-scope.ts";
+import { getCEFRScope, validateCEFRScope, getProgressionBand, validateProgressionBand } from "./cefr-curriculum-scope.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -226,6 +226,7 @@ function validateLesson(lesson: any, level: string): string[] {
 
   // Reject obvious non-Spanish output, but do not require an accent mark in every valid sentence.
   if (isString(lesson?.opiScenario?.targetEs) &&
+      !(level === "A1" && /^(?:hola|gracias|ad[ií]os|hasta luego|buenos d[ií]as|buenas tardes|buenas noches|s[ií]|no|claro|por favor)[.!¡¿?\s]*$/i.test(lesson.opiScenario.targetEs.trim())) &&
       !/[áéíóúñ¿¡]/i.test(lesson.opiScenario.targetEs) &&
       !/\b(el|la|los|las|un|una|que|por|para|con|hoy|mañana|puedo|puedes|podría|quiero|quisiera|necesito|tengo|estoy|está|me|te|se|mi|pero|porque|aunque|vamos|hay|sería|favor)\b/i.test(lesson.opiScenario.targetEs)) {
     errors.push("opiScenario.targetEs does not appear to be Spanish");
@@ -639,6 +640,7 @@ Deno.serve(async (req: Request) => {
   const reviewMode = Boolean(input?.reviewMode);
   const a1Scope = getA1Scope(level, learningObjective);
   const cefrScope = getCEFRScope(level, curriculumUnit, learningObjective);
+  const progressionBand = getProgressionBand(level, curriculumUnit, learningObjective);
   const adaptiveContext = await loadAdaptiveContext(authenticatedUserId, level);
 
   const model = "gpt-6-luna";
@@ -767,6 +769,9 @@ LANGUAGE QUALITY — NON-NEGOTIABLE
 
 PRACTICAL SUBJECT MATTER
 Choose a genuinely different ordinary-life situation the learner may actually encounter. Rotate across varied contexts: talking with friends, making plans, ordering food, returning an item, booking or changing an appointment, dealing with a delivery, describing a problem with an apartment, asking for directions, explaining a misunderstanding, making small talk, discussing a movie or event, comparing options, handling a travel disruption, talking about work, or telling a short personal story.
+PHASE 1 — GRADUAL INSTRUCTIONAL PROGRESSION
+${progressionBand ? JSON.stringify(progressionBand) : "Apply the selected higher-level CEFR scope."}
+The above band is an instructional guardrail, not a proficiency definition. Preserve the exact assigned objective, but teach any unfamiliar essential word or form in Stage 2 before testing it. Keep the conversation prompt focused on one action. A1, A2 entry and B1 entry must use familiar concepts and gently expand the type of response, not suddenly increase vocabulary difficulty or speed. Reuse a known frame in a new situation when previously taught material is relevant. A narrow listening objective may require only one short spoken response; the conversational model and partner must not add unrelated tasks.
 CURRICULUM ALIGNMENT — SOURCE OF TRUTH
 ${cefrScope ? `CEFR LEVEL AND UNIT CALIBRATION — REQUIRED BOUNDARY
 ${JSON.stringify(cefrScope)}
@@ -783,7 +788,7 @@ Review mode: ${reviewMode ? "cumulative retrieval review" : "new objective pract
 - Follow the stated Spanish variety guidance; label regional alternatives rather than presenting them as universal.
 - In review mode, reactivate the skill in a meaningfully new situation. Do not repeat an old script or target phrase.
 Recent lesson content to avoid repeating (titles, phrases, scenarios, and objectives): ${JSON.stringify(recentLessons)}.
-Do not reuse the same communicative function, central phrase frame, listening line, scenario, or grammar transformation from recent lessons. Do not merely rename a previous topic. HARD DIVERSITY RULE: if any recent lesson involved booking, changing, moving, or rescheduling an appointment (cita, cambiar, mover, disponibilidad, salón, clínica, dentista, veterinario), the new lesson MUST NOT involve any appointment, clinic, salon, or service booking. Choose a clearly different everyday domain such as social plans, food, deliveries, directions, apartment issues, shopping/returns, or a personal story.
+Do not copy the same script, listening line or scenario from recent lessons. Deliberately reuse a communicative function or phrase frame when the current assigned objective or review requires it, in a different concrete situation. Curriculum continuity is more important than novelty. Do not merely rename a previous topic. HARD DIVERSITY RULE: if any recent lesson involved booking, changing, moving, or rescheduling an appointment (cita, cambiar, mover, disponibilidad, salón, clínica, dentista, veterinario), the new lesson MUST NOT involve any appointment, clinic, salon, or service booking. Choose a clearly different everyday domain such as social plans, food, deliveries, directions, apartment issues, shopping/returns, or a personal story.
 Learner focus: ${focus}
 
 LESSON SEQUENCE / OUTPUT
@@ -848,19 +853,19 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
     let lesson = await requestLesson(apiKey, model, prompt, schema);
     normalizeGeneratedPronunciation(lesson);
     shuffleAssemblyIfOrdered(lesson);
-    let validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope)];
+    let validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope), ...validateProgressionBand(lesson, progressionBand)];
 
     // Deterministic schema/content checks remain the hard gate.
     if (validationErrors.length) {
       console.warn("Generated lesson needs repair:", validationErrors);
       const repairPrompt = "The lesson failed these deterministic checks:\n" +
         validationErrors.map((item: string) => "- " + item).join("\n") +
-        "\n\nRepair the complete lesson. Preserve the assigned curriculum objective, ordinary-life scenario, selected CEFR level, natural Latin American Spanish, and five-stage instructional sequence. " + (cefrScope ? "MANDATORY CEFR/UNIT SCOPE: " + JSON.stringify(cefrScope) + ". Repair within these exact boundaries; do not add untaught language or increase the task demand. " : "") + (a1Scope ? "A1 PILOT MICRO-SCOPE: " + JSON.stringify({code:a1Scope.code, objective:a1Scope.objective, newLanguage:a1Scope.newLanguage, reviewLanguage:a1Scope.reviewLanguage, mustNotRequire:a1Scope.mustNotRequire, listeningLimit:a1Scope.listeningLimit, speakingLimit:a1Scope.speakingLimit}) + ". " : "") + "Return only the complete corrected JSON object.\n\nPrevious lesson:\n" +
+        "\n\nRepair the complete lesson. Preserve the assigned curriculum objective, ordinary-life scenario, selected CEFR level, natural Latin American Spanish, and five-stage instructional sequence. " + (cefrScope ? "MANDATORY CEFR/UNIT SCOPE: " + JSON.stringify(cefrScope) + ". Repair within these exact boundaries; do not add untaught language or increase the task demand. " : "") + (a1Scope ? "A1 PILOT MICRO-SCOPE: " + JSON.stringify({code:a1Scope.code, objective:a1Scope.objective, newLanguage:a1Scope.newLanguage, reviewLanguage:a1Scope.reviewLanguage, mustNotRequire:a1Scope.mustNotRequire, listeningLimit:a1Scope.listeningLimit, speakingLimit:a1Scope.speakingLimit}) + ". " : "") + "PHASE 1 progression guardrail: " + JSON.stringify(progressionBand) + ". Return only the complete corrected JSON object.\n\nPrevious lesson:\n" +
         JSON.stringify(lesson);
       lesson = await requestLesson(apiKey, model, repairPrompt, schema);
       normalizeGeneratedPronunciation(lesson);
       shuffleAssemblyIfOrdered(lesson);
-      validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope)];
+      validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope), ...validateProgressionBand(lesson, progressionBand)];
     }
 
     if (validationErrors.length) {
@@ -880,6 +885,8 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
     lesson.id = `GEN-${crypto.randomUUID()}`;
     lesson.code = `${level}.GEN`;
     lesson.generated = true;
+    lesson.trainingBand = progressionBand?.band || null;
+    lesson.curriculumVersion = "progression-v1";
     const finished = await lessonQuotaRpc("finish_lesson_generation_v2", {
       p_user: authenticatedUserId, p_request: requestId, p_success: true, p_result: lesson
     });
@@ -906,3 +913,4 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
     }
   }
 });
+
