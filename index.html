@@ -2205,6 +2205,43 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 #desktop-recall .phase3-feedback:empty{display:none}
 </style>
 
+<style id="nahtive-pronunciation-phase4">
+#studio-speak{display:flex;flex-direction:column;gap:12px;max-width:760px;margin-inline:auto}
+#studio-speak.hidden{display:none!important}
+#studio-speak .phase4-coach{padding:12px 14px;background:#eef1f7;border-radius:10px;font-size:1rem;line-height:1.42;color:#0b1d36}
+#studio-speak .phase4-model-control{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d5d9df;padding:7px 0 12px}
+#studio-speak .phase4-listen{background:#0b1d36;color:#fff;border:0;border-radius:9px;width:48px;height:48px;flex:none;font-size:1.2rem}
+#studio-speak .phase4-primary,#studio-speak .phase4-secondary{min-height:44px;padding:11px 14px;border-radius:9px;font-weight:650;line-height:1.3;color:#0b1d36}
+#studio-speak .phase4-primary{background:#F5B800;border:1px solid #F5B800;width:100%;font-size:1.05rem}
+#studio-speak .phase4-secondary{background:#fff;border:1px solid #c3cbd5;flex:1;min-width:0;font-size:.92rem}
+#studio-speak .phase4-primary:disabled,#studio-speak .phase4-secondary:disabled{opacity:.55}
+#studio-speak #shadow-record{min-height:48px}
+#studio-speak #shadow-result{display:flex;flex-direction:column;gap:12px;padding:12px 0}
+#studio-speak .phase4-result-top{display:flex;align-items:center;gap:16px}
+#studio-speak .phase4-result-score{flex:0 0 auto;min-width:98px;border-right:1px solid #d5d9df;padding-right:14px;display:flex;flex-direction:column;gap:3px}
+#studio-speak .phase4-result-score strong{font-size:2.75rem;font-weight:780;line-height:1;color:#0b1d36}
+#studio-speak .phase4-result-score small,#studio-speak .phase4-muted{font-size:.92rem;color:#475569;line-height:1.45}
+#studio-speak .phase4-heading{font-size:1.3rem;line-height:1.23;color:#0b1d36;font-weight:750;margin:0}
+#studio-speak .phase4-small-heading{font-size:1.1rem}
+#studio-speak .phase4-result-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+#studio-speak .phase4-words{display:flex;flex-wrap:wrap;gap:7px;padding:5px 0}
+#studio-speak .phase4-word{display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-radius:8px;border:1px solid #d5d9df;max-width:100%;overflow-wrap:anywhere}
+#studio-speak .phase4-word strong{font-size:1.05rem;color:#0b1d36}
+#studio-speak .phase4-word small{font-size:.74rem;color:#475569}
+#studio-speak .phase4-word-neutral{background:#f3f5f7}
+#studio-speak .phase4-word-focus{background:#fff2c2;border-color:#dbab14}
+#studio-speak .phase4-word-missing{background:#fbe8e4;border-color:#d8a395}
+#studio-speak .phase4-actions{display:flex;flex-wrap:wrap;gap:8px}
+#studio-speak .phase4-details{border-top:1px solid #d5d9df;padding-top:5px;color:#334155}
+#studio-speak .phase4-details summary{font-size:.95rem;font-weight:650;cursor:pointer;padding:10px 0;min-height:44px}
+#studio-speak .phase4-note{font-size:.8rem;line-height:1.45;color:#475569}
+#studio-speak .phase4-metrics{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:10px}
+#studio-speak .phase4-metric{min-width:100px;flex:1;display:flex;flex-direction:column;gap:2px}
+#studio-speak .phase4-metric strong{font-size:1.17rem;color:#0b1d36}
+#studio-speak .phase4-metric small{font-size:.77rem;color:#475569}
+@media(max-width:767px){#studio-speak{gap:9px}#studio-speak .phase4-result-score{min-width:90px}#studio-speak .phase4-result-score strong{font-size:2.4rem}#studio-speak .phase4-word{padding:7px 9px}}
+</style>
+
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -3781,6 +3818,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
     }
 
     async function playNativeAudio(text) {
+      if(shadowCapture)return false;phase4StopReplay();
       const cleanText = String(text || '').trim();
       if (!cleanText || liveVoiceSession) return;
       state.lastSpokenText = cleanText;
@@ -5388,6 +5426,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
       return Math.round(100*Math.max(0,1-row[b.length]/Math.max(a.length,b.length,1)));
     }
     function startLesson(lessonId) {
+      phase4Reset();
       const found = allLessons.find(l => l.id === lessonId);
       if (!found) return;
       if (!isValidLesson(found)) { alert('This lesson contains invalid listening content. Return to Overview and generate a new lesson.'); return; }
@@ -5557,6 +5596,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
     }
 
     function exitLessonToHome() {
+      phase4Reset();
       if(!liveVoiceSession&&state.activeLesson&&state.step===5&&(currentSpeakingLimit()||pendingSpeakingDraft(state.activeLesson.id)))saveSpeakingDraft();
       state.speakingAllowanceLimit=null;
       clearReflexTimer();
@@ -5707,6 +5747,7 @@ async function paidAIRequestError(error,fallback){
   return e;
 }
     function renderLessonStep() {
+      phase4Reset();
       const lesson = state.activeLesson;
       if (!lesson) return;
 
@@ -5852,27 +5893,19 @@ async function paidAIRequestError(error,fallback){
               <span class="text-xs font-semibold text-slateMuted">${phraseMode === 'recall' ? 'Retrieve first, then reveal' : phraseMode === 'register' ? 'Notice who you would say this to' : phraseMode === 'contrast' ? 'Notice the difference in meaning' : 'Practice natural rhythm and linking'}</span>
             </div>
 
-            ${target.es ? `<section class="py-6 space-y-6" style="border-top:3px solid #F5B800">
-              <div class="text-xs font-bold uppercase tracking-widest text-slateMuted">02 — Pronunciation Studio</div>
+            ${target.es ? `<section class="py-3 space-y-3" style="border-top:3px solid #F5B800">
               <div class="flex gap-6 border-b border-hairline">
                 <button id="studio-speak-tab" type="button" onclick="switchSpeechStudio('speak')" class="pb-3 font-bold text-ink" style="border-bottom:3px solid #F5B800">Speak</button>
                 ${target.en ? `<button id="studio-type-tab" type="button" onclick="switchSpeechStudio('type')" class="pb-3 font-bold text-ink" style="border-bottom:3px solid transparent">Type</button>` : ''}
               </div>
-              <div id="studio-speak" class="space-y-6">
+              <div id="studio-speak">
                 <h2 class="font-heading font-black text-3xl sm:text-5xl leading-tight tracking-tight text-ink">${escapeHtml(target.es)}</h2>
                 ${target.en ? `<p class="text-sm text-slateMuted">${escapeHtml(target.en)}</p>` : ''}
-                <p class="text-sm font-semibold text-ink">${target.isolated ? 'Practice this one speaker’s line, not the entire conversation.' : 'Practice the model phrase as one speaker.'}</p>
-                <div class="flex items-center gap-4 py-4 border-b border-hairline">
-                  <button type="button" aria-label="Listen to example" onclick="playShadowSentence()" class="shrink-0 w-12 h-12 rounded-full font-bold" style="background:#0F172A;color:white">▶</button>
-                  <div class="flex-1"><div class="text-xs font-bold tracking-widest text-slateMuted">LISTEN &amp; REPEAT</div><div class="text-sm text-ink mt-1">Hear your practice phrase</div></div>
-                </div>
-                <div class="text-xs font-bold tracking-widest text-slateMuted">YOUR TURN</div>
-                <canvas id="studio-wave" width="600" height="70" style="width:100%;height:70px" aria-label="Live microphone waveform"></canvas>
-                <div class="flex flex-col items-center gap-3">
-                  <button id="shadow-record" type="button" onclick="recordShadowSpeech()" class="w-full px-6 py-4 rounded-lg font-bold" style="background:#F5B800;color:#0F172A">Start speaking</button>
-                  <div id="shadow-result" class="w-full text-sm text-slateMuted text-left border-t border-hairline pt-4" aria-live="polite">Listen to the model, then repeat only the Spanish phrase above.</div>
-                </div>
-                
+                <p class="phase4-coach">${escapeHtml(phase4Coach(target.es,lesson.level))}</p>
+                <div class="phase4-model-control"><button type="button" aria-label="Listen to model" onclick="playShadowSentence()" class="phase4-listen">▶</button><div><strong>Listen to the model</strong><p class="phase4-muted">Repeat only this phrase.</p></div></div>
+                <canvas id="studio-wave" class="hidden" width="600" height="42" style="width:100%;height:42px" aria-label="Live microphone waveform"></canvas>
+                <button id="shadow-record" type="button" onclick="recordShadowSpeech()" class="phase4-primary">Start speaking</button>
+                <div id="shadow-result" aria-live="polite" class="phase4-muted">Record and listen back. Check pronunciation when ready.</div>
               </div>
               <div id="studio-type" class="hidden space-y-4">
                 <h2 class="font-heading font-black text-3xl leading-tight text-ink">${escapeHtml(target.en)}</h2>
@@ -5941,66 +5974,200 @@ async function paidAIRequestError(error,fallback){
       renderLessonStep();
     }
 
-    function switchSpeechStudio(mode){if(shadowCapture)shadowCapture.stop();for(const name of ['speak','type']){document.getElementById('studio-'+name)?.classList.toggle('hidden',name!==mode);const tab=document.getElementById('studio-'+name+'-tab');if(tab)tab.style.borderBottomColor=name===mode?'#F5B800':'transparent';}}
-    function checkStudioWritten(){const input=document.getElementById('studio-written'),out=document.getElementById('studio-written-result'),target=getPronunciationTarget(state.activeLesson).es;if(!input||!out||!target||!input.value.trim())return;out.textContent=normalizeText(input.value)===normalizeText(target)?'Matches the model sentence.':'Compare with the model: '+target;}
-    let phonemeWorker;
-    async function testPhonemeRecording(pcm,rate,result,button,lesson,reference){
-      button.disabled=true;result.textContent='Assessing your pronunciation…';
+    // NAHTIVE_PRONUNCIATION_PHASE4_V1 — compact, evidence-led practice; no automatic paid checks.
+    var shadowCapture=null,phase4Epoch=0,phase4Recording=null,phase4Replay=null,phase4ReplayUrl=null,phase4Request=null;
+    function phase4Coach(reference,level,wordOnly=false){
+      const words=String(reference||'').match(/[\p{L}]+/gu)||[];
+      const found=predicate=>words.find(w=>predicate(w.toLowerCase()));
+      let w;
+      if(!wordOnly&&['B1','B2','C1','C2'].includes(level)&&words.length>=4){
+        const cues={B1:'Group related words and pause only at a natural boundary.',B2:'Keep connected words flowing; emphasize the key information without rushing.',C1:'Listen for the speaker’s phrasing and where the message is emphasized.',C2:'Match the model’s phrasing and deliberate emphasis; keep the tone natural.'};
+        return cues[level];
+      }
+      if((w=found(x=>/[áéíóú]/u.test(x))))return 'In '+w+', listen for the vowel with the accent mark; give that syllable the stress.';
+      if((w=found(x=>/ñ/u.test(x))))return 'In '+w+', listen to the ñ sound. Raise the middle of your tongue toward the roof of your mouth.';
+      if((w=found(x=>/^(h[aeiouáéíóú])/u.test(x))))return 'In '+w+', the initial h is normally silent in Spanish. Begin with the vowel.';
+      if((w=found(x=>/^r|rr/u.test(x))))return 'In '+w+', listen to the stronger r sound. Practice gently; clarity matters more than forcing a trill.';
+      if((w=found(x=>/j|g[eéií]/u.test(x))))return 'Listen to the j or j-like g sound in '+w+'. Its strength varies across Spanish-speaking regions.';
+      if((w=found(x=>/ll|y[aeiouáéíóú]/u.test(x))))return 'Listen to the ll or y sound in '+w+'. Natural regional pronunciations can differ.';
+      return 'Keep Spanish vowels clear and steady. Say each word without rushing.';
+    }
+    function phase4StopReplay(){
+      try{phase4Replay?.pause();}catch{}phase4Replay=null;
+      if(phase4ReplayUrl){URL.revokeObjectURL(phase4ReplayUrl);phase4ReplayUrl=null;}
+    }
+    function phase4StopModel(){
+      if(currentAudioObj){try{currentAudioObj.pause?.();if(currentAudioObj._nahtiveObjectUrl)URL.revokeObjectURL(currentAudioObj._nahtiveObjectUrl);if(currentAudioObj._nahtiveSilentUrl)URL.revokeObjectURL(currentAudioObj._nahtiveSilentUrl);}catch{}currentAudioObj=null;}
+    }
+    function phase4Reset(){
+      phase4Epoch++;if(shadowCapture)shadowCapture.cancel();
+      if(phase4Request){phase4Request.abort();phase4Request=null;}
+      phase4StopReplay();phase4Recording=null;
+    }
+    function phase4Current(lesson,owner,epoch,result){return state.activeLesson===lesson&&state.user?.id===owner&&state.step===2&&epoch===phase4Epoch&&result?.isConnected;}
+    function switchSpeechStudio(mode){
+      phase4Reset();
+      for(const name of ['speak','type']){document.getElementById('studio-'+name)?.classList.toggle('hidden',name!==mode);const tab=document.getElementById('studio-'+name+'-tab');if(tab){tab.style.borderBottomColor=name===mode?'#F5B800':'transparent';tab.setAttribute('aria-selected',String(name===mode));}}
+      const button=document.getElementById('shadow-record'),result=document.getElementById('shadow-result'),wave=document.getElementById('studio-wave');
+      if(button){button.disabled=false;button.textContent='Start speaking';}
+      if(result)result.textContent='Listen to the model, then record your phrase. Checking the recording is optional.';
+      wave?.classList.add('hidden');
+    }
+    function checkStudioWritten(){const input=document.getElementById('studio-written'),out=document.getElementById('studio-written-result'),target=getPronunciationTarget(state.activeLesson).es;if(!input||!out||!target||!input.value.trim())return;const key=v=>String(v||'').normalize('NFC').toLocaleLowerCase('es').replace(/[¿?¡!.,;:()“”"]+/g,'').replace(/\s+/g,' ').trim();out.textContent=key(input.value)===key(target)?'Matches the model sentence.':'Compare with the model: '+target;}
+    function phase4Wav(pcm,rate){
+      if(!Number.isFinite(rate)||rate<8000||rate>192000||!pcm?.length)throw Error('Invalid recording.');
+      const len=Math.min(240000,Math.floor(pcm.length*16000/rate));
+      if(len<5600)throw Error('Record at least 0.35 seconds.');
+      const out=new ArrayBuffer(44+len*2),v=new DataView(out),tag=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+      tag(0,'RIFF');v.setUint32(4,out.byteLength-8,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,len*2,true);
+      let sum=0,peak=0,clipped=0;const ratio=rate/16000;
+      for(let i=0;i<len;i++){
+        const start=i*ratio,end=Math.min((i+1)*ratio,pcm.length);let avg=0;
+        // Weighted box downsampling prevents simply discarding samples on 44.1/48 kHz devices.
+        for(let j=Math.floor(start);j<Math.ceil(end);j++){const w=Math.min(end,j+1)-Math.max(start,j);if(w>0)avg+=(pcm[j]||0)*w;}
+        avg/=Math.max(.0001,end-start);
+        const sample=Math.round(Math.max(-1,Math.min(1,avg))*32767);
+        v.setInt16(44+i*2,sample,true);const a=Math.abs(sample);sum+=a*a;peak=Math.max(peak,a);if(a>=32700)clipped++;
+      }
+      if(peak<200&&Math.sqrt(sum/len)<60)throw Error('The recording is too quiet. Check your microphone and try again.');
+      if(clipped/len>.08)throw Error('The recording is distorted. Move slightly away from the microphone.');
+      return out;
+    }
+    function phase4Element(parent,tag,value,cls){
+      const el=document.createElement(tag);el.className=cls||'';if(value!=null)el.textContent=value;parent.append(el);return el;
+    }
+    function phase4Button(parent,label,fn,cls='phase4-secondary'){
+      const b=phase4Element(parent,'button',label,cls);b.type='button';b.onclick=fn;return b;
+    }
+    function phase4PlayRecording(wav,result,word){
+      phase4StopModel();phase4StopReplay();
+      const url=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));phase4ReplayUrl=url;
+      if(word&&Number.isFinite(word.offset_ms)&&Number.isFinite(word.duration_ms)&&word.duration_ms>25){
+        const start=Math.max(0,Math.floor((word.offset_ms-70)*16)),end=Math.min((wav.byteLength-44)/2,Math.ceil((word.offset_ms+word.duration_ms+70)*16));
+        if(end>start&&end-start>=100){
+          const clip=new ArrayBuffer(44+(end-start)*2);new Uint8Array(clip).set(new Uint8Array(wav,0,44));new Uint8Array(clip,44).set(new Uint8Array(wav,44+start*2,(end-start)*2));const v=new DataView(clip);v.setUint32(4,clip.byteLength-8,true);v.setUint32(40,clip.byteLength-44,true);
+          URL.revokeObjectURL(url);phase4ReplayUrl=URL.createObjectURL(new Blob([clip],{type:'audio/wav'}));
+        }
+      }
+      const player=new Audio(phase4ReplayUrl);phase4Replay=player;
+      player.onended=()=>{if(phase4Replay===player)phase4StopReplay();};
+      const fail=()=>{if(phase4Replay!==player)return;phase4StopReplay();if(result?.isConnected){const note=phase4Element(result,'p','Playback unavailable. Check your audio output and try again.','phase4-muted');note.setAttribute('role','status');}};
+      player.onerror=fail;try{const p=player.play();if(p?.catch)p.catch(fail);}catch{fail();}
+    }
+    function phase4QuotaNote(root,output){
+      if(output?.quota?.is_premium===false&&Number.isInteger(output.quota.remaining)&&output.quota.remaining<=3)phase4Element(root,'p',output.quota.remaining+' pronunciation checks remaining today. You can still record and listen back for free.','phase4-muted');
+    }
+    function phase4RenderFeedback(result,output,recording,lesson){
+      result.replaceChildren();const add=(...args)=>phase4Element(result,...args);
+      const assessed=output.status==='assessed',incomplete=output.status==='incomplete';
+      if(incomplete){add('h3','Repeat the complete phrase','phase4-heading');add('p',output.error,'phase4-muted');}
+      else if((assessed||output.status==='estimate_only')&&Number.isFinite(output.accuracy)){
+        const head=add('div',null,'phase4-result-top'),score=phase4Element(head,'div',null,'phase4-result-score');
+        phase4Element(score,'strong',Math.round(output.accuracy));phase4Element(score,'small','Sound match / 100');
+        const copy=phase4Element(head,'div',null,'phase4-result-copy');
+        phase4Element(copy,'h3',assessed?(output.practice_target_met?'Practice target met':'Focus and repeat'):'Phrase estimate','phase4-heading');
+        phase4Element(copy,'p',assessed?'Coaching target: '+output.practice_target+' for '+(lesson.level||'this level')+'. This is not a CEFR score.':'Word-level evidence is limited; no practice target was assigned.','phase4-muted');
+        // Keep read-aloud practice out of independent proficiency evidence and its bounded history.
+        try{
+          const key='nahtive-pronunciation-practice-v1:'+recording.owner;
+          const history=JSON.parse(localStorage.getItem(key)||'[]');
+          const previous=history.find(e=>e.id===lesson.id);
+          if(Number.isFinite(previous?.accuracy))add('p','Previous check on this device: '+Math.round(previous.accuracy)+'/100.','phase4-muted');
+          if(assessed){const next=history.filter(e=>e.id!==lesson.id);next.push({id:lesson.id,accuracy:output.accuracy,coverage:output.completeness,at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(next.slice(-100)));}
+        }catch(e){console.warn('Pronunciation practice history unavailable',e);}
+      }else{add('h3','No reliable score yet','phase4-heading');add('p',output.error||'Try another recording.','phase4-muted');}
+      const words=Array.isArray(output.words)?output.words:[];
+      if(words.length){
+        const strip=add('div',null,'phase4-words');strip.setAttribute('aria-label','Word-level acoustic feedback');
+        for(const w of words){
+          const missing=w.error==='Omission',extra=w.error==='Insertion',score=Number.isFinite(w.accuracy)?Math.round(w.accuracy):null;
+          const cls=missing||extra?'phase4-word-missing':score!==null&&score<(output.practice_target||75)?'phase4-word-focus':'phase4-word-neutral';
+          const item=phase4Element(strip,'span',null,'phase4-word '+cls);phase4Element(item,'strong',String(w.word||''));phase4Element(item,'small',missing?'Not detected':extra?'Extra word':score===null?'Not scored':String(score));
+        }
+      }
+      if(assessed){
+        const focus=Array.isArray(output.focus_words)?output.focus_words.slice(0,1):[];
+        if(focus.length){
+          const word=focus[0];add('h4','Focus on '+String(word.word),'phase4-heading phase4-small-heading');add('p',phase4Coach(word.word,lesson.level,true),'phase4-muted');
+          add('p','Practice cue based on the word’s spelling, not a diagnosis of an individual sound.','phase4-note');
+          const row=add('div',null,'phase4-actions');
+          if(Number.isFinite(word.offset_ms)&&Number.isFinite(word.duration_ms)&&word.duration_ms>25)phase4Button(row,'Hear your word',()=>phase4PlayRecording(recording.wav,result,word));
+          phase4Button(row,'Hear model word',()=>{phase4StopReplay();playNativeAudio(String(word.word));});
+        }else add('p','Repeat the full phrase with a natural rhythm.','phase4-muted');
+      }
+      const row=add('div',null,'phase4-actions');phase4Button(row,'My recording',()=>phase4PlayRecording(recording.wav,result));phase4Button(row,'Model phrase',()=>{phase4StopReplay();playShadowSentence();});
+      const details=add('details',null,'phase4-details');phase4Element(details,'summary','What the score measures');
+      const list=phase4Element(details,'div',null,'phase4-metrics');
+      for(const [label,n] of [['Sound match',output.accuracy],['Reference coverage',output.completeness],['Fluency estimate',output.fluency_applicable?output.fluency:null]]){
+        if(!Number.isFinite(n))continue;const m=phase4Element(list,'div',null,'phase4-metric');phase4Element(m,'strong',Math.round(n)+'/100');phase4Element(m,'small',label);
+      }
+      phase4Element(details,'p','Scripted acoustic estimate using a Mexican Spanish reference. Regional accents and recording quality can affect it. Individual phoneme identities, stress and intonation are not scored in Spanish. Short phrases do not receive a fluency interpretation.','phase4-note');
+      phase4QuotaNote(result,output);
+    }
+    async function phase4CheckRecording(recording,result,button){
+      if(phase4Request||recording!==phase4Recording||!phase4Current(recording.lesson,recording.owner,recording.epoch,result))return;
+      const controller=new AbortController();phase4Request=controller;phase4StopReplay();phase4StopModel();button.disabled=true;
+      result.replaceChildren();phase4Element(result,'p','Checking your recording…','phase4-muted');
+      const timeout=setTimeout(()=>controller.abort(),35000);
       try{
-        const ctx=new OfflineAudioContext(1,Math.ceil(pcm.length*16000/rate),16000);
-        const buffer=ctx.createBuffer(1,pcm.length,rate);buffer.copyToChannel(pcm,0);
-        const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);source.start();
-        const audio=(await ctx.startRendering()).getChannelData(0);
-        const wav=new ArrayBuffer(44+audio.length*2),v=new DataView(wav);
-        const tag=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
-        tag(0,'RIFF');v.setUint32(4,wav.byteLength-8,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,audio.length*2,true);
-        for(let i=0;i<audio.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,audio[i]))*32767,true);
-        const {data}=await sbClient.auth.getSession();
-        if(!data.session)throw Error('Sign in again to assess speech.');
-        const response=await fetch('https://vhjnjajxfvpxvvdfxzmo.supabase.co/functions/v1/assess-pronunciation',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:sbClient.supabaseKey,'Content-Type':'audio/wav','x-reference-text':encodeURIComponent(reference)},body:wav,signal:AbortSignal.timeout(35000)});
+        const {data}=await sbClient.auth.getSession();if(!phase4Current(recording.lesson,recording.owner,recording.epoch,result))return;if(!data?.session)throw Error('Sign in again to check speech.');
+        const response=await fetch('https://vhjnjajxfvpxvvdfxzmo.supabase.co/functions/v1/assess-pronunciation',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:sbClient.supabaseKey,'Content-Type':'audio/wav','x-reference-text':encodeURIComponent(recording.reference),'x-practice-level':recording.lesson.level||'A1'},body:recording.wav,signal:controller.signal});
         const output=await response.json();
-        if(!response.ok){const error=new Error(output.error||'Assessment returned '+response.status);error.code=output.code;throw error;}
-        if(state.activeLesson!==lesson||!result.isConnected)return;
-        if(!Number.isFinite(output.score))throw Error('No pronunciation score returned.');
-        const score=n=>Number.isFinite(n)?Math.round(n)+'/100':'Unavailable';
-        const raw=output.score, n=Math.max(0,Math.min(100,raw));
-        const band=n>=90?'Excellent':n>=80?'Strong performance':n>=70?'Good progress':n>=60?'Developing':'Focused practice';
-        const words=Array.isArray(output.words)?output.words:[];
-        const focus=words.filter(w=>w.word&&Number.isFinite(w.accuracy)&&w.accuracy<70&&!['Omission','Insertion'].includes(w.error)).sort((a,b)=>a.accuracy-b.accuracy).slice(0,2);
-        const metrics=[['Accuracy',output.accuracy],['Fluency',output.fluency],['Completeness',output.completeness]];
-        result.innerHTML='<div class="speech-feedback"><div class="speech-feedback-top"><div class="speech-ring" style="--speech-score:'+n+'%"><div><strong>'+Math.round(raw)+'</strong><small>OUT OF 100</small></div></div><div><div class="speech-kicker">SPEAKING PERFORMANCE</div><h3>'+band+'</h3><p>'+ (n>=80?'Keep building clear, confident speech.':'Listen to the model and try again at your own pace.')+'</p></div></div><div class="speech-metrics">'+metrics.map(([label,v])=>'<div><strong>'+ (Number.isFinite(v)?Math.round(v)+'%':'—')+'</strong><small>'+label+'</small><div class="speech-meter"><span style="width:'+(Number.isFinite(v)?Math.max(0,Math.min(100,v)):0)+'%"></span></div></div>').join('')+'</div><div class="speech-focus"><h4>Suggested practice</h4>'+ (focus.length?focus.map(w=>'<div class="speech-focus-row"><div><strong>'+escapeHtml(String(w.word))+'</strong><p>Compare with the reference pronunciation.</p></div><button type="button" class="speech-word-audio" aria-label="Listen to reference word">Listen</button></div>').join(''):'<p>No specific low-scoring words identified. Keep practicing the full phrase.</p>')+'</div><details class="speech-details"><summary>Detailed speech analysis</summary>'+words.map(w=>'<div class="speech-detail-row"><span>'+escapeHtml(String(w.word||''))+'</span><span>'+score(w.accuracy)+(w.error&&w.error!=='None'?' · '+escapeHtml(String(w.error)):'')+'</span></div>').join('')+'<p class="speech-note">Acoustic estimates may vary with regional pronunciation and recording quality.</p></details></div>';
-        result.querySelectorAll('.speech-word-audio').forEach((b,i)=>b.onclick=()=>playNativeAudio(String(focus[i].word)));
-        if(output.quota?.is_premium===false&&Number.isInteger(output.quota.remaining)&&output.quota.remaining<=3){const note=document.createElement('p');note.className='text-sm text-slateMuted';note.textContent=output.quota.remaining+' pronunciation checks remaining today.';result.append(note);}
-
-      }catch(e){if(result.isConnected)result.textContent=e.code==='ai_daily_limit'?e.message:'Speech assessment unavailable: '+e.message;}
-      finally{if(button.isConnected)button.disabled=false;}
+        if(!phase4Current(recording.lesson,recording.owner,recording.epoch,result))return;
+        if(response.ok||response.status===422){phase4RenderFeedback(result,output,recording,recording.lesson);}
+        else{
+          result.replaceChildren();phase4Element(result,'h3',output.code==='ai_daily_limit'?'Daily pronunciation checks used':'Assessment unavailable','phase4-heading');phase4Element(result,'p',output.error||'Check your connection and try again.','phase4-muted');
+          phase4Button(result,'Listen to my recording',()=>phase4PlayRecording(recording.wav,result));
+          if(response.status!==429)phase4Button(result,'Retry check',()=>phase4CheckRecording(recording,result,button),'phase4-primary');
+          phase4QuotaNote(result,output);
+        }
+      }catch(e){if(phase4Current(recording.lesson,recording.owner,recording.epoch,result)){result.replaceChildren();phase4Element(result,'p','Could not finish the check. You can still listen to your recording or retry.','phase4-muted');phase4Button(result,'Listen to my recording',()=>phase4PlayRecording(recording.wav,result));phase4Button(result,'Retry check',()=>phase4CheckRecording(recording,result,button),'phase4-primary');}}
+      finally{clearTimeout(timeout);if(phase4Request===controller)phase4Request=null;if(phase4Current(recording.lesson,recording.owner,recording.epoch,result)&&button.isConnected){button.disabled=false;button.textContent='Record again';}}
     }
-    let shadowCapture = null;
-    async function recordShadowSpeech() {
-      const button=document.getElementById('shadow-record'), result=document.getElementById('shadow-result');
-      if(!button||!result)return;
-      if(shadowCapture){shadowCapture.stop();return;}
-      button.disabled=true;
-      let stream,ctx,processor,source,sink,timer;
-      const lesson=state.activeLesson;
-      const reference=getPronunciationTarget(lesson).es;
-      if(!reference){button.disabled=false;result.textContent='No single-speaker reference is available for this lesson.';return;}
-      const cleanup=()=>{clearTimeout(timer);try{processor?.disconnect();source?.disconnect();sink?.disconnect();}catch{}stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});shadowCapture=null;};
+    function phase4Ready(recording,result,button){
+      result.replaceChildren();phase4Element(result,'p','Recording ready. Listen back, or check your pronunciation.','phase4-muted');
+      const row=phase4Element(result,'div',null,'phase4-actions');phase4Button(row,'My recording',()=>phase4PlayRecording(recording.wav,result));phase4Button(row,'Model phrase',()=>{phase4StopReplay();playShadowSentence();});
+      phase4Button(result,'Check pronunciation',()=>phase4CheckRecording(recording,result,button),'phase4-primary');
+    }
+    async function recordShadowSpeech(){
+      const button=document.getElementById('shadow-record'),result=document.getElementById('shadow-result'),wave=document.getElementById('studio-wave');
+      if(!button||!result||phase4Request)return;
+      if(shadowCapture){shadowCapture.finish();return;}
+      phase4Reset();phase4StopModel();
+      const epoch=phase4Epoch,lesson=state.activeLesson,owner=state.user?.id,reference=getPronunciationTarget(lesson).es;
+      if(!reference||!owner){result.textContent='No practice phrase or sign-in session available.';return;}
+      button.disabled=true;result.textContent='Preparing microphone…';
+      let stream,ctx,processor,source,sink,timer,closed=false,count=0,rate=16000;const chunks=[];
+      const cleanup=()=>{if(closed)return;closed=true;clearTimeout(timer);try{if(processor)processor.onaudioprocess=null;processor?.disconnect();source?.disconnect();sink?.disconnect();}catch{}stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});if(shadowCapture===capture)shadowCapture=null;wave?.classList.add('hidden');};
+      const finish=()=>{
+        cleanup();if(!phase4Current(lesson,owner,epoch,result))return;
+        button.disabled=false;button.textContent='Record again';
+        try{const pcm=new Float32Array(count);let offset=0;for(const chunk of chunks){pcm.set(chunk,offset);offset+=chunk.length;}
+          const wav=phase4Wav(pcm,rate);const recording={wav,lesson,owner,epoch,reference};phase4Recording=recording;phase4Ready(recording,result,button);
+        }catch(e){result.textContent=e.message||'Recording unavailable. Try again.';}
+      };
+      const capture={finish,cancel:cleanup};shadowCapture=capture;
       try{
-        const {analyzeSpeech}=await import('./speech/acoustic.mjs');
-        stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
-        ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
-        source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);sink=ctx.createGain();sink.gain.value=0;
-        const chunks=[];let count=0;const rate=ctx.sampleRate;
-        const stop=()=>{cleanup();if(state.activeLesson!==lesson||!result.isConnected)return;button.disabled=false;button.textContent=state.step===2?'Practice again':'Record again';try{const pcm=new Float32Array(count);let offset=0;for(const chunk of chunks){pcm.set(chunk,offset);offset+=chunk.length;}const m=analyzeSpeech(pcm,rate);result.textContent=m.sufficientSignal?'Recording complete. Preparing assessment…':'Not enough clear voiced audio. Try recording again.';if(m.sufficientSignal&&state.step===2)testPhonemeRecording(pcm,rate,result,button,lesson,reference);}catch{result.textContent='Could not analyze this recording. Try again.';}};
-        shadowCapture={stop};processor.onaudioprocess=e=>{if(state.activeLesson!==lesson||!button.isConnected){cleanup();return;}const data=new Float32Array(e.inputBuffer.getChannelData(0));chunks.push(data);count+=data.length;const canvas=document.getElementById("studio-wave");if(canvas){const c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);c.strokeStyle="#D6A000";c.lineWidth=2;c.beginPath();for(let i=0;i<canvas.width;i++){const y=canvas.height/2+data[Math.floor(i*data.length/canvas.width)]*canvas.height/2;i?c.lineTo(i,y):c.moveTo(i,y);}c.stroke();}};
-        source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);button.disabled=false;button.textContent='Finish recording';result.textContent='Recording… Speak only the practice phrase above.';timer=setTimeout(stop,15000);
-      }catch(e){cleanup();button.disabled=false;result.textContent='Microphone unavailable. Check browser permissions and try again.';}
+        const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor||!navigator.mediaDevices?.getUserMedia)throw Error('Microphone recording is unavailable.');
+        ctx=new AudioCtor();const resumed=ctx.resume().catch(()=>{});stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+        if(closed||!phase4Current(lesson,owner,epoch,result)){stream.getTracks().forEach(t=>t.stop());cleanup();return;}
+        await resumed;if(ctx.state==='suspended')await ctx.resume();
+        if(closed||!phase4Current(lesson,owner,epoch,result)){cleanup();return;}
+        rate=ctx.sampleRate;source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);sink=ctx.createGain();sink.gain.value=0;
+        processor.onaudioprocess=e=>{
+          if(!phase4Current(lesson,owner,epoch,result)){cleanup();return;}
+          const data=e.inputBuffer.getChannelData(0);const max=Math.min(data.length,Math.max(0,Math.floor(rate*15)-count));
+          if(max>0){chunks.push(new Float32Array(data.subarray(0,max)));count+=max;}
+          if(wave){const c=wave.getContext('2d');if(c){c.clearRect(0,0,wave.width,wave.height);c.strokeStyle='#D6A000';c.lineWidth=2;c.beginPath();for(let i=0;i<wave.width;i++){const y=wave.height/2+data[Math.floor(i*data.length/wave.width)]*wave.height/2;i?c.lineTo(i,y):c.moveTo(i,y);}c.stroke();}}
+          if(count>=rate*15)finish();
+        };
+        source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);wave?.classList.remove('hidden');button.disabled=false;button.textContent='Finish recording';result.replaceChildren();phase4Element(result,'p','Recording… Say the phrase above, then finish.','phase4-muted');phase4Button(result,'Cancel recording',()=>{phase4Reset();button.disabled=false;button.textContent='Start speaking';result.textContent='Recording cancelled. No pronunciation check used.';});
+        timer=setTimeout(finish,15000);
+      }catch(e){cleanup();if(phase4Current(lesson,owner,epoch,result)){button.disabled=false;button.textContent='Start speaking';result.textContent='Microphone unavailable. Check permissions and try again.';}}
     }
-    function playShadowSentence() {
-      if (!state.activeLesson) return;
-      state.step2Listened = true;
-      playNativeAudio(getPronunciationTarget(state.activeLesson).es);
+    function playShadowSentence(){
+      if(!state.activeLesson||shadowCapture||phase4Request)return;
+      phase4StopReplay();state.step2Listened=true;playNativeAudio(getPronunciationTarget(state.activeLesson).es);
     }
 
     function revealStage2Phrase() {

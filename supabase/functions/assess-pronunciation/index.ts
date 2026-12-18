@@ -1,37 +1,61 @@
-function calibrate(reference: string, p: any, words: {word?: string; error?: string}[]) {
-  const wordCount = (reference.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || []).length;
-  const valid = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
-  const raw = p.PronScore;
-  if (!valid(raw)) return {error:"No reliable pronunciation score was returned. Try again."};
-  const short = wordCount >= 1 && wordCount <= 5;
-  const mode = wordCount === 1 ? "word_accuracy" : short ? "short_phrase" : "full_utterance";
-  if (!short) return {score:raw,scoring_mode:mode,provider_score:raw,reference_word_count:wordCount};
-  if (!valid(p.AccuracyScore) || !valid(p.CompletenessScore)) {
-    return {error:"Not enough information to assess this short recording. Try again.",scoring_mode:mode};
-  }
-  if (p.CompletenessScore < 99 || words.some(w=>w.error==="Omission")) {
-    return {error:"Not all reference words were detected. Say the entire phrase and pause briefly before finishing the recording.",scoring_mode:mode,reference_word_count:wordCount};
-  }
-  const score = wordCount === 1 ? p.AccuracyScore : Math.round((p.AccuracyScore * 0.85 + p.CompletenessScore * 0.15)*10)/10;
-  return {score,scoring_mode:mode,provider_score:raw,reference_word_count:wordCount};
+// Phase 4. Acoustic feedback is an estimate; these coaching targets are NOT CEFR cutoffs.
+const PRACTICE_TARGETS: Record<string, {accuracy:number;word:number}> = {
+  A1:{accuracy:70,word:50}, A2:{accuracy:74,word:55}, B1:{accuracy:78,word:60},
+  B2:{accuracy:82,word:65}, C1:{accuracy:85,word:68}, C2:{accuracy:88,word:70}
+};
+function metric(v:unknown):number|null {
+ return typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=100?Math.round(v*10)/10:null;
 }
-function audioIssue(v: DataView) {
-  if (v.byteLength<44 || v.getUint32(36)!==0x64617461 || v.getUint32(40,true)!==v.byteLength-44 || (v.byteLength-44)%2!==0) return null;
-  const count=(v.byteLength-44)/2;
-  if(!count)return "No audio was recorded. Check your microphone and try again.";
-  let sum=0,peak=0,clipped=0;
-  for(let i=44;i<v.byteLength;i+=2){
-    const sample=Math.abs(v.getInt16(i,true));
-    sum+=sample*sample;
-    if(sample>peak)peak=sample;
-    if(sample>=32700)clipped++;
-  }
-  const rms=Math.sqrt(sum/count);
-  if(peak<200&&rms<60)return "The recording is too quiet to assess reliably. Check your microphone and try again.";
-  if(clipped/count>0.08)return "The recording is distorted. Move slightly away from the microphone and try again.";
-  return null;
+function ms(t:unknown):number|null {
+ return typeof t==="number"&&Number.isFinite(t)&&t>=0&&t<=150000000?Math.round(t/10000):null;
 }
-const headers={"Access-Control-Allow-Origin":"https://www.nahtive.com","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info, x-reference-text","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Vary":"Origin"};
+function tokens(s:string) {
+ return (s.normalize("NFC").toLocaleLowerCase("es").match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]);
+}
+function extractWords(n:any) {
+ return (Array.isArray(n?.Words)?n.Words:[]).slice(0,100).flatMap((w:any)=>{
+  if(typeof w?.Word!=="string"||!w.Word.trim())return [];
+  const pa=w.PronunciationAssessment||w;
+  const error=["None","Omission","Insertion","Mispronunciation"].includes(pa.ErrorType)?pa.ErrorType:null;
+  // Azure es-MX returns segment scores; named phonemes, syllables and prosody aren't supported.
+  const segments=(Array.isArray(w.Phonemes)?w.Phonemes:[]).map((p:any)=>metric((p?.PronunciationAssessment||p)?.AccuracyScore)).filter((x:number|null)=>x!==null) as number[];
+  return [{word:w.Word.trim().slice(0,80),accuracy:metric(pa.AccuracyScore),error,offset_ms:ms(w.Offset),duration_ms:ms(w.Duration),sound_segments:segments.length,low_sound_segments:segments.filter(x=>x<60).length}];
+ });
+}
+function assessResult(reference:string, p:any, words:ReturnType<typeof extractWords>, level:string) {
+ const wordCount=tokens(reference).length,raw=metric(p?.PronScore),accuracy=metric(p?.AccuracyScore),completeness=metric(p?.CompletenessScore),fluency=metric(p?.FluencyScore);
+ const target=PRACTICE_TARGETS[level]||PRACTICE_TARGETS.A1;
+ const short=wordCount<=5;
+ const mode=wordCount===1?"word_accuracy":short?"short_phrase":"full_utterance";
+ const base={accuracy,completeness,fluency,words,locale:"es-MX",grading_version:"practice-target-v3",scoring_mode:mode,provider_score:raw,reference_word_count:wordCount,practice_level:level||"A1",practice_target:target.accuracy,word_target:target.word,fluency_applicable:wordCount>=6,prosody_available:false,named_phonemes_available:false};
+ if(!wordCount||raw===null||accuracy===null||completeness===null)return {...base,status:"unavailable",error:"Not enough reliable acoustic evidence. Try again."};
+ const missing=words.filter(w=>w.error==="Omission"),inserted=words.filter(w=>w.error==="Insertion");
+ if(completeness<99||missing.length||inserted.length)return {...base,status:"incomplete",error:missing.length||completeness<99?"The full reference was not detected. Repeat the whole phrase, then pause briefly.": "Extra words were detected. Repeat only the reference phrase.",practice_target_met:false};
+ const spoken=words.filter(w=>w.error!=="Omission"&&w.error!=="Insertion");
+ const sameWords=spoken.flatMap(w=>tokens(w.word)).join(" ")===tokens(reference).join(" ");
+ const reliableWords=spoken.length>0&&sameWords&&spoken.every(w=>w.accuracy!==null);
+ // Raw acoustic score is retained. No arbitrary bonus or automatic grade inflation.
+ // Short read-alouds use accuracy-dominant scoring; fluency is not interpreted for short clips.
+ const score=wordCount===1?accuracy:short?Math.round((accuracy*.85+completeness*.15)*10)/10:raw;
+ if(!reliableWords)return {...base,score,status:"estimate_only",practice_target_met:null,focus_words:[],note:"A phrase estimate was returned, but word-level evidence is limited."};
+ const focus=spoken.filter(w=>w.accuracy!==null&&(w.accuracy<target.word||w.error==="Mispronunciation"||w.accuracy<target.accuracy)).sort((a,b)=>(a.accuracy??100)-(b.accuracy??100)).slice(0,2);
+ const met=accuracy>=target.accuracy&&spoken.every(w=>w.accuracy!==null&&w.accuracy>=target.word);
+ return {...base,score,status:"assessed",practice_target_met:met,focus_words:focus,note:met?"The phrase meets this lesson’s coaching target.":"Focus on the flagged words and repeat the full phrase."};
+}
+function audioIssue(v:DataView) {
+ if(v.byteLength<11244||v.byteLength>480044)return "Record between 0.35 and 15 seconds.";
+ if(v.getUint32(0)!==0x52494646||v.getUint32(4,true)!==v.byteLength-8||v.getUint32(8)!==0x57415645||
+ v.getUint32(12)!==0x666d7420||v.getUint32(16,true)!==16||v.getUint16(20,true)!==1||v.getUint16(22,true)!==1||
+ v.getUint32(24,true)!==16000||v.getUint32(28,true)!==32000||v.getUint16(32,true)!==2||v.getUint16(34,true)!==16||
+ v.getUint32(36)!==0x64617461||v.getUint32(40,true)!==v.byteLength-44||(v.byteLength-44)%2!==0)return "Invalid audio format. Record again.";
+ const count=(v.byteLength-44)/2;let sum=0,peak=0,clipped=0;
+ for(let i=44;i<v.byteLength;i+=2){const x=Math.abs(v.getInt16(i,true));sum+=x*x;peak=Math.max(peak,x);if(x>=32700)clipped++;}
+ if(peak<200&&Math.sqrt(sum/count)<60)return "The recording is too quiet. Check the microphone and try again.";
+ if(clipped/count>.08)return "The recording is distorted. Move slightly away from the microphone and try again.";
+ return null;
+}
+
+const headers={"Access-Control-Allow-Origin":"https://www.nahtive.com","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info, x-reference-text, x-practice-level","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Vary":"Origin"};
 
 // Account-based cost guard: service-only RPC, atomic across all devices.
 async function paidAIUser(req: Request): Promise<string | null> {
@@ -71,12 +95,14 @@ Deno.serve(async req=>{
  const auth=req.headers.get("authorization")||"";
  const user=await fetch(Deno.env.get("SUPABASE_URL")+"/auth/v1/user",{headers:{Authorization:auth,apikey:Deno.env.get("SUPABASE_ANON_KEY")!}});
  if(!user.ok)return reply({error:"Sign in again"},401);
- const ref=decodeURIComponent(req.headers.get("x-reference-text")||"").trim();
- if(!ref||ref.length>500)return reply({error:"Invalid reference sentence"},400);
+ let ref:string;
+ try{ref=decodeURIComponent(req.headers.get("x-reference-text")||"").trim();}catch{return reply({error:"Invalid reference sentence"},400);}
+ const requestedLevel=String(req.headers.get("x-practice-level")||"A1").toUpperCase();
+ const level=Object.hasOwn(PRACTICE_TARGETS,requestedLevel)?requestedLevel:"A1";
+ if(!ref||ref.length>500||tokens(ref).length===0||tokens(ref).length>40)return reply({error:"Invalid reference sentence"},400);
+ if(Number(req.headers.get("content-length")||0)>480044)return reply({error:"Record 0.35–15 seconds"},400);
  const wav=await req.arrayBuffer();
- if(wav.byteLength<16044||wav.byteLength>480044)return reply({error:"Record 0.5–15 seconds"},400);
- const v=new DataView(wav);if(v.getUint32(0)!==0x52494646||v.getUint32(8)!==0x57415645||v.getUint16(20,true)!==1||v.getUint16(22,true)!==1||v.getUint32(24,true)!==16000||v.getUint16(34,true)!==16)return reply({error:"Invalid audio format"},400);
- const signalProblem=audioIssue(v);if(signalProblem)return reply({error:signalProblem},422);
+ const signalProblem=audioIssue(new DataView(wav));if(signalProblem)return reply({status:"recording_issue",error:signalProblem},422);
  const key=Deno.env.get("AZURE_SPEECH_KEY"),region=Deno.env.get("AZURE_SPEECH_REGION");
  if(!key||!region||!/^[a-z0-9]+$/.test(region))return reply({error:"Speech configuration unavailable"},503);
  const cfg=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ReferenceText:ref,GradingSystem:"HundredMark",Granularity:"Phoneme",Dimension:"Comprehensive",EnableMiscue:true}))));
@@ -85,11 +111,9 @@ Deno.serve(async req=>{
  const r=await fetch("https://"+region+".stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=es-MX&format=detailed",{method:"POST",headers:{"Ocp-Apim-Subscription-Key":key,"Content-Type":"audio/wav; codecs=audio/pcm; samplerate=16000","Pronunciation-Assessment":cfg,Accept:"application/json"},body:wav,signal:AbortSignal.timeout(25000)});
  if(!r.ok)return reply({error:"Speech provider returned "+r.status},502);
  const out=await r.json(),n=out.NBest?.[0],p=n?.PronunciationAssessment||n;
- if(out.RecognitionStatus!=="Success"||!Number.isFinite(p?.PronScore))return reply({error:"No assessable speech detected. Try again."},422);
- const words=(Array.isArray(n.Words)?n.Words:[]).map((w:any)=>({word:w.Word,accuracy:(w.PronunciationAssessment||w).AccuracyScore,error:(w.PronunciationAssessment||w).ErrorType}));
- const calibrated=calibrate(ref,p,words);
- const metrics={accuracy:p.AccuracyScore,fluency:p.FluencyScore,completeness:p.CompletenessScore,words,locale:"es-MX",grading_version:"short-utterance-v1"};
- if(calibrated.error)return reply({...metrics,...calibrated,provider_score:p.PronScore},422);
- return reply({...metrics,...calibrated,quota:allowance.quota});
+ if(out.RecognitionStatus!=="Success"||!p)return reply({status:"unavailable",error:"No assessable speech detected. Try again.",quota:allowance.quota},422);
+ const words=extractWords(n);
+ const calibrated=assessResult(ref,p,words,level);
+ return reply({...calibrated,quota:allowance.quota},calibrated.error?422:200);
  }catch{return reply({error:"Speech assessment request failed"},502);}
 });
