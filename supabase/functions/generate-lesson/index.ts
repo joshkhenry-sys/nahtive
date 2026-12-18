@@ -635,11 +635,6 @@ Deno.serve(async (req: Request) => {
     }
   }
   const apiKey = Deno.env.get("OPENAI_API_KEY");
-  if (!apiKey) {
-    return jsonResponse({
-      error: "Lesson generation is coded but not activated yet. Add OPENAI_API_KEY to Supabase Edge Function Secrets."
-    }, 503);
-  }
 
   const requestId = input?.requestId ?? crypto.randomUUID();
   if (typeof requestId !== "string" || !lessonRequestUuid.test(requestId)) return jsonResponse({ error: "Invalid generation request ID." }, 400);
@@ -893,6 +888,22 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
 
   let finalized = false;
   try {
+    // NAHTIVE_PERMANENT_CURRICULUM_PHASE8_V1: no provider call when a validated
+    // unseen permanent lesson is available. Older clients retain their contract.
+    if (phase7 && learningObjective?.id) {
+      const bank = await lessonQuotaRpc("issue_curriculum_bank_lesson_v8", {
+        p_user: authenticatedUserId, p_request: requestId,
+        p_objective: learningObjective.id, p_level: level
+      });
+      if (bank.status === "completed" && bank.lesson) {
+        finalized = true;
+        return jsonResponse({ lesson: bank.lesson, quota: bank.quota });
+      }
+      if (bank.status !== "miss") throw new Error("Lesson library reservation could not be verified. Please retry.");
+    }
+    // A true bank miss retains existing adaptive generation and quota behavior.
+    // A database error does NOT silently initiate a paid call.
+    if (!apiKey) return jsonResponse({ error: "The lesson service is temporarily unavailable. Please try again." },503);
     let lesson = await requestLesson(apiKey, model, prompt, schema);
     normalizeGeneratedPronunciation(lesson);
     shuffleAssemblyIfOrdered(lesson);
