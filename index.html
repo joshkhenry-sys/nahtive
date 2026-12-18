@@ -2118,6 +2118,77 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 #account-modal .signin-legal .account-analytics-preferences{margin:4px auto 0;padding:8px 4px;text-align:center;font-size:12px}
 </style>
 <script id="nahtive-app-footer-detect">(()=>{try{if(location.protocol==='capacitor:'||window.Capacitor?.isNativePlatform?.())document.documentElement.setAttribute('data-nahtive-native-footerless','');}catch{}})();</script>
+<style id="nahtive-speaking-allowance-v1">
+#nahtive-premium-dialog{box-sizing:border-box;max-width:min(440px,calc(100% - 28px));width:440px;max-height:calc(100dvh - 36px);overflow:auto;padding:0;border:0;border-radius:20px;background:#F8F7F3;color:#0B1D36;font-family:Inter,system-ui,sans-serif;box-shadow:0 16px 65px #0b1d3633}
+#nahtive-premium-dialog::backdrop{background:#0B1D3699}
+#nahtive-premium-dialog .premium-sheet{position:relative;display:grid;gap:18px;padding:28px 24px 22px}
+#nahtive-premium-dialog .premium-sheet>*{margin:0}
+#nahtive-premium-dialog .premium-close{position:absolute;right:12px;top:12px;min-width:44px;min-height:44px;font-size:25px;background:none;border:0;color:#0B1D36}
+#nahtive-premium-dialog .premium-sheet h2{font-size:29px;line-height:1.16;font-weight:700;letter-spacing:-.55px;color:#0B1D36;padding-right:30px}
+#nahtive-premium-dialog .premium-sheet p{font-size:15px;line-height:1.5;color:#475569}
+#nahtive-premium-dialog .premium-mark{display:inline-flex;align-items:center;gap:8px;align-self:start;font-weight:600;font-size:15px;color:#795800}
+#nahtive-premium-dialog .premium-offer{background:#0B1D36;border-radius:14px;padding:19px;display:grid;gap:13px;color:#fff}
+#nahtive-premium-dialog .premium-offer strong{font-size:22px;color:white;font-weight:700}
+#nahtive-premium-dialog .premium-offer ul{display:grid;gap:9px;list-style:none;padding:0;margin:0;font-size:14px;line-height:1.4;color:#E5ECF7}
+#nahtive-premium-dialog .premium-offer li{display:flex;gap:9px;align-items:flex-start}
+#nahtive-premium-dialog .premium-offer li::before{content:"✓";color:#F5B800;font-weight:700}
+#nahtive-premium-dialog .premium-actions{display:grid;gap:7px}
+#nahtive-premium-dialog button:not(.premium-close),#view-lesson .allowance-speaking-secondary{min-height:44px;border-radius:10px;padding:12px 15px;font:600 15px/1.35 Inter,system-ui,sans-serif}
+/* nahtive-premium-gold-v2: matches the website's premium finish */
+#nahtive-premium-dialog .premium-purchase{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#e8a600 0%,#ffcf40 48%,#f5b800 80%)!important;color:#0B1D36!important;border:1px solid #dca100!important;box-shadow:0 2px 0 #c58b00,0 4px 12px #a875001f}
+#nahtive-premium-dialog[open] .premium-purchase:not(:disabled):not([hidden])::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#ffffff60 49%,transparent 68%);transform:translateX(-110%);animation:nahtive-premium-gold-sheen 1.5s ease-in-out .25s 1 both}
+@keyframes nahtive-premium-gold-sheen{0%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+#nahtive-premium-dialog .premium-purchase:focus-visible{outline:3px solid #0B1D36;outline-offset:3px}
+#nahtive-premium-dialog .premium-purchase:active:not(:disabled){box-shadow:0 1px 0 #c58b00}
+@media(prefers-reduced-motion:reduce){#nahtive-premium-dialog[open] .premium-purchase::before{animation:none!important;display:none}}
+#nahtive-premium-dialog .premium-dismiss{color:#0B1D36;background:transparent;border:0}
+#nahtive-premium-dialog [hidden]{display:none!important}
+#nahtive-premium-dialog .premium-purchase:disabled{opacity:.6}
+#nahtive-premium-dialog #premium-purchase-note,#nahtive-premium-dialog #premium-purchase-status{font-size:12.5px;text-align:center;color:#475569}
+#view-lesson #lesson-stage-card .allowance-speaking{max-width:640px;margin:0 auto!important;display:grid;gap:16px;padding:4px 0!important}
+#view-lesson #lesson-stage-card .allowance-speaking>*{margin:0!important}
+#view-lesson .allowance-speaking h2{font-size:clamp(24px,6vw,32px);line-height:1.18;color:#0B1D36;font-weight:700}
+#view-lesson .allowance-speaking p{font-size:16px;line-height:1.5;color:#475569}
+#view-lesson .allowance-speaking .allowance-speaking-saved{padding:15px 16px;background:#FFF3CC;border-radius:12px;color:#634800;font-weight:600;font-size:14px;line-height:1.5}
+#view-lesson .allowance-speaking-secondary{background:none;color:#0B1D36;border:1px solid #CBD5E1;width:100%;text-align:center}
+@media(max-width:370px){#nahtive-premium-dialog .premium-sheet{padding:24px 18px 16px;gap:13px}}
+</style>
+<style id="nahtive-launch-premium-v3">
+ #nahtive-premium-dialog .premium-sheet{gap:13px;padding:24px 23px 17px}
+ #nahtive-premium-dialog .premium-sheet h2{font-size:clamp(25px,6vw,32px);padding-right:18px;line-height:1.13}
+ #nahtive-premium-dialog .premium-offer{gap:9px;padding:18px}
+ #nahtive-premium-dialog .premium-offer ul{gap:8px;font-size:14px}
+ #nahtive-premium-dialog .premium-offer li{line-height:1.32}
+ #nahtive-premium-dialog .premium-includes{font-size:12.5px;color:#D1DDEB}
+ #nahtive-premium-dialog .premium-offer li b{font-weight:650;color:#fff}
+ #nahtive-premium-dialog .premium-offer li small{display:block;color:#D1DDEB;font-size:12px;margin-top:2px}
+ #nahtive-premium-dialog .premium-sheet #premium-offer-context{line-height:1.4}
+ #view-home #membership-plans.membership-launch-v3.membership-editorial{background:#fff!important;width:100%!important;max-width:1160px!important;margin:0 auto!important;padding:clamp(36px,5vw,68px) clamp(20px,4vw,52px)!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-intro{max-width:690px;margin:0 0 28px!important;text-align:left!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-intro h2{font-family:Nunito,Inter,sans-serif!important;font-weight:800!important;letter-spacing:-.04em;color:#0B1D36!important;line-height:1.12}
+ #view-home #membership-plans.membership-launch-v3 .membership-intro p{font-size:17px!important;color:#475569!important;line-height:1.5}
+ #view-home #membership-plans.membership-launch-v3 .membership-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;align-items:stretch}
+ #view-home #membership-plans.membership-launch-v3 :is(#tier-card-free,#tier-card-pro){display:flex!important;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(23px,3.2vw,38px)!important;border-radius:16px!important;min-width:0;transform:none!important;box-shadow:none!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-free{background:#F5F3EE!important;border:1px solid #E2DDD4!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro{background:linear-gradient(145deg,#172F50,#0B1D36 60%)!important;border:1px solid #233E5C!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro :is(h3,p,small,li,span){color:#fff!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro h3{color:#F5C549!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro .membership-description,#view-home #membership-plans.membership-launch-v3 #tier-card-pro .membership-footnote{color:#D1DDEB!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro li span:first-child{color:#F5C549!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-price{font-size:clamp(37px,4.7vw,52px)!important;line-height:1.12!important;margin:12px 0!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-description{min-height:48px;margin:8px 0 16px!important;font-size:15px!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-benefits{display:grid;gap:12px!important;margin:0!important;padding:20px 0 0!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-benefits li{font-size:15px!important;line-height:1.45;align-items:flex-start}
+ #view-home #membership-plans.membership-launch-v3 .membership-benefits li span:last-child{flex:1;min-width:0;flex-shrink:1}
+ #view-home #membership-plans.membership-launch-v3 #btn-activate-pro:not(:disabled),#header-upgrade:not(:disabled),#account-upgrade:not(:disabled){position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#E9A800,#FFD45A 48%,#F5B800 84%)!important;color:#0B1D36!important;border:1px solid #DDA100!important}
+ #view-home #membership-plans.membership-launch-v3 #btn-activate-pro:not(:disabled)::before,#header-upgrade:not(:disabled)::before,#account-upgrade:not(:disabled)::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff6b 50%,transparent 65%);transform:translateX(-110%)}
+ #view-home #membership-plans.membership-launch-v3 #btn-activate-pro:hover::before,#header-upgrade:hover::before,#account-upgrade:hover::before{animation:nahtive-premium-gold-sheen 1.25s ease-in-out 1}
+ #view-home #membership-plans.membership-launch-v3 #btn-activate-free{background:transparent!important;border:1px solid #0B1D36!important;color:#0B1D36!important}
+ #view-home #membership-plans.membership-launch-v3 button{border-radius:10px!important;font-weight:650!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-footnote{font-size:12.5px!important;margin:9px 0 0!important;text-align:center}
+ @media(max-width:700px){#view-home #membership-plans.membership-launch-v3 .membership-grid{grid-template-columns:minmax(0,1fr)!important}#view-home #membership-plans.membership-launch-v3 .membership-description{min-height:0}}
+ @media(prefers-reduced-motion:reduce){#view-home #membership-plans.membership-launch-v3 #btn-activate-pro::before,#header-upgrade::before,#account-upgrade::before{animation:none!important;display:none}}
+ </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -2140,7 +2211,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
         <span id="plan-badge-text" class="inline-flex items-center px-3.5 py-2 rounded-full bg-blue-50 border border-cobalt/20 text-xs font-bold text-cobalt">Free and Premium memberships</span>
         <button type="button" onclick="showWorkspacePanel('overview')" id="workspace-nav-btn" class="hidden px-3.5 py-2 rounded-full bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition-colors">My workspace</button>
 
-        <button id="header-upgrade" type="button" hidden onclick="requestBilling('checkout')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z"/></svg><span>Upgrade <span class="upgrade-premium-word">to Premium</span></span></button><button type="button" onclick="openAccountModal()" id="home-account-btn"
+        <button id="header-upgrade" type="button" hidden onclick="openPremiumOffer('header')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z"/></svg><span>Upgrade <span class="upgrade-premium-word">to Premium</span></span></button><button type="button" onclick="openAccountModal()" id="home-account-btn"
           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card hover:bg-subtle border border-hairline text-xs sm:text-sm font-semibold text-ink transition-colors">
           <span id="account-status-dot" class="w-2 h-2 rounded-full bg-cobalt"></span>
           <span id="account-status-label">Sign in</span>
@@ -2346,7 +2417,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       
       <!-- MEMBERSHIP PLANS: BETA FULL ACCESS ($0) -->
       <section aria-labelledby="free-tools-title" style="background:#FAF8F5;color:#0F172A;padding:48px 24px"><div style="max-width:960px;margin:auto"><p style="color:#785500;font-weight:800;font-size:12px;letter-spacing:.12em">EXPERIENCE ÑAHTIVE</p><h2 id="free-tools-title" style="font-size:clamp(28px,5vw,42px);line-height:1.15;font-weight:800;color:#0F172A;margin:12px 0">Discover what you're capable of.</h2><p style="color:#334155;margin-bottom:24px">Explore free Spanish training tools. No account required.</p><div style="border-top:1px solid #D8D3C8;padding:20px 0"><h3 style="font-size:22px;font-weight:800;color:#0F172A">Find your Spanish level</h3><p style="color:#334155">Try a written placement screening and discover a suggested starting point.</p><a href="/spanish-level-test" style="display:inline-block;margin-top:10px;font-weight:800;color:#0F172A;text-decoration:underline">Take the free assessment →</a></div><div style="border-top:1px solid #D8D3C8;padding:20px 0"><h3 style="font-size:22px;font-weight:800;color:#0F172A">Master Spanish verb patterns</h3><p style="color:#334155">Practice common regular and irregular verbs in three tenses.</p><a href="/spanish-conjugation-trainer" style="display:inline-block;margin-top:10px;font-weight:800;color:#0F172A;text-decoration:underline">Practice conjugation →</a></div></div></section>
-<section id="membership-plans" class="membership-editorial"><div class="membership-intro"><h2>Choose your membership.</h2><p>Practical Spanish, at your pace.</p></div><div class="membership-grid"><div id="tier-card-free"><div><h3>Free</h3><p class="membership-price">$0 <small>/ month</small></p><p class="membership-description">Build a daily learning habit.</p><ul class="membership-benefits"><li><span>✓</span><span>3 new lessons daily</span></li><li><span>✓</span><span>A1–C2 curriculum and natural audio</span></li><li><span>✓</span><span>Unlimited lesson review</span></li><li><span>✓</span><span>12 pronunciation checks daily</span></li><li><span>✓</span><span>Saved progress</span></li></ul></div><div><button type="button" onclick="activatePlan('free')" id="btn-activate-free">Start learning free</button></div></div><div id="tier-card-pro"><div><h3>Premium</h3><p class="membership-price">$19.99 <small>/ month</small></p><p class="membership-description">Train without daily lesson limits.</p><ul class="membership-benefits"><li><span>✓</span><span>Everything in Free</span></li><li><span>✓</span><span>Unlimited new lessons</span></li><li><span>✓</span><span>Live conversation and speaking feedback</span></li><li><span>✓</span><span>Personalized review and assessments</span></li></ul></div><div><button type="button" onclick="requestBilling('checkout')" id="btn-activate-pro">Unlock Premium</button><p class="membership-footnote">Secure checkout. Cancel anytime.</p></div></div></div></section>
+<section id="membership-plans" class="membership-editorial membership-launch-v3"><div class="membership-intro"><h2>Unlock your full potential.</h2><p>Build confidence with real conversations, structured training and feedback that takes you further.</p></div><div class="membership-grid"><div id="tier-card-free"><div><h3>Ñahtive Free</h3><p class="membership-price">$0 <small>/ month</small></p><p class="membership-description">Start building your Spanish habit.</p><ul class="membership-benefits"><li><span aria-hidden="true">✓</span><span>3 new lessons daily across A1–C2</span></li><li><span aria-hidden="true">✓</span><span>One live speaking start per unfinished lesson (up to 3 daily)</span></li><li><span aria-hidden="true">✓</span><span>1 extra live conversation or retry daily</span></li><li><span aria-hidden="true">✓</span><span>9 pronunciation checks daily</span></li><li><span aria-hidden="true">✓</span><span>18 writing and 12 conversation assessments daily</span></li><li><span aria-hidden="true">✓</span><span>Saved progress and review of saved materials</span></li></ul></div><div><button type="button" onclick="startFocusedLesson()" id="btn-activate-free">Start learning free</button><p class="membership-footnote">No payment required.</p></div></div><div id="tier-card-pro"><div><h3>✧ Ñahtive Premium</h3><p class="membership-price">$19.99 <small>/ month</small></p><p class="membership-description">Everything in Free, with more room to practice and progress.</p><ul class="membership-benefits"><li><span aria-hidden="true">✓</span><span>Unlimited new lessons across A1–C2</span></li><li><span aria-hidden="true">✓</span><span>40 live conversation starts daily · up to 10 minutes each</span></li><li><span aria-hidden="true">✓</span><span>120 pronunciation checks daily</span></li><li><span aria-hidden="true">✓</span><span>150 writing assessments daily</span></li><li><span aria-hidden="true">✓</span><span>80 conversation assessments daily</span></li><li><span aria-hidden="true">✓</span><span>60 personalized analyses daily</span></li></ul></div><div><button type="button" onclick="requestBilling('checkout')" id="btn-activate-pro">Upgrade to Premium</button><p class="membership-footnote">Cancel anytime.</p></div></div></div></section>
     <section id="public-final-cta" class="public-final-cta"><h2>Make Spanish part of <span style="white-space:nowrap">your life.</span></h2><button type="button" onclick="startFocusedLesson()" class="editorial-cta">Start learning free →</button><p>No credit card required for Free.</p></section>
 </main>
 
@@ -2407,7 +2478,15 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
   <!-- ===================================================================== -->
   <!-- ACCOUNT, VOICE STUDIO & SUPABASE CLOUD SYNC MODAL                     -->
   <!-- ===================================================================== -->
-  <dialog id="training-upgrade" aria-labelledby="training-upgrade-title"><div class="upgrade-content"><button type="button" class="upgrade-close" onclick="closeTrainingUpgrade()" aria-label="Close upgrade">×</button><p class="upgrade-kicker">YOUR DAILY TRAINING</p><h2 id="training-upgrade-title">Your daily training is complete.<br>Keep your momentum.</h2><p>You've reached today's three-new-lesson allowance. Unlock unlimited new lessons and keep building your Spanish.</p><div class="upgrade-segments" aria-label="Three of three new lessons used"><span>Lesson 1</span><span>Lesson 2</span><span>Lesson 3</span></div><div class="upgrade-price"><p>Ñahtive Premium</p><strong>$19.99 <small>/ month</small></strong><span>About 67¢ a day · Cancel anytime</span></div><ul><li>Unlimited new lessons</li><li>Live conversation practice</li><li>Personalized training and detailed feedback</li><li>Speaking, listening and writing assessments</li></ul><button type="button" class="upgrade-cta" onclick="requestBilling('checkout')">Unlock Premium · $19.99/mo →</button><p class="upgrade-note">Secure checkout · Cancel anytime.</p><button type="button" class="upgrade-dismiss" onclick="closeTrainingUpgrade()">Not now · Return tomorrow for free</button><button type="button" class="upgrade-dismiss" onclick="closeTrainingUpgrade();exitLessonToHome();showWorkspacePanel('curriculum')">Review previous lessons</button></div></dialog>
+  <dialog id="nahtive-premium-dialog" aria-labelledby="premium-offer-heading"><section class="premium-sheet">
+<button type="button" class="premium-close" aria-label="Close Premium" onclick="closePremiumOffer()">×</button>
+<div class="premium-mark" aria-hidden="true">✧ Ñahtive Premium</div>
+<h2 id="premium-offer-heading">Keep learning.</h2>
+<p id="premium-offer-context"></p>
+<div class="premium-offer"><strong id="premium-offer-price">Premium membership</strong><span class="premium-includes">Everything in Free, plus:</span><ul><li><span><b>Unlimited new lessons</b></span></li><li><span><b>40 live conversations daily</b><small>Up to 10 minutes per session</small></span></li><li><span><b>120 pronunciation checks daily</b></span></li><li><span><b>150 writing assessments daily</b></span></li><li><span><b>80 conversation assessments daily</b></span></li><li><span><b>60 personalized analyses daily</b></span></li></ul></div>
+<div class="premium-actions"><button type="button" class="premium-purchase" id="premium-offer-purchase" onclick="purchasePremiumOffer()" hidden>Continue to checkout</button><p id="premium-purchase-note"></p><p id="premium-purchase-status" role="status" hidden></p><button type="button" class="premium-dismiss" id="premium-offer-dismiss" onclick="closePremiumOffer()">Not now</button></div>
+</section></dialog>
+<dialog id="training-upgrade" aria-labelledby="training-upgrade-title"><div class="upgrade-content"><button type="button" class="upgrade-close" onclick="closeTrainingUpgrade()" aria-label="Close upgrade">×</button><p class="upgrade-kicker">YOUR DAILY TRAINING</p><h2 id="training-upgrade-title">Your daily training is complete.<br>Keep your momentum.</h2><p>You've reached today's three-new-lesson allowance. Unlock unlimited new lessons and keep building your Spanish.</p><div class="upgrade-segments" aria-label="Three of three new lessons used"><span>Lesson 1</span><span>Lesson 2</span><span>Lesson 3</span></div><div class="upgrade-price"><p>Ñahtive Premium</p><strong>$19.99 <small>/ month</small></strong><span>About 67¢ a day · Cancel anytime</span></div><ul><li>Unlimited new lessons</li><li>Live conversation practice</li><li>Personalized training and detailed feedback</li><li>Speaking, listening and writing assessments</li></ul><button type="button" class="upgrade-cta" onclick="requestBilling('checkout')">Unlock Premium · $19.99/mo →</button><p class="upgrade-note">Secure checkout · Cancel anytime.</p><button type="button" class="upgrade-dismiss" onclick="closeTrainingUpgrade()">Not now · Return tomorrow for free</button><button type="button" class="upgrade-dismiss" onclick="closeTrainingUpgrade();exitLessonToHome();showWorkspacePanel('curriculum')">Review previous lessons</button></div></dialog>
   <div id="account-modal" role="dialog" aria-modal="true" aria-label="Account" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-2xs">
     <div class="account-settings-shell bg-card border border-hairline rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="account-settings-header flex items-center justify-between border-b border-hairline pb-4">
@@ -2440,7 +2519,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 
       <div class="account-body account-signed-in-only">
   <div class="account-profile"><div class="account-avatar"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 21v-2.4a7.2 7.2 0 0 1 14.4 0V21"/></svg></div><h3 id="account-display-name">Your account</h3><p id="account-display-email"></p></div>
-  <div class="account-membership-card"><p id="billing-membership" class="text-sm font-bold text-ink" aria-live="polite"></p><p id="account-membership-detail"></p><details><summary class="account-plan-summary">View membership <svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-plan-options"><p id="account-plan-benefits"></p><button id="account-upgrade" type="button" hidden style="background:#F5B800;color:#0B1D36;border-radius:8px;padding:10px 16px;font-weight:700" onclick="requestBilling('checkout')">Upgrade to Premium · $19.99/mo</button><button id="billing-portal" hidden type="button" class="text-sm font-bold text-ink" onclick="requestBilling('portal')">Manage subscription</button></div></details></div>
+  <div class="account-membership-card"><p id="billing-membership" class="text-sm font-bold text-ink" aria-live="polite"></p><p id="account-membership-detail"></p><details><summary class="account-plan-summary">View membership <svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-plan-options"><p id="account-plan-benefits"></p><button id="account-upgrade" type="button" hidden style="background:#F5B800;color:#0B1D36;border-radius:8px;padding:10px 16px;font-weight:700" onclick="openPremiumOffer('header')">Upgrade to Premium · $19.99/mo</button><button id="billing-portal" hidden type="button" class="text-sm font-bold text-ink" onclick="requestBilling('portal')">Manage subscription</button></div></details></div>
   <div class="account-rows">
   <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#F8F7F3"/><circle cx="15" cy="12" r="2" fill="#F8F7F3"/><circle cx="10" cy="18" r="2" fill="#F8F7F3"/></svg><span>Learning preferences</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><section id="learning-intelligence-settings" class="hidden rounded-2xl border border-hairline bg-subtle/50 p-4 space-y-4">
         
@@ -3564,7 +3643,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;clearTimeout(session.usageTimer);Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
       currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
       state.dailyQuota=null;state.dailyQuotaError=false;state.dailyQuotaRevision=(state.dailyQuotaRevision||0)+1;
-      state.user=user;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
+      state.user=user;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.speakingAllowanceLimit=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
       document.getElementById('assessment-speaking')?.classList.add('hidden');document.getElementById('recall-check')?.replaceChildren();
       document.getElementById('view-lesson')?.classList.add('hidden');document.getElementById('view-home')?.classList.remove('hidden');
       loadProgress();
@@ -3857,6 +3936,156 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       return btoa(binary);
     }
 
+    
+    // Only the server can deny or grant paid usage; no client-side bypass.
+    function speakingAllowanceError(error){
+      return error?.code==='ai_daily_limit'||/^Today.s allowance for (live conversations|conversation assessments) has been reached\./i.test(String(error?.message||''));
+    }
+    async function readConversationError(error,fallback){
+      let detail=null;
+      try{detail=await error?.context?.json();}catch{}
+      const e=new Error(detail?.error||error?.message||fallback);
+      e.code=detail?.code||'';e.quota=detail?.quota||null;return e;
+    }
+    function speakingDraftKey(id){return learnerStorageKey('nahtive-speaking-pending:'+id);}
+    function currentSpeakingLimit(){
+      const x=state.speakingAllowanceLimit;
+      return x&&state.activeLesson&&x.owner===state.user?.id&&x.lessonId===state.activeLesson.id?x:null;
+    }
+    function saveSpeakingDraft(){
+      if(!state.user||!state.activeLesson||state.step!==5)return false;
+      try{
+        saveActiveSession();
+        const raw=sessionStorage.getItem(learnerStorageKey(KEYS.ACTIVE_SESSION));
+        const snapshot=JSON.parse(raw||'null');
+        if(!snapshot||snapshot.lessonId!==state.activeLesson.id||snapshot.step!==5)return false;
+        localStorage.setItem(speakingDraftKey(snapshot.lessonId),JSON.stringify(snapshot));return true;
+      }catch{return false;}
+    }
+    function pendingSpeakingDraft(id){
+      if(!state.user)return null;
+      try{
+        const draft=JSON.parse(localStorage.getItem(speakingDraftKey(id))||'null');
+        return draft?.lessonId===id&&draft.step===5?draft:null;
+      }catch{return null;}
+    }
+    function forgetSpeakingDraft(id){try{localStorage.removeItem(speakingDraftKey(id));}catch{}}
+    function finishSpeakingLater(){
+      if(!saveSpeakingDraft()){
+        const dock=document.getElementById('lesson-dock-status');
+        if(dock)dock.textContent='Progress could not be saved on this device. Keep this lesson open or try again.';
+        return;
+      }
+      state.speakingAllowanceLimit=null;closePremiumOffer();exitLessonToHome();
+    }
+    function retryLimitedSpeaking(){
+      if(lessonConversationBusy||!state.activeLesson||liveVoiceSession)return;
+      state.speakingAllowanceLimit=null;
+      renderLessonStep();
+      if(state.step5RetrySession)void endLiveConversation();else void startLiveConversation('lesson');
+    }
+    function renderSpeakingAllowanceStep(stage,primary,dock,replay){
+      const limit=currentSpeakingLimit();
+      if(!limit||state.step5Passed)return false;
+      if(limit.day&&limit.day!==new Date().toISOString().slice(0,10)){state.speakingAllowanceLimit=null;if(!state.step5RetrySession)state.step5FeedbackHtml='';saveSpeakingDraft();return false;}
+      const saved=saveSpeakingDraft();
+      const grade=limit.service==='assessment',premium=limit.premium;
+      stage.innerHTML='<section class="allowance-speaking" aria-label="Speaking allowance reached"><h2>'+ (grade?'Conversation recorded.':'Daily speaking limit reached.')+'</h2><p>'+ (grade?'Your response is ready for assessment, but your daily assessment allowance has been used.':'Your daily live conversation allowance has been used. You can finish this speaking step when it resets.')+'</p><div class="allowance-speaking-saved">'+(saved?'✓ Your earlier lesson activities are saved on this device. Speaking is not yet assessed.':'Keep this lesson open to preserve your progress.')+'</div><button type="button" class="allowance-speaking-secondary" onclick="retryLimitedSpeaking()">'+(grade?'Retry assessment':'Try conversation again')+'</button>'+(saved&&!premium?'<button type="button" class="allowance-speaking-secondary" onclick="finishSpeakingLater()">Save &amp; finish later</button>':'')+'</section>';
+      if(replay)replay.classList.add('hidden');
+      dock.textContent='Daily allowances reset at midnight UTC.';
+      primary.disabled=false;
+      primary.textContent=premium?'Save & finish later':'Explore Premium';
+      primary.onclick=premium?finishSpeakingLater:()=>openPremiumOffer(grade?'assessment':'speaking');
+      return true;
+    }
+    function recordSpeakingAllowance(error,service,practiceMode,owner,lessonId){
+      if(!speakingAllowanceError(error)||!owner||state.user?.id!==owner)return false;
+      const premium=typeof error.quota?.is_premium==='boolean'?error.quota.is_premium:state.plan==='pro';
+      if(!practiceMode&&state.activeLesson?.id===lessonId&&state.step===5){
+        state.speakingAllowanceLimit={owner,lessonId,service,premium,day:new Date().toISOString().slice(0,10)};
+        saveSpeakingDraft();
+      }
+      if(!premium)openPremiumOffer(service==='assessment'?'assessment':'speaking');
+      return true;
+    }
+    function premiumNative(){return document.documentElement.classList.contains('nahtive-native');}
+    function premiumPreviewPlugin(){
+      if(!premiumNative()||window.Capacitor?.getPlatform?.()!=='android')return null;
+      return window.Capacitor?.Plugins?.NahtivePreviewCheckout||null;
+    }
+    let premiumOfferVersion=0,premiumOfferBusy=false;
+    async function openPremiumOffer(reason='header'){
+      if(!state.user)return;
+      if(reason==='header'&&state.plan==='pro'){if(typeof openNativePremiumMembership==='function')openNativePremiumMembership();else openAccountModal();return;}
+      const dialog=document.getElementById('nahtive-premium-dialog');
+      if(!dialog)return;
+      const version=++premiumOfferVersion;
+      const title=document.getElementById('premium-offer-heading'),copy=document.getElementById('premium-offer-context'),price=document.getElementById('premium-offer-price'),button=document.getElementById('premium-offer-purchase'),note=document.getElementById('premium-purchase-note'),status=document.getElementById('premium-purchase-status');
+      title.textContent=reason==='speaking'?'Keep the conversation going.':reason==='assessment'?'Keep building your skills.':reason==='lessons'?'Keep learning today.':'Unlock your full potential.';
+      copy.textContent=reason==='speaking'?'Your available speaking allowance is used. Upgrade for more practice, or return after the daily reset.':reason==='assessment'?'Your daily conversation assessment allowance is used. Premium includes more assessments.':reason==='lessons'?'You have used your three new free lessons today. Premium removes the new lesson limit.':'Train more often. Speak longer. Get feedback that helps you improve.';
+      status.hidden=true;status.textContent='';button.hidden=true;button.disabled=false;
+      price.textContent='Premium membership';note.textContent='';
+      if(!dialog.open)dialog.showModal();
+      if(!premiumNative()){
+        price.textContent='$19.99 / month';button.textContent='Upgrade to Premium';button.hidden=false;note.textContent='Cancel anytime.';return;
+      }
+      const plugin=premiumPreviewPlugin();
+      if(plugin){
+        try{
+          const result=await plugin.isAvailable();
+          if(version!==premiumOfferVersion||!dialog.open)return;
+          if(result?.available){
+            price.textContent='$19.99 / month';button.hidden=false;button.textContent='Upgrade to Premium';note.textContent='Private Android preview · Live Stripe checkout. Completing payment starts a paid subscription.';return;
+          }
+        }catch{}
+      }
+      if(version!==premiumOfferVersion||!dialog.open)return;
+      note.textContent='In-app subscriptions are not enabled in this build. Existing Premium memberships are recognized.';
+    }
+    function closePremiumOffer(){
+      premiumOfferVersion++;
+      const dialog=document.getElementById('nahtive-premium-dialog');
+      if(dialog?.open)dialog.close();
+    }
+    async function purchasePremiumOffer(){
+      if(premiumOfferBusy||!state.user||!sbClient)return;
+      if(!premiumNative()){closePremiumOffer();return requestBilling('checkout');}
+      const plugin=premiumPreviewPlugin(),owner=state.user.id;
+      if(!plugin)return;
+      const button=document.getElementById('premium-offer-purchase'),status=document.getElementById('premium-purchase-status');
+      premiumOfferBusy=true;button.disabled=true;status.hidden=false;status.textContent='Preparing secure checkout…';
+      try{
+        const allowed=await plugin.isAvailable();
+        if(!allowed?.available||state.user?.id!==owner)throw Error('Checkout is only available in the private Android preview.');
+        await refreshBillingEntitlement();
+        if(state.user?.id!==owner)throw Error('Your account changed. Try again.');
+        if(state.plan==='pro'){closePremiumOffer();return;}
+        const {data,error}=await sbClient.functions.invoke('billing-checkout',{body:{action:'checkout'}});
+        if(error)throw await readConversationError(error,'Checkout could not start.');
+        if(data?.founder){await refreshBillingEntitlement();closePremiumOffer();return;}
+        if(state.user?.id!==owner)throw Error('Your account changed. Try again.');
+        const url=new URL(data?.url||'');
+        if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com'||url.username||url.password||url.port)throw Error('Invalid checkout link.');
+        await plugin.open({url:url.href});
+        closePremiumOffer();
+      }catch(error){status.textContent=error?.message||'Could not open checkout. Please try again.';}
+      finally{premiumOfferBusy=false;button.disabled=false;}
+    }
+    // Webhook-verified entitlements are refreshed on returning from the browser.
+    async function refreshPremiumOnReturn(){
+      if(!premiumNative()||!state.user||document.hidden)return;
+      const owner=state.user.id;
+      try{await refreshBillingEntitlement();}catch{return;}
+      const limit=currentSpeakingLimit();
+      if(state.user?.id===owner&&state.plan==='pro'&&limit&&!limit.premium&&!lessonConversationBusy){
+        state.speakingAllowanceLimit=null;
+        saveSpeakingDraft();
+        if(!document.getElementById('view-lesson')?.classList.contains('hidden'))renderLessonStep();
+      }
+    }
+    window.addEventListener('focus',refreshPremiumOnReturn);
+    document.addEventListener('visibilitychange',refreshPremiumOnReturn);
+
     let lessonConversationBusy = false;
     async function startLiveConversation(mode = 'lesson') {
       if (lessonConversationBusy || liveVoiceSession) return;
@@ -3868,6 +4097,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       if (!practiceMode && !lesson) return;
       if (!sbClient || !state.user) { openAccountModal(); return; }
       if(!practiceMode&&document.querySelector('#lesson-stage-card .speaking-result'))renderGuidedSpeakingPractice(lesson,document.getElementById('lesson-stage-card'),document.getElementById('lesson-primary-btn'),document.getElementById('lesson-dock-status'),document.getElementById('lesson-replay-btn'),true);
+      const allowanceOwner=state.user.id,allowanceLessonId=lesson?.id;
       const startId = assessmentMode ? 'assessment-live-start' : practiceMode ? 'practice-live-start' : 'live-conversation-start';
       const statusId = assessmentMode ? 'assessment-live-status' : practiceMode ? 'practice-live-status' : 'live-conversation-status';
       const endId = assessmentMode ? 'assessment-live-end' : practiceMode ? 'practice-live-end' : 'live-conversation-end';
@@ -3955,11 +4185,9 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
           const timeout = setTimeout(() => reject(new Error('The secure audio connection timed out. Please try again.')), 12000);
           pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(timeout); resolve(true); } });
         });
-        const result = await sbClient.functions.invoke('create-live-token', { body: { situation: practiceMode ? situation : (objectiveContext + ' Setting: ' + situation).slice(0,1200), mode: assessmentMode?'lesson':practiceMode ? 'practice' : 'lesson', level, sdp: pc.localDescription?.sdp || '' } });
+        const result = await sbClient.functions.invoke('create-live-token', { body: { situation: practiceMode ? situation : (objectiveContext + ' Setting: ' + situation).slice(0,1200), mode: assessmentMode?'assessment':practiceMode ? 'practice' : 'lesson', lessonId: !practiceMode && !assessmentMode ? lesson?.id || null : null, level, sdp: pc.localDescription?.sdp || '' } });
         if (result.error) {
-          let message = result.error.message || 'Could not create a live session.';
-          try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
-          throw new Error(message);
+          throw await readConversationError(result.error,'Could not create a live session.');
         }
         if (!result.data?.sdp) throw new Error(result.data?.error || "The conversation connection couldn't be started. Please try again.");
         await pc.setRemoteDescription({ type: 'answer', sdp: result.data.sdp });
@@ -3972,8 +4200,9 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
         if(!practiceMode)setLessonSpeakingPhase('error');
         if (status) status.textContent = error.message || 'Could not start the live conversation.';
         if (start) { start.disabled = false; start.textContent = practiceMode ? 'Start talking' : 'Start live conversation'; } if (end) end.disabled = true;
+        recordSpeakingAllowance(error,'live',practiceMode,allowanceOwner,allowanceLessonId);
       } finally {
-        if (!practiceMode) { lessonConversationBusy = false; if (primary) { primary.disabled = false; primary.textContent = liveVoiceSession ? 'Finish & grade' : 'Start conversation'; } }
+        if (!practiceMode) { lessonConversationBusy = false; if(currentSpeakingLimit()){renderLessonStep();}else if (primary) { primary.disabled = false; primary.textContent = liveVoiceSession ? 'Finish & grade' : 'Start conversation'; } }
       }
     }
 
@@ -3984,6 +4213,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       clearTimeout(session.usageTimer);
       if (session.mode === 'lesson') { setLessonSpeakingPhase('grading');lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
       const assessmentMode=session.mode==='assessment';
+      const allowanceOwner=state.user?.id,allowanceLessonId=state.activeLesson?.id;
       const practiceMode = session.mode === 'practice'||assessmentMode;
       try {
       const closeButton = document.getElementById(assessmentMode ? 'assessment-live-end' : practiceMode ? 'practice-live-end' : 'live-conversation-end');
@@ -4046,9 +4276,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
             }
           } });
           if (result.error) {
-            let message = result.error.message || 'Conversation assessment failed.';
-            try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
-            throw new Error(message);
+            throw await readConversationError(result.error,'Conversation assessment failed.');
           }
           const evaluation = result.data?.evaluation || null; state.liveConversationEvaluation = evaluation;
           if (evaluation?.sufficientEvidence) {
@@ -4100,8 +4328,8 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
           }
         } catch (error) {
           const message = error.message || 'Conversation assessment is temporarily unavailable.';
-          if (practiceMode) { if (status) status.textContent = message; }
-          else { state.step5Passed = false; state.step5RetrySession = { mode: 'lesson', level, situation: scenario, ready: false }; state.step5FeedbackHtml = '<p>'+escapeHtml(message)+' Your spoken exchange is retained. Retry assessment without speaking again.</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
+          if (practiceMode) { if (status) status.textContent = message; recordSpeakingAllowance(error,'assessment',true,allowanceOwner,allowanceLessonId); }
+          else { state.step5Passed = false; state.step5RetrySession = { mode: 'lesson', level, situation: scenario, ready: false }; recordSpeakingAllowance(error,'assessment',false,allowanceOwner,allowanceLessonId); state.step5FeedbackHtml = '<p>'+escapeHtml(message)+' Your spoken exchange is retained. Retry assessment without speaking again.</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
         }
       } else {
         const message = 'Not enough spoken conversation yet. Use your microphone for at least ' + requiredTurns + ' turns and say a few complete thoughts. Typed text does not count.';
@@ -4132,8 +4360,8 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       if (badgeText) badgeText.textContent = 'Free and Premium memberships';
       if (freeCard && proCard && btnFree && btnPro) {
         freeCard.className = 'membership-plan'; proCard.className = 'membership-plan';
-        btnFree.textContent = isPro ? 'Free plan' : 'Current plan'; btnFree.disabled=!!state.user; btnFree.setAttribute('aria-pressed',String(!isPro));
-        btnPro.textContent = billingOwner===state.user?.id&&billingEntitlement?.founder ? 'Founder Premium' : billingOwner===state.user?.id&&['active','trialing'].includes(billingEntitlement?.subscription_status) ? 'Premium active' : 'Unlock Premium'; btnPro.setAttribute('aria-pressed',String(isPro)); btnPro.disabled=isPro;
+        btnFree.textContent = !state.user ? 'Start learning free' : isPro ? 'Free plan' : 'Current plan'; btnFree.disabled=!!state.user; btnFree.setAttribute('aria-pressed',String(!isPro));
+        btnPro.textContent = billingOwner===state.user?.id&&billingEntitlement?.founder ? 'Founder Premium' : billingOwner===state.user?.id&&['active','trialing'].includes(billingEntitlement?.subscription_status) ? 'Premium active' : 'Upgrade to Premium'; btnPro.setAttribute('aria-pressed',String(isPro)); btnPro.disabled=isPro;
       }
     }
 
@@ -4688,7 +4916,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
         const details=make('details','library-unit');details.open=!!query||(libraryOpenUnits.has(key)?libraryOpenUnits.get(key)===unit.id:next?.unit.id===unit.id);
         const head=make('summary','library-unit-heading',null,details);const label=make('span','',null,head);make('strong','',unit.title,label);make('small','',objectives.filter(completed).length+' of '+objectives.length+' completed',label);make('span','library-chevron','⌄',head);
         head.addEventListener('click',()=>{if(!query){libraryOpenUnits.set(key,details.open?null:unit.id);if(!details.open)grid.querySelectorAll('details').forEach(d=>{if(d!==details)d.open=false;});}});
-        for(const {o,saved} of entries){const lesson=saved.find(l=>!done.has(l.id))||saved[saved.length-1];const p=progress.get(o.id);const active=next?.objective.id===o.id;const status=lesson&&!done.has(lesson.id)?'Ready to continue':completed(o)?(p?.next_review_at&&Date.parse(p.next_review_at)<=Date.now()?'Review recommended':'Completed'):active?'Next objective':'Not started';
+        for(const {o,saved} of entries){const lesson=saved.find(l=>!done.has(l.id))||saved[saved.length-1];const p=progress.get(o.id);const active=next?.objective.id===o.id;const status=lesson&&!done.has(lesson.id)?(pendingSpeakingDraft(lesson.id)?'Speaking step pending':'Ready to continue'):completed(o)?(p?.next_review_at&&Date.parse(p.next_review_at)<=Date.now()?'Review recommended':'Completed'):active?'Next objective':'Not started';
           row(details,o.objective,status,active,b=>lesson?startLesson(lesson.id):generatePracticalLesson(b,o.id));
           for(const extra of saved.filter(l=>l!==lesson))row(details,extra.title,done.has(extra.id)?'Completed':'Saved lesson',false,()=>startLesson(extra.id));
         }
@@ -5110,6 +5338,9 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
         _activePattern: activePattern,
         _activeOpi: activeOpi
       };
+      state.speakingAllowanceLimit=null;
+      const pending=pendingSpeakingDraft(found.id);
+      if(pending){try{sessionStorage.setItem(learnerStorageKey(KEYS.ACTIVE_SESSION),JSON.stringify(pending));if(restoreActiveSessionIfAny(state.activeLesson))return;}catch{}}
       state._step1Opts = shuffleArray(activeBlind.options);
       state.step = 1;
       state.readingAnswer=null;state.readingSubmitted=false;state.readingCorrect=false;state.readingIndex=0;state.readingResults=[];
@@ -5179,6 +5410,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
           step4PoolTiles: state.step4PoolTiles,
           sentenceVersion:4,step4Mode:state.step4Mode,step4OriginalMode:state.step4OriginalMode,step4Typed:state.step4Typed,step4Checked:state.step4Checked,step4Correct:state.step4Correct,step4Attempts:state.step4Attempts,step4HelpUsed:state.step4HelpUsed,step4ModelShown:state.step4ModelShown,step4Reviewed:state.step4Reviewed,step4Confusions:state.step4Confusions,
           step5Passed: state.step5Passed,
+          speakingAllowanceLimit:currentSpeakingLimit(),step5RetrySession:state.step5RetrySession?{mode:'lesson',level:state.step5RetrySession.level,situation:state.step5RetrySession.situation,ready:false}:null,
           step5LiveTranscript: state.step5LiveTranscript,          step5ScorePct: state.step5ScorePct,
           step5FeedbackHtml: state.step5FeedbackHtml,
           step5CurveballRevealed: state.step5CurveballRevealed
@@ -5186,14 +5418,15 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
       } catch (_e) {}
     }
 
-    function restoreActiveSessionIfAny() {
+    function restoreActiveSessionIfAny(activeOverride) {
       try {
         const raw = JSON.parse(sessionStorage.getItem(learnerStorageKey(KEYS.ACTIVE_SESSION)));
         if (!raw || !raw.lessonId) return false;
         const found = allLessons.find(l => l.id === raw.lessonId);
         if (!found) return false;
 
-        state.activeLesson = found;
+        state.activeLesson = activeOverride?.id===found.id?activeOverride:found;
+        state.speakingAllowanceLimit=raw.speakingAllowanceLimit?.owner===state.user?.id&&raw.speakingAllowanceLimit?.lessonId===found.id?raw.speakingAllowanceLimit:null;
         state.step = raw.step || 1;state.readingAnswer=raw.readingAnswer||null;state.readingSubmitted=Boolean(raw.readingSubmitted);state.readingCorrect=Boolean(raw.readingCorrect);state.readingIndex=Number(raw.readingIndex)||0;state.readingResults=Array.isArray(raw.readingResults)?raw.readingResults:[];
         state.step1Answer = raw.step1Answer || null;
         state.step1Submitted = Boolean(raw.step1Submitted);
@@ -5219,6 +5452,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
         state.step5LiveTranscript = raw.step5LiveTranscript || '';
         state.step5ScorePct = raw.step5ScorePct || 0;
         state.step5FeedbackHtml = raw.step5FeedbackHtml || '';
+        state.step5RetrySession=raw.step5RetrySession?.mode==='lesson'&&state.liveConversation.some(t=>t.speaker==='You'&&t.source==='microphone')?{mode:'lesson',level:raw.step5RetrySession.level,situation:raw.step5RetrySession.situation,ready:false}:null;
         state.step5CurveballRevealed = Boolean(raw.step5CurveballRevealed);
         state.step5IsListening = false;
 
@@ -5232,6 +5466,8 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
     }
 
     function exitLessonToHome() {
+      if(!liveVoiceSession&&state.activeLesson&&state.step===5&&(currentSpeakingLimit()||pendingSpeakingDraft(state.activeLesson.id)))saveSpeakingDraft();
+      state.speakingAllowanceLimit=null;
       clearReflexTimer();
       stopActiveSpeechRecognition();
       if (currentAudioObj) { try { currentAudioObj.stop?.(); currentAudioObj.pause?.(); } catch (_e) {} }
@@ -5597,6 +5833,7 @@ async function paidAIRequestError(error,fallback){
 
       // STAGE 5: FOCUSED LIVE SPEAKING PRACTICE
       else if (state.step === 5) {
+        if(renderSpeakingAllowanceStep(stageCard,primaryBtn,dockStatus,replayBtn))return;
         if(renderFocusedSpeakingResult(stageCard,primaryBtn,dockStatus,replayBtn))return;
         renderGuidedSpeakingPractice(lesson,stageCard,primaryBtn,dockStatus,replayBtn);
       }
@@ -5984,6 +6221,7 @@ async function paidAIRequestError(error,fallback){
       const primary = document.getElementById('lesson-primary-btn');
       primary.disabled = true;
       primary.textContent = 'Saving progress…';
+      forgetSpeakingDraft(lesson.id);state.speakingAllowanceLimit=null;
       const score = state.step5ScorePct;
       const intelligence = updateLearningIntelligence(lesson).catch(error => console.warn('Learning analysis:', error));
 
@@ -6099,7 +6337,7 @@ async function paidAIRequestError(error,fallback){
     }
     window.addEventListener('focus',()=>void refreshDailyQuota());
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refreshDailyQuota();});
-    function openTrainingUpgrade(){if(!state.user||state.plan!=='free')return;const d=document.getElementById('training-upgrade');if(!d.open)d.showModal();}
+    function openTrainingUpgrade(){if(!state.user||state.plan!=='free')return;void openPremiumOffer('lessons');}
     function closeTrainingUpgrade(){document.getElementById('training-upgrade').close();}
     function unlockTrainingBeta(){return requestBilling('checkout');}
 
