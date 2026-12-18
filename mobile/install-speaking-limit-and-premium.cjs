@@ -193,8 +193,16 @@ function one(s,from,to,label){
   if(n!==1)throw Error('Expected one '+label+'; found '+n+'. Nothing changed.');
   return s.replace(from,()=>to);
 }
+function refinePremiumGold(source){
+ if(source.includes('nahtive-premium-gold-v2'))return source;
+ let s=one(source,"#nahtive-premium-dialog .premium-purchase{background:#F5B800;color:#0B1D36;border:0}","/* nahtive-premium-gold-v2: matches the website's premium finish */\n#nahtive-premium-dialog .premium-purchase{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#e8a600 0%,#ffcf40 48%,#f5b800 80%)!important;color:#0B1D36!important;border:1px solid #dca100!important;box-shadow:0 2px 0 #c58b00,0 4px 12px #a875001f}\n#nahtive-premium-dialog[open] .premium-purchase:not(:disabled):not([hidden])::before{content:\"\";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#ffffff60 49%,transparent 68%);transform:translateX(-110%);animation:nahtive-premium-gold-sheen 1.5s ease-in-out .25s 1 both}\n@keyframes nahtive-premium-gold-sheen{0%{transform:translateX(-110%)}100%{transform:translateX(110%)}}\n#nahtive-premium-dialog .premium-purchase:focus-visible{outline:3px solid #0B1D36;outline-offset:3px}\n#nahtive-premium-dialog .premium-purchase:active:not(:disabled){box-shadow:0 1px 0 #c58b00}\n@media(prefers-reduced-motion:reduce){#nahtive-premium-dialog[open] .premium-purchase::before{animation:none!important;display:none}}",'Premium purchase color');
+ s=one(s,"'Build your Spanish with Premium.'","'Unlock your full potential.'",'Premium headline');
+ s=one(s,"button.textContent='Continue to secure checkout'","button.textContent='Upgrade to Premium'",'Premium preview CTA');
+ s=one(s,"note.textContent='Secure checkout · Cancel anytime.'","note.textContent='Cancel anytime.'",'Premium subscription detail');
+ return s;
+}
 function transform(source){
- if(source.includes(MARK))return source;
+ if(source.includes(MARK))return refinePremiumGold(source);
  if(!source.includes('function renderGuidedSpeakingPractice(')||!source.includes('function restoreActiveSessionIfAny()'))throw Error('The focused speaking and lesson updates are required. Nothing changed.');
  let s=one(source,'</head>',CSS+'\n</head>','head');
  s=one(s,'<dialog id="training-upgrade"',DIALOG+'\n<dialog id="training-upgrade"','upgrade dialog');
@@ -230,7 +238,7 @@ function transform(source){
  if(s.includes('<p id="native-premium-purchase-note">In-app subscriptions are not available in this build. Existing Premium memberships work here.</p>')){
    s=one(s,'<p id="native-premium-purchase-note">In-app subscriptions are not available in this build. Existing Premium memberships work here.</p>','<button type="button" id="native-premium-purchase-note" onclick="openPremiumOffer(\'header\')">Explore Premium</button>','account Premium action');
  }
- return s;
+ return refinePremiumGold(s);
 }
 function validate(html){
  const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
