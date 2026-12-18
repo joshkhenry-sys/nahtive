@@ -641,6 +641,7 @@ Deno.serve(async (req: Request) => {
   const a1Scope = getA1Scope(level, learningObjective);
   const cefrScope = getCEFRScope(level, curriculumUnit, learningObjective);
   const progressionBand = getProgressionBand(level, curriculumUnit, learningObjective);
+  if (cefrScope && !cefrScope.assignmentValid) return jsonResponse({ error: "Curriculum assignment does not match its selected level or unit." }, 400);
   const adaptiveContext = await loadAdaptiveContext(authenticatedUserId, level);
 
   const model = "gpt-6-luna";
@@ -782,13 +783,13 @@ ${a1Scope ? `A1 PILOT SCOPE — HARD CURRICULUM BOUNDARY\nLesson code: ${a1Scope
 ${curriculumUnit && learningObjective ? `Assigned unit: ${JSON.stringify(curriculumUnit)}
 Assigned learning objective: ${JSON.stringify(learningObjective)}
 Review mode: ${reviewMode ? "cumulative retrieval review" : "new objective practice"}` : "No structured curriculum assignment was supplied; use the selected CEFR level and ordinary-life communication."}
-- When a curriculum unit and objective are supplied, they are authoritative. Build the entire lesson around that exact objective and its evidence of learning.
+- When a curriculum unit and objective are supplied, build the entire lesson around its exact objective and evidence of learning. For Phase 2 objectives, the curated CEFR scope above is authoritative if client-supplied text differs from it.
 - Do not substitute a different topic or broaden the objective. Choose a concrete situation that lets the learner demonstrate the stated objective.
 - Keep the unit's communicative outcome visible in the lesson design. Target grammar and vocabulary must serve the objective.
 - Follow the stated Spanish variety guidance; label regional alternatives rather than presenting them as universal.
 - In review mode, reactivate the skill in a meaningfully new situation. Do not repeat an old script or target phrase.
 Recent lesson content to avoid repeating (titles, phrases, scenarios, and objectives): ${JSON.stringify(recentLessons)}.
-Do not copy the same script, listening line or scenario from recent lessons. Deliberately reuse a communicative function or phrase frame when the current assigned objective or review requires it, in a different concrete situation. Curriculum continuity is more important than novelty. Do not merely rename a previous topic. HARD DIVERSITY RULE: if any recent lesson involved booking, changing, moving, or rescheduling an appointment (cita, cambiar, mover, disponibilidad, salón, clínica, dentista, veterinario), the new lesson MUST NOT involve any appointment, clinic, salon, or service booking. Choose a clearly different everyday domain such as social plans, food, deliveries, directions, apartment issues, shopping/returns, or a personal story.
+Do not copy the same script, listening line or scenario from recent lessons. Deliberately reuse a communicative function or phrase frame when the current assigned objective or review requires it, in a different concrete situation. Curriculum continuity is more important than novelty. Do not merely rename a previous topic. DIVERSITY RULE: When no structured curriculum objective is assigned, rotate away from recent appointment or booking scenarios toward other everyday domains. When an objective is assigned, preserve its domain and evidence even if the recent lesson was in the same domain; vary the concrete setting, participants, problem, or detail rather than substituting a different objective.
 Learner focus: ${focus}
 
 LESSON SEQUENCE / OUTPUT

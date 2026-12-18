@@ -1,3 +1,5 @@
+import { PHASE2_UNITS } from "./phase2-curriculum.ts";
+
 export type CEFRLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
 type LevelProfile = {
@@ -116,14 +118,16 @@ const UNIT_PROFILES: Record<string, UnitProfile> = {
 
 export function getCEFRScope(level: string, curriculumUnit: any, learningObjective: any) {
   const unitCode = String(curriculumUnit?.code || String(learningObjective?.id || "").match(/^([A-C][12]\.\d{2})/)?.[1] || "");
-  if (!LEVEL_PROFILES[level as CEFRLevel] || !UNIT_PROFILES[unitCode]) return null;
+  const expandedUnit = PHASE2_UNITS[unitCode];
+  if (!LEVEL_PROFILES[level as CEFRLevel] || !(UNIT_PROFILES[unitCode] || expandedUnit)) return null;
   const profile = LEVEL_PROFILES[level as CEFRLevel];
-  const unit = UNIT_PROFILES[unitCode];
+  const unit = UNIT_PROFILES[unitCode] || expandedUnit;
   const unitParts = unitCode.match(/^([A-C][12])\.(\d{2})$/);
   const expectedObjectivePrefix = unitParts ? `${unitParts[1]}-U${Number(unitParts[2]).toString().padStart(2, "0")}-OBJ` : "";
   const objectiveId = String(learningObjective?.id || "");
+  const curatedObjective = expandedUnit?.objectives[objectiveId];
   const assignmentValid = unitCode.slice(0, 2) === level &&
-    (!objectiveId || objectiveId.startsWith(expectedObjectivePrefix));
+    (expandedUnit ? Boolean(curatedObjective) : (!objectiveId || objectiveId.startsWith(expectedObjectivePrefix)));
   return {
     level,
     unitCode,
@@ -141,9 +145,10 @@ export function getCEFRScope(level: string, curriculumUnit: any, learningObjecti
     communicativeOutcome: unit.communicativeOutcome,
     boundary: unit.boundary,
     objectiveId: learningObjective?.id || null,
-    objectiveType: learningObjective?.type || null,
-    objective: learningObjective?.objective || null,
-    evidence: learningObjective?.evidence || null
+    objectiveType: curatedObjective?.type || learningObjective?.type || null,
+    objective: curatedObjective?.objective || learningObjective?.objective || null,
+    evidence: curatedObjective?.evidence || learningObjective?.evidence || null,
+    ...(expandedUnit ? { unitLanguage: expandedUnit.unitLanguage, curriculumPhase: 2, instructionalRule: "The curated objective and evidence above are authoritative. Unit language is a reference for the full unit, not a list to test all at once. Teach one principal new language target needed by this objective; recycle relevant familiar language and preteach any essential unfamiliar vocabulary. Listening objectives need a check that measures the stated listening evidence; lexis objectives require meaning and retrieval of the target expression; grammar objectives need a real transformation of the target structure; production, pragmatics and interaction objectives need evidence in the final conversation. Assess only the assigned action at its stated level; do not require all six objectives in one lesson." } : {})
   };
 }
 

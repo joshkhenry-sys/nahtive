@@ -1,0 +1,2690 @@
+[
+  {
+    "id": "A1-U05",
+    "code": "A1.05",
+    "level": "A1",
+    "sequence": 5,
+    "prerequisite": "A1-U04",
+    "title": "Family and people close to you",
+    "domain": "Everyday relationships",
+    "language": "Possessives mi/tu; recycle ser and tener",
+    "outcome": "Introduce a familiar person and identify their relationship to you.",
+    "boundary": "One person at a time; teach kinship words before use; no past tense or full possessive paradigm.",
+    "objectives": [
+      {
+        "id": "A1-U05-OBJ1",
+        "type": "listening",
+        "objective": "Identify one relationship in a simple introduction",
+        "evidence": "Select the named family member or friend.",
+        "sequence": 1
+      },
+      {
+        "id": "A1-U05-OBJ2",
+        "type": "lexis",
+        "objective": "Use madre, hermano, amiga and mi to name someone",
+        "evidence": "Match and retrieve a taught relationship word without its English cue.",
+        "sequence": 2
+      },
+      {
+        "id": "A1-U05-OBJ3",
+        "type": "grammar",
+        "objective": "Use mi and tu with familiar relationship nouns",
+        "evidence": "Change the possessor correctly in one short phrase.",
+        "sequence": 3
+      },
+      {
+        "id": "A1-U05-OBJ4",
+        "type": "spoken_production",
+        "objective": "Say who a person is using Es mi...",
+        "evidence": "Identify a person and relationship intelligibly.",
+        "sequence": 4
+      },
+      {
+        "id": "A1-U05-OBJ5",
+        "type": "pragmatics",
+        "objective": "Introduce someone with Este es or Esta es",
+        "evidence": "Select the appropriate familiar introduction frame in context.",
+        "sequence": 5
+      },
+      {
+        "id": "A1-U05-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Answer ¿Quién es? and ask about one person",
+        "evidence": "Identify the relationship or ask the relevant short question in a supported exchange.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A1-U06",
+    "code": "A1.06",
+    "level": "A1",
+    "sequence": 6,
+    "prerequisite": "A1-U05",
+    "title": "Your home and neighborhood",
+    "domain": "Home and neighborhood",
+    "language": "hay versus está; recycle places from A1.02",
+    "outcome": "Describe a room and locate an everyday place or object.",
+    "boundary": "Use singular concrete items and one location phrase; do not require multiple directions.",
+    "objectives": [
+      {
+        "id": "A1-U06-OBJ1",
+        "type": "listening",
+        "objective": "Recognize the location of an item at home",
+        "evidence": "Choose the location explicitly mentioned.",
+        "sequence": 1
+      },
+      {
+        "id": "A1-U06-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve room and household words such as cocina, baño, mesa",
+        "evidence": "Name the relevant room or item from a familiar cue.",
+        "sequence": 2
+      },
+      {
+        "id": "A1-U06-OBJ3",
+        "type": "grammar",
+        "objective": "Contrast hay with está using one object",
+        "evidence": "Select existence versus location in a new simple sentence.",
+        "sequence": 3
+      },
+      {
+        "id": "A1-U06-OBJ4",
+        "type": "spoken_production",
+        "objective": "Describe one thing in a room using Hay...",
+        "evidence": "State one item that is present.",
+        "sequence": 4
+      },
+      {
+        "id": "A1-U06-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask ¿Dónde está...? when looking for something",
+        "evidence": "Use a short location question appropriate to the setting.",
+        "sequence": 5
+      },
+      {
+        "id": "A1-U06-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Tell a visitor where one familiar room is",
+        "evidence": "Provide an intelligible location using aquí, allí or al lado.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A1-U07",
+    "code": "A1.07",
+    "level": "A1",
+    "sequence": 7,
+    "prerequisite": "A1-U06",
+    "title": "Getting around and buying a ticket",
+    "domain": "Local transport",
+    "language": "a + destination; recycle quiero and numbers",
+    "outcome": "Ask for a ticket and understand a basic transport detail.",
+    "boundary": "One transport mode, destination or price per task; no route transfers or preterite.",
+    "objectives": [
+      {
+        "id": "A1-U07-OBJ1",
+        "type": "listening",
+        "objective": "Identify a departure time or destination from a short announcement",
+        "evidence": "Choose the one stated detail.",
+        "sequence": 1
+      },
+      {
+        "id": "A1-U07-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve boleto, autobús, estación and one regional alternative when relevant",
+        "evidence": "Use the correct taught transport term for the situation.",
+        "sequence": 2
+      },
+      {
+        "id": "A1-U07-OBJ3",
+        "type": "grammar",
+        "objective": "Use a with a destination after ir or un boleto",
+        "evidence": "Complete the destination phrase accurately.",
+        "sequence": 3
+      },
+      {
+        "id": "A1-U07-OBJ4",
+        "type": "spoken_production",
+        "objective": "Ask for a ticket with Un boleto a...",
+        "evidence": "Name the intended destination in a short request.",
+        "sequence": 4
+      },
+      {
+        "id": "A1-U07-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask ¿Cuánto cuesta? at a ticket counter",
+        "evidence": "Use the price question in context.",
+        "sequence": 5
+      },
+      {
+        "id": "A1-U07-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Confirm a destination when the seller repeats it",
+        "evidence": "Confirm or correct a single destination intelligibly.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A1-U08",
+    "code": "A1.08",
+    "level": "A1",
+    "sequence": 8,
+    "prerequisite": "A1-U07",
+    "title": "Clothes, sizes and prices",
+    "domain": "Shopping",
+    "language": "este/esta; adjective agreement in common color words",
+    "outcome": "Ask for a clothing item, size or price.",
+    "boundary": "Keep to one item and one feature per prompt; no object pronouns required.",
+    "objectives": [
+      {
+        "id": "A1-U08-OBJ1",
+        "type": "listening",
+        "objective": "Recognize an item, size or price in a shop",
+        "evidence": "Identify the single requested attribute.",
+        "sequence": 1
+      },
+      {
+        "id": "A1-U08-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve camisa, zapatos, talla or a taught color",
+        "evidence": "Name the item or attribute from a cue.",
+        "sequence": 2
+      },
+      {
+        "id": "A1-U08-OBJ3",
+        "type": "grammar",
+        "objective": "Use este or esta with a familiar clothing item",
+        "evidence": "Choose the demonstrative agreeing with the noun.",
+        "sequence": 3
+      },
+      {
+        "id": "A1-U08-OBJ4",
+        "type": "spoken_production",
+        "objective": "Ask for a different size with Necesito...",
+        "evidence": "State the desired size clearly.",
+        "sequence": 4
+      },
+      {
+        "id": "A1-U08-OBJ5",
+        "type": "pragmatics",
+        "objective": "Use ¿Tiene...? and por favor in a simple request",
+        "evidence": "Choose a suitable polite shop question.",
+        "sequence": 5
+      },
+      {
+        "id": "A1-U08-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Ask about an item and respond to one size question",
+        "evidence": "Convey the requested item or size using a short phrase.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A1-U09",
+    "code": "A1.09",
+    "level": "A1",
+    "sequence": 9,
+    "prerequisite": "A1-U08",
+    "title": "Weather and getting dressed",
+    "domain": "Daily life",
+    "language": "hace + weather expression; recycle estar and llevar",
+    "outcome": "Say what the weather is like and choose a suitable item of clothing.",
+    "boundary": "Teach weather as fixed chunks; do not require future forecasts or explanations of climate.",
+    "objectives": [
+      {
+        "id": "A1-U09-OBJ1",
+        "type": "listening",
+        "objective": "Recognize a basic weather condition in a brief exchange",
+        "evidence": "Identify the stated condition.",
+        "sequence": 1
+      },
+      {
+        "id": "A1-U09-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve frío, calor, lluvia and abrigo in useful chunks",
+        "evidence": "Match the relevant word or expression to the situation.",
+        "sequence": 2
+      },
+      {
+        "id": "A1-U09-OBJ3",
+        "type": "grammar",
+        "objective": "Use hace frío or hace calor rather than literal English",
+        "evidence": "Complete a natural weather expression.",
+        "sequence": 3
+      },
+      {
+        "id": "A1-U09-OBJ4",
+        "type": "spoken_production",
+        "objective": "Say what the weather is like today",
+        "evidence": "Produce one appropriate weather phrase.",
+        "sequence": 4
+      },
+      {
+        "id": "A1-U09-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask ¿Qué tiempo hace? or ¿Cómo está el clima?",
+        "evidence": "Use a regionally natural short weather question.",
+        "sequence": 5
+      },
+      {
+        "id": "A1-U09-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to a question about what to wear",
+        "evidence": "Name one suitable familiar clothing item.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A1-U10",
+    "code": "A1.10",
+    "level": "A1",
+    "sequence": 10,
+    "prerequisite": "A1-U09",
+    "title": "Days, times and availability",
+    "domain": "Scheduling",
+    "language": "puedo + infinitive; recycle days, times and querer",
+    "outcome": "Give one available time and confirm a simple arrangement.",
+    "boundary": "Use one date or time and one activity; teach the question before the exchange.",
+    "objectives": [
+      {
+        "id": "A1-U10-OBJ1",
+        "type": "listening",
+        "objective": "Identify a day or time when someone is available",
+        "evidence": "Select the stated option.",
+        "sequence": 1
+      },
+      {
+        "id": "A1-U10-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve hoy, mañana, lunes and a taught time expression",
+        "evidence": "Recall the relevant day or time phrase.",
+        "sequence": 2
+      },
+      {
+        "id": "A1-U10-OBJ3",
+        "type": "grammar",
+        "objective": "Use puedo with an unchanged infinitive",
+        "evidence": "Complete a short availability statement.",
+        "sequence": 3
+      },
+      {
+        "id": "A1-U10-OBJ4",
+        "type": "spoken_production",
+        "objective": "Say when you can meet using Puedo... el...",
+        "evidence": "Give one understandable availability detail.",
+        "sequence": 4
+      },
+      {
+        "id": "A1-U10-OBJ5",
+        "type": "pragmatics",
+        "objective": "Use ¿A qué hora? or ¿Qué día? to request a single detail",
+        "evidence": "Ask the relevant question without combining them.",
+        "sequence": 5
+      },
+      {
+        "id": "A1-U10-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Accept or decline a proposed time",
+        "evidence": "Communicate yes or no and, if needed, one alternative time.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A1-U11",
+    "code": "A1.11",
+    "level": "A1",
+    "sequence": 11,
+    "prerequisite": "A1-U10",
+    "title": "How you feel and what hurts",
+    "domain": "Health communication",
+    "language": "me duele + singular noun; recycle estoy",
+    "outcome": "Describe a simple feeling or symptom to another person.",
+    "boundary": "Use everyday words, a single symptom and no medical advice, diagnoses or complex body vocabulary.",
+    "objectives": [
+      {
+        "id": "A1-U11-OBJ1",
+        "type": "listening",
+        "objective": "Recognize a stated feeling or body part",
+        "evidence": "Identify the explicit detail.",
+        "sequence": 1
+      },
+      {
+        "id": "A1-U11-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve cabeza, garganta, cansado and bien in context",
+        "evidence": "Identify or say the taught word with its intended meaning.",
+        "sequence": 2
+      },
+      {
+        "id": "A1-U11-OBJ3",
+        "type": "grammar",
+        "objective": "Use me duele with one singular body part",
+        "evidence": "Complete a natural statement with the taught frame.",
+        "sequence": 3
+      },
+      {
+        "id": "A1-U11-OBJ4",
+        "type": "spoken_production",
+        "objective": "Say a simple feeling using Estoy...",
+        "evidence": "Communicate how you feel in one short phrase.",
+        "sequence": 4
+      },
+      {
+        "id": "A1-U11-OBJ5",
+        "type": "pragmatics",
+        "objective": "Use No me siento bien or Necesito ayuda as a fixed phrase",
+        "evidence": "Choose a suitable request in a familiar situation.",
+        "sequence": 5
+      },
+      {
+        "id": "A1-U11-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond briefly to ¿Cómo te sientes?",
+        "evidence": "State one feeling or symptom without needing an explanation.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A1-U12",
+    "code": "A1.12",
+    "level": "A1",
+    "sequence": 12,
+    "prerequisite": "A1-U11",
+    "title": "Inviting a friend and making a simple plan",
+    "domain": "Social life",
+    "language": "vamos a + infinitive; recycle puedo, days and food",
+    "outcome": "Invite someone to one familiar activity and confirm a plan.",
+    "boundary": "One activity and one detail; avoid conditional tense or open-ended negotiation.",
+    "objectives": [
+      {
+        "id": "A1-U12-OBJ1",
+        "type": "listening",
+        "objective": "Identify an activity in a short invitation",
+        "evidence": "Choose the activity that was proposed.",
+        "sequence": 1
+      },
+      {
+        "id": "A1-U12-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve comer, caminar, café and cine in familiar chunks",
+        "evidence": "Match the cue to the intended activity.",
+        "sequence": 2
+      },
+      {
+        "id": "A1-U12-OBJ3",
+        "type": "grammar",
+        "objective": "Use vamos a with an infinitive",
+        "evidence": "Complete a simple proposal with the correct verb form.",
+        "sequence": 3
+      },
+      {
+        "id": "A1-U12-OBJ4",
+        "type": "spoken_production",
+        "objective": "Invite someone to a familiar activity",
+        "evidence": "Communicate one clear invitation.",
+        "sequence": 4
+      },
+      {
+        "id": "A1-U12-OBJ5",
+        "type": "pragmatics",
+        "objective": "Accept or decline politely using Sí, claro or Lo siento, no puedo",
+        "evidence": "Choose an appropriate short response.",
+        "sequence": 5
+      },
+      {
+        "id": "A1-U12-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Confirm the activity or time in a simple exchange",
+        "evidence": "Agree on one specific detail.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A2-U05",
+    "code": "A2.05",
+    "level": "A2",
+    "sequence": 5,
+    "prerequisite": "A2-U04",
+    "title": "Living with roommates",
+    "domain": "Home and shared routines",
+    "language": "tener que + infinitive; recycle household nouns and routines",
+    "outcome": "Arrange a household task and explain a simple responsibility.",
+    "boundary": "Use one task and one complication; distinguish obligation from preference.",
+    "objectives": [
+      {
+        "id": "A2-U05-OBJ1",
+        "type": "listening",
+        "objective": "Identify who will do a household task and when",
+        "evidence": "Recover the responsibility and explicit time.",
+        "sequence": 1
+      },
+      {
+        "id": "A2-U05-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve recoger, limpiar, lavar and sacar la basura",
+        "evidence": "Use a suitable collocation for the requested task.",
+        "sequence": 2
+      },
+      {
+        "id": "A2-U05-OBJ3",
+        "type": "grammar",
+        "objective": "Use tener que + infinitive to express a responsibility",
+        "evidence": "Complete a new responsibility statement.",
+        "sequence": 3
+      },
+      {
+        "id": "A2-U05-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain when you can do a shared chore",
+        "evidence": "State the task and one time or reason.",
+        "sequence": 4
+      },
+      {
+        "id": "A2-U05-OBJ5",
+        "type": "pragmatics",
+        "objective": "Make a friendly request using ¿Puedes...?",
+        "evidence": "Request help without an unnecessarily abrupt command.",
+        "sequence": 5
+      },
+      {
+        "id": "A2-U05-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Agree who will complete a chore after a simple conflict",
+        "evidence": "Propose a feasible change and confirm the responsibility.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A2-U06",
+    "code": "A2.06",
+    "level": "A2",
+    "sequence": 6,
+    "prerequisite": "A2-U05",
+    "title": "Finding your way in a new place",
+    "domain": "Travel and navigation",
+    "language": "se puede + infinitive; recycle a, estar, location phrases",
+    "outcome": "Understand short directions and clarify one route detail.",
+    "boundary": "Two simple landmarks maximum; no complicated transport network or imperative paradigm.",
+    "objectives": [
+      {
+        "id": "A2-U06-OBJ1",
+        "type": "listening",
+        "objective": "Follow a short two-step route description",
+        "evidence": "Identify the correct destination or next landmark.",
+        "sequence": 1
+      },
+      {
+        "id": "A2-U06-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve cuadra, esquina, cruzar and seguir derecho",
+        "evidence": "Use or recognize the route expressions in context.",
+        "sequence": 2
+      },
+      {
+        "id": "A2-U06-OBJ3",
+        "type": "grammar",
+        "objective": "Use se puede + infinitive to ask about access",
+        "evidence": "Form an intelligible question about a route.",
+        "sequence": 3
+      },
+      {
+        "id": "A2-U06-OBJ4",
+        "type": "spoken_production",
+        "objective": "Describe a simple route using two linked steps",
+        "evidence": "Give an ordered route with recognizable landmarks.",
+        "sequence": 4
+      },
+      {
+        "id": "A2-U06-OBJ5",
+        "type": "pragmatics",
+        "objective": "Request repetition with ¿Me puede repetir...?",
+        "evidence": "Clarify one specific route detail politely.",
+        "sequence": 5
+      },
+      {
+        "id": "A2-U06-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Check an uncertain direction with a passerby",
+        "evidence": "Ask a clarification and confirm the next step.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A2-U07",
+    "code": "A2.07",
+    "level": "A2",
+    "sequence": 7,
+    "prerequisite": "A2-U06",
+    "title": "Messages and missed calls",
+    "domain": "Everyday communication",
+    "language": "decir que + present; recycle poder and time",
+    "outcome": "Leave or relay a short practical message and confirm its meaning.",
+    "boundary": "One message and one follow-up; no complex reported tense shifts.",
+    "objectives": [
+      {
+        "id": "A2-U07-OBJ1",
+        "type": "listening",
+        "objective": "Identify why someone called and what action is requested",
+        "evidence": "Recover the purpose and requested action.",
+        "sequence": 1
+      },
+      {
+        "id": "A2-U07-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve dejar un mensaje, llamar de nuevo and avisar",
+        "evidence": "Choose a useful expression for a missed call.",
+        "sequence": 2
+      },
+      {
+        "id": "A2-U07-OBJ3",
+        "type": "grammar",
+        "objective": "Use dice que + present to relay a simple message",
+        "evidence": "Report the original content without changing its meaning.",
+        "sequence": 3
+      },
+      {
+        "id": "A2-U07-OBJ4",
+        "type": "spoken_production",
+        "objective": "Leave a short voice message with a reason and callback time",
+        "evidence": "Include both the reason and an available time.",
+        "sequence": 4
+      },
+      {
+        "id": "A2-U07-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask ¿Le puedes decir que...? as a taught request frame",
+        "evidence": "Relay one request politely to the appropriate person.",
+        "sequence": 5
+      },
+      {
+        "id": "A2-U07-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Confirm what you heard in a brief callback",
+        "evidence": "Repeat the essential detail and resolve one misunderstanding.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A2-U08",
+    "code": "A2.08",
+    "level": "A2",
+    "sequence": 8,
+    "prerequisite": "A2-U07",
+    "title": "Explaining a simple health concern",
+    "domain": "Health communication",
+    "language": "desde and desde hace with the present; recycle me duele",
+    "outcome": "Describe a basic symptom, its duration and a practical need.",
+    "boundary": "Use ordinary symptoms and access-to-care exchanges only; no diagnosis or medical advice.",
+    "objectives": [
+      {
+        "id": "A2-U08-OBJ1",
+        "type": "listening",
+        "objective": "Identify which symptom and duration are stated",
+        "evidence": "Recover the symptom and explicit duration.",
+        "sequence": 1
+      },
+      {
+        "id": "A2-U08-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve dolor, tos, fiebre and desde ayer in practical phrases",
+        "evidence": "Use an appropriate word or duration chunk.",
+        "sequence": 2
+      },
+      {
+        "id": "A2-U08-OBJ3",
+        "type": "grammar",
+        "objective": "Contrast desde + starting point with desde hace + duration",
+        "evidence": "Choose the correct duration expression.",
+        "sequence": 3
+      },
+      {
+        "id": "A2-U08-OBJ4",
+        "type": "spoken_production",
+        "objective": "Describe a symptom and how long it has lasted",
+        "evidence": "Convey both details clearly.",
+        "sequence": 4
+      },
+      {
+        "id": "A2-U08-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask for an available appointment or help politely",
+        "evidence": "Use a natural request with one practical detail.",
+        "sequence": 5
+      },
+      {
+        "id": "A2-U08-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Answer a short follow-up about the onset of a symptom",
+        "evidence": "Clarify the symptom or duration without inventing clinical information.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A2-U09",
+    "code": "A2.09",
+    "level": "A2",
+    "sequence": 9,
+    "prerequisite": "A2-U08",
+    "title": "Work and study routines",
+    "domain": "Work and education",
+    "language": "más/menos... que; recycle present tense and frequency",
+    "outcome": "Describe a routine, compare schedules and explain a practical preference.",
+    "boundary": "Use familiar jobs or classes; one comparison and reason at a time.",
+    "objectives": [
+      {
+        "id": "A2-U09-OBJ1",
+        "type": "listening",
+        "objective": "Understand two people's work or class schedules",
+        "evidence": "Identify one difference between them.",
+        "sequence": 1
+      },
+      {
+        "id": "A2-U09-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve turno, horario, clase and descanso",
+        "evidence": "Select the word that fits a familiar schedule issue.",
+        "sequence": 2
+      },
+      {
+        "id": "A2-U09-OBJ3",
+        "type": "grammar",
+        "objective": "Make a comparison with más or menos... que",
+        "evidence": "Complete an accurate comparative about familiar routines.",
+        "sequence": 3
+      },
+      {
+        "id": "A2-U09-OBJ4",
+        "type": "spoken_production",
+        "objective": "Describe a typical work or study day with sequence markers",
+        "evidence": "Communicate two ordered familiar actions.",
+        "sequence": 4
+      },
+      {
+        "id": "A2-U09-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask a colleague to clarify a schedule",
+        "evidence": "Use a polite, specific time question.",
+        "sequence": 5
+      },
+      {
+        "id": "A2-U09-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Compare two available schedules and state a preference",
+        "evidence": "Select an option and give one simple reason.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A2-U10",
+    "code": "A2.10",
+    "level": "A2",
+    "sequence": 10,
+    "prerequisite": "A2-U09",
+    "title": "Food preferences and dietary requests",
+    "domain": "Restaurants and groceries",
+    "language": "gustar with singular/plural nouns; recycle quiero and sin",
+    "outcome": "Explain a preference or dietary requirement in a food-service exchange.",
+    "boundary": "Use common food items and one requirement; do not infer allergy safety or provide medical advice.",
+    "objectives": [
+      {
+        "id": "A2-U10-OBJ1",
+        "type": "listening",
+        "objective": "Understand a menu recommendation containing one ingredient",
+        "evidence": "Identify whether the named ingredient is mentioned.",
+        "sequence": 1
+      },
+      {
+        "id": "A2-U10-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve ingredientes, salsa, picante and sin...",
+        "evidence": "Use the relevant expression for a food request.",
+        "sequence": 2
+      },
+      {
+        "id": "A2-U10-OBJ3",
+        "type": "grammar",
+        "objective": "Choose me gusta or me gustan with familiar nouns",
+        "evidence": "Use the correct verb form in a preference statement.",
+        "sequence": 3
+      },
+      {
+        "id": "A2-U10-OBJ4",
+        "type": "spoken_production",
+        "objective": "State a food preference or restriction with a reason if needed",
+        "evidence": "Communicate the preferred or excluded ingredient.",
+        "sequence": 4
+      },
+      {
+        "id": "A2-U10-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask ¿Lleva...? or ¿Tiene...? about a specific ingredient",
+        "evidence": "Ask a clear, non-assumptive ingredient question.",
+        "sequence": 5
+      },
+      {
+        "id": "A2-U10-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Choose an alternative dish after one response from a server",
+        "evidence": "Confirm a different item or restate the requirement.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A2-U11",
+    "code": "A2.11",
+    "level": "A2",
+    "sequence": 11,
+    "prerequisite": "A2-U10",
+    "title": "Then and now",
+    "domain": "Personal history",
+    "language": "imperfect for habitual past; recycle ahora, antes and present",
+    "outcome": "Describe a past routine and contrast it with the present.",
+    "boundary": "Teach a small set of imperfect forms; avoid complex preterite-imperfect contrasts.",
+    "objectives": [
+      {
+        "id": "A2-U11-OBJ1",
+        "type": "listening",
+        "objective": "Understand a short description of someone's former routine",
+        "evidence": "Distinguish a past habit from a current one.",
+        "sequence": 1
+      },
+      {
+        "id": "A2-U11-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve antes, de niño, todos los días and ahora",
+        "evidence": "Choose an appropriate time marker.",
+        "sequence": 2
+      },
+      {
+        "id": "A2-U11-OBJ3",
+        "type": "grammar",
+        "objective": "Use an imperfect form for a repeated past activity",
+        "evidence": "Transform a familiar present routine to a past habit.",
+        "sequence": 3
+      },
+      {
+        "id": "A2-U11-OBJ4",
+        "type": "spoken_production",
+        "objective": "Compare one past habit with a current habit",
+        "evidence": "Express a meaningful then-and-now contrast.",
+        "sequence": 4
+      },
+      {
+        "id": "A2-U11-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask about a familiar former routine using a modeled question",
+        "evidence": "Ask a relevant follow-up without requiring a full life story.",
+        "sequence": 5
+      },
+      {
+        "id": "A2-U11-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to a friend's question about a change in your routine",
+        "evidence": "Identify the change with an understandable time reference.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "A2-U12",
+    "code": "A2.12",
+    "level": "A2",
+    "sequence": 12,
+    "prerequisite": "A2-U11",
+    "title": "A weekend with changing plans",
+    "domain": "Social planning",
+    "language": "si + present, present or ir a; recycle plans and time",
+    "outcome": "Propose a simple alternative when a familiar plan changes.",
+    "boundary": "One predictable complication; no hypothetical past or conditional tense required.",
+    "objectives": [
+      {
+        "id": "A2-U12-OBJ1",
+        "type": "listening",
+        "objective": "Understand why a plan changed and the suggested alternative",
+        "evidence": "Identify the stated cause and alternative.",
+        "sequence": 1
+      },
+      {
+        "id": "A2-U12-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve quedar, cancelar, en vez de and si llueve",
+        "evidence": "Choose a suitable planning or alternative expression.",
+        "sequence": 2
+      },
+      {
+        "id": "A2-U12-OBJ3",
+        "type": "grammar",
+        "objective": "Use si + present with a simple future plan",
+        "evidence": "Complete a realistic condition and consequence.",
+        "sequence": 3
+      },
+      {
+        "id": "A2-U12-OBJ4",
+        "type": "spoken_production",
+        "objective": "Propose a new plan using ir a and a time",
+        "evidence": "State a feasible alternative.",
+        "sequence": 4
+      },
+      {
+        "id": "A2-U12-OBJ5",
+        "type": "pragmatics",
+        "objective": "Decline an invitation while keeping the conversation friendly",
+        "evidence": "Give a brief reason and propose another opportunity.",
+        "sequence": 5
+      },
+      {
+        "id": "A2-U12-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Agree on a revised weekend plan after a weather or time conflict",
+        "evidence": "Give the alternative and confirm the new detail.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B1-U05",
+    "code": "B1.05",
+    "level": "B1",
+    "sequence": 5,
+    "prerequisite": "B1-U04",
+    "title": "Apartment maintenance and repairs",
+    "domain": "Home and services",
+    "language": "llevar + duration + gerund; recycle past and present descriptions",
+    "outcome": "Explain a home problem, its impact and a workable repair arrangement.",
+    "boundary": "Describe observable issues; no technical repair advice or legal claims.",
+    "objectives": [
+      {
+        "id": "B1-U05-OBJ1",
+        "type": "listening",
+        "objective": "Identify a maintenance problem, its duration and promised next step",
+        "evidence": "Separate the reported fault from the proposed remedy.",
+        "sequence": 1
+      },
+      {
+        "id": "B1-U05-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve avería, fuga, dejar de funcionar and arreglar",
+        "evidence": "Choose a precise everyday phrase for the problem.",
+        "sequence": 2
+      },
+      {
+        "id": "B1-U05-OBJ3",
+        "type": "grammar",
+        "objective": "Use llevar + duration + gerund for an ongoing issue",
+        "evidence": "Express how long the problem has continued.",
+        "sequence": 3
+      },
+      {
+        "id": "B1-U05-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a recurring issue and its effect on daily life",
+        "evidence": "Connect the issue and consequence with a clear reason.",
+        "sequence": 4
+      },
+      {
+        "id": "B1-U05-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask for a definite repair timeframe without hostility",
+        "evidence": "Make a specific courteous follow-up request.",
+        "sequence": 5
+      },
+      {
+        "id": "B1-U05-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Clarify an incorrect assumption from maintenance staff",
+        "evidence": "Correct the detail and negotiate a realistic next step.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B1-U06",
+    "code": "B1.06",
+    "level": "B1",
+    "sequence": 6,
+    "prerequisite": "B1-U05",
+    "title": "Making friends and keeping in touch",
+    "domain": "Social life",
+    "language": "preterite and imperfect for event versus background; recycle connectors",
+    "outcome": "Share a meaningful encounter and maintain a natural conversation.",
+    "boundary": "Use clear everyday events, not intricate flashbacks or sensitive personal disclosures.",
+    "objectives": [
+      {
+        "id": "B1-U06-OBJ1",
+        "type": "listening",
+        "objective": "Distinguish what happened from the background in a personal anecdote",
+        "evidence": "Identify the main event and one supporting detail.",
+        "sequence": 1
+      },
+      {
+        "id": "B1-U06-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve caer bien, llevarse bien, perder el contacto and ponerse al día",
+        "evidence": "Use a relationship collocation accurately.",
+        "sequence": 2
+      },
+      {
+        "id": "B1-U06-OBJ3",
+        "type": "grammar",
+        "objective": "Choose preterite or imperfect for an event versus background",
+        "evidence": "Complete a short natural contrast.",
+        "sequence": 3
+      },
+      {
+        "id": "B1-U06-OBJ4",
+        "type": "spoken_production",
+        "objective": "Tell a connected account of meeting someone",
+        "evidence": "Include a sequence and why the encounter mattered.",
+        "sequence": 4
+      },
+      {
+        "id": "B1-U06-OBJ5",
+        "type": "pragmatics",
+        "objective": "Show interest with a relevant follow-up rather than changing topic",
+        "evidence": "Respond to the actual detail the partner shared.",
+        "sequence": 5
+      },
+      {
+        "id": "B1-U06-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Reconnect with a friend and propose a next contact",
+        "evidence": "Respond to a change in circumstances and sustain the exchange.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B1-U07",
+    "code": "B1.07",
+    "level": "B1",
+    "sequence": 7,
+    "prerequisite": "B1-U06",
+    "title": "Being understood at an appointment",
+    "domain": "Health communication",
+    "language": "indirect questions with si and cuándo; recycle duration and reasons",
+    "outcome": "Describe a concern, clarify instructions and confirm a next step.",
+    "boundary": "Use fictional service encounters; assess communication, not medical accuracy or clinical recommendations.",
+    "objectives": [
+      {
+        "id": "B1-U07-OBJ1",
+        "type": "listening",
+        "objective": "Distinguish a person's symptoms from an instruction they receive",
+        "evidence": "Identify the problem and stated next action.",
+        "sequence": 1
+      },
+      {
+        "id": "B1-U07-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve empeorar, mejorar, desde entonces and seguimiento",
+        "evidence": "Use an everyday expression with the correct time meaning.",
+        "sequence": 2
+      },
+      {
+        "id": "B1-U07-OBJ3",
+        "type": "grammar",
+        "objective": "Use Quisiera saber si or No sé cuándo in an indirect question",
+        "evidence": "Form a clear clarification question.",
+        "sequence": 3
+      },
+      {
+        "id": "B1-U07-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a change in symptoms and its practical effect",
+        "evidence": "Connect time, change and impact intelligibly.",
+        "sequence": 4
+      },
+      {
+        "id": "B1-U07-OBJ5",
+        "type": "pragmatics",
+        "objective": "Paraphrase instructions and check that you understood",
+        "evidence": "Restate one practical instruction and request confirmation.",
+        "sequence": 5
+      },
+      {
+        "id": "B1-U07-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Resolve a misunderstanding about an appointment detail",
+        "evidence": "Correct the information and confirm the next action.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B1-U08",
+    "code": "B1.08",
+    "level": "B1",
+    "sequence": 8,
+    "prerequisite": "B1-U07",
+    "title": "Working together on a task",
+    "domain": "Work and education",
+    "language": "pedir que + present subjunctive in familiar requests",
+    "outcome": "Coordinate responsibilities and report a colleague's request.",
+    "boundary": "One shared task and scheduling conflict; no specialist workplace jargon.",
+    "objectives": [
+      {
+        "id": "B1-U08-OBJ1",
+        "type": "listening",
+        "objective": "Identify tasks, priorities and a stated deadline in a conversation",
+        "evidence": "Recover the assigned responsibility and deadline.",
+        "sequence": 1
+      },
+      {
+        "id": "B1-U08-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve encargarse de, entregar, ponerse de acuerdo and pendiente",
+        "evidence": "Use a fitting collaboration phrase.",
+        "sequence": 2
+      },
+      {
+        "id": "B1-U08-OBJ3",
+        "type": "grammar",
+        "objective": "Use pedir que + present subjunctive for a familiar request",
+        "evidence": "Produce a correct request with a new subject.",
+        "sequence": 3
+      },
+      {
+        "id": "B1-U08-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a delay and propose one remedy",
+        "evidence": "Give cause, impact and a realistic next action.",
+        "sequence": 4
+      },
+      {
+        "id": "B1-U08-OBJ5",
+        "type": "pragmatics",
+        "objective": "Disagree with a task allocation while offering help",
+        "evidence": "Acknowledge the other person's need and make a concrete alternative.",
+        "sequence": 5
+      },
+      {
+        "id": "B1-U08-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Coordinate a deadline after another person raises a conflict",
+        "evidence": "Clarify responsibilities and agree one revised arrangement.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B1-U09",
+    "code": "B1.09",
+    "level": "B1",
+    "sequence": 9,
+    "prerequisite": "B1-U08",
+    "title": "Everyday payments and unexpected charges",
+    "domain": "Consumer life",
+    "language": "por eso and aunque + indicative; recycle comparisons",
+    "outcome": "Explain a transaction issue and ask for clear information about options.",
+    "boundary": "Fictional prices and simple transactions; no investment, credit or legal advice.",
+    "objectives": [
+      {
+        "id": "B1-U09-OBJ1",
+        "type": "listening",
+        "objective": "Identify an unexpected charge and the reason given",
+        "evidence": "Distinguish the amount from the explanation.",
+        "sequence": 1
+      },
+      {
+        "id": "B1-U09-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve cobro, recibo, devolver and presupuesto",
+        "evidence": "Use a precise transaction word or collocation.",
+        "sequence": 2
+      },
+      {
+        "id": "B1-U09-OBJ3",
+        "type": "grammar",
+        "objective": "Link a charge to its consequence using por eso",
+        "evidence": "Express the causal relationship clearly.",
+        "sequence": 3
+      },
+      {
+        "id": "B1-U09-OBJ4",
+        "type": "spoken_production",
+        "objective": "Describe a payment discrepancy using two relevant details",
+        "evidence": "Explain the expected and actual amounts.",
+        "sequence": 4
+      },
+      {
+        "id": "B1-U09-OBJ5",
+        "type": "pragmatics",
+        "objective": "Request a written breakdown or clarification politely",
+        "evidence": "Ask about the specific unclear charge.",
+        "sequence": 5
+      },
+      {
+        "id": "B1-U09-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Confirm a correction or next step after a response",
+        "evidence": "Restate the resolution accurately or ask a focused follow-up.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B1-U10",
+    "code": "B1.10",
+    "level": "B1",
+    "sequence": 10,
+    "prerequisite": "B1-U09",
+    "title": "Stories, films and everyday opinions",
+    "domain": "Media and leisure",
+    "language": "connectors mientras, al final and porque; recycle past aspect",
+    "outcome": "Tell a short story or recommendation with a supported opinion.",
+    "boundary": "Use accessible plots and experiences; no assumed cultural or film knowledge.",
+    "objectives": [
+      {
+        "id": "B1-U10-OBJ1",
+        "type": "listening",
+        "objective": "Identify the main event and a speaker's reason for their opinion",
+        "evidence": "Distinguish plot information from evaluation.",
+        "sequence": 1
+      },
+      {
+        "id": "B1-U10-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve trama, personaje, valer la pena and recomendar",
+        "evidence": "Use a natural opinion expression.",
+        "sequence": 2
+      },
+      {
+        "id": "B1-U10-OBJ3",
+        "type": "grammar",
+        "objective": "Link simultaneous or sequential events with mientras or al final",
+        "evidence": "Choose a connector that preserves the event relationship.",
+        "sequence": 3
+      },
+      {
+        "id": "B1-U10-OBJ4",
+        "type": "spoken_production",
+        "objective": "Summarize a short story without reproducing every detail",
+        "evidence": "Give the main event and one meaningful consequence.",
+        "sequence": 4
+      },
+      {
+        "id": "B1-U10-OBJ5",
+        "type": "pragmatics",
+        "objective": "Recommend something while acknowledging a preference difference",
+        "evidence": "Give a reason relevant to the listener.",
+        "sequence": 5
+      },
+      {
+        "id": "B1-U10-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to a different interpretation of a story",
+        "evidence": "Acknowledge the view and explain your own reason.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B1-U11",
+    "code": "B1.11",
+    "level": "B1",
+    "sequence": 11,
+    "prerequisite": "B1-U10",
+    "title": "Resolving a delivery or service problem",
+    "domain": "Customer service",
+    "language": "por versus para for cause and purpose; recycle polite conditional frames",
+    "outcome": "Describe a service failure, request a solution and check it is understood.",
+    "boundary": "One concrete complaint and two plausible options; avoid legalistic language.",
+    "objectives": [
+      {
+        "id": "B1-U11-OBJ1",
+        "type": "listening",
+        "objective": "Identify the service problem and the offered solution",
+        "evidence": "Distinguish what went wrong from what was proposed.",
+        "sequence": 1
+      },
+      {
+        "id": "B1-U11-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve entrega, retraso, equivocado and hacerse cargo",
+        "evidence": "Use a collocation fitting the service issue.",
+        "sequence": 2
+      },
+      {
+        "id": "B1-U11-OBJ3",
+        "type": "grammar",
+        "objective": "Contrast por for cause and para for purpose in a service context",
+        "evidence": "Complete a pair of meaningful phrases.",
+        "sequence": 3
+      },
+      {
+        "id": "B1-U11-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain what was expected, what happened and what you need",
+        "evidence": "Communicate the discrepancy and practical request.",
+        "sequence": 4
+      },
+      {
+        "id": "B1-U11-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask for a solution using a courteous conditional frame",
+        "evidence": "Make a clear request without unnecessary escalation.",
+        "sequence": 5
+      },
+      {
+        "id": "B1-U11-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond when the first proposed solution does not work",
+        "evidence": "Explain why and suggest a workable alternative.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B1-U12",
+    "code": "B1.12",
+    "level": "B1",
+    "sequence": 12,
+    "prerequisite": "B1-U11",
+    "title": "Organizing a group activity",
+    "domain": "Community and social life",
+    "language": "querer que and es importante que + present subjunctive",
+    "outcome": "Coordinate a familiar group plan while accommodating another person's needs.",
+    "boundary": "Use familiar activities and two simple constraints; no abstract debate.",
+    "objectives": [
+      {
+        "id": "B1-U12-OBJ1",
+        "type": "listening",
+        "objective": "Identify differing availability or preferences in a group discussion",
+        "evidence": "Recover the two relevant constraints.",
+        "sequence": 1
+      },
+      {
+        "id": "B1-U12-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve apuntarse, encargarse, quedar en and hacer falta",
+        "evidence": "Use a practical planning expression.",
+        "sequence": 2
+      },
+      {
+        "id": "B1-U12-OBJ3",
+        "type": "grammar",
+        "objective": "Use querer que or es importante que with a familiar subjunctive form",
+        "evidence": "State a desired action involving someone else.",
+        "sequence": 3
+      },
+      {
+        "id": "B1-U12-OBJ4",
+        "type": "spoken_production",
+        "objective": "Propose a plan that accounts for one stated constraint",
+        "evidence": "Give a proposal and reason.",
+        "sequence": 4
+      },
+      {
+        "id": "B1-U12-OBJ5",
+        "type": "pragmatics",
+        "objective": "Invite a quieter participant to contribute naturally",
+        "evidence": "Ask a relevant, inclusive follow-up.",
+        "sequence": 5
+      },
+      {
+        "id": "B1-U12-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Help a group decide a feasible activity after one disagreement",
+        "evidence": "Respond to competing preferences and confirm a decision.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B2-U05",
+    "code": "B2.05",
+    "level": "B2",
+    "sequence": 5,
+    "prerequisite": "B2-U04",
+    "title": "Disagreement and collaboration at work",
+    "domain": "Work and education",
+    "language": "conceding with aunque and si bien; recycle reported viewpoints",
+    "outcome": "Respond constructively to competing proposals and support a workable decision.",
+    "boundary": "Provide all relevant project context; assess language and reasoning, not industry expertise.",
+    "objectives": [
+      {
+        "id": "B2-U05-OBJ1",
+        "type": "listening",
+        "objective": "Identify a colleague's position, reservation and underlying constraint",
+        "evidence": "Separate their stated preference from the argument supporting it.",
+        "sequence": 1
+      },
+      {
+        "id": "B2-U05-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve llegar a un acuerdo, plantear, viable and margen de maniobra",
+        "evidence": "Use a fitting collaboration collocation rather than a vague synonym.",
+        "sequence": 2
+      },
+      {
+        "id": "B2-U05-OBJ3",
+        "type": "grammar",
+        "objective": "Use a concession with aunque or si bien without losing the main claim",
+        "evidence": "Preserve the contrast and the intended stance.",
+        "sequence": 3
+      },
+      {
+        "id": "B2-U05-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a proposal with a trade-off and a reason",
+        "evidence": "Make the advantage, limitation and recommendation explicit.",
+        "sequence": 4
+      },
+      {
+        "id": "B2-U05-OBJ5",
+        "type": "pragmatics",
+        "objective": "Disagree tactfully while recognizing the other person's concern",
+        "evidence": "Acknowledge a specific concern and offer a counterpoint.",
+        "sequence": 5
+      },
+      {
+        "id": "B2-U05-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to an objection and revise an approach",
+        "evidence": "Address the objection rather than merely repeating the opening position.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B2-U06",
+    "code": "B2.06",
+    "level": "B2",
+    "sequence": 6,
+    "prerequisite": "B2-U05",
+    "title": "Navigating public and customer services",
+    "domain": "Everyday institutions",
+    "language": "conditional requests and impersonal se; recycle cause and purpose",
+    "outcome": "Clarify a procedure, compare options and seek a transparent resolution.",
+    "boundary": "Explain fictional procedures in the task; no specialist legal vocabulary or advice.",
+    "objectives": [
+      {
+        "id": "B2-U06-OBJ1",
+        "type": "listening",
+        "objective": "Extract prerequisites, exceptions and next steps from a service explanation",
+        "evidence": "Identify the condition that changes the procedure.",
+        "sequence": 1
+      },
+      {
+        "id": "B2-U06-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve requisito, trámite, justificante and solicitar",
+        "evidence": "Use a suitable procedural term in a clearly defined context.",
+        "sequence": 2
+      },
+      {
+        "id": "B2-U06-OBJ3",
+        "type": "grammar",
+        "objective": "Use impersonal se to describe a process or requirement",
+        "evidence": "Preserve the generic agent and intended action.",
+        "sequence": 3
+      },
+      {
+        "id": "B2-U06-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a procedure in a practical sequence for another person",
+        "evidence": "Distinguish the required step from the optional step.",
+        "sequence": 4
+      },
+      {
+        "id": "B2-U06-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask for clarification of an exception without implying blame",
+        "evidence": "Formulate a precise, courteous question about the ambiguous condition.",
+        "sequence": 5
+      },
+      {
+        "id": "B2-U06-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Negotiate a workable alternative when one document or option is unavailable",
+        "evidence": "Explain the constraint and confirm the accepted next action.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B2-U07",
+    "code": "B2.07",
+    "level": "B2",
+    "sequence": 7,
+    "prerequisite": "B2-U06",
+    "title": "Discussing wellbeing and everyday choices",
+    "domain": "Health communication",
+    "language": "conditional hypotheses with si + imperfect subjunctive",
+    "outcome": "Express uncertainty, compare everyday preferences and ask informed questions.",
+    "boundary": "Fictional choices and non-clinical context; no diagnosis, treatment guidance or unsupported health claims.",
+    "objectives": [
+      {
+        "id": "B2-U07-OBJ1",
+        "type": "listening",
+        "objective": "Distinguish a speaker's experience from their recommendation or uncertainty",
+        "evidence": "Identify what is stated as fact versus possibility.",
+        "sequence": 1
+      },
+      {
+        "id": "B2-U07-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve bienestar, hábito, inconveniente and tener en cuenta",
+        "evidence": "Use a nuanced expression for a consideration or limitation.",
+        "sequence": 2
+      },
+      {
+        "id": "B2-U07-OBJ3",
+        "type": "grammar",
+        "objective": "Use si + imperfect subjunctive and conditional for a hypothetical choice",
+        "evidence": "Produce a coherent hypothetical without presenting it as fact.",
+        "sequence": 3
+      },
+      {
+        "id": "B2-U07-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain the advantages and limitations of two everyday routine choices",
+        "evidence": "Give a qualified preference grounded in stated context.",
+        "sequence": 4
+      },
+      {
+        "id": "B2-U07-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask a clarifying question before accepting a generalization",
+        "evidence": "Request evidence or context in a respectful way.",
+        "sequence": 5
+      },
+      {
+        "id": "B2-U07-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to an opposing preference without overstating certainty",
+        "evidence": "Qualify your position and acknowledge a meaningful limitation.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B2-U08",
+    "code": "B2.08",
+    "level": "B2",
+    "sequence": 8,
+    "prerequisite": "B2-U07",
+    "title": "Relationships, boundaries and expectations",
+    "domain": "Interpersonal communication",
+    "language": "aunque and a pesar de; recycle requests and reported speech",
+    "outcome": "Communicate preferences and boundaries respectfully during a disagreement.",
+    "boundary": "Keep fictional low-stakes situations; no assumptions about cultural norms or personal relationships.",
+    "objectives": [
+      {
+        "id": "B2-U08-OBJ1",
+        "type": "listening",
+        "objective": "Interpret a disagreement in a conversation and distinguish its explicit concerns",
+        "evidence": "Identify the concern expressed by each person.",
+        "sequence": 1
+      },
+      {
+        "id": "B2-U08-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve poner límites, contar con, malentendido and estar de acuerdo",
+        "evidence": "Choose expressions with the intended interpersonal tone.",
+        "sequence": 2
+      },
+      {
+        "id": "B2-U08-OBJ3",
+        "type": "grammar",
+        "objective": "Use a concession to acknowledge another view while maintaining a boundary",
+        "evidence": "Clearly express both acknowledgment and boundary.",
+        "sequence": 3
+      },
+      {
+        "id": "B2-U08-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain an expectation and why a compromise is needed",
+        "evidence": "Provide a coherent explanation without personal attacks.",
+        "sequence": 4
+      },
+      {
+        "id": "B2-U08-OBJ5",
+        "type": "pragmatics",
+        "objective": "Soften a correction without making the message ambiguous",
+        "evidence": "Keep the key request clear and use a respectful register.",
+        "sequence": 5
+      },
+      {
+        "id": "B2-U08-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to a counterproposal and clarify what is acceptable",
+        "evidence": "State an actionable compromise or politely decline it.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B2-U09",
+    "code": "B2.09",
+    "level": "B2",
+    "sequence": 9,
+    "prerequisite": "B2-U08",
+    "title": "Travel, customs and unexpected expectations",
+    "domain": "Travel and intercultural communication",
+    "language": "relative clauses with donde and lo que; recycle hypothetical language",
+    "outcome": "Clarify unfamiliar expectations and adapt plans while avoiding assumptions.",
+    "boundary": "Supply contextual descriptions; regional norms are variable and not stereotypes.",
+    "objectives": [
+      {
+        "id": "B2-U09-OBJ1",
+        "type": "listening",
+        "objective": "Recognize a misunderstanding caused by different stated expectations",
+        "evidence": "Identify the expectation and its origin in the dialogue.",
+        "sequence": 1
+      },
+      {
+        "id": "B2-U09-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve costumbre, dar por sentado, adaptarse and tener previsto",
+        "evidence": "Choose a natural expression describing expectations.",
+        "sequence": 2
+      },
+      {
+        "id": "B2-U09-OBJ3",
+        "type": "grammar",
+        "objective": "Use lo que and donde to specify what or where caused confusion",
+        "evidence": "Complete a clear reference without ambiguity.",
+        "sequence": 3
+      },
+      {
+        "id": "B2-U09-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a misunderstanding and what you would do differently",
+        "evidence": "Distinguish events from interpretation and propose an adaptation.",
+        "sequence": 4
+      },
+      {
+        "id": "B2-U09-OBJ5",
+        "type": "pragmatics",
+        "objective": "Ask about a local practice without generalizing about people",
+        "evidence": "Use an open, neutral, context-specific question.",
+        "sequence": 5
+      },
+      {
+        "id": "B2-U09-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Adapt a plan when a host points out an unexpected constraint",
+        "evidence": "Acknowledge the new detail and negotiate a respectful alternative.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B2-U10",
+    "code": "B2.10",
+    "level": "B2",
+    "sequence": 10,
+    "prerequisite": "B2-U09",
+    "title": "Media literacy and supported opinions",
+    "domain": "Media and everyday information",
+    "language": "reported claims with según and afirmar que; recycle contrast",
+    "outcome": "Distinguish claims, evidence and personal interpretation in everyday media discussion.",
+    "boundary": "Provide source excerpts; do not require fact-checking knowledge unavailable in the prompt.",
+    "objectives": [
+      {
+        "id": "B2-U10-OBJ1",
+        "type": "listening",
+        "objective": "Separate a reported claim from supporting evidence and commentary",
+        "evidence": "Identify the source and whether the support is stated.",
+        "sequence": 1
+      },
+      {
+        "id": "B2-U10-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve fuente, indicio, sesgo and contrastar",
+        "evidence": "Select a precise word for the evidence relationship.",
+        "sequence": 2
+      },
+      {
+        "id": "B2-U10-OBJ3",
+        "type": "grammar",
+        "objective": "Attribute a claim using según or afirmar que without endorsing it",
+        "evidence": "Keep the source and claim distinct.",
+        "sequence": 3
+      },
+      {
+        "id": "B2-U10-OBJ4",
+        "type": "spoken_production",
+        "objective": "Compare two brief accounts of one event",
+        "evidence": "State one agreement or difference and explain its significance.",
+        "sequence": 4
+      },
+      {
+        "id": "B2-U10-OBJ5",
+        "type": "pragmatics",
+        "objective": "Question an unsupported statement without attacking the speaker",
+        "evidence": "Request a specific source or qualify the claim.",
+        "sequence": 5
+      },
+      {
+        "id": "B2-U10-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Defend a provisional opinion when a new detail challenges it",
+        "evidence": "Address the evidence and revise or qualify your conclusion.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B2-U11",
+    "code": "B2.11",
+    "level": "B2",
+    "sequence": 11,
+    "prerequisite": "B2-U10",
+    "title": "Future plans with uncertain outcomes",
+    "domain": "Personal and professional planning",
+    "language": "future and conditional probability; recycle si clauses",
+    "outcome": "Discuss plausible plans, contingencies and trade-offs.",
+    "boundary": "Limit to familiar choices with stated uncertainty; no specialist forecasts or financial advice.",
+    "objectives": [
+      {
+        "id": "B2-U11-OBJ1",
+        "type": "listening",
+        "objective": "Distinguish a plan from a prediction and a possible contingency",
+        "evidence": "Identify the certainty level and the stated alternative.",
+        "sequence": 1
+      },
+      {
+        "id": "B2-U11-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve a largo plazo, imprevisto, prever and por si acaso",
+        "evidence": "Use a phrase accurately for an uncertain future.",
+        "sequence": 2
+      },
+      {
+        "id": "B2-U11-OBJ3",
+        "type": "grammar",
+        "objective": "Contrast a stated future plan with a conditional possibility",
+        "evidence": "Express the difference in intended certainty.",
+        "sequence": 3
+      },
+      {
+        "id": "B2-U11-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a plan and a contingency if circumstances change",
+        "evidence": "Connect the planned action and alternative coherently.",
+        "sequence": 4
+      },
+      {
+        "id": "B2-U11-OBJ5",
+        "type": "pragmatics",
+        "objective": "Offer a qualified suggestion that respects another person's priorities",
+        "evidence": "Frame a plausible option rather than asserting certainty.",
+        "sequence": 5
+      },
+      {
+        "id": "B2-U11-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to a changed constraint and negotiate a next step",
+        "evidence": "Reassess the plan and confirm a suitable alternative.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "B2-U12",
+    "code": "B2.12",
+    "level": "B2",
+    "sequence": 12,
+    "prerequisite": "B2-U11",
+    "title": "Solving a problem as a group",
+    "domain": "Community and collaboration",
+    "language": "para que and a menos que + subjunctive",
+    "outcome": "Compare conflicting needs and reach a practical, reasoned group decision.",
+    "boundary": "Two or three competing constraints; make relevant information available to all.",
+    "objectives": [
+      {
+        "id": "B2-U12-OBJ1",
+        "type": "listening",
+        "objective": "Identify each participant's priority and one unresolved issue",
+        "evidence": "Accurately distinguish the competing priorities.",
+        "sequence": 1
+      },
+      {
+        "id": "B2-U12-OBJ2",
+        "type": "lexis",
+        "objective": "Retrieve consenso, prioridad, ceder and repartir responsabilidades",
+        "evidence": "Choose a precise phrase for negotiation or coordination.",
+        "sequence": 2
+      },
+      {
+        "id": "B2-U12-OBJ3",
+        "type": "grammar",
+        "objective": "Express purpose or a condition with para que or a menos que",
+        "evidence": "Preserve the intended purpose or condition.",
+        "sequence": 3
+      },
+      {
+        "id": "B2-U12-OBJ4",
+        "type": "spoken_production",
+        "objective": "Propose a compromise that addresses two competing needs",
+        "evidence": "Explain the trade-off and why the option works.",
+        "sequence": 4
+      },
+      {
+        "id": "B2-U12-OBJ5",
+        "type": "pragmatics",
+        "objective": "Invite objection or clarification before finalizing a decision",
+        "evidence": "Ask an open, relevant question and acknowledge the reply.",
+        "sequence": 5
+      },
+      {
+        "id": "B2-U12-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Guide a discussion toward a clearly specified next action",
+        "evidence": "Summarize the agreed point and confirm who will do what.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C1-U05",
+    "code": "C1.05",
+    "level": "C1",
+    "sequence": 5,
+    "prerequisite": "C1-U04",
+    "title": "Managing complex collaboration",
+    "domain": "Professional and community communication",
+    "language": "mitigating modal expressions and concessive clause order",
+    "outcome": "Reframe an ambiguous professional issue and align stakeholders on a decision.",
+    "boundary": "Use ordinary project scenarios; no specialized jargon beyond explicitly supplied context.",
+    "objectives": [
+      {
+        "id": "C1-U05-OBJ1",
+        "type": "listening",
+        "objective": "Infer a stakeholder's hesitation from wording and context",
+        "evidence": "Identify a specific linguistic cue and separate it from speculation.",
+        "sequence": 1
+      },
+      {
+        "id": "C1-U05-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish matizar, discrepar, reconsiderar and replantear",
+        "evidence": "Choose the term that conveys the intended degree of revision.",
+        "sequence": 2
+      },
+      {
+        "id": "C1-U05-OBJ3",
+        "type": "grammar",
+        "objective": "Adjust a concession or modal expression to signal calibrated commitment",
+        "evidence": "Preserve the proposition while changing its strength appropriately.",
+        "sequence": 3
+      },
+      {
+        "id": "C1-U05-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a trade-off using a concise evaluative synthesis",
+        "evidence": "Connect the competing considerations and a qualified recommendation.",
+        "sequence": 4
+      },
+      {
+        "id": "C1-U05-OBJ5",
+        "type": "pragmatics",
+        "objective": "Surface an implicit objection without attributing motives",
+        "evidence": "Formulate a tactful question based on an observable cue.",
+        "sequence": 5
+      },
+      {
+        "id": "C1-U05-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Reframe competing stakeholder proposals around a shared aim",
+        "evidence": "Retain the substantive concerns and move toward a workable next step.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C1-U06",
+    "code": "C1.06",
+    "level": "C1",
+    "sequence": 6,
+    "prerequisite": "C1-U05",
+    "title": "Explaining complicated service processes",
+    "domain": "Public-facing communication",
+    "language": "nominal versus verbal phrasing; cohesive references",
+    "outcome": "Translate dense instructions into clear, audience-appropriate language.",
+    "boundary": "Use supplied fictional procedures; do not require technical or legal knowledge.",
+    "objectives": [
+      {
+        "id": "C1-U06-OBJ1",
+        "type": "listening",
+        "objective": "Distinguish mandatory steps, exceptions and implied sequence in instructions",
+        "evidence": "Identify the consequential exception and its context.",
+        "sequence": 1
+      },
+      {
+        "id": "C1-U06-OBJ2",
+        "type": "lexis",
+        "objective": "Choose between gestión, resolución, constancia and acreditación in context",
+        "evidence": "Use the term with the precise procedural meaning supplied.",
+        "sequence": 2
+      },
+      {
+        "id": "C1-U06-OBJ3",
+        "type": "grammar",
+        "objective": "Rewrite a dense nominal phrase as a clear verbal statement",
+        "evidence": "Preserve agency, conditions and meaning while improving readability.",
+        "sequence": 3
+      },
+      {
+        "id": "C1-U06-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a procedural exception to someone unfamiliar with the process",
+        "evidence": "Communicate the consequence and next step without unnecessary jargon.",
+        "sequence": 4
+      },
+      {
+        "id": "C1-U06-OBJ5",
+        "type": "pragmatics",
+        "objective": "Clarify a misunderstanding without sounding patronizing",
+        "evidence": "Acknowledge the confusion and correct the specific interpretation.",
+        "sequence": 5
+      },
+      {
+        "id": "C1-U06-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Adapt a procedural explanation after a listener raises an exception",
+        "evidence": "Rephrase the relevant information and check understanding.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C1-U07",
+    "code": "C1.07",
+    "level": "C1",
+    "sequence": 7,
+    "prerequisite": "C1-U06",
+    "title": "Sensitive conversations and careful support",
+    "domain": "Interpersonal communication",
+    "language": "modality with puede que and no es que; recycle concessive frames",
+    "outcome": "Respond to emotionally sensitive fictional conversations with nuance and tact.",
+    "boundary": "Use everyday low-risk fictional situations; acknowledge feelings without diagnosing or mind-reading.",
+    "objectives": [
+      {
+        "id": "C1-U07-OBJ1",
+        "type": "listening",
+        "objective": "Identify the distinction between explicit concern and an implied reservation",
+        "evidence": "Ground the interpretation in a specific wording or turn.",
+        "sequence": 1
+      },
+      {
+        "id": "C1-U07-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish preocupación, reparo, incomodidad and malestar",
+        "evidence": "Choose a phrase matching the degree and register of concern.",
+        "sequence": 2
+      },
+      {
+        "id": "C1-U07-OBJ3",
+        "type": "grammar",
+        "objective": "Use modal or contrastive structures to distinguish possibility from assertion",
+        "evidence": "Convey tentativeness accurately without changing the factual content.",
+        "sequence": 3
+      },
+      {
+        "id": "C1-U07-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a delicate concern while preserving the other person's dignity",
+        "evidence": "State the issue clearly and avoid unfounded attribution.",
+        "sequence": 4
+      },
+      {
+        "id": "C1-U07-OBJ5",
+        "type": "pragmatics",
+        "objective": "Respond empathetically while checking your interpretation",
+        "evidence": "Acknowledge the stated concern and ask a non-leading clarification.",
+        "sequence": 5
+      },
+      {
+        "id": "C1-U07-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Repair a sensitive misunderstanding through a neutral rephrasing",
+        "evidence": "Correct the unintended implication and confirm the intended meaning.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C1-U08",
+    "code": "C1.08",
+    "level": "C1",
+    "sequence": 8,
+    "prerequisite": "C1-U07",
+    "title": "Register in professional and social settings",
+    "domain": "Work and community communication",
+    "language": "formal versus conversational request syntax; lexical register",
+    "outcome": "Adjust requests and explanations for role, relationship and audience.",
+    "boundary": "Teach register variation rather than a single universally correct regional norm.",
+    "objectives": [
+      {
+        "id": "C1-U08-OBJ1",
+        "type": "listening",
+        "objective": "Identify the speaker's register and its communicative effect",
+        "evidence": "Cite linguistic cues distinguishing formal and informal phrasing.",
+        "sequence": 1
+      },
+      {
+        "id": "C1-U08-OBJ2",
+        "type": "lexis",
+        "objective": "Compare colloquial and formal collocations for the same request",
+        "evidence": "Select the expression appropriate to the specified relationship.",
+        "sequence": 2
+      },
+      {
+        "id": "C1-U08-OBJ3",
+        "type": "grammar",
+        "objective": "Transform a request while preserving its intent across register",
+        "evidence": "Maintain the requested action and adjust syntax and tone.",
+        "sequence": 3
+      },
+      {
+        "id": "C1-U08-OBJ4",
+        "type": "spoken_production",
+        "objective": "Present the same concern in a concise audience-appropriate formulation",
+        "evidence": "Keep essential meaning while adapting the level of directness.",
+        "sequence": 4
+      },
+      {
+        "id": "C1-U08-OBJ5",
+        "type": "pragmatics",
+        "objective": "Repair an overly familiar or overly formal expression in context",
+        "evidence": "Choose and justify an appropriate alternative.",
+        "sequence": 5
+      },
+      {
+        "id": "C1-U08-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Shift register when the role or audience changes mid-conversation",
+        "evidence": "Adapt the response without losing the original communicative purpose.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C1-U09",
+    "code": "C1.09",
+    "level": "C1",
+    "sequence": 9,
+    "prerequisite": "C1-U08",
+    "title": "Evidence, inference and reporting",
+    "domain": "Media and information",
+    "language": "evidential markers al parecer, según and cabe inferir",
+    "outcome": "Synthesise reports while distinguishing what is known, inferred and uncertain.",
+    "boundary": "Use provided excerpts; assess attribution and language rather than agreement or external knowledge.",
+    "objectives": [
+      {
+        "id": "C1-U09-OBJ1",
+        "type": "listening",
+        "objective": "Identify evidence, inference and a speaker's stance across two short accounts",
+        "evidence": "Attribute the claims and identify the stated uncertainty.",
+        "sequence": 1
+      },
+      {
+        "id": "C1-U09-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish constatar, alegar, inferir and corroborar",
+        "evidence": "Choose the reporting verb matching the evidence status.",
+        "sequence": 2
+      },
+      {
+        "id": "C1-U09-OBJ3",
+        "type": "grammar",
+        "objective": "Reformulate a categorical assertion with appropriate evidential modality",
+        "evidence": "Preserve the claim while accurately expressing its status.",
+        "sequence": 3
+      },
+      {
+        "id": "C1-U09-OBJ4",
+        "type": "spoken_production",
+        "objective": "Summarize competing accounts and identify a material limitation",
+        "evidence": "Accurately represent both claims and qualify the synthesis.",
+        "sequence": 4
+      },
+      {
+        "id": "C1-U09-OBJ5",
+        "type": "pragmatics",
+        "objective": "Challenge an unsupported inference by asking for its basis",
+        "evidence": "Separate the question about evidence from a personal disagreement.",
+        "sequence": 5
+      },
+      {
+        "id": "C1-U09-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Revise a synthesis when a contradictory detail is introduced",
+        "evidence": "Integrate the detail, preserve attribution and qualify the conclusion.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C1-U10",
+    "code": "C1.10",
+    "level": "C1",
+    "sequence": 10,
+    "prerequisite": "C1-U09",
+    "title": "Adapting across cultural and regional contexts",
+    "domain": "Intercultural communication",
+    "language": "hedging generalizations and paraphrasing regional terms",
+    "outcome": "Interpret variation in Spanish and negotiate meaning without stereotypes.",
+    "boundary": "Supply linguistic and social context; accept defensible regional variants and avoid accent-guessing.",
+    "objectives": [
+      {
+        "id": "C1-U10-OBJ1",
+        "type": "listening",
+        "objective": "Interpret a regional expression from contextual cues",
+        "evidence": "Give its plausible meaning and identify a supporting cue.",
+        "sequence": 1
+      },
+      {
+        "id": "C1-U10-OBJ2",
+        "type": "lexis",
+        "objective": "Compare two regionally marked expressions with a broadly intelligible alternative",
+        "evidence": "Preserve meaning and mark the distinction accurately.",
+        "sequence": 2
+      },
+      {
+        "id": "C1-U10-OBJ3",
+        "type": "grammar",
+        "objective": "Transform an absolute cultural generalization into a context-bound statement",
+        "evidence": "Limit the claim to the observed circumstances.",
+        "sequence": 3
+      },
+      {
+        "id": "C1-U10-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a regional expression to an unfamiliar listener",
+        "evidence": "Paraphrase its meaning and specify when it may be used.",
+        "sequence": 4
+      },
+      {
+        "id": "C1-U10-OBJ5",
+        "type": "pragmatics",
+        "objective": "Clarify an ambiguous expression without dismissing another variety",
+        "evidence": "Ask for intended meaning and acknowledge the wording as legitimate.",
+        "sequence": 5
+      },
+      {
+        "id": "C1-U10-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Resolve a regional misunderstanding in a real-world conversation",
+        "evidence": "Negotiate a shared interpretation and adapt wording appropriately.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C1-U11",
+    "code": "C1.11",
+    "level": "C1",
+    "sequence": 11,
+    "prerequisite": "C1-U10",
+    "title": "Mediating conflict without taking sides",
+    "domain": "Community and workplace",
+    "language": "neutral reported speech and conditional reformulation",
+    "outcome": "Summarize competing positions fairly and help identify common ground.",
+    "boundary": "Use realistic fictional disagreements; avoid sensitive legal or crisis cases.",
+    "objectives": [
+      {
+        "id": "C1-U11-OBJ1",
+        "type": "listening",
+        "objective": "Identify each participant's concerns and an unresolved point",
+        "evidence": "Represent both positions without adding inferred motives.",
+        "sequence": 1
+      },
+      {
+        "id": "C1-U11-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish postura, reparo, punto de encuentro and discrepancia",
+        "evidence": "Choose a precise mediation expression in context.",
+        "sequence": 2
+      },
+      {
+        "id": "C1-U11-OBJ3",
+        "type": "grammar",
+        "objective": "Reformulate an accusatory statement as neutral reported speech",
+        "evidence": "Preserve the substantive concern and remove gratuitous blame.",
+        "sequence": 3
+      },
+      {
+        "id": "C1-U11-OBJ4",
+        "type": "spoken_production",
+        "objective": "Summarize a disagreement and propose common ground",
+        "evidence": "Represent both concerns and articulate a shared aim.",
+        "sequence": 4
+      },
+      {
+        "id": "C1-U11-OBJ5",
+        "type": "pragmatics",
+        "objective": "Invite clarification of a loaded or ambiguous statement",
+        "evidence": "Rephrase neutrally and check the intended meaning.",
+        "sequence": 5
+      },
+      {
+        "id": "C1-U11-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Mediate a short disagreement after a new objection arises",
+        "evidence": "Acknowledge both positions and offer a feasible next step without taking sides.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C1-U12",
+    "code": "C1.12",
+    "level": "C1",
+    "sequence": 12,
+    "prerequisite": "C1-U11",
+    "title": "Explaining a complex idea to the right audience",
+    "domain": "Education and professional communication",
+    "language": "cohesive referencing and discourse reformulation",
+    "outcome": "Explain a nuanced idea clearly and recalibrate when the listener needs a different explanation.",
+    "boundary": "Supply necessary factual context; assess communication rather than specialist expertise.",
+    "objectives": [
+      {
+        "id": "C1-U12-OBJ1",
+        "type": "listening",
+        "objective": "Identify the main claim, illustration and limitation of an explanation",
+        "evidence": "Distinguish each part and its function.",
+        "sequence": 1
+      },
+      {
+        "id": "C1-U12-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish en otras palabras, a grandes rasgos and en concreto",
+        "evidence": "Choose a reformulation marker appropriate to the intended move.",
+        "sequence": 2
+      },
+      {
+        "id": "C1-U12-OBJ3",
+        "type": "grammar",
+        "objective": "Replace ambiguous references with clear cohesive phrasing",
+        "evidence": "Make the antecedent explicit and preserve logical links.",
+        "sequence": 3
+      },
+      {
+        "id": "C1-U12-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a supplied concept in accessible terms with a relevant example",
+        "evidence": "Retain the main claim and essential qualification.",
+        "sequence": 4
+      },
+      {
+        "id": "C1-U12-OBJ5",
+        "type": "pragmatics",
+        "objective": "Respond to a listener's partial understanding without simply repeating",
+        "evidence": "Identify the misunderstanding and rephrase the relevant point.",
+        "sequence": 5
+      },
+      {
+        "id": "C1-U12-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Adapt an explanation for a new audience after a follow-up",
+        "evidence": "Adjust register or example while preserving the core claim.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C2-U05",
+    "code": "C2.05",
+    "level": "C2",
+    "sequence": 5,
+    "prerequisite": "C2-U04",
+    "title": "Diplomacy and indirect disagreement",
+    "domain": "Professional and social communication",
+    "language": "subtle modality, understatement and concession",
+    "outcome": "Control the interpersonal effect of disagreement without obscuring substance.",
+    "boundary": "Present rich context and accept more than one defensible tone; do not equate indirectness with correctness.",
+    "objectives": [
+      {
+        "id": "C2-U05-OBJ1",
+        "type": "listening",
+        "objective": "Distinguish a polite reservation from agreement in a nuanced exchange",
+        "evidence": "Explain the specific cue that signals reservation.",
+        "sequence": 1
+      },
+      {
+        "id": "C2-U05-OBJ2",
+        "type": "lexis",
+        "objective": "Contrast no deja de, convendría matizar and no descartaría",
+        "evidence": "Select wording that accurately calibrates commitment and tone.",
+        "sequence": 2
+      },
+      {
+        "id": "C2-U05-OBJ3",
+        "type": "grammar",
+        "objective": "Recast a direct objection as a tactful but unambiguous qualification",
+        "evidence": "Preserve the objection and adjust its rhetorical force.",
+        "sequence": 3
+      },
+      {
+        "id": "C2-U05-OBJ4",
+        "type": "spoken_production",
+        "objective": "Present a precise alternative to a contested proposal",
+        "evidence": "Acknowledge the competing rationale and articulate the distinction.",
+        "sequence": 4
+      },
+      {
+        "id": "C2-U05-OBJ5",
+        "type": "pragmatics",
+        "objective": "Identify when understatement risks obscuring an important request",
+        "evidence": "Choose a clearer formulation suited to the relationship.",
+        "sequence": 5
+      },
+      {
+        "id": "C2-U05-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to an indirect objection with a diplomatic clarification",
+        "evidence": "Address the implied concern without assuming motives or sacrificing clarity.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C2-U06",
+    "code": "C2.06",
+    "level": "C2",
+    "sequence": 6,
+    "prerequisite": "C2-U05",
+    "title": "Subtle humor and social timing",
+    "domain": "Everyday social communication",
+    "language": "ironic contrast and rhetorical questions in context",
+    "outcome": "Recognize playful versus critical intent and respond appropriately.",
+    "boundary": "Use fictional low-stakes contexts; never assume humor has a single meaning or require offensive speech.",
+    "objectives": [
+      {
+        "id": "C2-U06-OBJ1",
+        "type": "listening",
+        "objective": "Interpret irony or playful exaggeration using language and situation",
+        "evidence": "Identify the literal meaning and a well-supported alternative.",
+        "sequence": 1
+      },
+      {
+        "id": "C2-U06-OBJ2",
+        "type": "lexis",
+        "objective": "Compare guasa, doble sentido, pulla and broma in context",
+        "evidence": "Distinguish meanings and potential interpersonal effects.",
+        "sequence": 2
+      },
+      {
+        "id": "C2-U06-OBJ3",
+        "type": "grammar",
+        "objective": "Reformulate an ironic statement in literal language",
+        "evidence": "Preserve the likely message and acknowledge ambiguity when present.",
+        "sequence": 3
+      },
+      {
+        "id": "C2-U06-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain how wording or timing changes the effect of a joke",
+        "evidence": "Ground the explanation in the provided exchange.",
+        "sequence": 4
+      },
+      {
+        "id": "C2-U06-OBJ5",
+        "type": "pragmatics",
+        "objective": "Respond to ambiguous teasing without escalating or forcing humor",
+        "evidence": "Choose a proportionate, context-appropriate reply.",
+        "sequence": 5
+      },
+      {
+        "id": "C2-U06-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Repair a misunderstanding when a playful remark is read literally",
+        "evidence": "Clarify intent while acknowledging the listener's interpretation.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C2-U07",
+    "code": "C2.07",
+    "level": "C2",
+    "sequence": 7,
+    "prerequisite": "C2-U06",
+    "title": "Negotiating competing interests",
+    "domain": "Business and community communication",
+    "language": "conditionals, counterfactuals and strategic reformulation",
+    "outcome": "Develop a compromise while preserving important distinctions and face.",
+    "boundary": "Supply all constraints; assess responsive language, not negotiation strategy expertise.",
+    "objectives": [
+      {
+        "id": "C2-U07-OBJ1",
+        "type": "listening",
+        "objective": "Identify nonnegotiable conditions, implied flexibility and a contested premise",
+        "evidence": "Support the interpretation using specific statements.",
+        "sequence": 1
+      },
+      {
+        "id": "C2-U07-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish salvedad, contrapartida, concesión and condicionante",
+        "evidence": "Choose precise vocabulary for the stated trade-off.",
+        "sequence": 2
+      },
+      {
+        "id": "C2-U07-OBJ3",
+        "type": "grammar",
+        "objective": "Recast a conditional offer to separate condition from concession",
+        "evidence": "Maintain the exact obligations and scope.",
+        "sequence": 3
+      },
+      {
+        "id": "C2-U07-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain a compromise while qualifying its limitations",
+        "evidence": "Address both priorities and identify what remains unresolved.",
+        "sequence": 4
+      },
+      {
+        "id": "C2-U07-OBJ5",
+        "type": "pragmatics",
+        "objective": "Challenge a premise rather than an interlocutor's competence",
+        "evidence": "State the problematic assumption and ask for clarification.",
+        "sequence": 5
+      },
+      {
+        "id": "C2-U07-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to a counteroffer by revising a feasible compromise",
+        "evidence": "Integrate relevant constraints and summarize the revised agreement.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C2-U08",
+    "code": "C2.08",
+    "level": "C2",
+    "sequence": 8,
+    "prerequisite": "C2-U07",
+    "title": "Ambiguity, implication and context",
+    "domain": "Interpersonal and professional communication",
+    "language": "scope, emphasis and ambiguous reference",
+    "outcome": "Recognize multiple readings and clarify intention without overinterpretation.",
+    "boundary": "Provide sufficient dialogue and accept evidence-supported ambiguity rather than guessing hidden thoughts.",
+    "objectives": [
+      {
+        "id": "C2-U08-OBJ1",
+        "type": "listening",
+        "objective": "Identify two plausible readings of an ambiguous utterance",
+        "evidence": "Explain the linguistic or contextual cue behind each reading.",
+        "sequence": 1
+      },
+      {
+        "id": "C2-U08-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish insinuar, sobreentender, deducir and presuponer",
+        "evidence": "Use terminology that accurately describes the interpretation.",
+        "sequence": 2
+      },
+      {
+        "id": "C2-U08-OBJ3",
+        "type": "grammar",
+        "objective": "Rephrase a statement to remove a consequential scope ambiguity",
+        "evidence": "Preserve intended meaning and eliminate the competing reading.",
+        "sequence": 3
+      },
+      {
+        "id": "C2-U08-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain how context shifts the force of a statement",
+        "evidence": "Identify a contextual feature and its effect on interpretation.",
+        "sequence": 4
+      },
+      {
+        "id": "C2-U08-OBJ5",
+        "type": "pragmatics",
+        "objective": "Design a neutral clarification question for an ambiguous instruction",
+        "evidence": "Avoid prematurely committing to either interpretation.",
+        "sequence": 5
+      },
+      {
+        "id": "C2-U08-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Resolve a misunderstanding by confirming an intended interpretation",
+        "evidence": "Reflect the evidence, ask a clarifying question and adjust the response.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C2-U09",
+    "code": "C2.09",
+    "level": "C2",
+    "sequence": 9,
+    "prerequisite": "C2-U08",
+    "title": "Storytelling with rhetorical control",
+    "domain": "Social and professional communication",
+    "language": "aspectual choices, rhetorical pacing and contrast",
+    "outcome": "Shape a concise narrative to communicate a precise effect to a particular audience.",
+    "boundary": "Use supplied ordinary events; no literary trivia or artificially elaborate vocabulary.",
+    "objectives": [
+      {
+        "id": "C2-U09-OBJ1",
+        "type": "listening",
+        "objective": "Identify how a narrative shift changes emphasis or perspective",
+        "evidence": "Cite the linguistic cue and explain its effect.",
+        "sequence": 1
+      },
+      {
+        "id": "C2-U09-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish recalcar, insinuar, evocar and desmentir as rhetorical actions",
+        "evidence": "Choose the term that fits what the narrator does.",
+        "sequence": 2
+      },
+      {
+        "id": "C2-U09-OBJ3",
+        "type": "grammar",
+        "objective": "Reframe a narrative detail through aspect or emphasis",
+        "evidence": "Preserve the event while shifting foreground or perspective precisely.",
+        "sequence": 3
+      },
+      {
+        "id": "C2-U09-OBJ4",
+        "type": "spoken_production",
+        "objective": "Retell a supplied incident with a particular rhetorical aim",
+        "evidence": "Choose details and emphasis consistent with the stated audience.",
+        "sequence": 4
+      },
+      {
+        "id": "C2-U09-OBJ5",
+        "type": "pragmatics",
+        "objective": "Adjust a narrative whose tone does not fit the listener",
+        "evidence": "Identify the mismatch and offer a more fitting expression.",
+        "sequence": 5
+      },
+      {
+        "id": "C2-U09-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Respond to an alternative interpretation of an anecdote",
+        "evidence": "Acknowledge the reading and clarify the intended emphasis.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C2-U10",
+    "code": "C2.10",
+    "level": "C2",
+    "sequence": 10,
+    "prerequisite": "C2-U09",
+    "title": "Regional variation and flexible register",
+    "domain": "Intercultural communication",
+    "language": "semantic nuance, pragmatic equivalence and register switching",
+    "outcome": "Shift between varieties and registers while maintaining exact communicative intent.",
+    "boundary": "Do not treat any dialect as defective; explicitly label supplied regional usage; avoid accent imitation as a requirement.",
+    "objectives": [
+      {
+        "id": "C2-U10-OBJ1",
+        "type": "listening",
+        "objective": "Interpret variant expressions in their supplied contexts",
+        "evidence": "Explain their functional meaning and contextual differences.",
+        "sequence": 1
+      },
+      {
+        "id": "C2-U10-OBJ2",
+        "type": "lexis",
+        "objective": "Compare nuanced regional collocations with a broadly intelligible paraphrase",
+        "evidence": "Preserve the precise sense and tone without overgeneralization.",
+        "sequence": 2
+      },
+      {
+        "id": "C2-U10-OBJ3",
+        "type": "grammar",
+        "objective": "Recast a regionally marked phrase for a different register or audience",
+        "evidence": "Maintain the semantic and interpersonal effect where possible.",
+        "sequence": 3
+      },
+      {
+        "id": "C2-U10-OBJ4",
+        "type": "spoken_production",
+        "objective": "Explain why two apparently equivalent expressions differ pragmatically",
+        "evidence": "Identify a specific meaning or register distinction.",
+        "sequence": 4
+      },
+      {
+        "id": "C2-U10-OBJ5",
+        "type": "pragmatics",
+        "objective": "Clarify unfamiliar regional usage with tact and curiosity",
+        "evidence": "Ask a neutral meaning question and avoid judging the variety.",
+        "sequence": 5
+      },
+      {
+        "id": "C2-U10-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Adapt a response when regional ambiguity affects the exchange",
+        "evidence": "Negotiate the shared meaning and choose an effective alternative.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C2-U11",
+    "code": "C2.11",
+    "level": "C2",
+    "sequence": 11,
+    "prerequisite": "C2-U10",
+    "title": "Synthesis under uncertainty",
+    "domain": "Information and decision-making",
+    "language": "fine-grained evidential modality and source attribution",
+    "outcome": "Integrate conflicting information and articulate what evidence does and does not support.",
+    "boundary": "Use supplied fictional reports; avoid requiring outside expertise or presenting invented claims as facts.",
+    "objectives": [
+      {
+        "id": "C2-U11-OBJ1",
+        "type": "listening",
+        "objective": "Identify a consequential contradiction and epistemic limitations across accounts",
+        "evidence": "Accurately attribute the conflicting claims and their uncertainty.",
+        "sequence": 1
+      },
+      {
+        "id": "C2-U11-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish concluyente, plausible, meramente indicativo and infundado",
+        "evidence": "Choose the evidence-strength description warranted by the supplied context.",
+        "sequence": 2
+      },
+      {
+        "id": "C2-U11-OBJ3",
+        "type": "grammar",
+        "objective": "Adjust a synthesis to express exact degrees of certainty",
+        "evidence": "Keep fact, inference and speculation transparently separate.",
+        "sequence": 3
+      },
+      {
+        "id": "C2-U11-OBJ4",
+        "type": "spoken_production",
+        "objective": "Deliver a concise synthesis with a qualified, defensible conclusion",
+        "evidence": "Integrate key evidence and state its important limitation.",
+        "sequence": 4
+      },
+      {
+        "id": "C2-U11-OBJ5",
+        "type": "pragmatics",
+        "objective": "Challenge an overconfident conclusion while preserving useful evidence",
+        "evidence": "Identify the specific inference that exceeds the evidence.",
+        "sequence": 5
+      },
+      {
+        "id": "C2-U11-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Revise a conclusion after evidence changes and explain why",
+        "evidence": "Update the claim without erasing relevant earlier qualifications.",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "id": "C2-U12",
+    "code": "C2.12",
+    "level": "C2",
+    "sequence": 12,
+    "prerequisite": "C2-U11",
+    "title": "Facilitating difficult community discussions",
+    "domain": "Community and public communication",
+    "language": "rhetorical framing, cohesive reformulation and calibrated stance",
+    "outcome": "Lead a discussion across competing views and achieve a clear, nuanced outcome.",
+    "boundary": "Provide a balanced fictional issue; evaluate language and facilitation, not political agreement.",
+    "objectives": [
+      {
+        "id": "C2-U12-OBJ1",
+        "type": "listening",
+        "objective": "Identify the framing, priorities and unstated-but-supported implications of two views",
+        "evidence": "Represent both viewpoints accurately and mark inference as inference.",
+        "sequence": 1
+      },
+      {
+        "id": "C2-U12-OBJ2",
+        "type": "lexis",
+        "objective": "Distinguish encauzar, conciliar, dilucidar and zanjar in discussion contexts",
+        "evidence": "Choose the verb matching the desired facilitation move.",
+        "sequence": 2
+      },
+      {
+        "id": "C2-U12-OBJ3",
+        "type": "grammar",
+        "objective": "Reformulate a polarizing claim into a precise, discussable proposition",
+        "evidence": "Preserve its substantive content without loaded framing.",
+        "sequence": 3
+      },
+      {
+        "id": "C2-U12-OBJ4",
+        "type": "spoken_production",
+        "objective": "Summarize areas of agreement and disagreement for a mixed audience",
+        "evidence": "Distinguish genuine consensus from unresolved issues.",
+        "sequence": 4
+      },
+      {
+        "id": "C2-U12-OBJ5",
+        "type": "pragmatics",
+        "objective": "Redirect a conversation when a contribution changes the focus",
+        "evidence": "Acknowledge the point and reconnect it to the shared question.",
+        "sequence": 5
+      },
+      {
+        "id": "C2-U12-OBJ6",
+        "type": "spoken_interaction",
+        "objective": "Facilitate a resolution or accurately state why consensus remains incomplete",
+        "evidence": "Integrate remaining reservations and articulate the next step without claiming false agreement.",
+        "sequence": 6
+      }
+    ]
+  }
+]
