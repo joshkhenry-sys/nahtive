@@ -201,8 +201,72 @@ function refinePremiumGold(source){
  s=one(s,"note.textContent='Secure checkout · Cancel anytime.'","note.textContent='Cancel anytime.'",'Premium subscription detail');
  return s;
 }
+function refineLaunchOffer(source){
+ const marker='nahtive-launch-premium-v3';
+ if(source.includes(marker))return source;
+ const benefits=(items)=>items.map(x=>'<li><span aria-hidden="true">✓</span><span>'+x+'</span></li>').join('');
+ const free=['3 new lessons daily across A1–C2','One live speaking start per unfinished lesson (up to 3 daily)','1 extra live conversation or retry daily','9 pronunciation checks daily','18 writing and 12 conversation assessments daily','Saved progress and review of saved materials'];
+ const pro=['Unlimited new lessons across A1–C2','40 live conversation starts daily · up to 10 minutes each','120 pronunciation checks daily','150 writing assessments daily','80 conversation assessments daily','60 personalized analyses daily'];
+ const home='<section id="membership-plans" class="membership-editorial membership-launch-v3"><div class="membership-intro"><h2>Unlock your full potential.</h2><p>Build confidence with real conversations, structured training and feedback that takes you further.</p></div><div class="membership-grid"><div id="tier-card-free"><div><h3>Ñahtive Free</h3><p class="membership-price">$0 <small>/ month</small></p><p class="membership-description">Start building your Spanish habit.</p><ul class="membership-benefits">'+benefits(free)+'</ul></div><div><button type="button" onclick="startFocusedLesson()" id="btn-activate-free">Start learning free</button><p class="membership-footnote">No payment required.</p></div></div><div id="tier-card-pro"><div><h3>✧ Ñahtive Premium</h3><p class="membership-price">$19.99 <small>/ month</small></p><p class="membership-description">Everything in Free, with more room to practice and progress.</p><ul class="membership-benefits">'+benefits(pro)+'</ul></div><div><button type="button" onclick="requestBilling(\'checkout\')" id="btn-activate-pro">Upgrade to Premium</button><p class="membership-footnote">Cancel anytime.</p></div></div></div></section>';
+ const css=`<style id="${marker}">
+ #nahtive-premium-dialog .premium-sheet{gap:13px;padding:24px 23px 17px}
+ #nahtive-premium-dialog .premium-sheet h2{font-size:clamp(25px,6vw,32px);padding-right:18px;line-height:1.13}
+ #nahtive-premium-dialog .premium-offer{gap:9px;padding:18px}
+ #nahtive-premium-dialog .premium-offer ul{gap:8px;font-size:14px}
+ #nahtive-premium-dialog .premium-offer li{line-height:1.32}
+ #nahtive-premium-dialog .premium-includes{font-size:12.5px;color:#D1DDEB}
+ #nahtive-premium-dialog .premium-offer li b{font-weight:650;color:#fff}
+ #nahtive-premium-dialog .premium-offer li small{display:block;color:#D1DDEB;font-size:12px;margin-top:2px}
+ #nahtive-premium-dialog .premium-sheet #premium-offer-context{line-height:1.4}
+ #view-home #membership-plans.membership-launch-v3.membership-editorial{background:#fff!important;width:100%!important;max-width:1160px!important;margin:0 auto!important;padding:clamp(36px,5vw,68px) clamp(20px,4vw,52px)!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-intro{max-width:690px;margin:0 0 28px!important;text-align:left!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-intro h2{font-family:Nunito,Inter,sans-serif!important;font-weight:800!important;letter-spacing:-.04em;color:#0B1D36!important;line-height:1.12}
+ #view-home #membership-plans.membership-launch-v3 .membership-intro p{font-size:17px!important;color:#475569!important;line-height:1.5}
+ #view-home #membership-plans.membership-launch-v3 .membership-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;align-items:stretch}
+ #view-home #membership-plans.membership-launch-v3 :is(#tier-card-free,#tier-card-pro){display:flex!important;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(23px,3.2vw,38px)!important;border-radius:16px!important;min-width:0;transform:none!important;box-shadow:none!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-free{background:#F5F3EE!important;border:1px solid #E2DDD4!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro{background:linear-gradient(145deg,#172F50,#0B1D36 60%)!important;border:1px solid #233E5C!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro :is(h3,p,small,li,span){color:#fff!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro h3{color:#F5C549!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro .membership-description,#view-home #membership-plans.membership-launch-v3 #tier-card-pro .membership-footnote{color:#D1DDEB!important}
+ #view-home #membership-plans.membership-launch-v3 #tier-card-pro li span:first-child{color:#F5C549!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-price{font-size:clamp(37px,4.7vw,52px)!important;line-height:1.12!important;margin:12px 0!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-description{min-height:48px;margin:8px 0 16px!important;font-size:15px!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-benefits{display:grid;gap:12px!important;margin:0!important;padding:20px 0 0!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-benefits li{font-size:15px!important;line-height:1.45;align-items:flex-start}
+ #view-home #membership-plans.membership-launch-v3 .membership-benefits li span:last-child{flex:1;min-width:0;flex-shrink:1}
+ #view-home #membership-plans.membership-launch-v3 #btn-activate-pro:not(:disabled),#header-upgrade:not(:disabled),#account-upgrade:not(:disabled){position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#E9A800,#FFD45A 48%,#F5B800 84%)!important;color:#0B1D36!important;border:1px solid #DDA100!important}
+ #view-home #membership-plans.membership-launch-v3 #btn-activate-pro:not(:disabled)::before,#header-upgrade:not(:disabled)::before,#account-upgrade:not(:disabled)::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff6b 50%,transparent 65%);transform:translateX(-110%)}
+ #view-home #membership-plans.membership-launch-v3 #btn-activate-pro:hover::before,#header-upgrade:hover::before,#account-upgrade:hover::before{animation:nahtive-premium-gold-sheen 1.25s ease-in-out 1}
+ #view-home #membership-plans.membership-launch-v3 #btn-activate-free{background:transparent!important;border:1px solid #0B1D36!important;color:#0B1D36!important}
+ #view-home #membership-plans.membership-launch-v3 button{border-radius:10px!important;font-weight:650!important}
+ #view-home #membership-plans.membership-launch-v3 .membership-footnote{font-size:12.5px!important;margin:9px 0 0!important;text-align:center}
+ @media(max-width:700px){#view-home #membership-plans.membership-launch-v3 .membership-grid{grid-template-columns:minmax(0,1fr)!important}#view-home #membership-plans.membership-launch-v3 .membership-description{min-height:0}}
+ @media(prefers-reduced-motion:reduce){#view-home #membership-plans.membership-launch-v3 #btn-activate-pro::before,#header-upgrade::before,#account-upgrade::before{animation:none!important;display:none}}
+ </style>`;
+ let s=one(source,'</head>',css+'\n</head>','launch offer style');
+ const homeAnchor=s.match(/<section\b[^>]*\bid="membership-plans"[^>]*>[\s\S]*?<\/section>/);
+ if(!homeAnchor)throw Error('Missing membership plans');
+ // Preserve the original Free action if a given native bundle does not contain the learning entry point.
+ s=one(s,homeAnchor[0],s.includes('function startFocusedLesson(')?home:home.replace('startFocusedLesson()',"activatePlan('free')"),'homepage offer');
+ s=one(s,'<ul><li>Unlimited new lessons</li><li>Higher daily speaking and conversation allowances</li><li>Personalized learning and detailed feedback</li></ul>','<span class="premium-includes">Everything in Free, plus:</span><ul><li><span><b>Unlimited new lessons</b></span></li><li><span><b>40 live conversations daily</b><small>Up to 10 minutes per session</small></span></li><li><span><b>120 pronunciation checks daily</b></span></li><li><span><b>150 writing assessments daily</b></span></li><li><span><b>80 conversation assessments daily</b></span></li><li><span><b>60 personalized analyses daily</b></span></li></ul>','modal benefits');
+ s=one(s,"'More freedom to learn and practice at your own pace.'","'Train more often. Speak longer. Get feedback that helps you improve.'",'modal description');
+ s=one(s,"'Your daily live conversation allowance is used. Premium includes a higher allowance, and you can return when the free allowance resets.'","'Your available speaking allowance is used. Upgrade for more practice, or return after the daily reset.'",'speaking limit message');
+ s=one(s,"function openTrainingUpgrade(){if(!state.user||state.plan!=='free')return;if(premiumNative()){void openPremiumOffer('lessons');return;}const d=document.getElementById('training-upgrade');if(!d.open)d.showModal();}","function openTrainingUpgrade(){if(!state.user||state.plan!=='free')return;void openPremiumOffer('lessons');}",'shared lesson paywall');
+ s=one(s,"mode: assessmentMode?'lesson':practiceMode ? 'practice' : 'lesson', level, sdp:","mode: assessmentMode?'assessment':practiceMode ? 'practice' : 'lesson', lessonId: !practiceMode && !assessmentMode ? lesson?.id || null : null, level, sdp:",'lesson identity');
+ s=one(s," : 'Unlock Premium'; btnPro.setAttribute"," : 'Upgrade to Premium'; btnPro.setAttribute",'homepage active label');
+ s=one(s,"btnFree.textContent = isPro ? 'Free plan' : 'Current plan';","btnFree.textContent = !state.user ? 'Start learning free' : isPro ? 'Free plan' : 'Current plan';",'homepage free label');
+ for(const id of ['header-upgrade','account-upgrade','workspace-upgrade']){
+   const re=new RegExp('<button\\b[^>]*\\bid="'+id+'"[^>]*>','g');
+   s=s.replace(re,tag=>tag.replace("requestBilling('checkout')","openPremiumOffer('header')"));
+ }
+ s=s.replace('<strong>Free · Current plan</strong><span>3 new lessons daily.</span>','<strong>Free · Current plan</strong><span>3 new lessons daily · 9 pronunciation checks · 1 extra conversation or retry.</span>');
+ s=s.replace('<strong>Premium</strong><span>Unlimited new lessons and expanded learning access.</span>','<strong>Premium</strong><span>Unlimited new lessons · 40 live conversations and 120 pronunciation checks daily.</span>');
+ return s;
+}
+
 function transform(source){
- if(source.includes(MARK))return refinePremiumGold(source);
+ if(source.includes(MARK))return refineLaunchOffer(refinePremiumGold(source));
  if(!source.includes('function renderGuidedSpeakingPractice(')||!source.includes('function restoreActiveSessionIfAny()'))throw Error('The focused speaking and lesson updates are required. Nothing changed.');
  let s=one(source,'</head>',CSS+'\n</head>','head');
  s=one(s,'<dialog id="training-upgrade"',DIALOG+'\n<dialog id="training-upgrade"','upgrade dialog');
@@ -238,7 +302,7 @@ function transform(source){
  if(s.includes('<p id="native-premium-purchase-note">In-app subscriptions are not available in this build. Existing Premium memberships work here.</p>')){
    s=one(s,'<p id="native-premium-purchase-note">In-app subscriptions are not available in this build. Existing Premium memberships work here.</p>','<button type="button" id="native-premium-purchase-note" onclick="openPremiumOffer(\'header\')">Explore Premium</button>','account Premium action');
  }
- return refinePremiumGold(s);
+ return refineLaunchOffer(refinePremiumGold(s));
 }
 function validate(html){
  const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
