@@ -76,6 +76,11 @@ export function validateA1Scope(lesson: any, scope: A1Scope | null): string[] {
     lesson?.blindListening?.promptEs, lesson?.chunkDrill?.chunkEs,
     lesson?.chunkDrill?.shadowEs, lesson?.patternDrill?.baseEs,
     lesson?.patternDrill?.correct, ...(lesson?.patternDrill?.options || []),
+    lesson?.reading?.passageEs, lesson?.patternPractice?.baseEs, lesson?.patternPractice?.correct,
+    ...(Array.isArray(lesson?.patternPractice?.options)?lesson.patternPractice.options:[]),
+    ...(Array.isArray(lesson?.patternPractice?.acceptedResponses)?lesson.patternPractice.acceptedResponses:[]),
+    ...(Array.isArray(lesson?.patternDrill?.acceptedResponses)?lesson.patternDrill.acceptedResponses:[]),
+    ...(Array.isArray(lesson?.assemble?.acceptedResponses)?lesson.assemble.acceptedResponses:[]),
     lesson?.assemble?.targetEs, ...(lesson?.assemble?.tiles || []),
     lesson?.opiScenario?.targetEs, ...(lesson?.opiScenario?.acceptedResponses || [])
   ].filter((value) => typeof value === "string");

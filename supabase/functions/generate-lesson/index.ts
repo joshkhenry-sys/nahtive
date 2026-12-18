@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { addPhase7Schema, phase7Prompt, validatePhase7 } from "./phase7-quality.ts";
 import { p6Plan, p6LegacyEvidence } from "./phase6-adaptive.ts";
 import { getA1Scope, validateA1Scope } from "./a1-curriculum-scope.ts";
 import { getCEFRScope, validateCEFRScope, getProgressionBand, validateProgressionBand } from "./cefr-curriculum-scope.ts";
@@ -211,7 +212,7 @@ function validateLesson(lesson: any, level: string): string[] {
   if (isString(pattern?.baseEs) && isString(pattern?.correct) && ["transform","error_correction","register_shift"].includes(pattern.activityType) &&
       clean(pattern.baseEs).toLowerCase() === clean(pattern.correct).toLowerCase()) errors.push("patternDrill must require a meaningful change from the base sentence");
   const spanishPhrases = [
-    lesson?.blindListening?.promptEs, lesson?.chunkDrill?.chunkEs, lesson?.chunkDrill?.shadowEs,
+    lesson?.chunkDrill?.chunkEs, lesson?.chunkDrill?.shadowEs,
     lesson?.patternDrill?.baseEs, lesson?.assemble?.targetEs, lesson?.opiScenario?.targetEs
   ].filter(isString);
   if (spanishPhrases.some((phrase: string) => phrase.length > 320)) errors.push("Spanish practice lines must stay concise (320 characters maximum)");
@@ -229,12 +230,9 @@ function validateLesson(lesson: any, level: string): string[] {
     errors.push("opiScenario.targetEs should be a complete, concise model response appropriate to " + level);
   }
 
-  // Reject obvious non-Spanish output, but do not require an accent mark in every valid sentence.
-  if (isString(lesson?.opiScenario?.targetEs) &&
-      !(level === "A1" && /^(?:hola|gracias|ad[ií]os|hasta luego|buenos d[ií]as|buenas tardes|buenas noches|s[ií]|no|claro|por favor)[.!¡¿?\s]*$/i.test(lesson.opiScenario.targetEs.trim())) &&
-      !/[áéíóúñ¿¡]/i.test(lesson.opiScenario.targetEs) &&
-      !/\b(el|la|los|las|un|una|que|por|para|con|hoy|mañana|puedo|puedes|podría|quiero|quisiera|necesito|tengo|estoy|está|me|te|se|mi|pero|porque|aunque|vamos|hay|sería|favor)\b/i.test(lesson.opiScenario.targetEs)) {
-    errors.push("opiScenario.targetEs does not appear to be Spanish");
+  // Do not infer language from accents or a tiny vocabulary whitelist. Reject only clear English model openings.
+  if (isString(lesson?.opiScenario?.targetEs) && /^(?:I (?:am|have|live|work|want|need|would like|can)|where (?:is|are)|what (?:is|are)|can you|would you|thank you)\b/i.test(lesson.opiScenario.targetEs.trim())) {
+    errors.push("opiScenario.targetEs must be a Spanish model response");
   }
   return errors;
 }
@@ -353,7 +351,7 @@ async function requestLesson(apiKey: string, model: string, prompt: string, sche
           strict: true,
           schema: strictJsonSchema(schema)
         } },
-        max_output_tokens: 4500
+        max_output_tokens: schema?.properties?.reading ? 6200 : 4500
       })
     });
     const payload = await response.json().catch(() => ({}));
@@ -674,11 +672,14 @@ Deno.serve(async (req: Request) => {
     masteryThreshold: Math.max(0, Math.min(100, Number(input.learningObjective.masteryThreshold) || 80))
   } : null;
   const reviewMode = Boolean(input?.reviewMode);
+  const phase7=input?.qualityVersion===7;
   const a1Scope = getA1Scope(level, learningObjective);
-  const cefrScope = getCEFRScope(level, curriculumUnit, learningObjective);
+  const cefrScope = getCEFRScope(level, curriculumUnit, learningObjective,phase7);
   const progressionBand = getProgressionBand(level, curriculumUnit, learningObjective);
   if (cefrScope && !cefrScope.assignmentValid) return jsonResponse({ error: "Curriculum assignment does not match its selected level or unit." }, 400);
-  const phase6=input?.adaptiveVersion===6;
+  if(phase7&&(!cefrScope||!learningObjective?.id||!cefrScope.assignmentValid))return jsonResponse({error:"Choose a published curriculum objective."},400);
+  if(phase7&&cefrScope&&learningObjective){learningObjective.type=cefrScope.objectiveType||learningObjective.type;learningObjective.objective=cefrScope.objective||learningObjective.objective;learningObjective.evidence=cefrScope.evidence||learningObjective.evidence;}
+  const phase6=input?.adaptiveVersion===6||phase7;
   const adaptiveContext = await loadAdaptiveContext(authenticatedUserId, level, phase6);
 
   const model = "gpt-6-luna";
@@ -755,6 +756,7 @@ Deno.serve(async (req: Request) => {
     required: ["title", "summary", "level", "lessonStyle", "blindListening", "chunkDrill", "patternDrill", "assemble", "opiScenario"]
   };
 
+  if(phase7)addPhase7Schema(schema,level);
   const prompt = `
 Create ONE original ${level} Spanish lesson for Ñahtive.
 
@@ -821,7 +823,7 @@ ${a1Scope ? `A1 PILOT SCOPE — HARD CURRICULUM BOUNDARY\nLesson code: ${a1Scope
 ${curriculumUnit && learningObjective ? `Assigned unit: ${JSON.stringify(curriculumUnit)}
 Assigned learning objective: ${JSON.stringify(learningObjective)}
 Review mode: ${reviewMode ? "cumulative retrieval review" : "new objective practice"}` : "No structured curriculum assignment was supplied; use the selected CEFR level and ordinary-life communication."}
-- When a curriculum unit and objective are supplied, build the entire lesson around its exact objective and evidence of learning. For Phase 2 objectives, the curated CEFR scope above is authoritative if client-supplied text differs from it.
+- When a curriculum unit and objective are supplied, build the entire lesson around its exact objective and evidence of learning. The curated CEFR scope above is authoritative if client-supplied text differs from it; an A1 pilot micro-scope is narrower and takes precedence.
 - Do not substitute a different topic or broaden the objective. Choose a concrete situation that lets the learner demonstrate the stated objective.
 - Keep the unit's communicative outcome visible in the lesson design. Target grammar and vocabulary must serve the objective.
 - Follow the stated Spanish variety guidance; label regional alternatives rather than presenting them as universal.
@@ -871,6 +873,7 @@ LESSON FORMAT VARIETY
 4. Retrieval: select tileMode word or phrase. Word tiles are individual tokens; phrase tiles are meaningful chunks in a natural but shuffled order. Never pre-order the complete answer.
 5. Independent performance: match the interaction length to the objective. A1.01 pilot lessons require only the specific short response named in the scope, not an extended exchange. Give one model response and 1–3 meaningfully different acceptable alternatives, but copying the model must not be the only way to succeed.
 
+${phase7?phase7Prompt(level):""}
 Return only JSON matching the supplied schema. Set level to exactly ${level}. Spanish should be idiomatic and concise. Do not include teacher/instructor directions or speak as an instructor.
 `;
 
@@ -893,19 +896,19 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
     let lesson = await requestLesson(apiKey, model, prompt, schema);
     normalizeGeneratedPronunciation(lesson);
     shuffleAssemblyIfOrdered(lesson);
-    let validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope), ...validateProgressionBand(lesson, progressionBand), ...phase6DuplicateErrors(lesson,recentLessons,phase6)];
+    let validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope), ...validateProgressionBand(lesson, progressionBand), ...phase6DuplicateErrors(lesson,recentLessons,phase6), ...(phase7?validatePhase7(lesson,level):[])];
 
     // Deterministic schema/content checks remain the hard gate.
     if (validationErrors.length) {
       console.warn("Generated lesson needs repair:", validationErrors);
       const repairPrompt = "The lesson failed these deterministic checks:\n" +
         validationErrors.map((item: string) => "- " + item).join("\n") +
-        "\n\nRepair the complete lesson. Preserve the assigned curriculum objective, ordinary-life scenario, selected CEFR level, natural Latin American Spanish, and five-stage instructional sequence. " + (cefrScope ? "MANDATORY CEFR/UNIT SCOPE: " + JSON.stringify(cefrScope) + ". Repair within these exact boundaries; do not add untaught language or increase the task demand. " : "") + (a1Scope ? "A1 PILOT MICRO-SCOPE: " + JSON.stringify({code:a1Scope.code, objective:a1Scope.objective, newLanguage:a1Scope.newLanguage, reviewLanguage:a1Scope.reviewLanguage, mustNotRequire:a1Scope.mustNotRequire, listeningLimit:a1Scope.listeningLimit, speakingLimit:a1Scope.speakingLimit}) + ". " : "") + "PHASE 1 progression guardrail: " + JSON.stringify(progressionBand) + ". Return only the complete corrected JSON object.\n\nPrevious lesson:\n" +
-        JSON.stringify(lesson) + (phase6 ? "\nPreserve a compatible coaching focus without adding requirements. Avoid exact repetition of these recent passages/scenarios: "+JSON.stringify(recentLessons) : "");
+        "\n\nRepair the complete lesson. Preserve the assigned curriculum objective, ordinary-life scenario, selected CEFR level, natural Latin American Spanish, and activity sequence and reading contract. " + (cefrScope ? "MANDATORY CEFR/UNIT SCOPE: " + JSON.stringify(cefrScope) + ". Repair within these exact boundaries; do not add untaught language or increase the task demand. " : "") + (a1Scope ? "A1 PILOT MICRO-SCOPE: " + JSON.stringify({code:a1Scope.code, objective:a1Scope.objective, newLanguage:a1Scope.newLanguage, reviewLanguage:a1Scope.reviewLanguage, mustNotRequire:a1Scope.mustNotRequire, listeningLimit:a1Scope.listeningLimit, speakingLimit:a1Scope.speakingLimit}) + ". " : "") + "PHASE 1 progression guardrail: " + JSON.stringify(progressionBand) + ". Return only the complete corrected JSON object.\n\nPrevious lesson:\n" +
+        JSON.stringify(lesson) + (phase7?"\n"+phase7Prompt(level):"") + (phase6 ? "\nPreserve a compatible coaching focus without adding requirements. Avoid exact repetition of these recent passages/scenarios: "+JSON.stringify(recentLessons) : "");
       lesson = await requestLesson(apiKey, model, repairPrompt, schema);
       normalizeGeneratedPronunciation(lesson);
       shuffleAssemblyIfOrdered(lesson);
-      validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope), ...validateProgressionBand(lesson, progressionBand), ...phase6DuplicateErrors(lesson,recentLessons,phase6)];
+      validationErrors = [...validateLesson(lesson, level), ...validateA1Scope(lesson, a1Scope), ...validateCEFRScope(lesson, cefrScope), ...validateProgressionBand(lesson, progressionBand), ...phase6DuplicateErrors(lesson,recentLessons,phase6), ...(phase7?validatePhase7(lesson,level):[])];
     }
 
     if (validationErrors.length) {
@@ -928,6 +931,7 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
     lesson.trainingBand = progressionBand?.band || null;
     lesson.curriculumVersion = "progression-v1";
     if(phase6)lesson.adaptiveVersion=6;
+    if(phase7){lesson.qualityVersion=7;lesson.qualityObjective={id:learningObjective?.id,type:learningObjective?.type,objective:learningObjective?.objective,evidence:learningObjective?.evidence};}
     const finished = await lessonQuotaRpc("finish_lesson_generation_v2", {
       p_user: authenticatedUserId, p_request: requestId, p_success: true, p_result: lesson
     });
