@@ -2269,6 +2269,30 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 @media(max-width:640px){#recall-check{gap:9px;margin-top:12px!important}#recall-check .p5-passage{padding:12px}#recall-check .p5-question{font-size:21px}}
 </style>
 
+<style id="nahtive-adaptive-phase6-style">
+/* Phase 6: same tight Review flow, no added navigation or competing dashboard cards. */
+#phase6-next-focus[hidden],#phase6-focus[hidden],#phase6-focus button[hidden]{display:none!important}
+#phase6-next-focus{font-size:.95rem;line-height:1.35;color:inherit;font-weight:650;margin:8px 0 0}
+#phase6-focus{max-width:640px;margin:0 auto 20px;padding:0 0 20px;border-bottom:1px solid #d9d7d1;color:#0b1d36;display:flex;flex-direction:column;gap:12px}
+#phase6-focus .p6-title{font-size:clamp(1.45rem,3vw,1.9rem);line-height:1.2;font-weight:750;color:#0b1d36;margin:0}
+#phase6-focus .p6-note,#phase6-focus .p6-feedback{font-size:1rem;line-height:1.45;color:#475569;margin:0}
+#phase6-focus .p6-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+#phase6-focus .p6-head strong{white-space:nowrap;font-size:1rem}
+#phase6-focus .p6-prompt{font-size:clamp(1.2rem,2.7vw,1.65rem);font-weight:650;line-height:1.4;color:#0b1d36;margin:0}
+#phase6-focus form{display:flex;flex-direction:column;gap:12px}
+#phase6-focus .p6-input{font:inherit;font-size:1.25rem;color:#0b1d36;background:white;padding:14px;border:1px solid #9ea9b5;border-radius:8px;width:100%;min-height:54px;box-sizing:border-box}
+#phase6-focus .p6-primary,#phase6-focus .p6-secondary{font-size:1rem;font-weight:650;color:#0b1d36!important;min-height:48px;border-radius:9px;padding:12px 16px;width:100%;margin:0;box-sizing:border-box}
+#phase6-focus .p6-primary{background:#f5b800!important;border:1px solid #f5b800!important}
+#phase6-focus .p6-secondary{background:transparent!important;border:1px solid #aeb8c3!important}
+#phase6-focus .p6-feedback:empty{display:none}
+#phase6-focus .p6-correct{color:#166534;background:#edf8ef;padding:12px;border-radius:8px}
+#phase6-focus .p6-model{background:#fff4d2;color:#0b1d36;padding:12px;border-radius:8px}
+#phase6-focus .p6-progress{height:7px;width:100%;accent-color:#f5b800}
+#phase6-focus :focus-visible{outline:3px solid #957100;outline-offset:3px}
+
+#desktop-recall.hidden,#adaptive-focus[hidden]{display:none!important}
+
+</style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -2301,7 +2325,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-12 public-home">
       <nav id="workspace-tab-nav" class="hidden" aria-label="Workspace sections"><button type="button" onclick="showWorkspacePanel('overview')" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Today</span></button><button type="button" onclick="showWorkspacePanel('curriculum')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2zM12 6v15"/></svg><span class="mobile-label">Lessons</span><span class="desktop-label">Lessons</span></button><button type="button" onclick="showWorkspacePanel('conversation')" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="mobile-label">Converse</span><span class="desktop-label">Converse</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('reinforcement')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 7M3 5v7h7"/></svg><span>Review</span></button><span class="desktop-nav-divider" aria-hidden="true"></span><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('notebook')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8"/></svg><span>Notebook</span></button><button class="desktop-extra-tab" type="button" onclick="showWorkspacePanel('assessment')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM8 12l3 3 5-6"/></svg><span>Assessments</span></button><button type="button" onclick="showWorkspacePanel('progress')"  ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Progress</span></button><button class="mobile-more-tab" type="button" onclick="showWorkspacePanel('more')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button></nav><section id="workspace-more" class="hidden space-y-4"><h1 class="font-heading text-3xl font-black text-ink">More</h1><div class="mobile-workspace-links"><button type="button" onclick="showWorkspacePanel('notebook')"><span><strong>Notebook</strong><small>Saved words and expressions</small></span><span aria-hidden="true">›</span></button><button type="button" onclick="showWorkspacePanel('assessment')"><span><strong>Assessments</strong><small>Check your proficiency</small></span><span aria-hidden="true">›</span></button><button type="button" onclick="showWorkspacePanel('progress')"><span><strong>Progress</strong><small>Track your development</small></span><span aria-hidden="true">›</span></button><button type="button" onclick="showWorkspacePanel('pricing')"><span><strong>Membership</strong><small>Free and Premium</small></span><span aria-hidden="true">›</span></button></div></section>
-      <section id="workspace-reinforcement" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Review</h1><div id="reinforcement-slot" hidden></div><div id="desktop-recall" aria-live="polite"></div></section><section id="workspace-assessment" class="hidden py-8 space-y-5"><button class="workspace-secondary" onclick="showWorkspacePanel('progress')">← Progress</button>
+      <section id="workspace-reinforcement" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Review</h1><div id="reinforcement-slot" hidden></div><div id="phase6-focus" hidden aria-live="polite"></div><div id="desktop-recall" aria-live="polite"></div></section><section id="workspace-assessment" class="hidden py-8 space-y-5"><button class="workspace-secondary" onclick="showWorkspacePanel('progress')">← Progress</button>
         <h1 class="font-heading text-3xl font-black text-ink">Your assessments</h1><section id="assessment-benchmark" data-readiness-benchmark aria-live="polite"></section>
         
         <div id="recall-check" aria-live="polite"></div><div id="assessment-speaking" class="hidden space-y-4"><p id="assessment-live-status" role="status"></p><button id="assessment-live-start" onclick="startLiveConversation('assessment')" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Start speaking</button><button id="assessment-live-end" disabled onclick="endLiveConversation()" class="px-5 py-3 rounded-lg border border-hairline text-ink">Finish &amp; grade</button><div id="assessment-live-transcript" class="space-y-2"></div><div id="assessment-live-feedback" class="hidden"></div><div id="assessment-live-actions" class="hidden"><button onclick="generatePracticalLesson(this)" class="px-5 py-3 rounded-lg bg-[#F5B800] text-ink font-bold">Continue learning →</button></div></div>
@@ -2315,7 +2339,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       </section>
       <section id="workspace-dashboard" class="hidden learner-dashboard">
 <div class="learner-welcome"><div><p class="learner-eyebrow">YOUR TRAINING</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
-<section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><p id="daily-free-allowance" class="daily-free-allowance" aria-live="polite"></p><div class="academy-unit-progress"><div><span>Level mastery</span><strong id="academy-mastery-label">—</strong></div><progress id="academy-mastery" max="100" value="0" aria-label="Level mastery"></progress></div><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue training →</button><p id="dashboard-generate-status" role="status"></p></section>
+<section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><p id="phase6-next-focus" hidden></p><p id="daily-free-allowance" class="daily-free-allowance" aria-live="polite"></p><div class="academy-unit-progress"><div><span>Level mastery</span><strong id="academy-mastery-label">—</strong></div><progress id="academy-mastery" max="100" value="0" aria-label="Level mastery"></progress></div><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue training →</button><p id="dashboard-generate-status" role="status"></p></section>
 <button id="today-reinforcement" class="workspace-secondary hidden" onclick="showWorkspacePanel('reinforcement')">Reinforcement ready →</button>
 </section>
 <section id="workspace-progress" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Your progress</h1><div class="academy-stats"><div><strong id="dashboard-sessions">0</strong><span>Sessions</span></div><div><strong id="dashboard-average-score">—</strong><span>Performance</span></div><div><strong id="dashboard-streak">0 days</strong><span>Practice streak</span></div><span id="dashboard-secure" class="sr-only"></span><span id="dashboard-level" class="sr-only"></span></div><section id="dashboard-benchmark" data-readiness-benchmark></section><button class="workspace-secondary" onclick="showWorkspacePanel('assessment')">Open assessments →</button><details class="quiet-details learner-performance"><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="academy-history"></div><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
@@ -3541,8 +3565,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
         C1:'Flexible precise language, nuanced argument and register appropriate to the task.',
         C2:'Subtle meaning, idiomatic flexibility and precise register; assess communicative effectiveness, not rare vocabulary for its own sake.'
       };
-      const weak = currentTrainingProfile(level).filter(x=>x.score!==null && x.score<80).sort((a,b)=>a.score-b.score)[0];
-      return (guidance[level]||guidance.A1)+' Keep the assigned curriculum objective primary. '+(weak?.weakest?'Where naturally compatible, reinforce this previously assessed same-level skill: '+String(weak.weakest.objective).slice(0,250)+'. Do not add a second required assessment objective. ':'')+' blindListening.promptEs must be actual spoken Spanish, never English instructions; the answer must be supported by the audio.';
+      return (guidance[level]||guidance.A1)+' Keep the assigned curriculum objective primary; use only compatible owner-scoped coaching evidence. blindListening.promptEs must be actual spoken Spanish, never English instructions; the answer must be supported by the audio.';
     }
 
     async function generatePracticalLesson(button, requestedObjectiveId) {
@@ -3603,12 +3626,13 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
           !state.completedIds.includes(lesson.id)
         );
         if (existingLesson) {
-          startLesson(existingLesson.id);
+          if(state.selectedLevel===requestedLevel)startLesson(existingLesson.id);
           return;
         }
         // The server is the only authority for the daily generation limit.
         const generationRequest = getLessonGenerationRequest(generationOwner, requestedLevel, objective.id, reviewMode);
-        const recentLessons = allLessons.slice(-6).map(lesson => ({
+        await Promise.race([p6Flush(generationOwner),new Promise(resolve=>setTimeout(resolve,800))]);if(state.user?.id!==generationOwner||state.selectedLevel!==requestedLevel)return;
+        const recentLessons = [...new Map(allLessons.filter(l=>l.generated&&l.level===requestedLevel).map(l=>[l.id,l])).values()].slice(-8).map(lesson => ({
           title: lesson.title,
           listening: lesson.blindListening?.promptEs || '',
           corePhrase: lesson.chunkDrill?.chunkEs || '',
@@ -3619,6 +3643,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
         const { data, error } = await sbClient.functions.invoke('generate-lesson', {
           body: {
             requestId: generationRequest.id,
+            adaptiveVersion:6,
             level: requestedLevel,
             curriculumUnit: {
               id: unit.id, code: unit.unit_code, title: unit.title,
@@ -3679,14 +3704,14 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
         persistGeneratedLessons();
         try{localStorage.removeItem(generationRequest.key);}catch(_e){}
         renderHomeView();
-        startLesson(lesson.id);
+        if(state.selectedLevel===requestedLevel)startLesson(lesson.id);
         // A cloud-save hiccup must not prevent the learner from opening a
         // lesson that has already been generated and stored locally.
         syncGeneratedLesson(lesson).catch(error => {
           console.error('Generated lesson cloud sync failed:', error);
           setStatus('Lesson opened. Cloud save needs attention in Account settings.', true);
         });
-        setStatus('Your new lesson is ready.');
+        setStatus(state.selectedLevel===requestedLevel?'Your new lesson is ready.':'Your '+requestedLevel+' lesson is saved in that level’s library.');
       } catch (error) {
         console.error('Ñahtive lesson generation failed:', error);
         setStatus(error.message || 'Could not generate a lesson. Please try again.', true);
@@ -3705,11 +3730,11 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
     function learnerStorageKey(key){return key+':owner:'+(state.user?.id||'guest');}
     function switchLearner(user){
       if((state.user?.id||null)===(user?.id||null)){state.user=user;return;}
-      phase5Stop();phase4Reset();
+      p6PrefToken++;p6PrefSaving=null;p6Reset();phase5Stop();phase4Reset();
       if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;clearTimeout(session.usageTimer);Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
       currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
       state.dailyQuota=null;state.dailyQuotaError=false;state.dailyQuotaRevision=(state.dailyQuotaRevision||0)+1;
-      state.user=user;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.speakingAllowanceLimit=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
+      state.user=user;state.personalizationEnabled=true;state.collectiveLearningOptIn=false;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.speakingAllowanceLimit=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
       document.getElementById('assessment-speaking')?.classList.add('hidden');document.getElementById('recall-check')?.replaceChildren();
       document.getElementById('view-lesson')?.classList.add('hidden');document.getElementById('view-home')?.classList.remove('hidden');
       loadProgress();
@@ -4312,6 +4337,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
         clearTimeout(timer); const value = (session.transcriptBuffers?.[speaker] || '').trim();
         if (value) addConversationTurn(speaker, value, speaker === 'You' ? 'microphone' : 'assistant_audio');
       });
+      if(state.user?.id!==allowanceOwner||(!practiceMode&&state.activeLesson?.id!==allowanceLessonId))return;
       const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You' && turn.source === 'microphone');
       const level = session.level || state.selectedLevel || 'A1';
       const policy=phase1SpeakingEvidence(level,practiceMode);
@@ -4352,6 +4378,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
               evidence: curriculum.evidence || ''
             }
           } });
+          if(state.user?.id!==allowanceOwner||(!practiceMode&&state.activeLesson?.id!==allowanceLessonId))return;
           if (result.error) {
             throw await readConversationError(result.error,'Conversation assessment failed.');
           }
@@ -4383,8 +4410,9 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
               const box = document.getElementById('practice-live-feedback');
               if (box) { box.innerHTML = feedback; box.classList.remove('hidden'); }
               if (status) status.textContent = 'Your conversation review is ready.';
+              if(p6Enabled(allowanceOwner)){session.p6Id=session.p6Id||crypto.randomUUID();p6Record(level,'lesson:conversation-'+session.p6Id+':speaking:0',{speaking:score});}
               try {
-                await sbClient.functions.invoke('learning-intelligence', { body: {
+                if(state.collectiveLearningOptIn===true)await sbClient.functions.invoke('learning-intelligence', { body: {
                   eventId: 'conversation-' + crypto.randomUUID(), level,
                   lessonTitle: 'Open conversation practice', lessonStyle: 'free_conversation',
                   objectiveType: 'conversation', objective: 'Unscripted Spanish conversation and spontaneous responses.',
@@ -4394,6 +4422,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
               } catch (memoryError) { console.warn('Conversation learning memory update skipped:', memoryError); }
             } else {
               state.step5ScorePct = score; state.step5Passed = objectiveMet; state.step5FeedbackHtml = feedback;
+              p6LessonCheck(state.activeLesson,'speaking',0,score);
               try { if(state.activeLesson) recordIndependentEvidence(level,'spoken:'+state.activeLesson.id,state.activeLesson.curriculum?.objective||state.activeLesson.title,{speaking:score}); } catch(e) { console.warn('Assessment history could not be saved',e); }
               if (status) status.textContent = state.step5Passed ? 'Speaking check passed. You can complete the lesson.' : 'Speaking check not passed yet. Review the feedback and try again.';
               saveActiveSession(); renderLessonStep();
@@ -4404,6 +4433,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
             else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
           }
         } catch (error) {
+          if(state.user?.id!==allowanceOwner||(!practiceMode&&state.activeLesson?.id!==allowanceLessonId))return;
           const message = error.message || 'Conversation assessment is temporarily unavailable.';
           if (practiceMode) { if (status) status.textContent = message; if(assessmentMode&&phase5Session?.id===session.assessment?.id)phase5RetryButton(phase5Session); recordSpeakingAllowance(error,'assessment',true,allowanceOwner,allowanceLessonId); }
           else { state.step5Passed = false; state.step5RetrySession = { mode: 'lesson', level, situation: scenario, ready: false }; recordSpeakingAllowance(error,'assessment',false,allowanceOwner,allowanceLessonId); state.step5FeedbackHtml = '<p>'+escapeHtml(message)+' Your spoken exchange is retained. Retry assessment without speaking again.</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
@@ -4568,7 +4598,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       if(independentEvidence(c.level).some(e=>e.id===id))return true;
       const currentPlan=phase5Schedule(phase5Records(c.level,c.domain));
       if(!currentPlan.available||currentPlan.form!==c.form)return false;
-      recordIndependentEvidence(c.level,id,'Independent '+c.domain+' check · form '+(c.form+1),scores);phase5ClearDraft(c);return true;
+      recordIndependentEvidence(c.level,id,'Independent '+c.domain+' check · form '+(c.form+1),scores);p6Assessment(c,scores);phase5ClearDraft(c);return true;
     }
     function phase5Finish(c){
       if(!phase5Current(c))return;
@@ -4729,6 +4759,226 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       }
     }
 
+const P6_BANK={"A1":{"agreement":{"label":"Present-tense agreement","items":[{"id":"agreement-0","prompt":"Complete with the present tense of tener: Mis padres ___ dos gatos.","answers":["tienen"],"feedback":"The subject is plural: ellos tienen."},{"id":"agreement-1","prompt":"Complete with the present tense of vivir: Yo ___ cerca del parque.","answers":["vivo"],"feedback":"With yo, vivir takes -o."},{"id":"agreement-2","prompt":"Complete with the present tense of trabajar: Marta y Luis ___ aquí.","answers":["trabajan"],"feedback":"Two people require the ellos form."},{"id":"agreement-3","prompt":"Complete with the present tense of hablar: Tú ___ español.","answers":["hablas"],"feedback":"For tú, regular -ar verbs take -as."}]},"question":{"label":"Question words","items":[{"id":"question-0","prompt":"Ask where the restroom is: ¿___ está el baño?","answers":["dónde"],"feedback":"Dónde asks about location."},{"id":"question-1","prompt":"Ask who is at the door: ¿___ está en la puerta?","answers":["quién"],"feedback":"Quién asks about a person."},{"id":"question-2","prompt":"Ask how someone is: ¿___ estás?","answers":["cómo"],"feedback":"Cómo asks about manner or condition."},{"id":"question-3","prompt":"Ask how much a coffee costs: ¿___ cuesta un café?","answers":["cuánto"],"feedback":"Cuánto asks about amount or price."}]},"ser_estar":{"label":"Ser and estar","items":[{"id":"ser_estar-0","prompt":"Complete with ser or estar: Mi abuela ___ de Perú.","answers":["es"],"feedback":"Use ser for origin."},{"id":"ser_estar-1","prompt":"Complete with ser or estar: La farmacia ___ al lado del banco.","answers":["está"],"feedback":"Use estar for location."},{"id":"ser_estar-2","prompt":"Complete with ser or estar: Yo ___ cansado hoy.","answers":["estoy"],"feedback":"Use estar for this current condition."},{"id":"ser_estar-3","prompt":"Complete with ser or estar: Ellos ___ estudiantes.","answers":["son"],"feedback":"Use ser to identify someone’s role."}]},"vocabulary":{"label":"Everyday words","items":[{"id":"vocabulary-0","prompt":"Complete with the Spanish word for “a ticket”: Quiero ___.","answers":["un boleto","un billete","un pasaje","una entrada"],"feedback":"Different regions and services use boleto, billete, pasaje or entrada."},{"id":"vocabulary-1","prompt":"Complete with the Spanish word for “bread”: Necesito comprar ___.","answers":["pan"],"feedback":"Pan means bread."},{"id":"vocabulary-2","prompt":"Complete with the Spanish word for “the street”: El café está en ___.","answers":["la calle"],"feedback":"Calle is feminine: la calle."},{"id":"vocabulary-3","prompt":"Complete with the Spanish word for “night”: Buenas ___.","answers":["noches"],"feedback":"Buenas noches is used as an evening greeting or farewell."}]}},"A2":{"time_tense":{"label":"Time and verb tense","items":[{"id":"time_tense-0","prompt":"Complete in the preterite: Ayer ___ (comprar, yo) un regalo.","answers":["compré"],"feedback":"A completed past event calls for the preterite."},{"id":"time_tense-1","prompt":"Complete in the preterite: El lunes pasado ___ (ver, nosotros) una película.","answers":["vimos"],"feedback":"Vimos is the preterite of ver for nosotros."},{"id":"time_tense-2","prompt":"Complete with ir in the present: El próximo sábado ellos ___ a cocinar juntos.","answers":["van"],"feedback":"Ir + a + infinitive expresses a plan."},{"id":"time_tense-3","prompt":"Complete in the preterite: ¿A qué hora ___ (llegar, tú) anoche?","answers":["llegaste"],"feedback":"Anoche places the completed arrival in the past."}]},"infinitive":{"label":"Infinitive after a verb or preposition","items":[{"id":"infinitive-0","prompt":"Complete with pagar: Necesito ___ la factura hoy.","answers":["pagar"],"feedback":"After necesito, use an infinitive."},{"id":"infinitive-1","prompt":"Complete with preparar: Antes de ___ la cena, compro verduras.","answers":["preparar"],"feedback":"After antes de, use an infinitive."},{"id":"infinitive-2","prompt":"Complete with reservar: Vamos a ___ una mesa.","answers":["reservar"],"feedback":"Ir a is followed by an infinitive."},{"id":"infinitive-3","prompt":"Complete with salir: Tengo que ___ a las ocho.","answers":["salir"],"feedback":"Tener que is followed by an infinitive."}]},"command":{"label":"Everyday instructions","items":[{"id":"command-0","prompt":"Give a positive tú instruction: ___ (abrir) la ventana, por favor.","answers":["abre"],"feedback":"The positive tú imperative of abrir is abre."},{"id":"command-1","prompt":"Give a positive tú instruction: ___ (poner) los platos en la mesa.","answers":["pon"],"feedback":"Poner has the irregular tú command pon."},{"id":"command-2","prompt":"Give a positive tú instruction: ___ (llamar) al médico esta tarde.","answers":["llama"],"feedback":"The positive tú imperative of llamar is llama."},{"id":"command-3","prompt":"Give a positive tú instruction: ___ (hacer) la lista de compras.","answers":["haz"],"feedback":"Hacer has the irregular tú command haz."}]},"vocabulary":{"label":"Everyday services and plans","items":[{"id":"vocabulary-0","prompt":"Complete with the Spanish word for “invoice”: ¿Puede enviarme la ___ por correo?","answers":["factura"],"feedback":"Factura is a bill or invoice."},{"id":"vocabulary-1","prompt":"Complete with the Spanish word for “delivery”: ¿Cuándo llega la ___?","answers":["entrega"],"feedback":"Entrega refers to the delivery of an item."},{"id":"vocabulary-2","prompt":"Complete with the Spanish word for “change” (money returned): Aquí tiene su ___.","answers":["cambio","vuelto","vuelta"],"feedback":"Cambio, vuelto and vuelta are regional ways to refer to money returned."},{"id":"vocabulary-3","prompt":"Complete with the Spanish word for “appointment”: Tengo una ___ con el dentista.","answers":["cita"],"feedback":"Una cita can be a scheduled appointment."}]}},"B1":{"hypothetical":{"label":"Hypothetical outcomes","items":[{"id":"hypothetical-0","prompt":"Complete with the conditional of ahorrar: Si cocinara en casa, ___ más dinero.","answers":["ahorraría"],"feedback":"An unreal present condition takes a conditional result."},{"id":"hypothetical-1","prompt":"Complete with the conditional of poder: Si tuviéramos coche, ___ salir antes.","answers":["podríamos"],"feedback":"The conditional of poder is podríamos."},{"id":"hypothetical-2","prompt":"Complete with the conditional of elegir: Yo ___ el apartamento más tranquilo si pudiera.","answers":["elegiría"],"feedback":"Use the conditional to express this hypothetical choice."},{"id":"hypothetical-3","prompt":"Complete with the imperfect subjunctive of ser: Si ___ más barato, lo compraría.","answers":["fuera","fuese"],"feedback":"Use the imperfect subjunctive in an unreal si clause."}]},"subjunctive":{"label":"Subjunctive in wishes and uncertain references","items":[{"id":"subjunctive-0","prompt":"Complete with venir: Espero que tú ___ a la cena.","answers":["vengas"],"feedback":"Espero que introduces a desired action, with the subjunctive."},{"id":"subjunctive-1","prompt":"Complete with tener: Necesito un hotel que ___ estacionamiento.","answers":["tenga"],"feedback":"The unspecified hotel takes a subjunctive description."},{"id":"subjunctive-2","prompt":"Complete with entender: Me alegra que ustedes ___ la explicación.","answers":["entiendan"],"feedback":"Me alegra que introduces a reaction and the subjunctive."},{"id":"subjunctive-3","prompt":"Complete with ayudar: Buscamos a alguien que nos ___ con la mudanza.","answers":["ayude"],"feedback":"An unspecified person in this search calls for the subjunctive."}]},"past_perfect":{"label":"Past events before other past events","items":[{"id":"past_perfect-0","prompt":"Complete with haber: Cuando llamé, ellos ya se ___ ido.","answers":["habían"],"feedback":"Habían ido occurred before the call."},{"id":"past_perfect-1","prompt":"Complete with haber: Antes de mudarnos, ya ___ firmado el contrato (nosotros).","answers":["habíamos"],"feedback":"Habíamos firmado occurred before moving."},{"id":"past_perfect-2","prompt":"Complete with haber: Cuando llegué, Ana ya ___ preparado el café.","answers":["había"],"feedback":"Use the pluperfect for an earlier past event."},{"id":"past_perfect-3","prompt":"Complete with haber: No encontré las llaves porque las ___ dejado en casa (yo).","answers":["había"],"feedback":"The keys had been left before the search."}]},"vocabulary":{"label":"Vocabulary in everyday problem-solving","items":[{"id":"vocabulary-0","prompt":"Complete with the expression meaning “to take advantage of”: Quiero ___ la oportunidad para viajar.","answers":["aprovechar"],"feedback":"Aprovechar means to make good use of an opportunity."},{"id":"vocabulary-1","prompt":"Complete with a verb meaning “to find out”: Voy a ___ a qué hora abre.","answers":["averiguar","investigar"],"feedback":"Averiguar and investigar can mean to investigate or find out information."},{"id":"vocabulary-2","prompt":"Complete with the verb meaning “to realize”: Antes de firmar, volví a leerlo y pude ___ de mi error.","answers":["darme cuenta"],"feedback":"Darse cuenta de means to realize or become aware of something."},{"id":"vocabulary-3","prompt":"Complete with a verb meaning “to manage/handle”: Por suerte, logramos ___ el problema.","answers":["resolver","solucionar"],"feedback":"Resolver or solucionar means to sort out or solve a problem."}]}},"B2":{"counterfactual":{"label":"Past counterfactuals","items":[{"id":"counterfactual-0","prompt":"Complete with haber: Si nos hubieran avisado, ___ cambiado la reserva (nosotros).","answers":["habríamos"],"feedback":"Use conditional perfect for the unreal past result."},{"id":"counterfactual-1","prompt":"Complete with haber: De haber revisado el contrato, yo no lo ___ firmado.","answers":["habría"],"feedback":"The conditional perfect describes what would have happened."},{"id":"counterfactual-2","prompt":"Complete with haber: Si ellos ___ previsto el retraso, habrían salido temprano.","answers":["hubieran","hubiesen"],"feedback":"A past unreal si clause uses the pluperfect subjunctive."},{"id":"counterfactual-3","prompt":"Complete with haber: Con más información, ustedes ___ tomado otra decisión.","answers":["habrían"],"feedback":"An implied unreal past condition licenses the conditional perfect."}]},"subjunctive":{"label":"Subjunctive in requirements and future conditions","items":[{"id":"subjunctive-0","prompt":"Complete with resolver: No cerraremos el caso hasta que se ___ el problema.","answers":["resuelva"],"feedback":"A future endpoint after hasta que calls for the subjunctive."},{"id":"subjunctive-1","prompt":"Complete with presentar: Es imprescindible que los vecinos ___ sus propuestas.","answers":["presenten"],"feedback":"An impersonal requirement takes the subjunctive."},{"id":"subjunctive-2","prompt":"Complete with recibir: Te llamaré en cuanto ___ la confirmación (yo).","answers":["reciba"],"feedback":"En cuanto introduces an anticipated future action."},{"id":"subjunctive-3","prompt":"Complete with acordar: El cambio solo será viable a menos que las partes ___ otra fecha.","answers":["acuerden"],"feedback":"A menos que takes the subjunctive."}]},"hypothetical":{"label":"Qualified hypothetical reasoning","items":[{"id":"hypothetical-0","prompt":"Complete with contar: Aun si ___ con más recursos, el problema persistiría (nosotros).","answers":["contáramos","contásemos"],"feedback":"Aun si introduces an unreal concession here; use imperfect subjunctive."},{"id":"hypothetical-1","prompt":"Complete with ofrecer: Si nos ___ un descuento, reconsideraríamos la compra (ellos).","answers":["ofrecieran","ofreciesen"],"feedback":"The hypothetical condition uses imperfect subjunctive."},{"id":"hypothetical-2","prompt":"Complete with ser: Si la alternativa ___ viable, podríamos aceptarla.","answers":["fuera","fuese"],"feedback":"Use imperfect subjunctive to frame an unreal condition."},{"id":"hypothetical-3","prompt":"Complete with prorrogar: Si dependiera de mí, ___ el plazo dos semanas (yo).","answers":["prorrogaría"],"feedback":"The consequence of an unreal condition uses conditional."}]},"vocabulary":{"label":"Vocabulary for negotiation and clarification","items":[{"id":"vocabulary-0","prompt":"Complete with a noun meaning “agreement”: Tras varias propuestas, llegamos a un ___.","answers":["acuerdo"],"feedback":"Llegar a un acuerdo means to reach an agreement."},{"id":"vocabulary-1","prompt":"Complete with a verb meaning “to reconsider”: Con los nuevos datos, tendríamos que ___ nuestra decisión.","answers":["reconsiderar","replantear","reevaluar"],"feedback":"These verbs express rethinking a decision."},{"id":"vocabulary-2","prompt":"Complete with an expression meaning “to meet the deadline”: No es fácil ___ el plazo acordado.","answers":["cumplir","respetar"],"feedback":"Cumplir or respetar el plazo means to meet the specified deadline."},{"id":"vocabulary-3","prompt":"Complete with a verb meaning “to clarify”: Antes de aceptar, convendría ___ las condiciones.","answers":["aclarar","precisar","esclarecer"],"feedback":"These verbs introduce a need for greater clarity."}]}},"C1":{"counterfactual":{"label":"Condensed counterfactual arguments","items":[{"id":"counterfactual-0","prompt":"Complete with haber: De no ___ existido esa cláusula, habríamos recurrido el acuerdo.","answers":["haber"],"feedback":"De no haber + participle introduces an unreal past condition."},{"id":"counterfactual-1","prompt":"Complete with haber: De ___ prosperado la iniciativa, el resultado habría sido distinto.","answers":["haber"],"feedback":"The perfect infinitive condenses a past conditional clause."},{"id":"counterfactual-2","prompt":"Complete with haber: De no ___ surgido aquella objeción, se habría aprobado el texto.","answers":["haber"],"feedback":"After de no, use the perfect infinitive."},{"id":"counterfactual-3","prompt":"Complete with haber: Sin esa mediación, la negociación ___ fracasado.","answers":["habría"],"feedback":"The conditional perfect expresses an unreal past outcome."}]},"contrast":{"label":"Corrective contrast and argument","items":[{"id":"contrast-0","prompt":"Complete with sino or si no: No se cuestiona la intención, ___ la ejecución.","answers":["sino"],"feedback":"Sino corrects a preceding negative proposition."},{"id":"contrast-1","prompt":"Complete with sino or si no: ___ se acredita el daño, no procede la indemnización.","answers":["si no"],"feedback":"Si no introduces a negative condition."},{"id":"contrast-2","prompt":"Complete with sino or si no: No aspira a imponer una solución, ___ a propiciar el diálogo.","answers":["sino"],"feedback":"Use sino to replace the rejected interpretation."},{"id":"contrast-3","prompt":"Complete with sino or si no: La revisión seguirá siendo necesaria ___ se aportan datos nuevos.","answers":["si no"],"feedback":"The subordinate clause is a negative condition."}]},"regency":{"label":"Precise prepositional complements","items":[{"id":"regency-0","prompt":"Complete the fixed expression: El informe carece ___ fundamento empírico.","answers":["de"],"feedback":"Carecer selects de."},{"id":"regency-1","prompt":"Complete the fixed expression: El retraso repercute ___ la calidad del servicio.","answers":["en"],"feedback":"Repercutir en introduces the affected domain."},{"id":"regency-2","prompt":"Complete the fixed expression: La medida obedece ___ criterios técnicos.","answers":["a"],"feedback":"Obedecer a introduces a motivating reason."},{"id":"regency-3","prompt":"Complete the fixed expression: La propuesta dista ___ satisfacer todas las exigencias.","answers":["de"],"feedback":"Distar de takes a complement expressing distance from an outcome."}]},"concessive":{"label":"Concessive nuance","items":[{"id":"concessive-0","prompt":"Complete with insistir in imperfect subjunctive: Por mucho que ___, no lograría un cambio de criterio.","answers":["insistiera","insistiese"],"feedback":"A hypothetical concession takes imperfect subjunctive."},{"id":"concessive-1","prompt":"Complete with parecer: Por convincente que ___, el relato exige corroboración (presente de subjuntivo).","answers":["parezca"],"feedback":"The concession brackets the claim rather than asserting it."},{"id":"concessive-2","prompt":"Complete with reconocer in imperfect subjunctive: Aunque se ___ el mérito, persistiría la discrepancia.","answers":["reconociera","reconociese"],"feedback":"This hypothetical concession takes imperfect subjunctive."},{"id":"concessive-3","prompt":"Complete with ser in present subjunctive: Por limitado que ___ el alcance, conviene precisar las excepciones.","answers":["sea"],"feedback":"Por + adjective + que can introduce a non-asserted concession."}]},"vocabulary":{"label":"Precise argument vocabulary","items":[{"id":"vocabulary-0","prompt":"Use a verb meaning “to corroborate”: Estos datos permiten ___ la hipótesis inicial.","answers":["corroborar","confirmar","respaldar","avalar"],"feedback":"Corroborar or confirmar means to provide supporting confirmation."},{"id":"vocabulary-1","prompt":"Use a verb meaning “to mitigate”: El nuevo acuerdo pretende ___ los efectos de la medida.","answers":["mitigar","atenuar","paliar","reducir"],"feedback":"These verbs express lessening the impact."},{"id":"vocabulary-2","prompt":"Use a verb meaning “to differentiate”: Conviene ___ las causas de las consecuencias.","answers":["distinguir","diferenciar","separar"],"feedback":"Distinguir or diferenciar marks a conceptual distinction."},{"id":"vocabulary-3","prompt":"Use a verb meaning “to substantiate”: El informe no aporta pruebas suficientes para ___ su conclusión.","answers":["fundamentar","sustentar","respaldar","justificar","avalar"],"feedback":"A conclusion must be supported by reasoning or evidence."}]}},"C2":{"infinitive":{"label":"Compressed argument structures","items":[{"id":"infinitive-0","prompt":"Complete with parecer: No por ___ técnicamente solvente deja la propuesta de ser discutible.","answers":["parecer"],"feedback":"No por + infinitive rejects an assumed consequence."},{"id":"infinitive-1","prompt":"Complete with tratar: Lejos de ___ de zanjar el asunto, conviene replantearlo.","answers":["tratar"],"feedback":"Lejos de introduces an infinitive complement."},{"id":"infinitive-2","prompt":"Complete with haber: El hecho de ___ previsto el riesgo no exime de responsabilidad.","answers":["haber"],"feedback":"A perfect infinitive refers to an earlier action."},{"id":"infinitive-3","prompt":"Complete with depender: De ___ exclusivamente de ese criterio, la decisión resultaría arbitraria.","answers":["depender"],"feedback":"De + infinitive condenses a conditional premise."}]},"counterfactual":{"label":"Counterfactual reasoning","items":[{"id":"counterfactual-0","prompt":"Complete with haber: De no ___ concurrido esas circunstancias, cabría otra interpretación.","answers":["haber"],"feedback":"De no haber + participle frames an unreal past premise."},{"id":"counterfactual-1","prompt":"Complete with haber: Sin ese matiz, la afirmación ___ resultado equívoca.","answers":["habría"],"feedback":"Conditional perfect expresses the unreal past result."},{"id":"counterfactual-2","prompt":"Complete with haber: De ___ sido meramente formal la garantía, el recurso habría carecido de sentido.","answers":["haber"],"feedback":"Use the perfect infinitive in the contracted counterfactual."},{"id":"counterfactual-3","prompt":"Complete with haber: Si se ___ acreditado la omisión, procedería revisar lo actuado.","answers":["hubiera","hubiese"],"feedback":"The past unreal premise requires pluperfect subjunctive."}]},"contrast":{"label":"Precise corrective distinctions","items":[{"id":"contrast-0","prompt":"Complete with sino or si no: No se pretende relativizar lo ocurrido, ___ delimitar su alcance.","answers":["sino"],"feedback":"Sino replaces a rejected characterization with a precise one."},{"id":"contrast-1","prompt":"Complete with sino or si no: La salvedad resulta pertinente ___ se acredita la excepción.","answers":["si no"],"feedback":"Si no introduces the condition under which the caveat applies."},{"id":"contrast-2","prompt":"Complete with sino or si no: No se trata de un mero desacuerdo, ___ de una divergencia de fondo.","answers":["sino"],"feedback":"Use sino before the corrective alternative."},{"id":"contrast-3","prompt":"Complete with sino or si no: La distinción quedaría desvirtuada ___ se precisan ambos supuestos.","answers":["si no"],"feedback":"Si no introduces a negative conditional clause."}]},"concessive":{"label":"Hypothetical concessions","items":[{"id":"concessive-0","prompt":"Complete with quedar in imperfect subjunctive: Aun cuando ___ zanjada la cuestión formal, subsistiría el desacuerdo de fondo.","answers":["quedara","quedase"],"feedback":"The concessive premise is hypothetical."},{"id":"concessive-1","prompt":"Complete with admitir in imperfect subjunctive: Por más que se ___ esa lectura, no se justificaría la conclusión.","answers":["admitiera","admitiese"],"feedback":"The hypothetical concession takes imperfect subjunctive."},{"id":"concessive-2","prompt":"Complete with resultar in present subjunctive: Por persuasiva que ___ la analogía, no equivale a una demostración.","answers":["resulte"],"feedback":"The concession does not assert the premise."},{"id":"concessive-3","prompt":"Complete with poder in imperfect subjunctive: Incluso si ___ precisarse el concepto, persistiría la dificultad práctica.","answers":["pudiera","pudiese"],"feedback":"An unreal concession uses imperfect subjunctive."}]},"vocabulary":{"label":"Precise vocabulary for subtle distinctions","items":[{"id":"vocabulary-0","prompt":"Use a verb meaning “to delimit”: La propuesta intenta ___ el alcance de la excepción.","answers":["delimitar","acotar","precisar"],"feedback":"Delimitar or acotar defines the boundaries."},{"id":"vocabulary-1","prompt":"Use a verb meaning “to refute”: El argumento no basta para ___ la objeción de fondo.","answers":["refutar","rebatir","desmentir","contradecir"],"feedback":"Refutar or rebatir means to argue against a claim."},{"id":"vocabulary-2","prompt":"Use a verb meaning “to infer”: No cabe ___ una obligación de una formulación tan ambigua.","answers":["inferir","deducir","derivar","extraer"],"feedback":"Inferir or deducir means to draw a conclusion."},{"id":"vocabulary-3","prompt":"Use a verb meaning “to reconcile”: La dificultad reside en ___ dos principios aparentemente incompatibles.","answers":["reconciliar","conciliar","armonizar","compatibilizar"],"feedback":"Conciliar or armonizar brings seemingly conflicting principles together."}]}}};
+const P6_TAGS={"A1":[["agreement","question"],["agreement","agreement"]],"A2":[["time_tense","infinitive"],["command","time_tense"]],"B1":[["hypothetical","subjunctive"],["subjunctive","past_perfect"]],"B2":[["counterfactual","subjunctive"],["subjunctive","hypothetical"]],"C1":[["counterfactual","contrast"],["regency","concessive"]],"C2":[["infinitive","counterfactual"],["contrast","concessive"]]};
+// Phase 6: evidence-based practice scheduling, separate from proficiency.
+const P6_DAY=86400000;
+const P6_GENERAL={listening:'Listening comprehension',reading:'Reading comprehension',vocabulary:'Vocabulary retrieval',grammar:'Grammar accuracy',construction:'Sentence construction',speaking:'Spoken communication',pronunciation:'Pronunciation practice',writing:'Written communication'};
+const P6_THRESHOLDS={pronunciation:75};
+function p6Label(level,topic){return P6_BANK[level]?.[topic]?.label||P6_GENERAL[topic]||null;}
+function p6Key(r){return r.level_code+'|'+r.topic+'|'+r.source_key;}
+function p6Valid(r,level,now=Date.now()){
+ return !!r&&!!P6_BANK[level]&&r.level_code===level&&!!p6Label(level,r.topic)&&typeof r.source_key==='string'&&/^(lesson|assessment|practice|pronunciation):[A-Za-z0-9:_-]{1,180}$/.test(r.source_key)&&Number.isInteger(r.score)&&r.score>=0&&r.score<=100&&Number.isFinite(Date.parse(r.recorded_at))&&Date.parse(r.recorded_at)<=now+300000;
+}
+function p6Rows(rows,level,now=Date.now()){
+ const map=new Map();for(const r of rows||[]){if(!p6Valid(r,level,now))continue;const key=p6Key(r);if(!map.has(key)||Date.parse(r.recorded_at)<Date.parse(map.get(key).recorded_at))map.set(key,r);}
+ return [...map.values()].sort((a,b)=>Date.parse(b.recorded_at)-Date.parse(a.recorded_at)||a.source_key.localeCompare(b.source_key));
+}
+// Group checks in the same lesson/form or practice session. Multiple mistakes in one session do not prove recurrence.
+function p6Source(r){const p=r.source_key.split(':');return p[0]==='lesson'||p[0]==='pronunciation'?p[1]:p[0]==='assessment'?p.slice(0,3).join(':'):p[0]==='practice'?p.slice(0,3).join(':'):r.source_key;}
+function p6Threshold(topic){return P6_THRESHOLDS[topic]||80;}
+function p6Plan(rows,level,now=Date.now()){
+ const recent=p6Rows(rows,level,now).filter(r=>Date.parse(r.recorded_at)>=now-60*P6_DAY),topics=new Map();
+ for(const r of recent){if(!topics.has(r.topic))topics.set(r.topic,[]);topics.get(r.topic).push(r);}
+ const result=[];
+ for(const [topic,events] of topics){
+  const threshold=p6Threshold(topic),groups=new Map();
+  for(const r of events){const s=p6Source(r);if(!groups.has(s))groups.set(s,{score:r.score,at:Date.parse(r.recorded_at),key:s,source:r.source_key});else{const g=groups.get(s);g.score=Math.min(g.score,r.score);g.at=Math.max(g.at,Date.parse(r.recorded_at));}}
+  const samples=[...groups.values()].sort((a,b)=>b.at-a.at).slice(0,6),first=samples[0],second=samples[1];
+  const freshFailure=samples.find(x=>x.score<threshold),failures=samples.filter(x=>x.score<threshold);
+  if(!freshFailure)continue;
+  // Two successful, distinct opportunities at least 24h apart after the most recent miss retire the focus.
+  const passes=samples.filter(x=>x.score>=threshold&&x.at>freshFailure.at);
+  if(passes.length>=2&&passes[0].at-passes.at(-1).at>=P6_DAY)continue;
+  const practice=events.filter(x=>x.source_key.startsWith('practice:'));
+  const latestPractice=practice[0],due=latestPractice?Date.parse(latestPractice.recorded_at)+P6_DAY:now;
+  // One evidence-based focus per learner, not an endless list.
+  result.push({topic,label:p6Label(level,topic),recurring:failures.length>=2,misses:failures.length,checks:samples.length,latest:first.score,at:freshFailure.at,due,hasPractice:!!P6_BANK[level]?.[topic],ranking:(P6_BANK[level]?.[topic]?5:0)+(failures.length>=2?35:0)+Math.min(failures.length,3)*8+(100-freshFailure.score)/2});
+ }
+ return result.sort((a,b)=>b.ranking-a.ranking||b.at-a.at||a.topic.localeCompare(b.topic));
+}
+function p6NextItems(rows,level,topic,now=Date.now()){
+ const items=P6_BANK[level]?.[topic]?.items||[],recent=p6Rows(rows,level,now).filter(r=>r.topic===topic&&r.source_key.startsWith('practice:'));
+ if(recent.length&&now-Date.parse(recent[0].recorded_at)<P6_DAY)return [];
+ const seen=new Map();for(const r of recent){const item=r.source_key.split(':')[3];if(!seen.has(item))seen.set(item,Date.parse(r.recorded_at));}
+ // Unseen first; replay only a week after its last presentation.
+ return items.filter(q=>!seen.has(q.id)||now-seen.get(q.id)>=7*P6_DAY).sort((a,b)=>(seen.get(a.id)||0)-(seen.get(b.id)||0)).slice(0,2);
+}
+function p6AnswerKey(s){return String(s||'').normalize('NFC').toLowerCase().trim().replace(/[¿?¡!.,;:]$/g,'').replace(/^[¿¡]/,'').replace(/\s+/g,' ').trim();}
+function p6Answer(item,answer){return item.answers.some(s=>p6AnswerKey(s)===p6AnswerKey(answer));}
+// Only infer a specific contrast when exactly one aligned token differs. A mismatch can be a focus, not a diagnosis.
+function p6Contrast(level,expected,actual){
+ if(level!=='A1')return null;
+ const a=p6AnswerKey(expected).split(' '),b=p6AnswerKey(actual).split(' ');if(a.length!==b.length||a.length>32)return null;
+ const dif=a.map((w,i)=>w===b[i]?null:[w,b[i]]).filter(Boolean);if(dif.length!==1)return null;
+ const [x,y]=dif[0],ser=['soy','eres','es','somos','son'],estar=['estoy','estás','está','estamos','están'];
+ if((ser.includes(x)&&estar.includes(y))||(estar.includes(x)&&ser.includes(y)))return 'ser_estar';
+ const families=[ser,estar,['tengo','tienes','tiene','tenemos','tienen'],['vivo','vives','vive','vivimos','viven'],['hablo','hablas','habla','hablamos','hablan'],['trabajo','trabajas','trabaja','trabajamos','trabajan'],['estudio','estudias','estudia','estudiamos','estudian'],['voy','vas','va','vamos','van']];
+ if(families.some(f=>f.includes(x)&&f.includes(y)))return 'agreement';
+ if(['qué','quién','dónde','cómo','cuándo','cuánto'].includes(x)&&['qué','quién','dónde','cómo','cuándo','cuánto'].includes(y))return 'question';
+ return null;
+}
+// Only use the earliest saved check for each distinct Phase 5 form as a historical coaching signal.
+// Rechecks still contribute to the proficiency system, but repeating a fixed item cannot inflate Phase 6.
+function p6LegacyEvidence(entries,level,now=Date.now()){
+ const forms=new Map();
+ for(const e of entries||[]){
+  const id=e.evidence_id||e.id,at=e.recorded_at||e.at;
+  if(typeof id!=='string'||!/^phase5:(listening|reading|language|construction|speaking|writing):[01]:/.test(id)||!Number.isFinite(Date.parse(at))||Date.parse(at)>now+300000||Date.parse(at)<now-60*P6_DAY)continue;
+  const [,domain,form]=id.split(':'),key=domain+':'+form;
+  if(!forms.has(key)||Date.parse(at)<Date.parse(forms.get(key).at))forms.set(key,{domain,form,at,scores:e.scores||{}});
+ }
+ const rows=[];
+ for(const {domain,form,at,scores} of forms.values()){
+  const keys=domain==='language'?['grammar','vocabulary']:domain==='writing'?['writing','grammar','vocabulary']:[domain];
+  for(const topic of keys){const score=scores[topic];if(typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=100)rows.push({level_code:level,topic,source_key:'assessment:'+domain+':'+form+':legacy',score:Math.round(score),recorded_at:at});}
+ }
+ return rows;
+}
+
+// NAHTIVE_ADAPTIVE_PHASE6_V1 — compact evidence; no transcripts or answers stored here.
+let p6Owner=null,p6OwnerEpoch=0,p6PrefToken=0,p6PrefSaving=null,p6Cache=new Map(),p6Loads=new Map(),p6Flushes=new Map(),p6Session=null,p6Epoch=0;
+function p6Enabled(owner=state.user?.id){return !!owner&&p6Owner===owner&&state.user?.id===owner&&state.personalizationEnabled!==false;}
+function p6PendingKey(owner){return 'nahtive-adaptive-pending-v1:'+owner;}
+function p6Pending(owner){
+ try{const v=JSON.parse(localStorage.getItem(p6PendingKey(owner))||'[]');return Array.isArray(v)?v.filter(r=>r?.user_id===owner&&r.preference_epoch===p6OwnerEpoch&&p6Valid(r,r.level_code)).slice(-300):[];}catch{return[];}
+}
+function p6PutPending(owner,rows){try{localStorage.setItem(p6PendingKey(owner),JSON.stringify(rows.slice(-300)));return true;}catch{return false;}}
+function p6Reset(){p6Epoch++;p6Owner=null;p6OwnerEpoch=0;p6Cache=new Map();p6Loads=new Map();p6Session=null;document.getElementById('phase6-focus')?.replaceChildren();document.getElementById('desktop-recall')?.classList.remove('hidden');const label=document.getElementById('phase6-next-focus');if(label){label.textContent='';label.hidden=true;}}
+function p6Clear(owner){p6Reset();if(owner){try{localStorage.removeItem(p6PendingKey(owner));}catch{}}}
+function p6RowsFor(level){if(!p6Enabled())return [];return p6Rows([...(p6Cache.get(level)?.rows||[]),...p6Pending(state.user.id).filter(x=>x.level_code===level),...p6LegacyEvidence(independentEvidence(level),level)],level);}
+function p6ProfileReady(owner,revision=0){if(state.user?.id!==owner)return;if(state.personalizationEnabled===false){p6Clear(owner);return;}if(!Number.isInteger(revision)||revision<0)return;if(p6Owner!==owner||p6OwnerEpoch!==revision){p6Reset();p6Owner=owner;p6OwnerEpoch=revision;p6PutPending(owner,p6Pending(owner));}void p6Refresh(state.selectedLevel,true);}
+async function p6Flush(owner){
+ if(!p6Enabled(owner)||!sbClient)return false;if(p6Flushes.has(owner))return p6Flushes.get(owner);
+ const work=(async()=>{let saved=true;while(p6Enabled(owner)){
+  const pending=p6Pending(owner);if(!pending.length)break;
+  const batch=pending.slice(0,60);let error;
+  try{({error}=await sbClient.from('learner_adaptive_evidence').upsert(batch.map(({user_id,level_code,topic,source_key,score,preference_epoch})=>({user_id,level_code,topic,source_key,score,preference_epoch})),{onConflict:'user_id,level_code,topic,source_key',ignoreDuplicates:true}));}catch(e){error=e;}
+  if(error||!p6Enabled(owner)){saved=false;break;}
+  const keys=new Set(batch.map(p6Key));
+  if(!p6PutPending(owner,p6Pending(owner).filter(r=>!keys.has(p6Key(r))))){saved=false;break;}
+ }
+ return saved;})();p6Flushes.set(owner,work);try{return await work;}finally{if(p6Flushes.get(owner)===work)p6Flushes.delete(owner);}
+}
+async function p6Refresh(level=state.selectedLevel,force=false){
+ if(!p6Enabled()||!sbClient||!P6_BANK[level])return null;const owner=state.user.id,epoch=p6Epoch;
+ const current=p6Cache.get(level);if(!force&&current&&Date.now()-current.at<60000){p6Paint();return current.rows;}
+ if(p6Loads.has(level))return p6Loads.get(level);
+ const work=(async()=>{try{
+  const preferenceToken=p6PrefToken;
+  const {data:pref,error:prefError}=await sbClient.from('learner_profiles').select('personalization_enabled,adaptive_epoch').eq('user_id',owner).maybeSingle();
+  if(prefError)throw prefError;
+  if(!p6Enabled(owner)||epoch!==p6Epoch||p6PrefToken!==preferenceToken||p6PrefSaving===owner)return null;
+  if(pref?.personalization_enabled===false){state.personalizationEnabled=false;p6Clear(owner);p6Paint();return null;}
+  if(Number.isInteger(pref?.adaptive_epoch)&&pref.adaptive_epoch!==p6OwnerEpoch){p6ProfileReady(owner,pref.adaptive_epoch);return null;}
+  await p6Flush(owner);if(!p6Enabled(owner)||epoch!==p6Epoch)return null;
+  const {data,error}=await sbClient.from('learner_adaptive_evidence').select('user_id,level_code,topic,source_key,score,recorded_at').eq('user_id',owner).eq('level_code',level).gte('recorded_at',new Date(Date.now()-60*P6_DAY).toISOString()).order('recorded_at',{ascending:false}).limit(500);
+  if(error)throw error;if(!p6Enabled(owner)||epoch!==p6Epoch)return null;
+  // Merge since an exercise may have finished while the query was in flight.
+  const prev=p6Cache.get(level)?.rows||[],remote=Array.isArray(data)?data.filter(x=>x.user_id===owner):[],serverKeys=new Set(remote.map(p6Key));
+  const merged=p6Rows([...remote,...prev.filter(r=>!serverKeys.has(p6Key(r))&&Date.now()-Date.parse(r.recorded_at)<60000),...p6Pending(owner)],level).slice(0,500);
+  p6Cache.set(level,{rows:merged,at:Date.now()});if(state.selectedLevel===level)p6Paint();return merged;
+ }catch(e){if(p6Enabled(owner)&&state.selectedLevel===level)p6Paint();return null;}})();
+ p6Loads.set(level,work);try{return await work;}finally{if(p6Loads.get(level)===work)p6Loads.delete(level);}
+}
+function p6Record(level,source,signals,{flush=true}={}){
+ const owner=state.user?.id;if(!p6Enabled(owner)||!P6_BANK[level]||!signals||typeof signals!=='object')return false;
+ const old=p6Rows([...(p6Cache.get(level)?.rows||[]),...p6Pending(owner)],level),known=new Set(old.map(p6Key)),at=new Date().toISOString(),rows=Object.entries(signals).filter(([,score])=>typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=100).map(([topic,score])=>({user_id:owner,level_code:level,source_key:source,topic,score:Math.round(score),preference_epoch:p6OwnerEpoch,recorded_at:at})).filter(r=>p6Valid(r,level)&&!known.has(p6Key(r)));
+ if(!rows.length)return true;
+ const pending=p6Pending(owner);const localSaved=p6PutPending(owner,[...pending,...rows]);
+ p6Cache.set(level,{rows:p6Rows([...old,...rows],level).slice(0,500),at:p6Cache.get(level)?.at||0});
+ if(flush){if(localSaved)void p6Flush(owner);else void sbClient.from('learner_adaptive_evidence').upsert(rows.map(({recorded_at,...r})=>r),{onConflict:'user_id,level_code,topic,source_key',ignoreDuplicates:true}).then(({error})=>{if(error)console.warn('Adaptive evidence not saved');}).catch(()=>{});}
+ return localSaved;
+}
+function p6FirstLesson(lesson){return p6Enabled()&&lesson?.generated&&!!lesson.id&&!state.completedIds.includes(lesson.id);}
+function p6LessonCheck(lesson,kind,index,score,extra={}){
+ if(!p6FirstLesson(lesson)||!Number.isFinite(score))return;
+ p6Record(lesson.level,'lesson:'+lesson.id+':'+kind+':'+index,{[kind]:Math.round(Math.max(0,Math.min(100,score))),...extra});
+}
+function p6Pattern(lesson,pd,answer,result,index){
+ if(!p6FirstLesson(lesson)||state.labFirstResults?.[index]!=null||!Number.isFinite(result?.score)||!Number.isFinite(result?.task))return;
+ const score=Math.min(result.score,result.task>=90?100:79),topic=score<80&&!pd.missingWord?p6Contrast(lesson.level,pd.correct,answer):null;
+ p6LessonCheck(lesson,'grammar',index,score,topic?{[topic]:0}:{});
+}
+function p6Sentence(lesson,response){
+ if(!p6FirstLesson(lesson)||state.step4Attempts!==1||state.step4HelpUsed||state.step4ModelShown)return;
+ const topic=state.step4Correct?null:p6Contrast(lesson.level,lesson.assemble.targetEs,response);
+ // Only the independent or guided first response is a weakness/strength signal;
+ // tile-bank misses may identify a contrast, but successful recognition isn't productive mastery.
+ if(state.step4Mode==='bank'){if(topic)p6Record(lesson.level,'lesson:'+lesson.id+':construction:0',{[topic]:0});return;}
+ p6LessonCheck(lesson,'construction',0,state.step4Correct?100:0,topic?{[topic]:0}:{});
+}
+function p6Pronunciation(lesson,output){
+ if(!p6FirstLesson(lesson)||output?.status!=='assessed'||typeof output.practice_target_met!=='boolean')return;
+ p6Record(lesson.level,'pronunciation:'+lesson.id,{pronunciation:output.practice_target_met?100:0});
+}
+function p6Assessment(c,scores){
+ if(!p6Enabled(c.owner)||!P6_BANK[c.level]||![0,1].includes(c.form))return;
+ const base='assessment:'+c.domain+':'+c.form;
+ if(c.domain==='language'){
+  c.answers.forEach((a,i)=>{if(typeof a.correct!=='boolean')return;const topic=i<2?P6_TAGS[c.level][c.form][i]:'vocabulary';p6Record(c.level,base+':'+i,{[topic]:a.correct?100:0,...(i<2?{grammar:a.correct?100:0}:{})});});
+ }else{
+  const sig={};for(const key of ['listening','reading','construction','speaking','writing','vocabulary','grammar'])if(Number.isFinite(scores[key]))sig[key]=Math.round(scores[key]);
+  p6Record(c.level,base+':0',sig);
+ }
+}
+function p6Focus(level=state.selectedLevel){return p6Plan(p6RowsFor(level),level)[0]||null;}
+function p6PracticeFocus(level=state.selectedLevel){
+ const rows=p6RowsFor(level),plan=p6Plan(rows,level);return plan.find(x=>x.hasPractice&&p6NextItems(rows,level,x.topic).length)||null;
+}
+function p6Paint(){
+ const label=document.getElementById('phase6-next-focus'),focus=p6Enabled()?p6Focus():null;
+ if(label){label.hidden=!focus;label.textContent=focus?'Personal focus: '+focus.label:'';}
+ const profile=document.getElementById('adaptive-focus');
+ if(profile){profile.hidden=!focus;profile.textContent=focus?(focus.recurring?'Repeated difficulty: ':'Recent focus: ')+focus.label+'. This informs practice, not proficiency.':'';}
+ if(state.activeWorkspaceView==='reinforcement'&&!p6Session)p6RenderFocus();
+ const review=document.getElementById('today-reinforcement');const queue=typeof phase3CachedQueue==='function'?phase3CachedQueue():null;
+ if(review&&p6PracticeFocus()){review.classList.remove('hidden');review.textContent=queue?.dueCount?'Review · '+queue.dueCount+' due + targeted practice →':'Review · targeted practice →';}
+}
+function p6El(root,tag,text,cls=''){const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;root.append(e);return e;}
+function p6Button(root,text,onClick,primary=false){const b=p6El(root,'button',text,primary?'p6-primary':'p6-secondary');b.type='button';b.onclick=onClick;return b;}
+function p6Stop(){p6Session=null;document.getElementById('desktop-recall')?.classList.remove('hidden');}
+function p6RenderFocus(){
+ const root=document.getElementById('phase6-focus');if(!root||p6Session)return;root.replaceChildren();root.hidden=true;
+ if(!p6Enabled())return;
+ const rows=p6RowsFor(state.selectedLevel),plan=p6Plan(rows,state.selectedLevel),focus=plan.find(x=>x.hasPractice&&p6NextItems(rows,state.selectedLevel,x.topic).length);
+ if(!focus)return;
+ root.hidden=false;p6El(root,'h2',focus.label,'p6-title');p6El(root,'p',focus.recurring?'You missed this pattern in more than one practice context. Try it in a new situation.':'A recent check suggests this pattern could use more practice.','p6-note');
+ p6Button(root,'Practice this focus',()=>p6Start(focus.topic),true);p6El(root,'p','No lesson or speaking allowance used.','p6-note');
+}
+function p6Active(c){return p6Session===c&&p6Enabled(c.owner)&&state.selectedLevel===c.level&&state.activeWorkspaceView==='reinforcement';}
+function p6Start(topic){
+ if(p6Session||!p6Enabled()||state.activeWorkspaceView!=='reinforcement')return;
+ const level=state.selectedLevel,owner=state.user.id,rows=p6RowsFor(level);
+ if(!p6Plan(rows,level).some(x=>x.topic===topic))return;
+ const items=p6NextItems(rows,level,topic);if(!items.length)return;
+ // Stable session key shared by different items; first answer is stored once.
+ const c={level,owner,topic,items,index:0,correct:0,key:String(Math.floor(Date.now()/P6_DAY)),saved:true};
+ p6Session=c;++phase3Session;document.getElementById('desktop-recall')?.classList.add('hidden');p6Draw(c);
+}
+function p6Draw(c){
+ if(!p6Active(c))return;const root=document.getElementById('phase6-focus');root.hidden=false;root.replaceChildren();
+ if(c.index>=c.items.length){
+  p6El(root,'h2','Practice complete','p6-title');p6El(root,'p',c.correct+' of '+c.items.length+' correct. A later check in a different context will show whether the pattern is sticking.','p6-note');
+  p6El(root,'p',c.saved?'Your next check is spaced out.':'Some results may not be saved.','p6-note');
+  p6Button(root,'Back to review',()=>{if(!p6Active(c))return;p6Stop();p6Paint();void openDesktopReview();},true);return;
+ }
+ const q=c.items[c.index],idx=c.index;let done=false;
+ const head=p6El(root,'div',null,'p6-head');p6El(head,'h2',p6Label(c.level,c.topic),'p6-title');p6El(head,'strong',(idx+1)+' / '+c.items.length);
+ const bar=p6El(root,'progress',null,'p6-progress');bar.max=c.items.length;bar.value=idx;bar.setAttribute('aria-label','Practice progress');
+ p6El(root,'p',q.prompt,'p6-prompt');const form=p6El(root,'form',null),input=p6El(form,'input',null,'p6-input');input.type='text';input.lang='es';input.maxLength=100;input.required=true;input.spellcheck=false;input.autocomplete='off';input.setAttribute('autocapitalize','off');input.setAttribute('aria-label','Missing Spanish word or phrase');input.placeholder='Type your answer';
+ const status=p6El(form,'p','','p6-feedback');status.setAttribute('role','status');const check=p6El(form,'button','Check answer','p6-primary');check.type='submit';
+ form.onsubmit=e=>{
+  e.preventDefault();if(done||!p6Active(c)||idx!==c.index||!input.value.trim())return;
+  done=true;input.disabled=true;check.disabled=true;
+  const correct=p6Answer(q,input.value);if(correct)c.correct++;
+  const saved=p6Record(c.level,'practice:'+c.topic+':'+c.key+':'+q.id,{[c.topic]:correct?100:0});
+  c.saved=c.saved&&saved;status.textContent=correct?'Correct. '+q.feedback:'Model: '+q.answers.join(' / ')+'. '+q.feedback+(c.topic==='vocabulary'?' Other natural translations may also be valid.':'');
+  status.classList.add(correct?'p6-correct':'p6-model');check.hidden=true;p6Button(form,'Continue →',()=>{if(!p6Active(c)||idx!==c.index)return;c.index++;p6Draw(c);},true);
+ };
+ p6Button(root,'Return to review',()=>{if(!p6Active(c))return;p6Stop();p6Paint();void openDesktopReview();});
+}
+
     // NAHTIVE_RETENTION_PHASE3_V1 — synchronized, delayed recall of taught expressions.
     let phase3QueueCache=null,phase3QueuePending=null,phase3Session=0;
     function phase3CachedQueue(){
@@ -4744,6 +4994,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       const summary=document.getElementById('reinforcement-summary');
       if(summary)summary.textContent=data?(data.dueCount?data.dueCount+' due now':'You’re all caught up.'):'Loading review schedule…';
       const date=document.getElementById('dashboard-next-review');if(date)date.textContent=data?.dueCount?'Ready now':data?.nextDue?new Date(data.nextDue).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'After your next completed lesson';
+      p6Paint();
     }
     async function phase3RefreshQueue(force=false){
       if(!sbClient||!state.user)return null;
@@ -4844,7 +5095,8 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       dashboard.classList.toggle('hidden', view !== 'overview');
       // Refresh the Overview's selected-level assignment whenever the learner returns.
       if (view === 'overview' || view === 'conversation' || view === 'reinforcement') renderWorkspaceDashboard();
-      if (view === 'reinforcement') openDesktopReview();
+      if(view!=='reinforcement')p6Stop();
+      if (view === 'reinforcement') {p6Stop();p6RenderFocus();void p6Refresh(state.selectedLevel,true);openDesktopReview();}
       if (view === 'notebook') renderNotebook();
       if(view==='curriculum') {renderLevelTabs();renderLessonsGrid();}
       if(view==='assessment'||view==='overview'||view==='progress')renderReadinessBenchmark();
@@ -4949,13 +5201,12 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       const profileEl = document.getElementById('adaptive-profile');
       if (profileEl) profileEl.innerHTML = profile.map(x=>'<div class="performance-skill"><div class="flex justify-between text-sm font-semibold text-ink"><span>'+x.label+'</span><span>'+(x.score===null?'Not assessed':x.score+'%')+'</span></div><div class="mt-2" style="height:7px;background:#E5E7EB;border-radius:8px;overflow:hidden"><div style="height:100%;background:#0B1D36;width:'+(x.score??0)+'%"></div></div><p class="text-xs text-slateMuted mt-1">'+x.count+' · '+escapeHtml(x.basis||'Curriculum checks')+'</p></div>').join('');
       const weak = profile.filter(x=>x.score!==null && x.score<80).sort((a,b)=>a.score-b.score)[0];
-      setText('adaptive-focus',weak?.weakest?'Training focus: '+weak.weakest.objective:'Complete more objectives to establish your personal training focus.');
+      p6Paint();
       setText('daily-training-focus',assignment ? (assignment.reviewMode?'Review: ':'Learn: ')+assignment.objective.objective : 'No current objective available.');
-      phase3Summary();
-      phase3Summary();void phase3RefreshQueue().catch(e=>console.warn('Recall schedule unavailable',e));
+      phase3Summary();void p6Refresh(level);void phase3RefreshQueue().catch(e=>console.warn('Recall schedule unavailable',e));
       const reviewStart=document.getElementById('dashboard-review-start');if(reviewStart){reviewStart.classList.remove('hidden');reviewStart.disabled=false;reviewStart.textContent='Practice recall →';reviewStart.onclick=()=>showWorkspacePanel('reinforcement');}
       if(generateButton&&!state.lessonGenerationInProgress)generateButton.textContent=assignment?.reviewMode?'Practice skill →':'Continue training →';
-      setText('dashboard-review-copy','Recall saved expressions without using a new lesson or speaking allowance.');
+      setText('dashboard-review-copy','Recall saved expressions and practice your focus without using a new lesson or speaking allowance.');
       const recallSchedule=phase3CachedQueue();const nextReview=recallSchedule?.nextDue?new Date(recallSchedule.nextDue):null;setText('dashboard-next-review',recallSchedule?.dueCount?'Ready now':nextReview?nextReview.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'After your next completed lesson');
       setText('dashboard-sessions', String(state.completedIds.length));
       setText('dashboard-secure', String(secureCount));
@@ -5123,7 +5374,7 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
     async function selectLevel(levelCode) {
       if (!LEVELS.some(level => level.code === levelCode)||phase5SpeakingBusy||liveVoiceSession?.mode==='assessment') return;
       if(phase5Session)phase5Stop();document.getElementById('assessment-speaking')?.classList.add('hidden');speakingAssessment=null;
-      state.selectedLevel = levelCode;
+      p6Stop();state.selectedLevel = levelCode;
       saveProgress();
       renderLevelTabs();
       renderLessonsGrid();
@@ -5140,8 +5391,6 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
           streak: state.streak,
           completed_ids: state.completedIds,
           last_practice_date: state.lastPracticeDate || null,
-          personalization_enabled: state.personalizationEnabled,
-          collective_learning_opt_in: state.collectiveLearningOptIn,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' });
         if (error) console.error('Could not sync selected CEFR level:', error);
@@ -5483,6 +5732,7 @@ function checkSentenceTraining(lesson){
  if(!response)return;
  state.step4Attempts=(state.step4Attempts||0)+1;state.step4Checked=true;
  state.step4Correct=sentenceMatches(response,lesson.assemble);
+ p6Sentence(lesson,response);
  if(!state.step4Correct&&state.personalizationEnabled!==false){
   const expected=sentenceWords(lesson.assemble.targetEs).map(sentenceKey),actual=sentenceWords(response).map(sentenceKey);
   const pairs=state.step4Confusions||[];
@@ -6184,6 +6434,7 @@ async function paidAIRequestError(error,fallback){
     function phase4RenderFeedback(result,output,recording,lesson){
       result.replaceChildren();const add=(...args)=>phase4Element(result,...args);
       const assessed=output.status==='assessed',incomplete=output.status==='incomplete';
+      if(assessed&&recording.owner===state.user?.id)p6Pronunciation(lesson,output);
       if(incomplete){add('h3','Repeat the complete phrase','phase4-heading');add('p',output.error,'phase4-muted');}
       else if((assessed||output.status==='estimate_only')&&Number.isFinite(output.accuracy)){
         const head=add('div',null,'phase4-result-top'),score=phase4Element(head,'div',null,'phase4-result-score');
@@ -6330,6 +6581,7 @@ async function paidAIRequestError(error,fallback){
           state.step1Submitted = true;
           state.step1TranscriptUnlocked = true;
           state.step1Correct = normalizeText(state.step1Answer) === normalizeText(bl.correct);
+          p6LessonCheck(lesson,'listening',0,state.step1Correct?100:0);
           renderLessonStep();
         } else {
           state._step1Opts = null;
@@ -6368,6 +6620,7 @@ async function paidAIRequestError(error,fallback){
               result=data;
             }
             if(state.activeLesson!==lesson||state.step!==3||(state.labIndex||0)!==idx)return;
+            p6Pattern(lesson,pd,answer,result,idx);
             state.step3Submitted=true;state.step3CorrectValue=pd.correct;
             state.labFeedback=result;state.labResults=state.labResults||[];state.labResults[idx]=result.task>=90?result.score:Math.min(result.score,79);
             state.labFirstResults=state.labFirstResults||[];if(state.labFirstResults[idx]==null)state.labFirstResults[idx]=result.score;
@@ -6383,7 +6636,7 @@ async function paidAIRequestError(error,fallback){
         return;
       }
 
-      if(state.step===6){if(!state.readingAnswer)return;const base=lessonReading(lesson);if(!base){state.readingSubmitted=false;state.readingResults=[];state.step=4;renderLessonStep();return;}const qs=[base,...base.additionalQuestions],i=state.readingIndex||0;if(!state.readingSubmitted){state.readingSubmitted=true;state.readingCorrect=state.readingAnswer===qs[i].correct;state.readingResults=state.readingResults||[];state.readingResults[i]=state.readingCorrect?100:0;renderLessonStep();}else if(i+1<qs.length){state.readingIndex=i+1;state.readingAnswer=null;state.readingSubmitted=false;renderLessonStep();}else{state.step=4;renderLessonStep();}return;}
+      if(state.step===6){if(!state.readingAnswer)return;const base=lessonReading(lesson);if(!base){state.readingSubmitted=false;state.readingResults=[];state.step=4;renderLessonStep();return;}const qs=[base,...base.additionalQuestions],i=state.readingIndex||0;if(!state.readingSubmitted){state.readingSubmitted=true;state.readingCorrect=state.readingAnswer===qs[i].correct;state.readingResults=state.readingResults||[];state.readingResults[i]=state.readingCorrect?100:0;p6LessonCheck(lesson,'reading',i,state.readingResults[i]);renderLessonStep();}else if(i+1<qs.length){state.readingIndex=i+1;state.readingAnswer=null;state.readingSubmitted=false;renderLessonStep();}else{state.step=4;renderLessonStep();}return;}
       if (state.step === 4) {checkSentenceTraining(lesson);return;}
 
       if (state.step === 5) {
@@ -6789,6 +7042,7 @@ async function paidAIRequestError(error,fallback){
       const personalToggle = document.getElementById('personalization-enabled');
       const collectiveToggle = document.getElementById('collective-learning-opt-in');
       const status = document.getElementById('learning-preferences-status');
+      const preferenceOwner=state.user.id;if(p6PrefSaving===preferenceOwner)return;p6PrefSaving=preferenceOwner;++p6PrefToken;let preferenceSaved=false;
       const nextPersonal = personalToggle ? personalToggle.checked : state.personalizationEnabled;
       const nextCollective = collectiveToggle ? collectiveToggle.checked : state.collectiveLearningOptIn;
       const previousPersonal = state.personalizationEnabled !== false;
@@ -6798,8 +7052,8 @@ async function paidAIRequestError(error,fallback){
       state.collectiveLearningOptIn = nextCollective;
       if (status) status.textContent = 'Saving your preferences…';
       try {
-        const { error } = await sbClient.from('learner_profiles').upsert({
-          user_id: state.user.id,
+        const { data:prefRow,error } = await sbClient.from('learner_profiles').upsert({
+          user_id: preferenceOwner,
           selected_level: state.selectedLevel,
           skill_score: state.skillScore,
           streak: state.streak,
@@ -6808,8 +7062,11 @@ async function paidAIRequestError(error,fallback){
           personalization_enabled: nextPersonal,
           collective_learning_opt_in: nextCollective,
           updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id' });
+        }, { onConflict: 'user_id' }).select('adaptive_epoch').single();
         if (error) throw error;
+        preferenceSaved=true;if(state.user?.id!==preferenceOwner)return;
+        p6PrefSaving=null;if(nextPersonal)p6ProfileReady(preferenceOwner,prefRow?.adaptive_epoch??0);else p6Clear(preferenceOwner);
+        p6Paint();
 
         const cleanupActions = [];
         if (previousPersonal && !nextPersonal) {
@@ -6818,7 +7075,7 @@ async function paidAIRequestError(error,fallback){
         if (previousCollective && !nextCollective) {
           cleanupActions.push(sbClient.functions.invoke('learning-intelligence', { body: { action: 'revoke_collective' } }));
         }
-        const cleanupResults = await Promise.all(cleanupActions);
+        const cleanupResults = await Promise.all(cleanupActions);if(state.user?.id!==preferenceOwner)return;
         const cleanupFailed = cleanupResults.some(result => result.error || result.data?.error);
         if (status) {
           status.textContent = cleanupFailed
@@ -6827,16 +7084,19 @@ async function paidAIRequestError(error,fallback){
               ' ' + (nextCollective ? 'You are contributing anonymized patterns.' : 'Collective contribution is off.');
         }
       } catch (error) {
+        if(state.user?.id!==preferenceOwner)return;
+        if(preferenceSaved){if(status)status.textContent="Preferences saved; privacy cleanup needs another attempt.";return;}
         state.personalizationEnabled = previousPersonal;
         state.collectiveLearningOptIn = previousCollective;
+        p6PrefSaving=null;if(previousPersonal)p6ProfileReady(preferenceOwner,p6OwnerEpoch);else p6Clear(preferenceOwner);p6Paint();
         if (personalToggle) personalToggle.checked = previousPersonal;
         if (collectiveToggle) collectiveToggle.checked = previousCollective;
         if (status) status.textContent = 'Could not save these settings: ' + (error.message || 'Please try again.');
-      }
+      } finally {if(p6PrefSaving===preferenceOwner)p6PrefSaving=null;}
     }
 
     async function updateLearningIntelligence(lesson) {
-      if (!sbClient || !state.user || !lesson?.generated) return;
+      if (!sbClient || !state.user || !lesson?.generated || state.collectiveLearningOptIn!==true) return;
       const learnerTurns = (state.liveConversation || [])
         .filter(turn => turn && turn.speaker === 'You' && typeof turn.text === 'string')
         .map(turn => turn.text.trim()).filter(Boolean);
@@ -6975,7 +7235,7 @@ async function paidAIRequestError(error,fallback){
 
     async function restoreCloudLearningData() {
       if (!sbClient || !state.user) return;
-      const owner=state.user.id;
+      const owner=state.user.id,preferenceToken=p6PrefToken;
       try {
         await restoreAssessmentEvidence(owner);
         if(state.user?.id!==owner)return;
@@ -6989,10 +7249,9 @@ async function paidAIRequestError(error,fallback){
           state.streak = Math.max(state.streak, Number(profile.streak || 0));
           state.lastPracticeDate = profile.last_practice_date || state.lastPracticeDate;
           state.selectedLevel = profile.selected_level || state.selectedLevel;
-          state.personalizationEnabled = profile.personalization_enabled !== false;
-          if(!state.personalizationEnabled)clearSentenceHistory();
-          state.collectiveLearningOptIn = profile.collective_learning_opt_in === true;
+          if(p6PrefToken===preferenceToken&&!p6PrefSaving){state.personalizationEnabled=profile.personalization_enabled!==false;if(!state.personalizationEnabled)clearSentenceHistory();state.collectiveLearningOptIn=profile.collective_learning_opt_in===true;}
         }
+        if(p6PrefToken===preferenceToken&&!p6PrefSaving)p6ProfileReady(owner,profile?.adaptive_epoch??0);
         const { data: curriculumProgress, error: curriculumProgressError } = await sbClient
           .from('learner_competency_progress')
           .select('competency_id,current_score,confidence,attempts,evidence,last_assessed_at,next_review_at,updated_at')
@@ -7002,11 +7261,11 @@ async function paidAIRequestError(error,fallback){
         state.curriculumProgress = curriculumProgress || [];
         const { data: remoteLessons, error: lessonsError } = await sbClient
           .from('generated_lessons').select('lesson_data').eq('user_id', owner)
-          .order('created_at', { ascending: true }).limit(100);
+          .order('created_at', { ascending: false }).limit(100);
         if(state.user?.id!==owner)return;
         if (lessonsError) throw lessonsError;
         const ids = new Set(allLessons.map(lesson => lesson.id));
-        (remoteLessons || []).forEach(row => {
+        (remoteLessons || []).slice().reverse().forEach(row => {
           const lesson = row.lesson_data;
           if (isValidLesson(lesson) && !ids.has(lesson.id)) {
             lesson.generated = true;
@@ -7143,8 +7402,6 @@ async function paidAIRequestError(error,fallback){
           streak: state.streak,
           completed_ids: state.completedIds,
           last_practice_date: state.lastPracticeDate || null,
-          personalization_enabled: state.personalizationEnabled,
-          collective_learning_opt_in: state.collectiveLearningOptIn,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' });
         if (error) throw error;
