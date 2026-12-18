@@ -1,3 +1,4 @@
+import { PHASE5_PRODUCTIVE } from "./phase5-tasks.ts";
 import { formatObjectiveContext, speechEvidencePolicy, scoreConversation } from "./assessment.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -63,7 +64,7 @@ Deno.serve(async (req: Request) => {
     text: typeof turn?.text === "string" ? turn.text.trim().slice(0, 700) : ""
   })).filter((turn: any) => turn.text && (turn.speaker !== "Learner" || turn.source === "microphone")) : [];
   const level = ["A1","A2","B1","B2","C1","C2"].includes(input?.level) ? input.level : "A2";
-  const scenario = typeof input?.scenario === "string" ? input.scenario.slice(0, 500) : "Everyday conversation";
+  let scenario = typeof input?.scenario === "string" ? input.scenario.slice(0, 500) : "Everyday conversation";
   const learnerMessages = turns.filter((turn: any) => turn.speaker === "Learner" && turn.source === "microphone");
   const learnerTurns = learnerMessages.length;
   const learnerText = learnerMessages.map((turn: any) => turn.text).join(" ");
@@ -71,7 +72,13 @@ Deno.serve(async (req: Request) => {
   const uniqueWords = new Set(wordList.map((word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")).filter((word: string) => word.length > 1));
   const assessmentMode = input?.mode === "cumulative_assessment" || input?.lessonTitle === "Cumulative speaking assessment";
   const openPractice = input?.mode === "open_practice";
-  const policy = speechEvidencePolicy(level, assessmentMode || openPractice);
+  const phase5=input?.phase5Form!==undefined;
+const form=phase5&&Number.isInteger(input.phase5Form)&&input.phase5Form>=0&&input.phase5Form<=1?(PHASE5_PRODUCTIVE as Record<string,any>)[level][input.phase5Form]:null;
+if(phase5&&(!assessmentMode||!form||input.level!==level))return jsonResponse({error:"Invalid independent speaking assessment form"},400);
+const tasks=phase5?form.speaking:null;
+if(tasks)scenario=tasks.map((t:any,i:number)=>"Task "+(i+1)+": "+t.prompt+" Required: "+t.criteria).join("\n");
+const policy = speechEvidencePolicy(level, assessmentMode || openPractice);
+if(phase5){policy.learnerTurnsRequired=Math.max(2,policy.learnerTurnsRequired);if(level==="A1"){policy.minimumWords=2;policy.minimumUniqueWords=1;}}
   const { learnerTurnsRequired, minimumWords } = policy;
   const enoughEvidence = learnerTurns >= learnerTurnsRequired && wordList.length >= minimumWords && uniqueWords.size >= policy.minimumUniqueWords;
   if (!enoughEvidence) return jsonResponse({ evaluation: {
@@ -80,7 +87,7 @@ Deno.serve(async (req: Request) => {
   }});
   const mode = openPractice ? "open-ended conversation practice" : assessmentMode ? "cumulative speaking assessment" : "scenario-based lesson speaking assessment";
   const objectiveContext = formatObjectiveContext(input);
-  const prompt = `Assess this learner's spoken Spanish in a ${mode} using ONLY microphone-transcribed learner turns and the conversation context. This is formative feedback, not CEFR certification. Typed learner messages have already been excluded.
+  let prompt = `Assess this learner's spoken Spanish in a ${mode} using ONLY microphone-transcribed learner turns and the conversation context. This is formative feedback, not CEFR certification. Typed learner messages have already been excluded.
 Target lesson level: ${level}
 ${objectiveContext}
 Scenario: ${scenario}
@@ -99,6 +106,7 @@ CEFR CALIBRATION:
 - C2: expect near-native pragmatic flexibility, idiomatic precision, and control of subtle tone and implication.
 LEVEL-AWARE EVIDENCE: If the learner uses vocabulary, phrases, tense forms, connectors, or conversational strategies clearly beyond the target level, record specific examples in aboveTargetEvidence. Only include wording actually present in the transcript. Distinguish a sophisticated phrase attempted from one used accurately and independently. Above-level evidence is a strength signal, not automatic proof of next-level mastery. Do not lower the overall assessment simply because the learner attempted a more ambitious expression; assess communicative success first, then describe control issues precisely. Do not award high languageControl solely for complexity if the form is inaccurate.
 A relevant reciprocal greeting or other short response may fully satisfy a narrow A1 objective even if it matches the model phrase. For broader objectives require evidence of the actual task, including relevant follow-ups when needed. Passing the minimum evidence gate does not imply task completion. Do not confuse brevity with failure at A1. Score only what the learner was actually asked to do. Do not score accent, pronunciation, fluency speed, or acoustic quality: this is transcript-only. Never invent errors. Evidence must quote or closely reference actual learner wording. The precheck requires ${learnerTurnsRequired} spoken turn(s). Evidence sufficiency depends on whether there is a meaningful response and the opportunity to demonstrate the assigned task, not an arbitrary length. If sufficientEvidence is false include a brief message explaining what evidence is missing.`;
+  if(phase5)prompt += "\nINDEPENDENT FORM: Return taskResults as an array of exactly two objects: task (1 or 2), opportunity (boolean), learnerTurnIndex (0-based index among LEARNER microphone turns only), taskCompletion (integer 0-4), evidence (exact short substring from that learner turn). Assign a different learner turn to each task. Only mark opportunity true if the partner actually elicited that distinct scenario and the learner had an opportunity to respond. Do not count unrelated or repeated answers as coverage. If a task was attempted but incomplete, score it low; if a distinct task was not elicited or no microphone response was captured, return sufficientEvidence=false. Include the learner's actual words for each task. Do not infer proficiency beyond evidence. Never evaluate accent or pronunciation.";
   try {
     const account=await paidAIUser(req);
     const allowance=await paidAICharge(account,"conversation_assessment",1);if(allowance.status!==200)return jsonResponse(allowance.body,allowance.status);
@@ -116,6 +124,23 @@ A relevant reciprocal greeting or other short response may fully satisfy a narro
       (payload.output || []).flatMap((item: any) => item?.content || []).filter((part: any) => part?.type === "output_text").map((part: any) => part.text).join("");
     if (!raw) return jsonResponse({ error: "OpenAI returned no evaluation." }, 502);
     const result = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""));
+    if(phase5&&result.sufficientEvidence===true){
+      const list=Array.isArray(result.taskResults)?result.taskResults:[];
+      const normalize=(x:string)=>x.normalize("NFC").toLocaleLowerCase("es").replace(/[\p{P}\p{S}]+/gu," ").replace(/\s+/g," ").trim();
+      const indices=new Set<number>();
+      const valid=list.length===2&&[1,2].every(n=>{
+        const t=list.find((a:any)=>a?.task===n);
+        if(!t||t.opportunity!==true||!Number.isInteger(t.learnerTurnIndex)||t.learnerTurnIndex<0||t.learnerTurnIndex>=learnerMessages.length||indices.has(t.learnerTurnIndex)||!Number.isInteger(t.taskCompletion)||t.taskCompletion<0||t.taskCompletion>4||typeof t.evidence!=="string")return false;
+        const quote=normalize(t.evidence);if(!quote||!normalize(learnerMessages[t.learnerTurnIndex].text).includes(quote))return false;
+        indices.add(t.learnerTurnIndex);return true;
+      });
+      if(!valid)return jsonResponse({evaluation:{sufficientEvidence:false,phase5:true,message:"Both distinct situations need a captured learner response. No readiness grade was assigned."}});
+      // Both required situations must be completed; one fluent response can't hide an omitted task.
+      result.taskCompletion=Math.min(...list.map((t:any)=>t.taskCompletion));
+      result.phase5=true;
+      result.taskResults=list.map((t:any)=>({task:t.task,taskCompletion:t.taskCompletion,evidence:String(t.evidence).slice(0,200)}));
+    }
+    if(phase5&&result.sufficientEvidence===true&&["taskCompletion","comprehensibility","turnTaking","languageControl","repairStrategy"].some(k=>!Number.isInteger(result[k])||result[k]<0||result[k]>4))return jsonResponse({error:"Invalid independent speaking rubric"},502);
     for (const key of ["taskCompletion","comprehensibility","turnTaking","languageControl","repairStrategy"]) result[key] = Math.max(0, Math.min(4, Math.round(Number(result[key]) || 0)));
     result.aboveTargetEvidence = Array.isArray(result.aboveTargetEvidence) ? result.aboveTargetEvidence.slice(0,3).map(String) : [];
     result.sufficientEvidence = result.sufficientEvidence === true;
@@ -131,3 +156,4 @@ A relevant reciprocal greeting or other short response may fully satisfy a narro
     return jsonResponse({ error: "Could not evaluate this conversation. Please try again." }, 500);
   }
 });
+
