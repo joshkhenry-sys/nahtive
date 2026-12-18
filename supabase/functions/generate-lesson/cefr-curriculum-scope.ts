@@ -1,3 +1,4 @@
+import { PHASE7_FOUNDATION } from "./phase7-foundation.ts";
 import { PHASE2_UNITS } from "./phase2-curriculum.ts";
 
 export type CEFRLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -116,7 +117,7 @@ const UNIT_PROFILES: Record<string, UnitProfile> = {
   "C2.04": { focus: "leading complex social and cultural discussions", communicativeOutcome: "synthesize competing views, redirect discussion productively and preserve nuance", boundary: "Use rich but fair context; avoid rewarding obscure cultural knowledge unrelated to language ability." }
 };
 
-export function getCEFRScope(level: string, curriculumUnit: any, learningObjective: any) {
+export function getCEFRScope(level: string, curriculumUnit: any, learningObjective: any, phase7=false) {
   const unitCode = String(curriculumUnit?.code || String(learningObjective?.id || "").match(/^([A-C][12]\.\d{2})/)?.[1] || "");
   const expandedUnit = PHASE2_UNITS[unitCode];
   if (!LEVEL_PROFILES[level as CEFRLevel] || !(UNIT_PROFILES[unitCode] || expandedUnit)) return null;
@@ -125,9 +126,10 @@ export function getCEFRScope(level: string, curriculumUnit: any, learningObjecti
   const unitParts = unitCode.match(/^([A-C][12])\.(\d{2})$/);
   const expectedObjectivePrefix = unitParts ? `${unitParts[1]}-U${Number(unitParts[2]).toString().padStart(2, "0")}-OBJ` : "";
   const objectiveId = String(learningObjective?.id || "");
-  const curatedObjective = expandedUnit?.objectives[objectiveId];
+  const foundation=phase7?PHASE7_FOUNDATION[unitCode]:null;
+  const curatedObjective = expandedUnit?.objectives[objectiveId] || foundation?.[objectiveId];
   const assignmentValid = unitCode.slice(0, 2) === level &&
-    (expandedUnit ? Boolean(curatedObjective) : (!objectiveId || objectiveId.startsWith(expectedObjectivePrefix)));
+    (expandedUnit||foundation ? Boolean(curatedObjective) : (!objectiveId || objectiveId.startsWith(expectedObjectivePrefix)));
   return {
     level,
     unitCode,

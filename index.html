@@ -3267,6 +3267,60 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
     function phase1WritingKey(value){
       return String(value||'').normalize('NFC').toLocaleLowerCase('es').replace(/[¿?¡!.,;:()"“”]/g,'').replace(/\s+/g,' ').trim();
     }
+// NAHTIVE_QUALITY_PHASE7_V1
+function p7ModelMatch(answer,task){
+ const targets=[task.correct,...(Array.isArray(task.acceptedResponses)?task.acceptedResponses:[])];
+ return targets.some(t=>typeof t==='string'&&phase1WritingKey(t)&&phase1WritingKey(answer)===phase1WritingKey(t)) ||
+   Boolean(task.missingWord&&phase1WritingKey(answer)===phase1WritingKey(task.missingWord));
+}
+function p7GrammarScore(result,level){
+ if(!result||!['score','task','grammar','construction','spelling'].every(k=>typeof result[k]==='number'&&Number.isFinite(result[k])&&result[k]>=0&&result[k]<=100))throw Error('Assessment unavailable');
+ const threshold=phase1WritingThreshold(level),met=result.task>=90&&result.score>=threshold;
+ return {score:met?Math.round(result.score):Math.min(Math.round(result.score),threshold-1),met};
+}
+function p7GrammarFirst(lesson){
+ const count=languageLabTasks(lesson).length,first=state.labFirstResults||[],help=state.p7GrammarHelp||[];
+ const eligible=state.p7EvidenceVersion===7&&count>0&&first.length===count&&Array.from({length:count},(_,i)=>Number.isFinite(first[i])&&!help[i]).every(Boolean);
+ const score=eligible?Math.round(first.reduce((a,b)=>a+b,0)/count):0;
+ return {score,criterionMet:eligible&&first.every(n=>n>=phase1WritingThreshold(lesson.level)),masteryEligible:eligible};
+}
+function p7ObjectiveEvidence(lesson){
+ const type=lesson?.curriculum?.objectiveType,threshold=Number(lesson?.curriculum?.masteryThreshold||80);
+ if(type==='listening'){
+  const eligible=state.p7EvidenceVersion===7&&state.step1Submitted&&!state.p7ListeningHelp;
+  return {criterionMet:eligible&&!!state.step1Correct,score:eligible&&state.step1Correct?100:0,basis:'unaided_listening_first_response',masteryEligible:eligible};
+ }
+ if(type==='grammar')return {...p7GrammarFirst(lesson),basis:'grammar_first_response'};
+ if(type==='lexis'){
+  const eligible=state.p7EvidenceVersion===7&&state.step4OriginalMode==='independent'&&state.step4Mode==='independent'&&state.step4Attempts===1&&!state.step4HelpUsed&&!state.step4Reviewed;
+  return {criterionMet:eligible&&state.step4Correct,score:eligible&&state.step4Correct?100:0,basis:'independent_lexical_retrieval',masteryEligible:eligible&&!!state.step4Correct};
+ }
+ const score=Math.round(Math.max(0,Math.min(100,Number(state.step5ScorePct)||0)));
+ // A passed conversation is valid practice; a revealed model is assisted.
+ const eligible=state.p7EvidenceVersion===7&&!state.p7SpeakingHelp&&state.p7SpeakingAttempts===1&&hasStage5Attempt();
+ return {criterionMet:eligible&&score>=threshold&&!!state.step5Passed,score,basis:'first_unassisted_communication',masteryEligible:eligible};
+}
+function p7MarkHelp(kind,i=0){
+ if(state.p7EvidenceVersion!==7)return;
+ if(kind==='grammar'){if(!state.step3Submitted){state.p7GrammarHelp=state.p7GrammarHelp||[];state.p7GrammarHelp[i]=true;}}
+ else if(kind==='speaking'&&!state.step5Passed)state.p7SpeakingHelp=true;
+ saveActiveSession();
+}
+function p7RecordSpeakingAttempt(){
+ state.p7SpeakingAttempts=(Number(state.p7SpeakingAttempts)||0)+1;
+ saveActiveSession();
+}
+// The practice score is not an independent CEFR estimate. Replaying known answers cannot increase it.
+function p7NewLessonBonus(isNew,lesson){
+ return isNew?((state.step1Correct&&!state.p7ListeningHelp?4:1)+(p7GrammarFirst(lesson).criterionMet?4:1)+Math.round((Number(state.step5ScorePct)||0)/20)):0;
+}
+function p7ReadingOptions(lesson,index,options){
+ const arr=[...options];let seed=2166136261;
+ for(const c of String(lesson.id)+'|'+index){seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;}
+ for(let i=arr.length-1;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const j=seed%(i+1);[arr[i],arr[j]]=[arr[j],arr[i]];}
+ return arr;
+}
+
     function phase1WritingThreshold(level){return level==='A1'?80:level==='A2'?85:90;}
     function phase1ConversationResult(evaluation){
       const legacy=Math.round((Number(evaluation.taskCompletion||0)*.30+Number(evaluation.comprehensibility||0)*.25+Number(evaluation.turnTaking||0)*.20+Number(evaluation.languageControl||0)*.20+Number(evaluation.repairStrategy||0)*.05)*25);
@@ -3462,19 +3516,8 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
     }
 
     function evaluateCurriculumObjective(lesson) {
-      const type = lesson?.curriculum?.objectiveType;
-      const threshold = Number(lesson?.curriculum?.masteryThreshold || 80);
-      if (type === 'listening') return { criterionMet: Boolean(state.step1Correct), score: state.step1Correct ? 100 : 0, basis: 'listening_comprehension_check', masteryEligible: true };
-      if (type === 'grammar') return { criterionMet: Boolean(state.step3Correct), score: state.step3Correct ? 100 : 0, basis: 'grammar_transformation_check', masteryEligible: true };
-      if (type === 'lexis') {const met=Boolean(state.step4Correct&&!state.step4HelpUsed);return {criterionMet:met,score:met?100:0,basis:'sentence_construction_lexical_retrieval',masteryEligible:!state.step4HelpUsed};}
-      const score = Number(state.step5ScorePct || 0);
-      const criterionMet = score >= threshold;
-      // Stage 5 now uses a multi-turn, objective-aligned conversation rubric.
-      // A single attempt can meet the objective; secure mastery still requires
-      // repeated successful evidence in syncCurriculumObjectiveProgress().
-      return { criterionMet, score, basis: 'multi_turn_conversation_rubric', masteryEligible: true };
+      return p7ObjectiveEvidence(lesson);
     }
-
     function renderCurrentCurriculumUnit() {
       const panel = document.getElementById('curriculum-current-unit');
       if (!panel) return;
@@ -3643,7 +3686,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
         const { data, error } = await sbClient.functions.invoke('generate-lesson', {
           body: {
             requestId: generationRequest.id,
-            adaptiveVersion:6,
+            adaptiveVersion:6,qualityVersion:7,
             level: requestedLevel,
             curriculumUnit: {
               id: unit.id, code: unit.unit_code, title: unit.title,
@@ -3696,7 +3739,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
         lesson.curriculum = {
           unitId: unit.id, unitCode: unit.unit_code, unitTitle: unit.title,
           objectiveId: objective.id, objectiveType: objective.objective_type,
-          objective: objective.objective, evidence: objective.evidence_of_learning,
+          objective: lesson.qualityObjective?.id===objective.id?lesson.qualityObjective.objective:objective.objective, evidence: lesson.qualityObjective?.id===objective.id?lesson.qualityObjective.evidence:objective.evidence_of_learning,
           masteryThreshold: Number(objective.mastery_threshold || 80), reviewMode
         };
         lesson.summary = lesson.summary || 'A structured Spanish training session aligned to your curriculum.';
@@ -4421,8 +4464,9 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
                 }});
               } catch (memoryError) { console.warn('Conversation learning memory update skipped:', memoryError); }
             } else {
+              p7RecordSpeakingAttempt();
               state.step5ScorePct = score; state.step5Passed = objectiveMet; state.step5FeedbackHtml = feedback;
-              p6LessonCheck(state.activeLesson,'speaking',0,score);
+              if(!state.p7SpeakingHelp&&state.p7SpeakingAttempts===1)p6LessonCheck(state.activeLesson,'speaking',0,score);
               try { if(state.activeLesson) recordIndependentEvidence(level,'spoken:'+state.activeLesson.id,state.activeLesson.curriculum?.objective||state.activeLesson.title,{speaking:score}); } catch(e) { console.warn('Assessment history could not be saved',e); }
               if (status) status.textContent = state.step5Passed ? 'Speaking check passed. You can complete the lesson.' : 'Speaking check not passed yet. Review the feedback and try again.';
               saveActiveSession(); renderLessonStep();
@@ -4903,6 +4947,8 @@ function p6Pattern(lesson,pd,answer,result,index){
 function p6Sentence(lesson,response){
  if(!p6FirstLesson(lesson)||state.step4Attempts!==1||state.step4HelpUsed||state.step4ModelShown)return;
  const topic=state.step4Correct?null:p6Contrast(lesson.level,lesson.assemble.targetEs,response);
+ if(!state.step4Correct&&!topic)return; // an unknown natural alternative is not reliable failure evidence
+ if(state.step4Mode==='guided'&&state.step4Correct)return;
  // Only the independent or guided first response is a weakness/strength signal;
  // tile-bank misses may identify a contrast, but successful recognition isn't productive mastery.
  if(state.step4Mode==='bank'){if(topic)p6Record(lesson.level,'lesson:'+lesson.id+':construction:0',{[topic]:0});return;}
@@ -5603,6 +5649,7 @@ function sentenceMode(lesson){
  const level=lesson.level||'A1',words=sentenceWords(lesson.assemble.targetEs);
  if(['B2','C1','C2'].includes(level))return 'independent';
  const current=sentenceKey(lesson.assemble.targetEs);
+ if(lesson.qualityVersion===7&&level==='B1')return 'independent';
  const recent=sentenceHistory().filter(x=>x&&x.level===level&&x.lesson!==lesson.id&&x.target!==current);
  let streak=0,advanced=0;
  for(const rec of recent){if(!rec.first)break;streak++;if(rec.mode==='guided'||rec.mode==='independent')advanced++;}
@@ -5682,7 +5729,7 @@ function sentenceFeedback(lesson,response){
  if(normalizeText(response)===normalizeText(asm.targetEs))return 'Your word order matches the model. Check the accent marks and Spanish spelling.';
  if(state.step4Mode==='bank'&&actual.length<target.length)return 'The response is incomplete. Check which words are needed for the full meaning.';
  if(state.step4Mode==='bank')return 'Check the word order and grammatical forms. Try again before viewing the model.';
- return 'Your response differs from the model. Check the meaning and grammar, or compare with the model. Other natural phrasings may also be correct.';
+ return 'No model match yet. Your wording may still be valid. Compare with a model, then continue or try again.';
 }
 function setSentenceTyped(value){
  if(state.step4Correct)return;
@@ -5751,7 +5798,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
  const asm=lesson.assemble,mode=state.step4Mode||'bank',bank=mode==='bank',guided=mode==='guided',correct=state.step4Correct;
  const response=sentenceResponse(),deck=sentenceFullDeck();
  const title=sentencePrompt(asm);
- const instruction=bank?'Construct the Spanish response. Some words will not be needed.':guided?'Use the partial sentence to write the complete response in Spanish.':'Construct the response in Spanish.';
+ const instruction=bank?(deck.length>sentenceWords(asm.targetEs).length?'Construct the Spanish response. Some words will not be needed.':'Construct the Spanish response.') :guided?'Use the partial sentence to write the complete response in Spanish.':'Construct the response in Spanish.';
  const chosen=new Set(state.step4BuiltTiles.map(t=>t.id));
  const feedback=correct?'<div id="sentence-construction-feedback" class="sentence-feedback" data-result="correct" role="status"><h3>Correct response</h3><p>Good construction. '+(state.step4HelpUsed?'Keep practicing until you can retrieve it without support.':'Ready for the speaking practice.')+'</p><p lang="es" class="sentence-model">'+escapeHtml(response)+'</p></div>':state.step4Checked?'<div id="sentence-construction-feedback" class="sentence-feedback" role="status"><h3>Review your response</h3><p>'+escapeHtml(sentenceFeedback(lesson,response))+'</p>'+(state.step4ModelShown?'<p class="sentence-model" lang="es">'+escapeHtml(asm.targetEs)+'</p><p>Review the model, then try again or continue without an independent match.</p><button type="button" class="sentence-link" onclick="continueSentenceAfterReview()">Continue after review</button>':'<button type="button" class="sentence-link" onclick="revealSentenceModel()">Show model response</button>')+'</div>':'<div id="sentence-construction-feedback" class="sentence-feedback" hidden></div>';
  stageCard.innerHTML=`<section id="sentence-construction-training" class="sentence-training assembly-focused-v3">
@@ -5771,6 +5818,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
 
     function languageLabTasks(lesson) {
       const first=lesson._activePattern||lesson.patternDrill;
+      if(lesson.qualityVersion===7&&lesson.patternPractice?.correct&&!lesson._activePattern?.labMode){return [first,lesson.patternPractice].map(p=>({...p,labMode:p.activityType==='completion'?'Complete the sentence':p.activityType==='register_shift'?'Change the register':p.activityType==='error_correction'?'Correct the sentence':'Transform the sentence'}));}
       const v=lesson.variation;
       const second=v&&v.patternBaseEs&&v.patternCueEn&&v.patternCorrect?{baseEs:v.patternBaseEs,cueEn:v.patternCueEn,correct:v.patternCorrect,explanation:'Compare the requested change with the model response.',promptEn:''}:null;
       const original=lesson.patternDrill;
@@ -5849,6 +5897,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
       state.step = 1;
       state.readingAnswer=null;state.readingSubmitted=false;state.readingCorrect=false;state.readingIndex=0;state.readingResults=[];
       state.step1Answer = null;
+      state.p7EvidenceVersion=isReplay?0:7;state.p7ListeningHelp=false;state.p7GrammarHelp=[];state.p7SpeakingHelp=false;state.p7SpeakingAttempts=0;
       state.step1Submitted = false;
       state.step1TranscriptUnlocked = false;
       state.step1Correct = false;
@@ -5897,6 +5946,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
           lessonId: state.activeLesson.id,
           step: state.step, readingAnswer:state.readingAnswer,readingSubmitted:state.readingSubmitted,readingCorrect:state.readingCorrect,readingIndex:state.readingIndex||0,readingResults:state.readingResults||[],
           step1Answer: state.step1Answer,
+          p7EvidenceVersion:state.p7EvidenceVersion||0,p7ListeningHelp:!!state.p7ListeningHelp,p7GrammarHelp:state.p7GrammarHelp||[],p7SpeakingHelp:!!state.p7SpeakingHelp,p7SpeakingAttempts:state.p7SpeakingAttempts||0,
           step1Submitted: state.step1Submitted,
           step1TranscriptUnlocked: state.step1TranscriptUnlocked,
           step1Correct: state.step1Correct,
@@ -5933,6 +5983,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
         state.speakingAllowanceLimit=raw.speakingAllowanceLimit?.owner===state.user?.id&&raw.speakingAllowanceLimit?.lessonId===found.id?raw.speakingAllowanceLimit:null;
         state.step = raw.step || 1;state.readingAnswer=raw.readingAnswer||null;state.readingSubmitted=Boolean(raw.readingSubmitted);state.readingCorrect=Boolean(raw.readingCorrect);state.readingIndex=Number(raw.readingIndex)||0;state.readingResults=Array.isArray(raw.readingResults)?raw.readingResults:[];
         state.step1Answer = raw.step1Answer || null;
+        state.p7EvidenceVersion=raw.p7EvidenceVersion===7?7:0;state.p7ListeningHelp=raw.p7EvidenceVersion===7?!!raw.p7ListeningHelp:true;state.p7GrammarHelp=Array.isArray(raw.p7GrammarHelp)?raw.p7GrammarHelp:[];state.p7SpeakingHelp=raw.p7EvidenceVersion===7?!!raw.p7SpeakingHelp:true;state.p7SpeakingAttempts=Number(raw.p7SpeakingAttempts)||0;
         state.step1Submitted = Boolean(raw.step1Submitted);
         state.step1TranscriptUnlocked = Boolean(raw.step1TranscriptUnlocked);
         state.step1Correct = Boolean(raw.step1Correct);
@@ -6013,11 +6064,11 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
     function lessonReading(lesson){
       const r=lesson.reading;
       if(!r||typeof r.passageEs!=='string'||!r.passageEs.trim())return null;
-      const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const norm=v=>String(v||'').normalize('NFC').toLocaleLowerCase('es').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
       const listening=[lesson.blindListening,lesson._activeBlind].filter(Boolean);
       const seenQ=new Set(listening.map(q=>norm(q.questionEn))),seenA=new Set(listening.map(q=>norm(q.correct)));
       const valid=[r,...(Array.isArray(r.additionalQuestions)?r.additionalQuestions:[])].filter(q=>{
-        if(!q||!q.questionEn||!Array.isArray(q.options)||!q.options.includes(q.correct)||!norm(q.correct)||seenQ.has(norm(q.questionEn))||seenA.has(norm(q.correct)))return false;
+        if(!q||!q.questionEn||!Array.isArray(q.options)||q.options.length!==3||new Set(q.options.map(norm)).size!==3||!q.options.includes(q.correct)||!norm(q.correct)||seenQ.has(norm(q.questionEn))||seenA.has(norm(q.correct)))return false;
         seenQ.add(norm(q.questionEn));seenA.add(norm(q.correct));return true;
       }).map(q=>({questionEn:q.questionEn,options:q.options,correct:q.correct,explanation:q.explanation||'Review the passage.'}));
       return valid.length?{passageEs:r.passageEs,...valid[0],additionalQuestions:valid.slice(1)}:null;
@@ -6061,7 +6112,7 @@ function renderGuidedSpeakingPractice(lesson,stageCard,primaryBtn,dockStatus,rep
         <button id="live-conversation-end" type="button" onclick="endLiveConversation()" disabled>Finish &amp; grade</button>
       </div>
     </section>
-    ${spokenModel||opi.hintEn?`<details><summary>Need a phrase to get started?</summary><div>
+    ${spokenModel||opi.hintEn?`<details ontoggle="if(this.open)p7MarkHelp('speaking')"><summary>Need a phrase to get started?</summary><div>
        ${opi.hintEn?'<p class="speaking-practice-hint">'+escapeHtml(opi.hintEn)+'</p>':''}
        ${spokenModel?'<p class="speaking-practice-model" lang="es">'+escapeHtml(spokenModel)+'</p><button type="button" class="speaking-practice-listen" onclick="playNativeAudio(decodeArg(\''+encodeArg(spokenModel)+'\'))">▶ Listen to example</button>':''}
     </div></details>`:''}
@@ -6143,8 +6194,8 @@ async function paidAIRequestError(error,fallback){
       delete primaryBtn.dataset.defaultLabel;
 
       headerTitle.textContent = `${lesson.level} · ${lesson.title}`;
-      const visualRoute = [1,2,3,6,4,5];
-      stepCounter.textContent = `${visualRoute.indexOf(state.step)+1} / 6`;
+      const visualRoute = lessonReading(lesson)?[1,2,3,6,4,5]:[1,2,3,4,5];
+      stepCounter.textContent = `${Math.max(1,visualRoute.indexOf(state.step)+1)} / ${visualRoute.length}`;
       const currentIndex = Math.max(0, visualRoute.indexOf(state.step));
       const finished = currentIndex + (state.step === 5 && state.step5Passed ? 1 : 0);
       const progressPct = Math.round(finished / visualRoute.length * 100);
@@ -6160,7 +6211,7 @@ async function paidAIRequestError(error,fallback){
         const line=(t,cls,tag='p')=>{const e=document.createElement(tag);e.textContent=t;e.className=cls;stageCard.append(e);return e;};
         line('READING COMPREHENSION','text-xs font-bold text-slateMuted');line('Read and understand','text-2xl font-black text-ink','h2');
         line(rd.passageEs,'reading-passage');line('Question '+((state.readingIndex||0)+1)+' of '+qs.length,'text-sm font-bold text-slateMuted');line(rd.questionEn,'reading-question');
-        const choices=document.createElement('div');choices.className='reading-options';stageCard.append(choices);for(const option of rd.options){const b=document.createElement('button');b.type='button';b.className='skill-check-option';b.textContent=option;b.setAttribute('aria-pressed',String(state.readingAnswer===option));if(!state.readingSubmitted&&state.readingAnswer===option){b.style.setProperty('background','#0B1D36','important');b.style.setProperty('color','#FFFFFF','important');}b.disabled=state.readingSubmitted;b.onclick=()=>{state.readingAnswer=option;renderLessonStep();};if(state.readingSubmitted)b.dataset.answerState=option===rd.correct?'correct':option===state.readingAnswer?'incorrect':'neutral';choices.append(b);}
+        const choices=document.createElement('div');choices.className='reading-options';stageCard.append(choices);for(const option of p7ReadingOptions(lesson,state.readingIndex||0,rd.options)){const b=document.createElement('button');b.type='button';b.className='skill-check-option';b.textContent=option;b.setAttribute('aria-pressed',String(state.readingAnswer===option));if(!state.readingSubmitted&&state.readingAnswer===option){b.style.setProperty('background','#0B1D36','important');b.style.setProperty('color','#FFFFFF','important');}b.disabled=state.readingSubmitted;b.onclick=()=>{state.readingAnswer=option;renderLessonStep();};if(state.readingSubmitted)b.dataset.answerState=option===rd.correct?'correct':option===state.readingAnswer?'incorrect':'neutral';choices.append(b);}
         if(state.readingSubmitted){line(state.readingCorrect?'Correct answer':'Review the answer: '+rd.correct,'reading-feedback-title');line(rd.explanation.replace(/[«»]/g,''),'reading-feedback');}
         dockStatus.textContent=state.readingSubmitted?'Reading check complete.':'Read the passage and choose an answer.';
         primaryBtn.textContent=state.readingSubmitted?'Continue →':'Check answer';primaryBtn.disabled=!state.readingAnswer;if(replayBtn)replayBtn.classList.add('hidden');return;
@@ -6318,8 +6369,8 @@ async function paidAIRequestError(error,fallback){
             ${pd.baseEs?`<div class="p-5 rounded-lg lab-base" style="background:#0F172A;color:white"><div class="text-xs uppercase tracking-widest mb-2" style="color:#F5B800">Base structure</div><h2 class="font-heading font-black text-3xl sm:text-4xl leading-tight" style="color:white">${escapeHtml(pd.baseEs)}</h2></div>`:''}
             <div class="py-4 border-y border-hairline"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted mb-2">${escapeHtml(patternTask)}</div><p class="text-lg font-bold text-ink">${escapeHtml(pd.cueEn)}</p></div>
             <label class="block text-sm font-bold text-ink" for="pattern-response">Your Spanish response</label>
-            <textarea id="pattern-response" rows="${['A1','A2'].includes(lesson.level||state.selectedLevel)?1:2}" lang="es" autocomplete="off" spellcheck="false" ${state.step3Submitted?'disabled':''} oninput="state.step3Answer=this.value" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink text-lg" placeholder="Type in Spanish…">${escapeHtml(state.step3Answer||'')}</textarea>
-            ${state.step3Submitted ? `<section class="pt-5 space-y-4 border-t border-hairline" aria-live="polite"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted">Written assessment</div><div class="flex items-baseline gap-3"><strong class="text-5xl font-black text-ink">${state.labResults?.[idx]??(state.step3Correct?100:0)}<span class="text-lg text-slateMuted">/100</span></strong><span class="font-bold text-ink">${state.step3Correct?'Correct':'Review the model'}</span></div><div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="background:#F5B800;width:${state.labResults?.[idx]??(state.step3Correct?100:0)}%"></div></div><div><div class="text-xs uppercase tracking-widest text-slateMuted">Model response</div><p class="text-xl font-bold text-ink">${escapeHtml(state.labFeedback?.correction||pd.correct)}</p></div><p class="text-sm text-ink">${escapeHtml(state.labFeedback?.feedback||pd.explanation||'')}</p>${state.labFeedback?`<div class="grid grid-cols-2 gap-2 text-sm">${[['Task completion','task'],['Grammar','grammar'],['Construction','construction'],['Spelling','spelling']].map(([label,key])=>`<div>${label}: <strong>${state.labFeedback[key]}/100</strong></div>`).join('')}</div>`:''}<button type="button" class="text-sm font-bold underline text-ink" onclick="state.step3Submitted=false;state.step3Answer=null;state.step3Correct=false;saveActiveSession();renderLessonStep()">Try this transformation again</button>${idx===tasks.length-1?`<div class="border-t border-hairline pt-4"><div class="text-xs uppercase tracking-widest text-slateMuted">Language Lab summary</div><strong class="text-3xl text-ink">${Math.round((state.labResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100</strong><p class="text-sm text-slateMuted">Latest attempt average across ${tasks.length} exercises. First attempt average: ${Math.round((state.labFirstResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100.</p></div>`:''}</section>` : `<details class="py-3 border-t border-hairline"><summary class="text-sm font-bold text-ink cursor-pointer">Grammar help</summary><p class="text-sm text-slateMuted mt-2">${escapeHtml(pd.promptEn)} ${escapeHtml(pd.grammarNote||'')}</p></details>`}
+            <textarea id="pattern-response" rows="${['A1','A2'].includes(lesson.level||state.selectedLevel)?1:2}" lang="es" autocomplete="off" spellcheck="false" ${state.step3Submitted?'disabled':''} oninput="state.step3Answer=this.value;saveActiveSession()" class="w-full p-4 rounded-lg border border-hairline bg-paper text-ink text-lg" placeholder="Type in Spanish…">${escapeHtml(state.step3Answer||'')}</textarea>
+            ${state.step3Submitted ? `<section class="pt-5 space-y-4 border-t border-hairline" aria-live="polite"><div class="text-xs font-bold uppercase tracking-widest text-slateMuted">Written assessment</div><div class="flex items-baseline gap-3"><strong class="text-5xl font-black text-ink">${state.labResults?.[idx]??(state.step3Correct?100:0)}<span class="text-lg text-slateMuted">/100</span></strong><span class="font-bold text-ink">${state.step3Correct?'Correct':'Review the model'}</span></div><div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="background:#F5B800;width:${state.labResults?.[idx]??(state.step3Correct?100:0)}%"></div></div><div><div class="text-xs uppercase tracking-widest text-slateMuted">Model response</div><p class="text-xl font-bold text-ink">${escapeHtml(state.labFeedback?.correction||pd.correct)}</p></div><p class="text-sm text-ink">${escapeHtml(state.labFeedback?.feedback||pd.explanation||'')}</p>${state.labFeedback?`<div class="grid grid-cols-2 gap-2 text-sm">${[['Task completion','task'],['Grammar','grammar'],['Construction','construction'],['Spelling','spelling']].map(([label,key])=>`<div>${label}: <strong>${state.labFeedback[key]}/100</strong></div>`).join('')}</div>`:''}<button type="button" class="text-sm font-bold underline text-ink" onclick="state.step3Submitted=false;state.step3Answer=null;state.step3Correct=false;saveActiveSession();renderLessonStep()">Try this transformation again</button>${idx===tasks.length-1?`<div class="border-t border-hairline pt-4"><div class="text-xs uppercase tracking-widest text-slateMuted">Language Lab summary</div><strong class="text-3xl text-ink">${Math.round((state.labResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100</strong><p class="text-sm text-slateMuted">Latest attempt average across ${tasks.length} exercises. First attempt average: ${Math.round((state.labFirstResults||[]).reduce((a,b)=>a+b,0)/tasks.length)}/100.</p></div>`:''}</section>` : `<details class="py-3 border-t border-hairline" ontoggle="if(this.open)p7MarkHelp('grammar',${idx})"><summary class="text-sm font-bold text-ink cursor-pointer">Grammar help</summary><p class="text-sm text-slateMuted mt-2">${escapeHtml(pd.promptEn)} ${escapeHtml(pd.grammarNote||'')}</p></details>`}
           </section>
         `;
         dockStatus.textContent = state.step3Submitted ? 'Response checked. Retry or continue.' : (pd.labMode==='Guided construction'?'Complete the sentence.':pd.labMode==='Independent recall'?'Recall the sentence without the model.':'Apply the requested change.');
@@ -6338,6 +6389,7 @@ async function paidAIRequestError(error,fallback){
     }
 
     function unlockStage1Transcript() {
+      if(!state.step1Submitted)state.p7ListeningHelp=true;
       state.step1TranscriptUnlocked = true;
       renderLessonStep();
     }
@@ -6580,8 +6632,8 @@ async function paidAIRequestError(error,fallback){
           }
           state.step1Submitted = true;
           state.step1TranscriptUnlocked = true;
-          state.step1Correct = normalizeText(state.step1Answer) === normalizeText(bl.correct);
-          p6LessonCheck(lesson,'listening',0,state.step1Correct?100:0);
+          state.step1Correct = String(state.step1Answer).normalize('NFC').trim() === String(bl.correct).normalize('NFC').trim();
+          if(!state.p7ListeningHelp)p6LessonCheck(lesson,'listening',0,state.step1Correct?100:0);
           renderLessonStep();
         } else {
           state._step1Opts = null;
@@ -6601,8 +6653,8 @@ async function paidAIRequestError(error,fallback){
 
       if (state.step === 3) {
         if (!state.step3Submitted) {
-          if (!state.step3Answer) {
-            document.getElementById('lesson-dock-status').textContent = 'Choose the transformed sentence first.';
+          if (!String(state.step3Answer||'').trim()) {
+            document.getElementById('lesson-dock-status').textContent = 'Write your Spanish response first.';
             return;
           }
           clearReflexTimer();
@@ -6612,7 +6664,7 @@ async function paidAIRequestError(error,fallback){
           const answer=state.step3Answer;
           try{
             let result;
-            if((pd.missingWord&&phase1WritingKey(answer)===phase1WritingKey(pd.missingWord))||phase1WritingKey(answer)===phase1WritingKey(pd.correct)){
+            if(p7ModelMatch(answer,pd)){
               result={score:100,task:100,grammar:100,construction:100,spelling:100,feedback:'Correct response.',correction:pd.correct};
             }else{
               const {data,error}=await sbClient.functions.invoke('assess-writing',{body:{answer,target:pd.correct,cue:pd.cueEn,base:pd.baseEs||'',level:lesson.level}});
@@ -6620,11 +6672,12 @@ async function paidAIRequestError(error,fallback){
               result=data;
             }
             if(state.activeLesson!==lesson||state.step!==3||(state.labIndex||0)!==idx)return;
-            p6Pattern(lesson,pd,answer,result,idx);
+            const graded=p7GrammarScore(result,lesson.level);
+            if(!state.p7GrammarHelp?.[idx])p6Pattern(lesson,pd,answer,result,idx);
             state.step3Submitted=true;state.step3CorrectValue=pd.correct;
-            state.labFeedback=result;state.labResults=state.labResults||[];state.labResults[idx]=result.task>=90?result.score:Math.min(result.score,79);
-            state.labFirstResults=state.labFirstResults||[];if(state.labFirstResults[idx]==null)state.labFirstResults[idx]=result.score;
-            state.step3Correct=result.score>=phase1WritingThreshold(lesson.level)&&result.task>=90;
+            state.labFeedback=result;state.labResults=state.labResults||[];state.labResults[idx]=graded.score;
+            state.labFirstResults=state.labFirstResults||[];if(state.labFirstResults[idx]==null)state.labFirstResults[idx]=graded.score;
+            state.step3Correct=graded.met;
           }catch(e){status.textContent=e.code==='ai_daily_limit'?e.message+' Your answer is retained.':'Assessment unavailable. Your answer is saved; check again.';btn.disabled=false;return;}
           renderLessonStep();
         } else {
@@ -6869,12 +6922,13 @@ async function paidAIRequestError(error,fallback){
         lesson.curriculum.lastAttemptAt = new Date().toISOString();
         persistGeneratedLessons();
       }
-      if (!state.completedIds.includes(lesson.id)) {
+      const p7FirstCompletion=!state.completedIds.includes(lesson.id);
+      if (p7FirstCompletion) {
         state.completedIds.push(lesson.id);
         window.nahtiveAnalytics?.track('lesson_complete');
       }
 
-      const bonus = (state.step1Correct ? 4 : 1) + (state.step3Correct ? 4 : 1) + Math.round(state.step5ScorePct / 20);
+      const bonus = p7NewLessonBonus(p7FirstCompletion,lesson);
       state.skillScore = Math.min(100, state.skillScore + bonus);
 
       const today = new Date().toISOString().split('T')[0];
@@ -7299,21 +7353,21 @@ async function paidAIRequestError(error,fallback){
 
     async function syncGeneratedAttempt(lesson) {
       if (!sbClient || !state.user || !lesson?.generated) return;
-      await syncGeneratedLesson(lesson);
+      const attemptOwner=state.user.id;
       const stageScores = {
-        listening: state.step1Correct ? 100 : 0,
+        listening: state.p7ListeningHelp?null:(state.step1Correct?100:0),
         phrase_exposure: state.step2Listened ? 100 : 0,
-        pattern_drill: state.step3Correct ? 100 : 0,
+        pattern_drill: p7GrammarFirst(lesson).masteryEligible?p7GrammarFirst(lesson).score:null,
         ...(state.readingSubmitted?{reading:state.readingResults?.length?Math.round(state.readingResults.reduce((a,b)=>a+b,0)/state.readingResults.length):state.readingCorrect?100:0}:{}),
-        sentence_assembly: state.step4HelpUsed ? null : (state.step4Correct ? 100 : 0),
+        sentence_assembly: state.step4HelpUsed||state.step4Mode!=='independent'||state.step4Attempts!==1||!state.step4Correct ? null : 100,
         independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
       };
       // Listening to the phrase is exposure, not proof of shadowing mastery.
       // Keep it visible in the evidence record but exclude it from the assessed mean.
-      const assessedValues = [stageScores.listening, stageScores.pattern_drill, ...(typeof stageScores.reading==='number'?[stageScores.reading]:[]), ...(typeof stageScores.sentence_assembly==="number"?[stageScores.sentence_assembly]:[]), stageScores.independent_speaking];
+      const assessedValues = [stageScores.listening,stageScores.pattern_drill,stageScores.reading,stageScores.sentence_assembly,stageScores.independent_speaking].filter(Number.isFinite);
       const overall = Math.round(assessedValues.reduce((sum, score) => sum + score, 0) / assessedValues.length);
-      const { error } = await sbClient.from('learner_generated_attempts').upsert({
-        user_id: state.user.id,
+      const attemptRow={
+        user_id: attemptOwner,
         lesson_id: lesson.id,
         stage_scores: { ...stageScores, sentence_construction: {mode:state.step4OriginalMode,attempts:state.step4Attempts,assisted:!!state.step4HelpUsed,reviewed:!!state.step4Reviewed,model_match:!!state.step4Correct}, live_conversation_evaluation: state.liveConversationEvaluation || null },
         overall_score: overall,
@@ -7323,60 +7377,20 @@ async function paidAIRequestError(error,fallback){
         speaking_score: stageScores.independent_speaking,
         transcript: state.step5LiveTranscript || null,
         completed_at: new Date().toISOString()
-      }, { onConflict: 'user_id,lesson_id' });
-      if (error) throw error;
+      };
+      await syncGeneratedLesson(lesson);if(state.user?.id!==attemptOwner)return;
+      const {error}=await sbClient.from('learner_generated_attempts').upsert(attemptRow,{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
+      if(error)throw error;
     }
 
     async function syncCurriculumObjectiveProgress(lesson) {
-      if(lesson?.curriculum?.objectiveType==="lexis"&&state.step4HelpUsed)return;
-      if (!sbClient || !state.user || !lesson?.curriculum?.objectiveId) return;
-      const competencyId = lesson.curriculum.objectiveId;
-      const { data: existing, error: readError } = await sbClient
-        .from('learner_competency_progress')
-        .select('attempts,evidence,confidence,next_review_at')
-        .eq('user_id', state.user.id)
-        .eq('competency_id', competencyId)
-        .maybeSingle();
-      if (readError) throw readError;
-      const previousEvidence = Array.isArray(existing?.evidence) ? existing.evidence : [];
-      const evaluation = evaluateCurriculumObjective(lesson);
-      const attempts = Number(existing?.attempts || 0) + 1;
-      const evidence = [...previousEvidence.slice(-9), {
-        lessonId: lesson.id,
-        score: evaluation.score,
-        criterionMet: evaluation.criterionMet,
-        masteryEligible: evaluation.masteryEligible !== false,
-        assessmentBasis: evaluation.basis,
-        recordedAt: new Date().toISOString()
-      }];
-      const successfulAttempts = previousEvidence.filter(item => item && item.criterionMet === true).length + (evaluation.criterionMet ? 1 : 0);
-      const now=Date.now();const delayedIndependentPass=previousEvidence.some(item=>item?.criterionMet===true&&item.masteryEligible!==false&&item.lessonId&&item.lessonId!==lesson.id&&Number.isFinite(Date.parse(item.recordedAt))&&now-Date.parse(item.recordedAt)>=86400000);
-      const masteryPasses=delayedIndependentPass||['secure','mastered'].includes(existing?.confidence)?2:1;
-      const confidence = evaluation.criterionMet
-        ? (evaluation.masteryEligible !== false && masteryPasses >= 2 ? 'secure' : 'developing')
-        : evaluation.score >= 50 ? 'developing' : 'emerging';
-      const reviewDays = evaluation.criterionMet
-        ? ([1, 3, 7, 14, 30][Math.min(successfulAttempts - 1, 4)] || 30)
-        : 1;
-      const nextReviewAt = new Date(Date.now() + reviewDays * 86400000).toISOString();
-      const row = {
-        user_id: state.user.id,
-        competency_id: competencyId,
-        current_score: evaluation.score,
-        confidence,
-        attempts,
-        evidence,
-        last_assessed_at: new Date().toISOString(),
-        next_review_at: nextReviewAt,
-        updated_at: new Date().toISOString()
-      };
-      const { error } = await sbClient.from('learner_competency_progress')
-        .upsert(row, { onConflict: 'user_id,competency_id' });
-      if (error) throw error;
-      state.curriculumProgress = [
-        ...(state.curriculumProgress || []).filter(item => item.competency_id !== competencyId),
-        { ...row, competency_id: competencyId }
-      ];
+      if(!sbClient||!state.user||!lesson?.curriculum?.objectiveId)return;
+      const owner=state.user.id,competencyId=lesson.curriculum.objectiveId,evaluation=evaluateCurriculumObjective(lesson);
+      await syncGeneratedLesson(lesson);
+      if(state.user?.id!==owner)return;
+      const {data,error}=await sbClient.rpc('record_curriculum_evidence_v7',{p_objective:competencyId,p_lesson:lesson.id,p_score:evaluation.score,p_criterion:evaluation.criterionMet,p_eligible:evaluation.masteryEligible,p_basis:evaluation.basis});
+      if(error)throw error;
+      if(data&&state.user?.id===owner)state.curriculumProgress=[...(state.curriculumProgress||[]).filter(r=>r.competency_id!==competencyId),data];
     }
 
     async function syncProgressToSupabase() {
