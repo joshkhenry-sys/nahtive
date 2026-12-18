@@ -266,6 +266,23 @@ function transformStoryboard(src){
  next=next.slice(0,-1)+' customModule="App" customModuleProvider="target">';
  return src.replace(tag,next);
 }
+// Capacitor 9 hosts its bridge in SwiftUI rather than Main.storyboard.
+function transformCapacitorView(src){
+ if(!/\bstruct\s+CapacitorView\s*:\s*UIViewControllerRepresentable\b/.test(src)||!/import\s+Capacitor\b/.test(src))throw Error('Unexpected CapacitorView.swift; no files changed. Share its contents to adapt the native bridge.');
+ if(/\bNahtiveLiveAudioViewController\s*\(/.test(src))return src;
+ const instances=[...src.matchAll(/\bCAPBridgeViewController\s*\(\s*\)/g)];
+ if(instances.length!==1)throw Error('Expected one standard CAPBridgeViewController() constructor in CapacitorView.swift; no files changed.');
+ return src.replace(instances[0][0],'NahtiveLiveAudioViewController()');
+}
+function bridgeEntry(root){
+ const view='ios/App/App/CapacitorView.swift';
+ if(fs.existsSync(path.join(root,view)))return {rel:view,transform:transformCapacitorView};
+ const storyboard='ios/App/App/Base.lproj/Main.storyboard';
+ if(fs.existsSync(path.join(root,storyboard)))return {rel:storyboard,transform:transformStoryboard};
+ const direct='ios/App/App/Main.storyboard';
+ if(fs.existsSync(path.join(root,direct)))return {rel:direct,transform:transformStoryboard};
+ throw Error('No standard CapacitorView.swift or Main.storyboard found; no files changed. Run: find ios/App/App -maxdepth 4 -name "*.swift"');
+}
 function validateScripts(src){
  for (const m of src.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
    if(/\bsrc\s*=|\btype\s*=\s*["'](?:application\/ld\+json|module|application\/json)["']/i.test(m[1]))continue;
@@ -273,9 +290,10 @@ function validateScripts(src){
  }
 }
 function install(root) {
- const rel=['www/index.html','ios/App/App/AppDelegate.swift','ios/App/App/Base.lproj/Main.storyboard'];
+ const entry=bridgeEntry(root);
+ const rel=['www/index.html','ios/App/App/AppDelegate.swift',entry.rel];
  const files=rel.map(n=>path.join(root,n)), old=files.map(f=>fs.readFileSync(f,'utf8'));
- const next=[transform(old[0]),transformSwift(old[1]),transformStoryboard(old[2])];
+ const next=[transform(old[0]),transformSwift(old[1]),entry.transform(old[2])];
  validateScripts(next[0]);
  const backup=path.join(root,'.nahtive-native-audio-backup'); const changed=[];
  try {
@@ -286,8 +304,8 @@ function install(root) {
    fs.writeFileSync(files[i]+'.native-audio-tmp',next[i]);fs.renameSync(files[i]+'.native-audio-tmp',files[i]);changed.push(i);
   }
  }catch(e){for(const i of changed.reverse())fs.writeFileSync(files[i],old[i]);throw e;}
- console.log('Native iOS live audio routing installed ('+changed.length+' files changed). Rebuild in Xcode.');
+ console.log('Native iOS live audio routing installed ('+changed.length+' files changed). Bridge: '+entry.rel+'. Rebuild in Xcode.');
  console.log('Start Converse, tap Test speaker, then Use speaker if needed. Backups: '+backup);
 }
-module.exports={transform,transformSwift,transformStoryboard,validateScripts,install};
+module.exports={transform,transformSwift,transformStoryboard,transformCapacitorView,bridgeEntry,validateScripts,install};
 if(require.main===module)install(process.cwd());
