@@ -1,3 +1,5 @@
+import { PHASE2_UNITS } from "./phase2-curriculum.ts";
+
 export type CEFRLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
 type LevelProfile = {
@@ -116,14 +118,16 @@ const UNIT_PROFILES: Record<string, UnitProfile> = {
 
 export function getCEFRScope(level: string, curriculumUnit: any, learningObjective: any) {
   const unitCode = String(curriculumUnit?.code || String(learningObjective?.id || "").match(/^([A-C][12]\.\d{2})/)?.[1] || "");
-  if (!LEVEL_PROFILES[level as CEFRLevel] || !UNIT_PROFILES[unitCode]) return null;
+  const expandedUnit = PHASE2_UNITS[unitCode];
+  if (!LEVEL_PROFILES[level as CEFRLevel] || !(UNIT_PROFILES[unitCode] || expandedUnit)) return null;
   const profile = LEVEL_PROFILES[level as CEFRLevel];
-  const unit = UNIT_PROFILES[unitCode];
+  const unit = UNIT_PROFILES[unitCode] || expandedUnit;
   const unitParts = unitCode.match(/^([A-C][12])\.(\d{2})$/);
   const expectedObjectivePrefix = unitParts ? `${unitParts[1]}-U${Number(unitParts[2]).toString().padStart(2, "0")}-OBJ` : "";
   const objectiveId = String(learningObjective?.id || "");
+  const curatedObjective = expandedUnit?.objectives[objectiveId];
   const assignmentValid = unitCode.slice(0, 2) === level &&
-    (!objectiveId || objectiveId.startsWith(expectedObjectivePrefix));
+    (expandedUnit ? Boolean(curatedObjective) : (!objectiveId || objectiveId.startsWith(expectedObjectivePrefix)));
   return {
     level,
     unitCode,
@@ -141,9 +145,10 @@ export function getCEFRScope(level: string, curriculumUnit: any, learningObjecti
     communicativeOutcome: unit.communicativeOutcome,
     boundary: unit.boundary,
     objectiveId: learningObjective?.id || null,
-    objectiveType: learningObjective?.type || null,
-    objective: learningObjective?.objective || null,
-    evidence: learningObjective?.evidence || null
+    objectiveType: curatedObjective?.type || learningObjective?.type || null,
+    objective: curatedObjective?.objective || learningObjective?.objective || null,
+    evidence: curatedObjective?.evidence || learningObjective?.evidence || null,
+    ...(expandedUnit ? { unitLanguage: expandedUnit.unitLanguage, curriculumPhase: 2, instructionalRule: "The curated objective and evidence above are authoritative. Unit language is a reference for the full unit, not a list to test all at once. Teach one principal new language target needed by this objective; recycle relevant familiar language and preteach any essential unfamiliar vocabulary. Listening objectives need a check that measures the stated listening evidence; lexis objectives require meaning and retrieval of the target expression; grammar objectives need a real transformation of the target structure; production, pragmatics and interaction objectives need evidence in the final conversation. Assess only the assigned action at its stated level; do not require all six objectives in one lesson." } : {})
   };
 }
 
@@ -170,4 +175,38 @@ export function validateCEFRScope(lesson: any, scope: ReturnType<typeof getCEFRS
     errors.push(`Lesson level ${lesson.level} does not match assigned curriculum level ${scope.level}.`);
   }
   return errors;
+}
+
+
+export function getProgressionBand(level: string, curriculumUnit: any, objective: any) {
+  const id = String(objective?.id || "");
+  const code = String(curriculumUnit?.code || "");
+  const match = id.match(/^([A-C][12])-U(\d{2})-OBJ(\d+)$/);
+  const unitMatch = code.match(/^([A-C][12])\.(\d{2})$/);
+  const unit = match?.[1]===level ? Number(match[2]) : unitMatch?.[1]===level ? Number(unitMatch[2]) : 1;
+  const step = match?.[1]===level ? Number(match[3]) : 1;
+  if (level === "A1") return unit===1
+    ? { band:"foundation", listeningWords:30, shadowWords:9, responseWords:12, guidance:"One familiar name, place, number or greeting. Present-tense chunks only. One explicit detail; one short question or response. If the Objective is the A1.01 pilot, obey its narrower micro-scope." }
+    : { band:"foundation_to_A2", listeningWords:40, shadowWords:12, responseWords:12, guidance:"Build toward A2 using familiar present-tense needs, time and routine. Teach one new form. Join two familiar short ideas with y or a simple time expression only if the assigned objective calls for it. Do not introduce past narration as a hidden prerequisite." };
+  if (level === "A2") return unit===1 && step<=2
+    ? { band:"A2_entry_bridge", listeningWords:40, shadowWords:13, responseWords:16, guidance:"Bridge from A1: use familiar activities, days, times, ir/querer/poder and a single plan frame. Teach the time-check phrase before use. 2-3 short turns; ask one main question, not a chain of questions. Reuse the same frame with a different time or activity. Only introduce a new form if the objective needs it. No specialized words or unexplained past tense." }
+    : { band:"A2_developing", listeningWords:52, shadowWords:16, responseWords:16, guidance:"Use familiar routine exchanges; add one reason, alternative or recent event only when the assigned objective requires it. Introduce essential words before the learner must produce them; one new grammar target, common connectors. No spontaneous multi-clause argument." };
+  if(level==="B1") return unit===1 && step<=2
+    ? { band:"B1_entry_bridge", listeningWords:62, shadowWords:20, responseWords:20, guidance:"Bridge from A2 through simple connected explanations: a familiar everyday problem, one cause, one practical next step. Use common words and previously taught tense forms. Prioritize a single connector like porque; avoid technical vocabulary or demanding a debate. Invite a natural follow-up only if the objective is not complete." }
+    : { band:"B1_developing", listeningWords:78, shadowWords:24, responseWords:20, guidance:"Build connected narration and explanations with one or two familiar time frames, reasons and clarification when needed. New vocabulary must support the concrete goal; do not increase difficulty by simply adding rare words or extra tasks." };
+  return null;
+}
+export function validateProgressionBand(lesson:any, band: ReturnType<typeof getProgressionBand>):string[] {
+  if(!band)return [];
+  const problems:string[]=[];
+  const fields:[string,unknown,number][]=[
+    ["listening",lesson?.blindListening?.promptEs,band.listeningWords],
+    ["pronunciation model",lesson?.chunkDrill?.shadowEs,band.shadowWords],
+    ["independent speaking model",lesson?.opiScenario?.targetEs,band.responseWords]
+  ];
+  for(const [name,value,limit] of fields){
+    const count=typeof value==="string"?(value.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)||[]).length:0;
+    if(count>limit)problems.push(band.band+" "+name+" has "+count+" words; limit "+limit+". Simplify without removing the required communicative content.");
+  }
+  return problems;
 }
