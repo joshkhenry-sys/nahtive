@@ -2189,6 +2189,22 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
  @media(max-width:700px){#view-home #membership-plans.membership-launch-v3 .membership-grid{grid-template-columns:minmax(0,1fr)!important}#view-home #membership-plans.membership-launch-v3 .membership-description{min-height:0}}
  @media(prefers-reduced-motion:reduce){#view-home #membership-plans.membership-launch-v3 #btn-activate-pro::before,#header-upgrade::before,#account-upgrade::before{animation:none!important;display:none}}
  </style>
+<style id="nahtive-retention-phase3">
+#desktop-recall{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px;color:#0B1D36}
+#desktop-recall .phase3-heading{font-size:clamp(1.55rem,3vw,2rem);font-weight:750;line-height:1.18;margin:4px 0 0;color:#0B1D36}
+#desktop-recall .phase3-cue{font-size:clamp(1.45rem,3vw,2rem);font-weight:700;line-height:1.3;background:#eef1f7;padding:20px;border-radius:12px;color:#0B1D36}
+#desktop-recall .phase3-muted,#desktop-recall .phase3-feedback{color:#475569;font-size:.98rem;line-height:1.5}
+#desktop-recall .phase3-progress{width:100%;height:7px;accent-color:#F5B800}
+#desktop-recall .phase3-answer{width:100%;font-size:1.25rem;line-height:1.4;padding:16px;border:1px solid #b9c3ce;border-radius:10px;background:white;color:#0B1D36;resize:vertical;min-height:95px}
+#desktop-recall .phase3-primary,#desktop-recall .phase3-secondary{font-size:1.05rem;font-weight:650;min-height:48px;border-radius:10px;padding:12px;width:100%;margin:0;color:#0B1D36}
+#desktop-recall .phase3-primary{background:#F5B800;border:1px solid #F5B800}
+#desktop-recall .phase3-secondary{background:transparent;border:1px solid #b9c3ce}
+#desktop-recall .phase3-primary:disabled,#desktop-recall .phase3-secondary:disabled{opacity:.55}
+#desktop-recall .phase3-model{font-size:1.4rem;line-height:1.35;font-weight:700;color:#0B1D36;background:#fff4d2;padding:16px;border-radius:10px}
+#desktop-recall .phase3-stat{font-weight:650;color:#0B1D36}
+#desktop-recall .phase3-feedback:empty{display:none}
+</style>
+
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -3343,32 +3359,18 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
     }
 
     function getNextCurriculumAssignment(levelCode) {
-      const units = state.curriculumCatalog.filter(unit => unit.level_code === levelCode).sort((a, b) => a.sequence - b.sequence);
-      if (!units.length) return null;
-      const objectives = units.flatMap(unit => (unit.objectives || []).map(objective => ({ unit, objective })));
-      const progressById = new Map((state.curriculumProgress || []).map(row => [row.competency_id, row]));
-      const weakEvidence=independentEvidence(levelCode).filter(x=>x.id.startsWith('written:')||x.id.startsWith('spoken:')||x.id.startsWith('listening:')).filter(x=>Object.values(x.scores).some(v=>typeof v==='number'&&v<70));
-      const weakLesson=allLessons.find(l=>l.level===levelCode&&weakEvidence.some(x=>x.id==='written:'+l.id||x.id==='spoken:'+l.id||x.id==='listening:'+l.id));
-      const weakObjective=objectives.find(x=>x.objective.id===weakLesson?.curriculum?.objectiveId);
-      const dueReviews = getDueCurriculumReviews(levelCode);
-      if(weakObjective&&dueReviews.some(x=>x.objective.id===weakObjective.objective.id))return {...weakObjective,reviewMode:true};
-      if (dueReviews.length) return { ...dueReviews[0], reviewMode: true };
-      const secure = item => ['secure','mastered'].includes(progressById.get(item.objective.id)?.confidence);
-      const newObjective = objectives.find(item => !progressById.has(item.objective.id));
-      if (newObjective) return { ...newObjective, reviewMode: false };
-      const unsecure = objectives
-        .filter(item => !secure(item))
-        .sort((a, b) => {
-          const aDate = progressById.get(a.objective.id)?.next_review_at;
-          const bDate = progressById.get(b.objective.id)?.next_review_at;
-          return (aDate ? new Date(aDate).getTime() : 0) - (bDate ? new Date(bDate).getTime() : 0);
-        });
-      if (unsecure.length) return { ...unsecure[0], reviewMode: true };
-      const futureReviews = objectives
-        .map(item => ({ ...item, progress: progressById.get(item.objective.id) }))
-        .filter(item => item.progress?.next_review_at)
-        .sort((a, b) => new Date(a.progress.next_review_at).getTime() - new Date(b.progress.next_review_at).getTime());
-      return futureReviews.length ? { unit: futureReviews[0].unit, objective: futureReviews[0].objective, reviewMode: true } : null;
+      const units=state.curriculumCatalog.filter(u=>u.level_code===levelCode).sort((a,b)=>a.sequence-b.sequence);
+      const items=units.flatMap(unit=>(unit.objectives||[]).map(objective=>({unit,objective})));
+      const progress=new Map((state.curriculumProgress||[]).map(r=>[r.competency_id,r]));
+      const completed=new Set(state.completedIds||[]);
+      const completedObjectives=new Set(allLessons.filter(l=>completed.has(l.id)&&l.curriculum?.objectiveId).map(l=>l.curriculum.objectiveId));
+      // Reserve paid generation for new instruction. Memory practice has its own free queue.
+      const next=items.find(item=>!progress.has(item.objective.id)&&!completedObjectives.has(item.objective.id));
+      if(next)return {...next,reviewMode:false};
+      // Once all objectives have been attempted, a due guided skill review is available.
+      // Never generate an early repeat solely to fill the next-lesson slot.
+      const due=getDueCurriculumReviews(levelCode).sort((a,b)=>Number(a.progress?.current_score??100)-Number(b.progress?.current_score??100)||Date.parse(a.progress.next_review_at)-Date.parse(b.progress.next_review_at));
+      return due.length?{...due[0],reviewMode:true}:null;
     }
 
     function evaluateCurriculumObjective(lesson) {
@@ -3410,7 +3412,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       const domains = [{key:'listening',label:'Listening comprehension'},{key:'lexis',label:'Vocabulary retrieval'},{key:'grammar',label:'Grammar accuracy'},{key:'speaking',label:'Spoken communication'}];
       const byId = new Map(rows.map(row => [row.competency_id,row]));
       return domains.map(domain => {
-        const items = objectives.filter(o => o.objective_type === domain.key).map(o => ({objective:o,row:byId.get(o.id)})).filter(x => Number(x.row?.attempts)>0 && x.row.current_score != null && Number.isFinite(Number(x.row.current_score)));
+        const items = objectives.filter(o => domain.key==='speaking'?['spoken_production','spoken_interaction','pragmatics'].includes(o.objective_type):o.objective_type===domain.key).map(o => ({objective:o,row:byId.get(o.id)})).filter(x => Number(x.row?.attempts)>0 && x.row.current_score != null && Number.isFinite(Number(x.row.current_score)));
         const score = items.length ? Math.round(items.reduce((sum,x)=>sum+Math.max(0,Math.min(100,Number(x.row.current_score))),0)/items.length) : null;
         return {...domain,score,count:items.length,weakest:items.sort((a,b)=>Number(a.row.current_score)-Number(b.row.current_score))[0]?.objective};
       });
@@ -3455,12 +3457,12 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       const mean=(items,key)=>{const a=items.map(e=>e.scores[key]).filter(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100);return a.length>=3?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;};
       const scores=domains.map(([label,key,weight])=>{let score=null;if(key==='language'){const a=mean(evidence.filter(e=>e.id.startsWith('written:')||e.id.startsWith('cumulative:')||e.id.startsWith('benchmark:language:')),'grammar'),b=mean(evidence.filter(e=>e.id.startsWith('written:')||e.id.startsWith('cumulative:')||e.id.startsWith('benchmark:language:')),'vocabulary');if(a!==null&&b!==null)score=Math.round((a+b)/2);}else if(key==='listening')score=mean(evidence.filter(e=>e.id.startsWith('listening:')),key);else if(key==='written')score=mean(evidence.filter(e=>e.id.startsWith('written:')),key);else if(key==='speaking')score=mean(evidence.filter(e=>e.id.startsWith('cumulative:')),key);else score=mean(evidence.filter(e=>e.id.startsWith('benchmark:')),key);return {label,key,weight,score};});
       const complete=scores.every(x=>x.score!==null),overall=complete?Math.round(scores.reduce((a,x)=>a+x.score*x.weight/100,0)):null;
-      const retention=mean(evidence.filter(e=>e.id.startsWith('retention:')),'retention');
-      const ready=coverage!==null&&coverage>=85&&overall!==null&&overall>=80&&scores.every(x=>x.score>=70)&&retention!==null&&retention>=80;
+      const recall=phase3CachedQueue();const retention=recall?.checked>=3?Math.round(100*recall.matched/recall.checked):null;
+      const ready=coverage!==null&&coverage>=85&&overall!==null&&overall>=80&&scores.every(x=>x.score>=70)&&retention!==null&&retention>=80&&recall.retained>=3;
       const weak=scores.filter(x=>x.score!==null&&x.score<70).sort((a,b)=>a.score-b.score)[0];
       const status=ready?(next?'Ready to consider '+next:'C2 internal benchmark met'):weak?'Focus on '+weak.label.toLowerCase(): 'Building evidence for '+(next||'C2 mastery');
       for(const root of document.querySelectorAll('[data-readiness-benchmark]')){
-        root.innerHTML='<p class="benchmark-kicker">'+level+' · ADVANCEMENT BENCHMARK</p><h2>'+status+'</h2><p>Curriculum mastery: '+(coverage===null?'Not available':secure+' / '+objectives.length+' · '+Math.round(coverage)+'%')+' (goal 85%)</p><p>Overall benchmark: '+(overall===null?'Not enough evidence':overall+'%')+' (goal 80%)</p><div class="benchmark-skills">'+scores.map(x=>'<div><span>'+x.label+'</span><strong>'+(x.score===null?'Not assessed':x.score+'%')+'</strong><div class="benchmark-track"><i style="width:'+(x.score??0)+'%"></i></div></div>').join('')+'</div><p>Delayed retention: '+(retention===null?'Not assessed':retention+'%')+' (goal 80%)</p><p class="benchmark-note">Beta readiness indicator, not a CEFR certification. Each skill needs at least three assessment records and a score of 70%. Listening, writing and speaking use familiar material. Reading, language and sentence selection use fixed level-specific checks. Delayed retention is not yet available.</p>';
+        root.innerHTML='<p class="benchmark-kicker">'+level+' · ADVANCEMENT BENCHMARK</p><h2>'+status+'</h2><p>Curriculum mastery: '+(coverage===null?'Not available':secure+' / '+objectives.length+' · '+Math.round(coverage)+'%')+' (goal 85%)</p><p>Overall benchmark: '+(overall===null?'Not enough evidence':overall+'%')+' (goal 80%)</p><div class="benchmark-skills">'+scores.map(x=>'<div><span>'+x.label+'</span><strong>'+(x.score===null?'Not assessed':x.score+'%')+'</strong><div class="benchmark-track"><i style="width:'+(x.score??0)+'%"></i></div></div>').join('')+'</div><p>Delayed phrase recall: '+(retention===null?'Not enough evidence':retention+'%')+' · '+(recall?.retained||0)+' expressions retained (goal: 80% and 3 retained)</p><p class="benchmark-note">Beta readiness indicator, not a CEFR certification. Each skill needs at least three assessment records and a score of 70%. Listening, writing and speaking use familiar material. Reading, language and sentence selection use fixed level-specific checks. Delayed recall checks the taught Spanish expression from memory; it is separate from speaking and listening proficiency.</p>';
         if(root.id==='assessment-benchmark'){const actions=document.createElement('div');actions.className='assessment-launchers';const heading=document.createElement('h3');heading.textContent='Choose an assessment';actions.append(heading);for(const [i,[label,description,fn]] of [['Listening','Understand spoken Spanish',startListeningAssessment],['Vocabulary & grammar','Apply words and language patterns',()=>startSkillCheck('language')],['Sentence construction','Practice sentence structure',()=>startSkillCheck('construction')],['Reading','Interpret written Spanish',()=>startSkillCheck('reading')],['Speaking','Respond in live conversation',prepareSpeakingAssessment],['Writing','Express yourself in written Spanish',startRecallCheck]].entries()){const button=document.createElement('button');button.type='button';button.innerHTML='<span class="assessment-number">'+String(i+1).padStart(2,'0')+'</span><span class="assessment-copy"><strong>'+label+'</strong><small>'+description+'</small></span><span class="assessment-arrow" aria-hidden="true">→</span>';button.onclick=fn;actions.append(button);}root.append(actions);}if(root.id==='dashboard-benchmark'){const b=document.createElement('button');b.type='button';b.textContent='Open assessments →';b.onclick=()=>showWorkspacePanel('assessment');root.append(b);}
       }
     }
@@ -4568,22 +4570,93 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       }
     }
 
-    function openDesktopReview(){
- const root=document.getElementById('desktop-recall');if(!root||!state.user)return;
- const owner=state.user.id, due=getDueCurriculumReviews(state.selectedLevel), completed=new Set(state.completedIds||[]);
- const questions=due.flatMap(item=>{const lesson=allLessons.find(l=>completed.has(l.id)&&l.curriculum?.objectiveId===item.objective.id&&l.opiScenario?.targetEs&&l.opiScenario?.situationEn);return lesson?[{item,lesson}]:[]}).slice(0,5);
- let index=0,score=0;
- const draw=()=>{root.replaceChildren();const add=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;e.className=cls||'';root.append(e);return e;};const button=(label,fn)=>{const b=add('button',label,'px-5 py-3 rounded-lg bg-[#F5B800] text-[#0F172A] font-bold');b.type='button';b.onclick=fn;return b;};
- if(!questions.length){add('p',due.length?'No saved exercises are available for these skills yet.':'You’re all caught up.','text-xl font-bold text-ink');return;}
- if(index>=questions.length){add('h2','Review complete','text-2xl font-bold text-ink');add('p',score+' of '+questions.length+' recalled','text-lg text-ink');button('Return to Today',()=>showWorkspacePanel('overview'));return;}
- const q=questions[index], scenario=q.lesson.opiScenario;
- add('p',(index+1)+' / '+questions.length+' · '+q.lesson.title,'text-sm font-bold text-slateMuted');const bar=add('progress','','w-full');bar.max=questions.length;bar.value=index;
- add('h2',scenario.situationEn,'text-2xl font-bold text-ink');add('p','Respond in Spanish from memory.','text-slateMuted');
- const input=add('textarea','','w-full border border-hairline rounded-lg p-4 bg-white text-ink');input.rows=3;input.placeholder='Write your response…';
- const check=button('Check answer',()=>{if(!input.value.trim())return;input.disabled=true;check.remove();add('p','Example response: '+scenario.targetEs,'text-lg font-bold text-ink');add('p','Did your response express the same meaning? Valid alternatives count.','text-slateMuted');
- const save=async passed=>{if(state.user?.id!==owner)return;yes.disabled=no.disabled=true;try{const id=q.item.objective.id;const {data:old,error:readError}=await sbClient.from('learner_competency_progress').select('*').eq('user_id',owner).eq('competency_id',id).single();if(readError)throw readError;const evidence=Array.isArray(old.evidence)?old.evidence:[];const prior=evidence.filter(e=>e.assessmentBasis==='desktop_self_review'&&e.criterionMet).length;const now=new Date().toISOString();const patch={evidence:[...evidence.slice(-19),{lessonId:q.lesson.id,criterionMet:passed,masteryEligible:false,assessmentBasis:'desktop_self_review',recordedAt:now}],next_review_at:new Date(Date.now()+(passed?[3,7,14,30][Math.min(prior,3)]:1)*86400000).toISOString(),updated_at:now};const {error}=await sbClient.from('learner_competency_progress').update(patch).eq('user_id',owner).eq('competency_id',id);if(error)throw error;state.curriculumProgress=state.curriculumProgress.map(x=>x.competency_id===id?{...x,...patch}:x);if(passed)score++;index++;if(state.activeWorkspaceView==='reinforcement')draw();}catch(e){add('p','Could not save review. Please retry.','text-red-700');yes.disabled=no.disabled=false;}};
- const yes=button('I recalled it',()=>save(true));const no=button('Needs practice',()=>save(false));});};draw();
-}
+    // NAHTIVE_RETENTION_PHASE3_V1 — synchronized, delayed recall of taught expressions.
+    let phase3QueueCache=null,phase3QueuePending=null,phase3Session=0;
+    function phase3CachedQueue(){
+      return phase3QueueCache?.owner===state.user?.id&&phase3QueueCache?.level===state.selectedLevel?phase3QueueCache.data:null;
+    }
+    function phase3Summary(){
+      if(!state.user)return;
+      const data=phase3CachedQueue();
+      const button=document.getElementById('today-reinforcement');
+      if(button){button.classList.remove('hidden');button.textContent=data?.dueCount?'Review · '+data.dueCount+' due →':'Review practice →';}
+      const label=document.getElementById('daily-training-review');
+      if(label)label.textContent=data?(data.dueCount?data.dueCount+' memory checks ready today.':data.total?'Recall is up to date.':'Complete a lesson to start spaced recall.'):'Your recall schedule syncs with your account.';
+      const summary=document.getElementById('reinforcement-summary');
+      if(summary)summary.textContent=data?(data.dueCount?data.dueCount+' due now':'You’re all caught up.'):'Loading review schedule…';
+      const date=document.getElementById('dashboard-next-review');if(date)date.textContent=data?.dueCount?'Ready now':data?.nextDue?new Date(data.nextDue).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'After your next completed lesson';
+    }
+    async function phase3RefreshQueue(force=false){
+      if(!sbClient||!state.user)return null;
+      const owner=state.user.id,level=state.selectedLevel||'A1',key=owner+':'+level;
+      if(!force&&phase3QueueCache?.owner===owner&&phase3QueueCache?.level===level&&Date.now()-phase3QueueCache.at<30000){phase3Summary();return phase3QueueCache.data;}
+      if(phase3QueuePending?.key===key)return phase3QueuePending.promise;
+      const promise=(async()=>{
+        const {data,error}=await sbClient.rpc('phase3_review_queue',{p_level:level});
+        if(error)throw error;
+        if(state.user?.id!==owner||state.selectedLevel!==level)return null;
+        if(!data||!Array.isArray(data.cards))throw Error('Review schedule unavailable.');
+        phase3QueueCache={owner,level,at:Date.now(),data};phase3Summary();renderReadinessBenchmark();return data;
+      })();
+      phase3QueuePending={key,promise};
+      try{return await promise;}finally{if(phase3QueuePending?.promise===promise)phase3QueuePending=null;}
+    }
+    async function openDesktopReview(){
+      const root=document.getElementById('desktop-recall');if(!root||!state.user)return;
+      const token=++phase3Session,owner=state.user.id,level=state.selectedLevel;let index=0,matched=0,reviewed=0;
+      const active=()=>token===phase3Session&&state.user?.id===owner&&state.selectedLevel===level&&state.activeWorkspaceView==='reinforcement';
+      const add=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;e.className=cls||'';root.append(e);return e;};
+      const button=(label,fn,secondary=false)=>{const b=add('button',label,secondary?'phase3-secondary':'phase3-primary');b.type='button';b.onclick=fn;return b;};
+      root.replaceChildren();add('p','Loading your reviews…','phase3-muted');
+      let data;
+      try{data=await phase3RefreshQueue(true);}catch(e){if(active()){root.replaceChildren();add('h2','Review unavailable','phase3-heading');add('p','Your saved progress is safe. Check your connection and try again.','phase3-muted');button('Try again',openDesktopReview);}return;}
+      if(!active()||!data)return;
+      const cards=data.cards;
+      const draw=()=>{
+        if(!active())return;root.replaceChildren();
+        if(index>=cards.length){
+          add('h2',cards.length?'Review complete':data.total?'You’re all caught up':'Build your memory bank','phase3-heading');
+          add('p',cards.length?matched+' of '+reviewed+' expressions matched the taught model.':data.total?'Your next memory check is scheduled.':'Complete a lesson. Your first recall check unlocks after 24 hours.','phase3-muted');
+          const current=phase3CachedQueue()||data;
+          if(current.total)add('p',current.retained+' of '+current.total+' expressions retained after multiple spaced checks.','phase3-stat');
+          if(current.dueCount>0&&cards.length)button('More reviews',openDesktopReview);
+          else if(current.nextDue)add('p','Next review: '+new Date(current.nextDue).toLocaleDateString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),'phase3-muted');
+          button('Continue learning',()=>showWorkspacePanel('overview'),true);return;
+        }
+        const q=cards[index];const request=crypto.randomUUID();
+        add('p','Recall '+(index+1)+' / '+cards.length,'phase3-muted');
+        const bar=add('progress','','phase3-progress');bar.max=cards.length;bar.value=index;
+        add('h2','Recall the taught Spanish phrase','phase3-heading');
+        add('p',q.cue,'phase3-cue');
+        const input=add('textarea','','phase3-answer');input.rows=2;input.maxLength=500;input.placeholder='Write from memory…';input.setAttribute('aria-label','Spanish phrase');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('spellcheck','false');input.setAttribute('autocapitalize','off');
+        const feedback=add('div','','phase3-feedback');feedback.setAttribute('role','status');
+        let pending=false,done=false;
+        const submit=async reveal=>{
+          if(pending||done||!active())return;
+          if(!reveal&&!input.value.trim()){feedback.textContent='Enter a response first.';input.focus();return;}
+          pending=true;input.disabled=check.disabled=show.disabled=true;feedback.textContent='Checking…';
+          try{
+            const {data:result,error}=await sbClient.rpc('phase3_record_recall',{p_objective:q.objective_id,p_request:request,p_answer:reveal?'':input.value,p_reveal:reveal});
+            if(error)throw error;if(!active())return;
+            if(!result||!['matched','unmatched','revealed','not_due'].includes(result.outcome))throw Error('Review failed');
+            done=true;check.remove();show.remove();input.disabled=true;
+            if(result.outcome==='not_due')feedback.textContent='Already reviewed on another device. Your progress is synced.';
+            else{
+              reviewed++;if(result.outcome==='matched')matched++;
+              feedback.textContent=result.outcome==='matched'?'Recalled correctly.':result.outcome==='revealed'?'Model revealed. Try recalling it tomorrow.':'Not an exact match to the taught phrase. Other natural translations may be valid; compare them with the model.';
+              add('p',result.model,'phase3-model');
+              if(result.outcome==='matched')add('p',result.stage>=3?'This expression has been retained across spaced checks.':'Your next check is spaced further apart.','phase3-muted');
+              else add('p','Scheduled again tomorrow. This is not a speaking or proficiency score.','phase3-muted');
+            }
+            phase3QueueCache=null;try{await phase3RefreshQueue(true);}catch(e){console.warn('Review schedule refresh pending',e);}
+            if(active())button('Continue →',()=>{index++;draw();});
+          }catch(e){if(active()){feedback.textContent='Could not save the check. Please retry.';input.disabled=check.disabled=show.disabled=false;}}finally{pending=false;}
+        };
+        const check=button('Check recall',()=>submit(false));const show=button('Show taught phrase',()=>submit(true),true);
+      };
+      draw();
+    }
+
 function syncReviewLocation(){const row=document.getElementById('reinforcement-summary')?.closest('.practice-tool');const slot=document.getElementById('reinforcement-slot');const mobile=document.querySelector('#conversation-workspace .practice-tools');const dest=slot;if(row&&dest&&row.parentElement!==dest)dest.prepend(row);}
     window.addEventListener('resize',()=>{syncReviewLocation();if(window.innerWidth>=768&&state.activeWorkspaceView==='more')showWorkspacePanel('progress');});
     function showWorkspacePanel(view) {syncReviewLocation();
@@ -4717,14 +4790,12 @@ function syncReviewLocation(){const row=document.getElementById('reinforcement-s
       const weak = profile.filter(x=>x.score!==null && x.score<80).sort((a,b)=>a.score-b.score)[0];
       setText('adaptive-focus',weak?.weakest?'Training focus: '+weak.weakest.objective:'Complete more objectives to establish your personal training focus.');
       setText('daily-training-focus',assignment ? (assignment.reviewMode?'Review: ':'Learn: ')+assignment.objective.objective : 'No current objective available.');
-      setText('daily-training-review',due.length ? due.length+' scheduled reviews ready today.' : 'No scheduled reviews due today. Continue with your next objective.');
-      setText('reinforcement-summary', due.length ? due.length + (due.length===1?' skill ready to practice':' skills ready to practice') : "You're all caught up."); const todayReview=document.getElementById('today-reinforcement');if(todayReview)todayReview.classList.toggle('hidden',!due.length);
-      const reviewStart=document.getElementById('dashboard-review-start');if(reviewStart){reviewStart.classList.toggle('hidden',!due.length);reviewStart.disabled=!due.length||!assignment?.reviewMode;}
-      if(generateButton&&!state.lessonGenerationInProgress)generateButton.textContent=due.length&&assignment?.reviewMode?'Start review →':'Continue training →';
-      setText('dashboard-review-copy', due.length ? 'Start a review to practice this skill in a new situation. Complete the lesson to update your review schedule.' : 'No reviews are due right now. New learning continues while your next checks are scheduled.');
-      const future = objectives.map(o => progressById.get(o.id)?.next_review_at).filter(Boolean).sort();
-      const nextReview = future.length ? new Date(future[0]) : null;
-      setText('dashboard-next-review', due.length ? 'Ready now' : nextReview ? nextReview.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'After your next objective attempt');
+      phase3Summary();
+      phase3Summary();void phase3RefreshQueue().catch(e=>console.warn('Recall schedule unavailable',e));
+      const reviewStart=document.getElementById('dashboard-review-start');if(reviewStart){reviewStart.classList.remove('hidden');reviewStart.disabled=false;reviewStart.textContent='Practice recall →';reviewStart.onclick=()=>showWorkspacePanel('reinforcement');}
+      if(generateButton&&!state.lessonGenerationInProgress)generateButton.textContent=assignment?.reviewMode?'Practice skill →':'Continue training →';
+      setText('dashboard-review-copy','Recall saved expressions without using a new lesson or speaking allowance.');
+      const recallSchedule=phase3CachedQueue();const nextReview=recallSchedule?.nextDue?new Date(recallSchedule.nextDue):null;setText('dashboard-next-review',recallSchedule?.dueCount?'Ready now':nextReview?nextReview.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'After your next completed lesson');
       setText('dashboard-sessions', String(state.completedIds.length));
       setText('dashboard-secure', String(secureCount));
       setText('dashboard-streak', `${state.streak} day${state.streak === 1 ? '' : 's'}`);
@@ -6280,6 +6351,7 @@ async function paidAIRequestError(error,fallback){
         completionSyncFailed = true;
       }
       void intelligence;
+      phase3QueueCache=null;if(!completionSyncFailed&&state.user?.id===owner)void phase3RefreshQueue(true).catch(e=>console.warn('Recall schedule sync pending',e));
       completingLesson = false;
       if (state.activeLesson !== lesson || state.user?.id !== owner) return;
       const stage = document.getElementById('lesson-stage-card');
@@ -6728,8 +6800,8 @@ async function paidAIRequestError(error,fallback){
         recordedAt: new Date().toISOString()
       }];
       const successfulAttempts = previousEvidence.filter(item => item && item.criterionMet === true).length + (evaluation.criterionMet ? 1 : 0);
-      const priorMasteryEligiblePasses = previousEvidence.filter(item => item && item.criterionMet === true && item.masteryEligible !== false).length;
-      const masteryPasses = priorMasteryEligiblePasses + (evaluation.criterionMet && evaluation.masteryEligible !== false ? 1 : 0);
+      const now=Date.now();const delayedIndependentPass=previousEvidence.some(item=>item?.criterionMet===true&&item.masteryEligible!==false&&item.lessonId&&item.lessonId!==lesson.id&&Number.isFinite(Date.parse(item.recordedAt))&&now-Date.parse(item.recordedAt)>=86400000);
+      const masteryPasses=delayedIndependentPass||['secure','mastered'].includes(existing?.confidence)?2:1;
       const confidence = evaluation.criterionMet
         ? (evaluation.masteryEligible !== false && masteryPasses >= 2 ? 'secure' : 'developing')
         : evaluation.score >= 50 ? 'developing' : 'emerging';
