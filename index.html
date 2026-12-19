@@ -3238,7 +3238,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
     }
 
     function encodeArg(str) {
-      return encodeURIComponent(String(str || ''));
+      return encodeURIComponent(String(str || '')).replace(/'/g, '%27');
     }
 
     function decodeArg(str) {
