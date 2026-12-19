@@ -6277,7 +6277,7 @@ async function paidAIRequestError(error,fallback){
                 const marker = answerState === 'correct' ? '<span class="sr-only">Correct answer</span>' : answerState === 'incorrect' ? '<span class="sr-only">Your answer was incorrect</span>' : answerState === 'selected' ? '<span class="answer-marker answer-marker-selected">SELECTED</span>' : '';
                 return `
                   <button type="button" aria-pressed="${selected}" data-answer-state="${answerState}"
-                    onclick="selectStage1Option(decodeArg('${encodeArg(opt)}'))"
+                    data-stage1-choice="${opts.indexOf(opt)}" ${state.step1Submitted ? 'disabled' : ''}
                     class="answer-choice w-full text-left p-4 rounded-2xl border-2 transition-all text-sm sm:text-base">
                     <span class="answer-choice-copy">${escapeHtml(opt)}</span>${marker}
                   </button>
@@ -6295,6 +6295,13 @@ async function paidAIRequestError(error,fallback){
             }
           </div>
         `;
+
+        stageCard.querySelectorAll('[data-stage1-choice]').forEach(button => {
+          button.addEventListener('click', () => {
+            const index = Number(button.dataset.stage1Choice);
+            if (Number.isInteger(index) && index >= 0 && index < opts.length) selectStage1Option(opts[index]);
+          });
+        });
 
         dockStatus.textContent = state.step1Submitted
           ? 'Ready for Stage 2.'
