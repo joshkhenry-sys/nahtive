@@ -27,10 +27,16 @@ function assessResult(reference:string, p:any, words:ReturnType<typeof extractWo
  const target=PRACTICE_TARGETS[level]||PRACTICE_TARGETS.A1;
  const short=wordCount<=5;
  const mode=wordCount===1?"word_accuracy":short?"short_phrase":"full_utterance";
- const base={accuracy,completeness,fluency,words,locale:"es-MX",grading_version:"practice-target-v3",scoring_mode:mode,provider_score:raw,reference_word_count:wordCount,practice_level:level||"A1",practice_target:target.accuracy,word_target:target.word,fluency_applicable:wordCount>=6,prosody_available:false,named_phonemes_available:false};
+ const base={accuracy,completeness,fluency,words,locale:"es-MX",grading_version:"practice-target-v4",scoring_mode:mode,provider_score:raw,reference_word_count:wordCount,practice_level:level||"A1",practice_target:target.accuracy,word_target:target.word,fluency_applicable:wordCount>=6,prosody_available:false,named_phonemes_available:false};
  if(!wordCount||raw===null||accuracy===null||completeness===null)return {...base,status:"unavailable",error:"Not enough reliable acoustic evidence. Try again."};
  const missing=words.filter(w=>w.error==="Omission"),inserted=words.filter(w=>w.error==="Insertion");
- if(completeness<99||missing.length||inserted.length)return {...base,status:"incomplete",error:missing.length||completeness<99?"The full reference was not detected. Repeat the whole phrase, then pause briefly.": "Extra words were detected. Repeat only the reference phrase.",practice_target_met:false};
+ const partial=completeness<99||missing.length>0||inserted.length>0;
+ if(partial){
+  const evidence=words.filter(w=>w.error!=="Omission"&&w.error!=="Insertion"&&w.accuracy!==null);
+  if(!evidence.length||completeness===0)return {...base,status:"unavailable",error:"No reliable reference speech detected. Try again."};
+  const score=Math.round(Math.min(raw,completeness)*10)/10;
+  return {...base,score,status:"incomplete",practice_target_met:false,focus_words:evidence.filter(w=>w.accuracy<target.word||w.error==="Mispronunciation").sort((a,b)=>a.accuracy-b.accuracy).slice(0,2),note:"Partial phrase detected. Review missing or extra words and repeat the full phrase."};
+ }
  const spoken=words.filter(w=>w.error!=="Omission"&&w.error!=="Insertion");
  const sameWords=spoken.flatMap(w=>tokens(w.word)).join(" ")===tokens(reference).join(" ");
  const reliableWords=spoken.length>0&&sameWords&&spoken.every(w=>w.accuracy!==null);
