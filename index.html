@@ -6318,7 +6318,60 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
 
     let googleNativeLoading=false;
     let googleNativeScript;
-    async function prepareGoogleNativeSignIn() {
+    /* nahtive-android-google-v1 */
+
+  let nahtiveAndroidGoogleInit=null,nahtiveAndroidGoogleBusy=false;
+  function nahtiveAndroidGooglePlatform(){
+    try{return window.Capacitor?.getPlatform?.()==='android';}catch{return false;}
+  }
+  function nahtiveAndroidGooglePrepare(){
+    if(state.user)return;
+    document.getElementById('google-native-signin')?.replaceChildren();
+    const button=document.getElementById('modal-google-sign-in');
+    if(button){button.classList.remove('native-ready','hidden');button.textContent='Continue with Google';}
+  }
+  async function nahtiveAndroidGoogleLogin(){
+    if(nahtiveAndroidGoogleBusy||state.user)return;
+    const button=document.getElementById('modal-google-sign-in'),box=document.getElementById('modal-user-box'),modal=document.getElementById('account-modal');
+    nahtiveAndroidGoogleBusy=true;
+    if(button){button.disabled=true;button.textContent='Connecting to Google…';}
+    if(box)box.textContent='Opening Google sign-in…';
+    try{
+      if(!sbClient)throw new Error('Account connection is unavailable. Please try again.');
+      const social=window.Capacitor?.Plugins?.SocialLogin;
+      if(!social)throw new Error('Native Google sign-in plugin unavailable. Rebuild the Android app.');
+      if(!nahtiveAndroidGoogleInit){
+        nahtiveAndroidGoogleInit=Promise.resolve(social.initialize({google:{webClientId:'1051440693775-i6g725abiqhgkbl82g2n0ml4ruqqjr4i.apps.googleusercontent.com',mode:'online',skipAuthOnlyAuthorizationAfterSignIn:true}})).catch(error=>{nahtiveAndroidGoogleInit=null;throw error;});
+      }
+      await nahtiveAndroidGoogleInit;
+      // Generate a new nonce for each sign-in; Supabase verifies the original against the signed Google token.
+      if(!crypto.subtle)throw new Error('Secure sign-in is unavailable in this app runtime.');
+      const rawNonce=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rawNonce));
+      const nonce=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+      // Credential Manager supplies default OpenID scopes. No custom Google API authorization or Activity callback is needed.
+      const response=await social.login({provider:'google',options:{nonce,style:'standard'}});
+      const token=response?.result?.idToken;
+      if(typeof token!=='string'||!token)throw new Error('Google did not return an identity token. Please try again.');
+      const {error}=await sbClient.auth.signInWithIdToken({provider:'google',token,nonce:rawNonce});
+      if(error)throw error;
+      modal?.classList.remove('signin-error');
+      window.nahtiveAnalytics?.track('login');
+      closeAccountModal();
+    }catch(error){
+      const message=String(error?.message||'Please try again.').replace(/\beyJ[A-Za-z0-9._-]+\b/g,'[redacted]').slice(0,200);
+      if(box)box.textContent='Google sign-in could not complete. '+message;
+      modal?.classList.add('signin-error');
+      console.warn('Ñahtive Android Google sign-in:',message);
+    }finally{
+      nahtiveAndroidGoogleBusy=false;
+      if(button){button.disabled=false;button.textContent='Continue with Google';}
+    }
+  }
+
+async function prepareGoogleNativeSignIn() {
+      if(nahtiveAndroidGooglePlatform()){nahtiveAndroidGooglePrepare();return;}
+
       const root=document.getElementById('google-native-signin');
       if(!root||state.user||googleNativeLoading)return;
       googleNativeLoading=true;
@@ -6356,6 +6409,8 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
       finally{googleNativeLoading=false;}
     }
     async function signInWithGoogleSupabase() {
+      if(nahtiveAndroidGooglePlatform())return nahtiveAndroidGoogleLogin();
+
       if (!sbClient) {
         updateAccountUi();
         return;
