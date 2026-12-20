@@ -3770,9 +3770,11 @@ function p7ReadingOptions(lesson,index,options){
       }
     }
 
+    let growthProfileReadyOwner=null;
     function learnerStorageKey(key){return key+':owner:'+(state.user?.id||'guest');}
     function switchLearner(user){
       if((state.user?.id||null)===(user?.id||null)){state.user=user;return;}
+      growthProfileReadyOwner=null;
       converseLeave();
       p6PrefToken++;p6PrefSaving=null;p6Reset();phase5Stop();phase4Reset();
       if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;clearTimeout(session.usageTimer);Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
@@ -7180,8 +7182,10 @@ async function paidAIRequestError(error,fallback){
       }
       const p7FirstCompletion=!state.completedIds.includes(lesson.id);
       if (p7FirstCompletion) {
+        const firstAccountLesson=!!owner&&growthProfileReadyOwner===owner&&state.completedIds.length===0;
         state.completedIds.push(lesson.id);
         window.nahtiveAnalytics?.track('lesson_complete');
+        if(firstAccountLesson)window.nahtiveAnalytics?.track('first_lesson_complete');
       }
 
       const bonus = p7NewLessonBonus(p7FirstCompletion,lesson);
@@ -7456,7 +7460,7 @@ async function paidAIRequestError(error,fallback){
           updateAccountUi();
           renderHomeView();
           if (event === 'SIGNED_IN' && session?.user) {
-            window.nahtiveAnalytics?.settleLogin();
+            window.nahtiveAnalytics?.settleLogin(session.user);
             setTimeout(() => {resumePendingCheckout();void settleBillingPurchase();void restoreCloudLearningData();}, 0);
           }
           if (event === 'SIGNED_OUT') {
@@ -7470,7 +7474,7 @@ async function paidAIRequestError(error,fallback){
         if (error) throw error;
         switchLearner(data.session?.user || null);
         updateAccountUi();
-        if (state.user) {window.nahtiveAnalytics?.settleLogin();resumePendingCheckout();void settleBillingPurchase();await restoreCloudLearningData();}
+        if (state.user) {window.nahtiveAnalytics?.settleLogin(state.user);resumePendingCheckout();void settleBillingPurchase();await restoreCloudLearningData();}
       } catch (error) {
         console.error('Ñahtive account initialization failed:', error);
         const statusEl = document.getElementById('modal-sb-status');
@@ -7505,12 +7509,13 @@ async function paidAIRequestError(error,fallback){
             const box=document.getElementById('modal-user-box');
             try{
               if(!sbClient||!response.credential)throw new Error('Sign-in unavailable');
-              const {error}=await sbClient.auth.signInWithIdToken({provider:'google',token:response.credential,nonce});
+              window.nahtiveAnalytics?.markLoginStart();
+              const {data,error}=await sbClient.auth.signInWithIdToken({provider:'google',token:response.credential,nonce});
               if(error)throw error;
-              window.nahtiveAnalytics?.track('login');
+              window.nahtiveAnalytics?.settleLogin(data?.user||state.user);
               root.replaceChildren();
               closeAccountModal();
-            }catch(e){if(box)box.textContent='Google sign-in could not complete. Try again or use the alternate sign-in.';document.getElementById('account-modal')?.classList.add('signin-error');document.getElementById('modal-google-sign-in')?.classList.remove('native-ready');}
+            }catch(e){window.nahtiveAnalytics?.cancelLogin();if(box)box.textContent='Google sign-in could not complete. Try again or use the alternate sign-in.';document.getElementById('account-modal')?.classList.add('signin-error');document.getElementById('modal-google-sign-in')?.classList.remove('native-ready');}
           }
         });
         root.replaceChildren();
@@ -7561,6 +7566,7 @@ async function paidAIRequestError(error,fallback){
           state.selectedLevel = profile.selected_level || state.selectedLevel;
           if(p6PrefToken===preferenceToken&&!p6PrefSaving){state.personalizationEnabled=profile.personalization_enabled!==false;if(!state.personalizationEnabled)clearSentenceHistory();state.collectiveLearningOptIn=profile.collective_learning_opt_in===true;}
         }
+        growthProfileReadyOwner=owner;
         if(p6PrefToken===preferenceToken&&!p6PrefSaving)p6ProfileReady(owner,profile?.adaptive_epoch??0);
         const { data: curriculumProgress, error: curriculumProgressError } = await sbClient
           .from('learner_competency_progress')
