@@ -2060,7 +2060,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         </div>
         <div class="academy-conversation space-y-5"><div class="academy-studio-heading"><span id="practice-live-level" class="sr-only">A2</span><p>Respond naturally in Spanish.</p></div><div class="academy-voice-emblem" aria-hidden="true"><svg viewBox="0 0 200 200" width="190" height="190"><circle cx="100" cy="100" r="95" fill="#F5B800" fill-opacity=".035"/><circle cx="100" cy="100" r="88" stroke="#F5B800" stroke-opacity=".18" fill="none"/><circle cx="100" cy="100" r="75" stroke="#F5B800" stroke-opacity=".3" fill="none"/><circle cx="100" cy="100" r="61" stroke="#F5B800" stroke-opacity=".65" fill="none"/><rect x="50" y="95" width="2.5" height="10" rx="1.25" fill="#F5B800"/><rect x="54.8" y="70.21227963324998" width="2.5" height="59.57544073350003" rx="1.25" fill="#F5B800"/><rect x="59.6" y="66.63989543962401" width="2.5" height="66.72020912075197" rx="1.25" fill="#F5B800"/><rect x="64.4" y="84.28751154059084" width="2.5" height="31.424976918818324" rx="1.25" fill="#F5B800"/><rect x="69.2" y="86.28714636106828" width="2.5" height="27.425707277863435" rx="1.25" fill="#F5B800"/><rect x="74" y="82.02246477505335" width="2.5" height="35.95507044989329" rx="1.25" fill="#F5B800"/><rect x="78.8" y="90.23719975592923" width="2.5" height="19.52560048814155" rx="1.25" fill="#F5B800"/><rect x="83.6" y="94.97858257071184" width="2.5" height="10.042834858576333" rx="1.25" fill="#F5B800"/><rect x="88.4" y="88.1396731169923" width="2.5" height="23.72065376601539" rx="1.25" fill="#F5B800"/><rect x="93.19999999999999" y="79.90986008577975" width="2.5" height="40.18027982844049" rx="1.25" fill="#F5B800"/><rect x="98" y="86.07599839911077" width="2.5" height="27.848003201778464" rx="1.25" fill="#F5B800"/><rect x="102.8" y="82.82548483403241" width="2.5" height="34.34903033193517" rx="1.25" fill="#F5B800"/><rect x="107.6" y="65.41264526863914" width="2.5" height="69.17470946272172" rx="1.25" fill="#F5B800"/><rect x="112.4" y="70.51953686130787" width="2.5" height="58.96092627738427" rx="1.25" fill="#F5B800"/><rect x="117.2" y="93.91060819800359" width="2.5" height="12.178783603992839" rx="1.25" fill="#F5B800"/><rect x="122" y="70.10953562766727" width="2.5" height="59.78092874466547" rx="1.25" fill="#F5B800"/><rect x="126.8" y="68.0561113687242" width="2.5" height="63.8877772625516" rx="1.25" fill="#F5B800"/><rect x="131.6" y="85.72892662096646" width="2.5" height="28.542146758067084" rx="1.25" fill="#F5B800"/><rect x="136.39999999999998" y="86.68378653549804" width="2.5" height="26.63242692900392" rx="1.25" fill="#F5B800"/><rect x="141.2" y="84.26237792018692" width="2.5" height="31.47524415962616" rx="1.25" fill="#F5B800"/><rect x="146" y="92.26268368380312" width="2.5" height="15.474632632393757" rx="1.25" fill="#F5B800"/></svg></div><div id="practice-live-status" class="text-sm font-semibold text-slateMuted" aria-live="polite">Start whenever you're ready. Ñahtive will greet you in Spanish.</div>
           <div id="practice-live-transcript" class="min-h-40 max-h-[520px] overflow-y-auto rounded-2xl bg-paper border border-hairline p-4 sm:p-5 space-y-3" aria-live="polite"><p class="text-sm text-slateMuted">Your conversation transcript will appear here.</p></div>
-          <div class="academy-studio-actions"><button id="practice-live-start" type="button" onclick="startLiveConversation('practice')" aria-label="Start talking"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg><span>Start talking</span></button><button id="practice-live-end" type="button" onclick="endLiveConversation()" disabled aria-label="End conversation"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>End conversation</span></button></div><div id="practice-live-feedback" class="hidden rounded-2xl border border-hairline bg-paper p-4 text-sm text-ink" aria-live="polite"></div>
+          <div class="academy-studio-actions"><button id="practice-live-start" type="button" onclick="startLiveConversation('practice')" aria-label="Start talking"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg><span>Start talking</span></button><button id="practice-live-end" type="button" onclick="endLiveConversation()" disabled aria-label="End conversation"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>End conversation</span></button></div><button id="converse-replay" type="button" class="text-sm font-bold text-ink underline" hidden disabled>Replay partner audio</button><div id="practice-live-feedback" class="hidden rounded-2xl border border-hairline bg-paper p-4 text-sm text-ink" aria-live="polite"></div>
           <p class="text-xs text-slateMuted">This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.</p>
         </div>
       <div class="practice-tools"><section class="practice-tool"><div><h2>Reinforcement</h2><p id="reinforcement-summary" aria-live="polite">You're all caught up.</p></div><button type="button" id="dashboard-review-start" class="hidden" onclick="startFocusedLesson(this)">Start review →</button></section><section class="practice-tool"><div><h2>Language notebook</h2><p>Saved words and expressions.</p></div><button type="button" onclick="showWorkspacePanel('notebook')">Open notebook →</button></section></div>
@@ -3425,6 +3425,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     function learnerStorageKey(key){return key+':owner:'+(state.user?.id||'guest');}
     function switchLearner(user){
       if((state.user?.id||null)===(user?.id||null)){state.user=user;return;}
+      converseLeave();
       if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
       currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
       state.user=user;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
@@ -3722,7 +3723,92 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
     }
 
     let lessonConversationBusy = false;
+    // NAHTIVE_CONVERSE_PHASE9_V1 — open practice uses bounded speech turns, not GPT-Live.
+    var converseReviewBusy=false;
+    function converseActive(s){return liveVoiceSession===s&&state.user?.id===s.owner&&!s.closing;}
+    function converseButton(id,label,disabled){const b=document.getElementById(id);if(!b)return;b.disabled=!!disabled;const span=b.querySelector('span');if(span)span.textContent=label;else b.textContent=label;b.setAttribute('aria-label',label);}
+    function converseStatus(text){const e=document.getElementById('practice-live-status');if(e)e.textContent=text;}
+    function converseReady(s,text){if(!converseActive(s))return;s.phase='ready';converseButton('practice-live-start','Speak',false);converseButton('practice-live-end','End conversation',false);converseStatus(text||'Tap Speak, then Send when you finish your sentence.');}
+    function converseDecode(b64){const raw=atob(b64);const data=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)data[i]=raw.charCodeAt(i);return data;}
+    function converseEncode(buf){const bytes=new Uint8Array(buf);let raw='';for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(raw);}
+    function converseWav(pcm,rate){
+      if(!Number.isFinite(rate)||rate<8000||rate>192000)throw Error('Invalid audio sample rate.');
+      const n=Math.min(240000,Math.floor(pcm.length*16000/rate));if(n<5600)throw Error('Speak for at least one second, then try again.');
+      const buf=new ArrayBuffer(44+n*2),v=new DataView(buf),tag=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+      tag(0,'RIFF');v.setUint32(4,buf.byteLength-8,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,n*2,true);
+      let sum=0,peak=0;const ratio=rate/16000;
+      for(let i=0;i<n;i++){const start=i*ratio,end=Math.min((i+1)*ratio,pcm.length);let avg=0;for(let j=Math.floor(start);j<Math.ceil(end);j++){const weight=Math.min(end,j+1)-Math.max(start,j);if(weight>0)avg+=(pcm[j]||0)*weight;}const sample=Math.round(Math.max(-1,Math.min(1,avg/Math.max(.0001,end-start)))*32767);v.setInt16(44+i*2,sample,true);sum+=sample*sample;peak=Math.max(peak,Math.abs(sample));}
+      if(peak<200||Math.sqrt(sum/n)<45)throw Error('No clear microphone audio. Check your microphone and try again.');return buf;
+    }
+    function converseNativeWav(result){
+      const raw=typeof result==='string'?result:result?.wav||result?.base64||result?.audioBase64||result?.wavBase64||result?.audio;
+      if(typeof raw!=='string')throw Error('Native microphone returned no recording.');
+      const b=converseDecode(raw.replace(/^data:audio\/[^;]+;base64,/,'')),v=new DataView(b.buffer),tag=i=>String.fromCharCode(...b.subarray(i,i+4));
+      if(b.length<44||tag(0)!=='RIFF'||tag(8)!=='WAVE')throw Error('Native microphone returned an invalid WAV.');
+      let fmt=null,data=null;for(let i=12;i+8<=b.length;){const n=v.getUint32(i+4,true);if(i+8+n>b.length)break;if(tag(i)==='fmt '&&n>=16)fmt={format:v.getUint16(i+8,true),channels:v.getUint16(i+10,true),rate:v.getUint32(i+12,true),bits:v.getUint16(i+22,true)};if(tag(i)==='data')data=b.subarray(i+8,i+8+n);i+=8+n+(n%2);}
+      if(!fmt||!data||fmt.format!==1||fmt.bits!==16||fmt.channels<1||fmt.channels>2)throw Error('Unsupported native recording format.');
+      const count=Math.floor(data.length/(fmt.channels*2)),samples=new Float32Array(count),d=new DataView(data.buffer,data.byteOffset,data.byteLength);
+      for(let i=0;i<count;i++){let sum=0;for(let ch=0;ch<fmt.channels;ch++)sum+=d.getInt16((i*fmt.channels+ch)*2,true)/32768;samples[i]=sum/fmt.channels;}return converseWav(samples,fmt.rate);
+    }
+    function converseStopAudio(s){const p=s.player;if(p){p.onended=null;p.onerror=null;try{p.pause();p.removeAttribute('src');p.load();}catch{}}if(s.audioUrl){URL.revokeObjectURL(s.audioUrl);s.audioUrl=null;}if(s.silentUrl){URL.revokeObjectURL(s.silentUrl);s.silentUrl=null;}clearTimeout(s.playTimer);s.player=null;}
+    function conversePrime(s){converseStopAudio(s);const p=new Audio();s.player=p;p.playsInline=true;p.preload='auto';p.volume=0;p.loop=true;s.silentUrl=createSilentAudioUrl();p.src=s.silentUrl;try{p.play().catch(()=>{});}catch{}}
+    function converseReplayButton(s,show){const b=document.getElementById('converse-replay');if(b){b.hidden=!show;b.disabled=!show;b.onclick=()=>{if(!converseActive(s)||s.phase!=='ready'||!s.lastAudio)return;conversePrime(s);conversePlay(s,s.lastAudio);};}}
+    function conversePlay(s,encoded){
+      if(!converseActive(s))return;if(!encoded){converseStopAudio(s);converseReplayButton(s,false);if(s.remaining===0){s.phase='limit';converseButton('practice-live-start','Turn limit reached',true);converseStatus('Reply shown above. End the conversation for feedback.');}else converseReady(s,'Reply is shown above. Voice playback was unavailable.');return;}
+      s.lastAudio=encoded;s.phase='playing';converseReplayButton(s,false);converseButton('practice-live-start','Listening…',true);converseStatus('Your partner is speaking…');
+      const p=s.player||new Audio();s.player=p;const audio=new Blob([converseDecode(encoded)],{type:'audio/wav'});s.audioUrl=URL.createObjectURL(audio);
+      p.loop=false;p.volume=1;p.playsInline=true;p.src=s.audioUrl;if(s.silentUrl){URL.revokeObjectURL(s.silentUrl);s.silentUrl=null;}
+      const done=failed=>{if(!converseActive(s)||s.player!==p)return;converseStopAudio(s);if(s.remaining===0){converseButton('practice-live-start','Turn limit reached',true);converseStatus('Turn allowance reached. End the conversation for feedback.');s.phase='limit';}else{converseReady(s,failed?'Audio did not play. Tap Replay or Speak.':null);converseReplayButton(s,true);}};
+      p.onended=()=>done(false);p.onerror=()=>done(true);s.playTimer=setTimeout(()=>done(true),45000);try{p.play().catch(()=>done(true));}catch{done(true);}
+    }
+    function converseDispose(s){if(!s||s.engine!=='turn-v1')return;clearTimeout(s.usageTimer);s.controller?.abort();s.capture?.cancel();s.capture=null;converseStopAudio(s);converseReplayButton(s,false);}
+    function converseLeave(){const s=liveVoiceSession;if(s?.engine!=='turn-v1')return;s.closing=true;converseDispose(s);liveVoiceSession=null;converseButton('practice-live-start','Start talking',false);converseButton('practice-live-end','End conversation',true);converseStatus('Conversation ended. Start again whenever you are ready.');}
+    async function converseRequest(s,body){
+      const session=await sbClient.auth.getSession();if(!converseActive(s)||!session.data?.session?.access_token)throw Error('Sign in again.');
+      const ac=new AbortController();s.controller=ac;const deadline=setTimeout(()=>ac.abort(),65000);
+      try{const response=await fetch('https://vhjnjajxfvpxvvdfxzmo.supabase.co/functions/v1/converse-turn',{method:'POST',headers:{Authorization:'Bearer '+session.data.session.access_token,apikey:sbClient.supabaseKey,'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});const out=await response.json();if(!converseActive(s))throw Error('Conversation ended.');return{ok:response.ok,...out};}finally{clearTimeout(deadline);if(s.controller===ac)s.controller=null;}
+    }
+    function converseCapture(s){
+      s.phase='preparing';converseReplayButton(s,false);converseStopAudio(s);converseButton('practice-live-start','Preparing microphone…',true);converseStatus('Preparing microphone…');
+      let cancelled=false,finished=false,timer=null,stream=null,ctx=null,processor=null,source=null,sink=null,native=null,nativeStarted=false,count=0,rate=16000;const chunks=[];
+      const clean=()=>{clearTimeout(timer);try{if(processor)processor.onaudioprocess=null;processor?.disconnect();source?.disconnect();sink?.disconnect();}catch{}stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});};
+      const fail=e=>{clean();if(converseActive(s)){s.capture=null;converseReady(s,e?.message||'Microphone unavailable. Check permissions and try again.');}};
+      const cancel=()=>{cancelled=true;clean();if(native&&nativeStarted){nativeStarted=false;Promise.resolve(native.stop()).catch(()=>{});}};
+      const finish=async()=>{if(cancelled||finished||!converseActive(s))return;finished=true;clearTimeout(timer);s.phase='processing';converseButton('practice-live-start','Thinking…',true);converseStatus('Recognizing your Spanish…');
+        try{let wav;if(native){nativeStarted=false;const r=await native.stop();wav=converseNativeWav(r);}else{clean();const pcm=new Float32Array(count);let at=0;for(const chunk of chunks){pcm.set(chunk,at);at+=chunk.length;}wav=converseWav(pcm,rate);}
+          if(!converseActive(s))return;s.capture=null;conversePrime(s);const history=(state.liveConversation||[]).slice(-10).map(t=>({speaker:t.speaker,text:t.text.slice(0,350)}));
+          const out=await converseRequest(s,{action:'turn',sessionId:s.sessionId,wav:converseEncode(wav),history});if(!converseActive(s))return;
+          if(Number.isFinite(out.remaining))s.remaining=out.remaining;if(out.transcript)addConversationTurn('You',out.transcript,'microphone');
+          if(!out.ok){converseStopAudio(s);if(out.code==='turn_limit'||out.code==='session_ended'||s.remaining===0){s.phase='limit';converseButton('practice-live-start','Conversation limit reached',true);converseStatus((out.error||'Conversation ended.')+' End conversation for feedback.');}else converseReady(s,out.error||'Try speaking again.');return;}
+          addConversationTurn('Conversation partner',out.reply,'assistant_audio');conversePlay(s,out.audio);
+        }catch(e){if(converseActive(s)){converseStopAudio(s);fail(e);}}
+      };
+      s.capture={cancel,finish};
+      (async()=>{try{
+        const cap=window.Capacitor;const ios=cap?.getPlatform?.()==='ios';const plugin=ios&&cap?.Plugins?.NahtivePronunciation;
+        if(plugin?.start&&plugin?.stop){native=plugin;await native.start();nativeStarted=true;if(cancelled||!converseActive(s)){cancel();return;}}
+        else{const C=window.AudioContext||window.webkitAudioContext;if(!C||!navigator.mediaDevices?.getUserMedia)throw Error('Microphone recording is unavailable on this device.');ctx=new C();const resume=ctx.resume().catch(()=>{});stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(cancelled||!converseActive(s)){clean();return;}await resume;if(ctx.state==='suspended')await ctx.resume();if(cancelled||!converseActive(s)){clean();return;}rate=ctx.sampleRate;source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);sink=ctx.createGain();sink.gain.value=0;
+          processor.onaudioprocess=e=>{if(cancelled||finished||!converseActive(s))return;const x=e.inputBuffer.getChannelData(0),n=Math.min(x.length,Math.max(0,Math.floor(rate*15)-count));if(n){chunks.push(new Float32Array(x.subarray(0,n)));count+=n;}if(count>=rate*15)void finish();};source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);}
+        if(cancelled||!converseActive(s)){cancel();return;}s.phase='recording';converseButton('practice-live-start','Send',false);converseStatus('Recording… Speak naturally in Spanish, then tap Send.');timer=setTimeout(finish,15000);
+      }catch(e){cancel();if(converseActive(s))fail(e);}})();
+    }
+    async function startTurnConverse(){
+      if(converseReviewBusy||lessonConversationBusy||typeof phase5SpeakingBusy!=='undefined'&&phase5SpeakingBusy)return;
+      if(liveVoiceSession){const s=liveVoiceSession;if(s.engine!=='turn-v1'||!converseActive(s))return;if(s.phase==='ready')converseCapture(s);else if(s.phase==='recording')s.capture?.finish();return;}
+      if(!sbClient||!state.user){openAccountModal();return;}
+      if(typeof phase4StopModel==='function')phase4StopModel();else{try{currentAudioObj?.pause?.();}catch{}}
+      const s={engine:'turn-v1',mode:'practice',owner:state.user.id,level:state.selectedLevel||'A1',situation:'Open-ended Spanish conversation',phase:'starting',closing:false,ready:false,remaining:null,transcriptTimers:{}};liveVoiceSession=s;state.liveConversation=[];state.liveConversationEvaluation=null;
+      document.getElementById('practice-live-transcript')?.replaceChildren();const feedback=document.getElementById('practice-live-feedback');if(feedback){feedback.classList.add('hidden');feedback.replaceChildren();}
+      converseButton('practice-live-start','Starting…',true);converseButton('practice-live-end','End conversation',false);converseStatus('Getting your conversation ready…');conversePrime(s);
+      try{const out=await converseRequest(s,{action:'start',level:s.level});if(!converseActive(s))return;if(!out.ok||!out.sessionId)throw Error(out.error||'Could not start conversation.');
+        s.sessionId=out.sessionId;s.remaining=out.turnLimit;s.usageTimer=setTimeout(()=>{if(converseActive(s))void endLiveConversation();},Math.max(30,Math.min(600,Number(out.sessionMaxSeconds)||240))*1000);
+        addConversationTurn('Conversation partner',out.reply,'assistant_audio');conversePlay(s,out.audio);
+      }catch(e){if(converseActive(s)){converseLeave();converseStatus(e.message||'Could not start conversation. Try again.');}}
+    }
+    window.addEventListener('pagehide',()=>converseLeave());
+
     async function startLiveConversation(mode = 'lesson') {
+      if(mode==='practice')return startTurnConverse();
       if (lessonConversationBusy || liveVoiceSession) return;
       const assessmentMode=mode==='assessment';
       const assessment=assessmentMode?speakingAssessment:null;
@@ -3839,6 +3925,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 
     async function endLiveConversation() {
       const session = liveVoiceSession || state.step5RetrySession; if (!session || session.closing) return;
+      if(session.engine==='turn-v1'){converseReviewBusy=true;session.closing=true;converseDispose(session);converseButton('practice-live-start','Reviewing…',true);}
       state.step5RetrySession = null;
       session.closing = true;
       if (session.mode === 'lesson') { lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
@@ -3878,7 +3965,8 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
       const start = document.getElementById(assessmentMode ? 'assessment-live-start' : practiceMode ? 'practice-live-start' : 'live-conversation-start');
       const end = document.getElementById(assessmentMode ? 'assessment-live-end' : practiceMode ? 'practice-live-end' : 'live-conversation-end');
       const status = document.getElementById(statusId);
-      if (start) { start.disabled = false; start.textContent = practiceMode ? 'Start a new conversation' : 'Start live conversation'; }
+      if(session.engine==='turn-v1')converseButton('practice-live-start','Reviewing…',true);
+      else if (start) { start.disabled = false; start.textContent = practiceMode ? 'Start a new conversation' : 'Start live conversation'; }
       if (end) end.disabled = true;
       if (status) status.textContent = 'Conversation ended. Reviewing your exchange…';
       const learnerText = learnerTurns.map(turn => turn.text).join(' ');
@@ -3909,6 +3997,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
             try { message = (await result.error.context?.json())?.error || message; } catch (_e) {}
             throw new Error(message);
           }
+          if(session.engine==='turn-v1'&&session.owner!==state.user?.id)return;
           const evaluation = result.data?.evaluation || null; state.liveConversationEvaluation = evaluation;
           if (evaluation?.sufficientEvidence) {
             const score = Math.round((Number(evaluation.taskCompletion||0)*0.30 + Number(evaluation.comprehensibility||0)*0.25 + Number(evaluation.turnTaking||0)*0.20 + Number(evaluation.languageControl||0)*0.20 + Number(evaluation.repairStrategy||0)*0.05) * 25);
@@ -3968,6 +4057,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
         else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
       }
       } finally {
+        if(session.engine==='turn-v1'){converseReviewBusy=false;converseButton('practice-live-start','Start a new conversation',false);}
         if (!practiceMode) { lessonConversationBusy = false; if (state.activeLesson && state.step === 5) renderLessonStep(); }
       }
     }
@@ -4197,6 +4287,7 @@ body :is(button,a).bg-cobalt *,body :is(button,a).bg-cobaltHover *{color:#0F172A
 function syncReviewLocation(){const row=document.getElementById('reinforcement-summary')?.closest('.practice-tool');const slot=document.getElementById('reinforcement-slot');const mobile=document.querySelector('#conversation-workspace .practice-tools');const dest=slot;if(row&&dest&&row.parentElement!==dest)dest.prepend(row);}
     window.addEventListener('resize',()=>{syncReviewLocation();if(window.innerWidth>=768&&state.activeWorkspaceView==='more')showWorkspacePanel('progress');});
     function showWorkspacePanel(view) {syncReviewLocation();
+      if(view!=='conversation')converseLeave();
       if(view==='more' && window.innerWidth>=768) view='progress';
       const main = document.querySelector('#view-home main');
       const dashboard = document.getElementById('workspace-dashboard');
