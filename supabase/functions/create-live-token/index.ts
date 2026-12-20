@@ -48,6 +48,37 @@ async function paidAICharge(userId:string|null,service:string,mode:string,lesson
   }catch(err){console.error("Paid AI allowance verification failed:",service,String(err));return {status:503,body:{error:"Usage allowance temporarily unavailable. Please retry.",code:"ai_quota_unavailable"}};}
 }
 
+// A lesson gets a bounded realtime session. The browser's independent timer
+// closes it too; this authenticated sideband is a best-effort server watchdog.
+const LESSON_LIVE_SECONDS=90;
+async function watchLessonLive(sessionId:string,apiKey:string,deadline:number){
+  try{
+    const {default:WebSocket}=await import("npm:ws@8.18.3");
+    let attempt=0;
+    while(Date.now()<deadline+12000&&attempt++<15){
+      const result=await new Promise<string>(resolve=>{
+        let settled=false,closing=false;
+        let deadlineTimer:ReturnType<typeof setTimeout>|undefined,watchTimer:ReturnType<typeof setTimeout>|undefined;
+        let socket:any;
+        const finish=(outcome:string)=>{if(settled)return;settled=true;clearTimeout(deadlineTimer);clearTimeout(watchTimer);try{socket?.close();}catch{}resolve(outcome);};
+        const requestClose=()=>{if(settled||closing||!socket||socket.readyState!==1)return;closing=true;watchTimer=setTimeout(()=>finish("unconfirmed"),10000);try{socket.send(JSON.stringify({type:"session.close"}));}catch{finish("retry");return;}};
+        try{socket=new WebSocket("wss://api.openai.com/v1/live/sessions/"+encodeURIComponent(sessionId)+"/attach",{headers:{Authorization:"Bearer "+apiKey},handshakeTimeout:5000});}catch{finish("retry");return;}
+        socket.on("open",()=>{if(Date.now()>=deadline)requestClose();else deadlineTimer=setTimeout(requestClose,Math.max(0,deadline-Date.now()));});
+        socket.on("message",(raw:any)=>{try{const event=JSON.parse(String(raw));if(event.type==="session.closed"){console.log(JSON.stringify({feature:"lesson_realtime",event:"closed",seconds:event.usage?.seconds??null,reason:event.reason??null}));finish("closed");}else if(event.type==="session.usage.updated"&&Number(event.usage?.seconds)>=LESSON_LIVE_SECONDS)requestClose();}catch{}});
+        socket.on("error",()=>finish("retry"));
+        socket.on("close",()=>finish(closing?"unconfirmed":"retry"));
+      });
+      if(result==="closed")return;
+      // If a close was sent but completion wasn't observed, let the browser's
+      // independent deadline release the transport; do not start a new session.
+      if(result==="unconfirmed"){console.warn("lesson_live_watchdog_close_unconfirmed");return;}
+      const wait=Math.min(5000,500*attempt);
+      await new Promise(resolve=>setTimeout(resolve,Math.min(wait,Math.max(0,deadline+12000-Date.now()))));
+    }
+    console.warn("lesson_live_watchdog_unavailable");
+  }catch{console.warn("lesson_live_watchdog_unavailable");}
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
@@ -62,7 +93,8 @@ Deno.serve(async (req: Request) => {
     const offer = typeof body?.sdp === "string" ? body.sdp : "";
     if (!situation) return jsonResponse({ error: "This lesson has no conversation situation to practice." }, 400);
     if (!offer || offer.length > 100000) return jsonResponse({ error: "The browser did not provide a valid audio connection offer." }, 400);
-    const mode = body?.mode === "practice" ? "practice" : body?.mode === "assessment" ? "assessment" : "lesson";
+    if(body?.mode==="practice")return jsonResponse({error:"Open Converse uses the lower-cost conversation engine. Refresh or update Ñahtive.",code:"converse_turn_required"},409);
+    const mode = body?.mode === "assessment" ? "assessment" : "lesson";
     const lessonId = mode === "lesson" && typeof body?.lessonId === "string" && body.lessonId.length <= 128 ? body.lessonId : null;
     const levelGuidance: Record<string, string> = {
       A2: "Use familiar everyday situations and high-frequency vocabulary. Speak in short, natural turns (usually 4–9 words), mostly present tense with simple past/future only when the context calls for it. Ask one concrete question at a time. Accept a short sentence; invite one extra detail only after the learner answers. Avoid idioms, abstract discussion, and stacked questions.",
@@ -73,27 +105,24 @@ Deno.serve(async (req: Request) => {
     };
     const a1Guidance = "Assume a true first-time beginner who may know only a few words. Use familiar concrete vocabulary, present-tense phrases, and very short turns of about 3–7 words. Ask ONE small, direct question at a time, answerable with a word or short phrase. Avoid abstract topics, idioms, slang, past/future narration, conditional, subjunctive, subordinate clauses, and multi-part questions. Accept single words and imperfect beginner phrases as valid communication. If the learner struggles, repeat more simply, offer two choices, or give one useful word as a clue; do not immediately provide a full sentence to copy.";
     const roleplayMethod = "You are a real conversation partner, not a teacher, tutor, narrator, quiz, or chatbot. Speak only natural contemporary Latin American Spanish. Start the scenario yourself with one natural opening and then pause. Listen to the learner's actual meaning and respond to what they said, not to a memorized script. Build a genuine exchange appropriate to the objective, without a fixed minimum number of turns. Ask only one question at a time. Create natural opportunities for the learner to retrieve language, make a choice, clarify, repair a misunderstanding, or add a relevant detail. Do not reveal the model answer, do not translate unless asked, and do not explain grammar. Correct only when communication breaks down or a brief recast would help. Keep the pace calm and natural, never artificially slow. " ;
-    const practiceMethod = "You are a warm, natural conversation partner for open-ended Spanish practice, not a teacher or quiz. Start with a friendly greeting and one question about what the learner wants to discuss. Follow their interests, remember details within this conversation, respond to what they actually say, and ask one thoughtful follow-up at a time. Do not force a lesson objective or scripted sequence. Do not translate unless asked or correct every mistake. Keep the conversation authentic and at the learner's selected CEFR level. ";
     const levelMethod = level === "A1" ? a1Guidance : (levelGuidance[level] || levelGuidance.A2);
     const assessmentMethod = "For A1 greeting objectives, greet naturally using the taught greeting and accept the reciprocal greeting; do not ask metalinguistic questions such as ¿Cómo me saludas esta mañana? Use only familiar formulaic language such as Hola, Buenos días, Mucho gusto, Gracias, Adiós. Avoid subjunctive wishes such as Que tengas linda mañana. For every level, partner input must remain within the taught scope; do not introduce untrained vocabulary merely to extend the exchange. The taught objective takes priority over the setting. Maintain one consistent fictional identity and remember answers already given. Never ask a question again after it has been answered. If the learner asks you a question, answer it naturally. If confused, simplify once or offer a brief clarification. Once the learner demonstrates the objective, acknowledge success, say a short natural farewell, and stop asking questions. Do not restart the scenario or introduce a new topic. For A1, one or two successful short responses may be enough.";
     const teachingContract = " In A1/A2 use only familiar concrete language and one question per turn. In lesson mode stay within the taught objective; never introduce a new required grammar pattern or unrelated scenario. If the learner struggles, repeat more simply, then offer a short model and allow a retry. In open practice, naturally recast one important error at a time and invite reuse; do not interrupt every mistake. In assessment, avoid supplying answers before the learner attempts the task. At every level accept natural alternative responses and allow thinking time.";
     const sessionContract = mode === "assessment" ? " This is a cumulative check. Complete each supplied situation in order; one short prompt at a time. Do not end after the first successful situation. Do not give the learner the answer." : mode === "lesson" ? " In a narrow lesson, one meaningful learner response can be sufficient at A1/A2/B1. Ask a follow-up only when a required part of the taught task remains incomplete. Start with familiar words and a short concrete prompt; when the learner needs clarification, paraphrase rather than introduce new vocabulary. Never add a new task to satisfy a turn count." : "";
-    const instructions = mode === "practice"
-      ? practiceMethod + "Context: " + situation + ". Selected level: " + level + ". " + levelMethod + teachingContract
-      : roleplayMethod + "Scenario: " + situation + ". Selected level: " + level + ". " + levelMethod + " " + assessmentMethod + teachingContract + sessionContract;
+    const instructions = roleplayMethod + "Scenario: " + situation + ". Selected level: " + level + ". " + levelMethod + " " + assessmentMethod + teachingContract + sessionContract;
     const account=await paidAIUser(req);
     const allowance=await paidAICharge(account,"live_conversation",mode,lessonId,situation);if(allowance.status!==200)return jsonResponse(allowance.body,allowance.status);
+    const openedAt=Date.now();
     const response = await fetch("https://api.openai.com/v1/live/sessions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+      signal:AbortSignal.timeout(20000),
       body: JSON.stringify({
         session: {
           model: "gpt-live-1.1",
           instructions,
           audio: { output: { voice: "luciernaga" } },
-          input: [{ type: "message", role: "developer", content: [{ type: "input_text", text: mode === "practice"
-            ? "Begin an open-ended Spanish conversation now. Greet the learner naturally, ask what they would like to talk about, then pause and listen."
-            : "Begin the role-play naturally with one short question directly related to the taught objective. Then wait." }] }]
+          input: [{ type: "message", role: "developer", content: [{ type: "input_text", text: "Begin the role-play naturally with one short question directly related to the taught objective. Then wait." }] }]
         },
         transport: { type: "webrtc", sdp: offer }
       })
@@ -104,7 +133,16 @@ Deno.serve(async (req: Request) => {
       const detail = payload?.error?.message || "OpenAI could not start the live session. Check GPT-Live access for this project.";
       return jsonResponse({ error: String(detail).slice(0, 500) }, 502);
     }
-    return jsonResponse({ sdp: payload.transport.sdp, sessionId: payload.session?.id || null, model: "gpt-live-1.1", quota:allowance.quota, sessionMaxSeconds:allowance.quota?.is_premium?600:240 });
+    const sessionId=typeof payload.session?.id==="string"?payload.session.id:null;
+    const sessionMaxSeconds=mode==="lesson"?LESSON_LIVE_SECONDS:(allowance.quota?.is_premium?600:240);
+    if(mode==="lesson"){
+      if(sessionId){
+        const edge=(globalThis as any).EdgeRuntime;
+        if(typeof edge?.waitUntil==="function")edge.waitUntil(watchLessonLive(sessionId,apiKey,openedAt+LESSON_LIVE_SECONDS*1000));
+        else console.warn("lesson_live_watchdog_runtime_unavailable");
+      }else console.warn("lesson_live_watchdog_session_id_missing");
+    }
+    return jsonResponse({ sdp: payload.transport.sdp, sessionId, model: "gpt-live-1.1", quota:allowance.quota, sessionMaxSeconds });
   } catch (error) {
     console.error("OpenAI Live session exception:", error);
     return jsonResponse({ error: "Live conversation is temporarily unavailable." }, 500);
