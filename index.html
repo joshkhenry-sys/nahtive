@@ -4244,50 +4244,74 @@ function p7ReadingOptions(lesson,index,options){
         if(end)end.disabled=locked;
       }
     }
-    function converseStatus(text){const e=converseElement('practice-live-status');if(e)e.textContent=text;}
-    function converseReady(s,text){if(!converseActive(s))return;s.phase='ready';converseButton('practice-live-start','Speak',false);converseButton('practice-live-end','End conversation',false);converseStatus(text||'Tap Speak, then Send when you finish.');}
+    function converseStatus(text){
+      const s=liveVoiceSession,e=converseElement('practice-live-status');if(e)e.textContent=text;
+      if(s?.mode==='lesson'){const heading=document.querySelector('#lesson-stage-card [data-speaking-status-heading]');if(heading)heading.textContent=({arming:'Preparing microphone',preparing:'Preparing microphone',recording:'Your turn',playing:'Partner speaking',processing:'Recognizing speech',ready:'Ready to speak',limit:'Ready to grade',starting:'Connecting…'})[s.phase]||'Speaking practice';}
+    }
+    function converseReady(s,text){if(!converseActive(s))return;converseMuteWeb(s);s.phase='ready';converseButton('practice-live-start','Speak',false);converseButton('practice-live-end','End conversation',false);converseStatus(text||'Tap Speak, then Send when you finish.');}
     function converseToggle(s){
       const b=converseElement('converse-handsfree',s);if(!b)return;b.hidden=false;b.disabled=!!s&&!converseActive(s);const enabled=s?s.handsFree:true;
       b.textContent=enabled?'Hands-free: on':'Hands-free: off';b.setAttribute('aria-pressed',String(enabled));b.onclick=()=>{const active=liveVoiceSession;if(!active||!['turn-v1','lesson-turn-v1'].includes(active.engine))return;if(!converseActive(active))return;
         active.handsFree=!active.handsFree;active.idleRounds=0;converseToggle(active);
-        if(!active.handsFree){clearTimeout(active.autoTimer);if(['recording','preparing','arming'].includes(active.phase)){const cap=active.capture;active.capture=null;cap?.cancel();converseReady(active);converseReplayButton(active,!!active.lastAudio);}}
-        else if(active.phase==='ready'){converseScheduleCapture(active,0);}
+        if(!active.handsFree){clearTimeout(active.autoTimer);if(['recording','preparing','arming'].includes(active.phase)){const cap=active.capture;active.capture=null;cap?.cancel();converseReady(active);converseReplayButton(active,!!active.lastAudio);}converseReleaseWebMic(active);}
+        else if(active.phase==='ready'){active.taskDone=false;conversePrepareWeb(active,true);converseScheduleCapture(active,0);}
       };
     }
     function converseHideToggle(s){const b=converseElement('converse-handsfree',s);if(b){b.hidden=true;b.disabled=true;b.onclick=null;}}
     function converseNativeOp(fn){const work=converseNativeBarrier.then(fn);converseNativeBarrier=work.catch(()=>{});return work;}
-    // A local energy detector with adaptive noise floor, onset confirmation, and a 1.25 s end pause.
-    function converseVad(){return {floor:null,hotSince:null,onset:null,lastVoice:null,first:null};}
+    // NAHTIVE_CONVERSE_SESSION_V4 — one browser audio context, continuous automatic rearming.
+    function converseVad(){return {floor:null,hotSince:null,hotPeak:null,onset:null,lastVoice:null,first:null,prev:null,earlyLevel:null,voiceLevel:null};}
     function converseVadSample(v,db,t){
       if(!Number.isFinite(db)||!Number.isFinite(t))return false;
-      db=Math.max(-100,Math.min(0,db));if(v.first===null){v.first=t;v.floor=Math.max(-75,Math.min(-48,db));}
+      db=Math.max(-100,Math.min(0,db));
+      if(v.first===null){v.first=t;v.prev=t;v.floor=Math.max(-95,Math.min(-15,db));v.earlyLevel=db;return false;}
+      if(t<=v.prev)return false;
+      const prev=v.prev;v.prev=t;
       if(v.onset===null){
-        const threshold=Math.max(-49,v.floor+9);
-        if(db>=threshold){if(v.hotSince===null)v.hotSince=t;if(t-v.hotSince>=.12){v.onset=v.hotSince;v.lastVoice=t;}}
-        else{v.hotSince=null;v.floor=Math.max(-75,Math.min(-42,v.floor*.92+db*.08));}
+        // Relative threshold allows quiet voices without interpreting steady room noise as speech.
+        const threshold=Math.max(-73,v.floor+6);
+        if(db>=threshold){
+          if(v.hotSince===null){v.hotSince=t;v.hotPeak=db;}else v.hotPeak=Math.max(v.hotPeak,db);
+          if(t-v.hotSince>=.15){v.onset=v.hotSince;v.lastVoice=t;v.voiceLevel=v.hotPeak;return false;}
+        }else{
+          v.hotSince=null;v.hotPeak=null;
+          // If speech was already in progress when the first meter sample arrived,
+          // a sustained level followed by a substantial drop can recover that onset.
+          if(t-v.first>=.30&&v.earlyLevel>=-64&&db<=v.earlyLevel-10){
+            v.onset=v.first;v.lastVoice=prev;v.voiceLevel=v.earlyLevel;
+            v.floor=Math.max(-95,Math.min(-15,db));return false;
+          }
+          v.floor=Math.max(-95,Math.min(-15,db<v.floor?v.floor*.35+db*.65:v.floor*.98+db*.02));
+        }
+        v.earlyLevel=v.earlyLevel*.82+db*.18;
         return false;
       }
-      if(db>=Math.max(-54,v.floor+5))v.lastVoice=t;
-      return t-v.lastVoice>=1.25&&v.lastVoice-v.onset>=.12;
-    }
-    function converseTrim(pcm,rate,vad){
-      if(!vad||vad.onset===null||vad.lastVoice===null)return pcm;
-      const from=Math.max(0,Math.floor((vad.onset-.45)*rate));
-      const to=Math.min(pcm.length,Math.ceil((vad.lastVoice+.45)*rate));
-      return to-from>=Math.ceil(rate*.35)?pcm.subarray(from,to):pcm;
+      // Match both the ambient floor and the user's relative speaking volume.
+      // This prevents ordinary room noise from keeping the turn open forever.
+      const threshold=Math.max(-74,v.floor+3.5,v.voiceLevel-12);
+      if(db>=threshold){v.lastVoice=t;v.voiceLevel=Math.max(db,v.voiceLevel*.90+db*.10);}
+      return t-v.lastVoice>=2.6&&v.lastVoice-v.onset>=.15;
     }
     function converseDecode(b64){const raw=atob(b64);const data=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)data[i]=raw.charCodeAt(i);return data;}
     function converseEncode(buf){const bytes=new Uint8Array(buf);let raw='';for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(raw);}
-    function converseWav(pcm,rate){
+    function converseWav(pcm,rate,allowBoost=false){
       if(!Number.isFinite(rate)||rate<8000||rate>192000)throw Error('Invalid audio sample rate.');
       const n=Math.min(240000,Math.floor(pcm.length*16000/rate));if(n<5600)throw Error('Speak for at least one second, then try again.');
       const buf=new ArrayBuffer(44+n*2),v=new DataView(buf),tag=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
       tag(0,'RIFF');v.setUint32(4,buf.byteLength-8,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,n*2,true);
       let sum=0,peak=0;const ratio=rate/16000;
       for(let i=0;i<n;i++){const start=i*ratio,end=Math.min((i+1)*ratio,pcm.length);let avg=0;for(let j=Math.floor(start);j<Math.ceil(end);j++){const weight=Math.min(end,j+1)-Math.max(start,j);if(weight>0)avg+=(pcm[j]||0)*weight;}const sample=Math.round(Math.max(-1,Math.min(1,avg/Math.max(.0001,end-start)))*32767);v.setInt16(44+i*2,sample,true);sum+=sample*sample;peak=Math.max(peak,Math.abs(sample));}
+      const rms=Math.sqrt(sum/n);
+      // Very quiet but locally detected speech can otherwise fail the server's minimum
+      // amplitude check. Apply bounded gain only to a confirmed or explicitly sent turn.
+      if((peak<200||rms<45)&&allowBoost&&peak>=32&&rms>=5){
+        const gain=Math.min(8,30000/peak,Math.max(1,800/peak,100/rms));
+        for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(v.getInt16(44+i*2,true)*gain),true);
+        peak*=gain;sum*=gain*gain;
+      }
       if(peak<200||Math.sqrt(sum/n)<45)throw Error('No clear microphone audio. Check your microphone and try again.');return buf;
     }
-    function converseNativeWav(result, vad){
+    function converseNativeWav(result,allowBoost=false){
       const raw=typeof result==='string'?result:result?.wav||result?.base64||result?.audioBase64||result?.wavBase64||result?.audio;
       if(typeof raw!=='string')throw Error('Native microphone returned no recording.');
       const b=converseDecode(raw.replace(/^data:audio\/[^;]+;base64,/,'')),v=new DataView(b.buffer),tag=i=>String.fromCharCode(...b.subarray(i,i+4));
@@ -4295,11 +4319,50 @@ function p7ReadingOptions(lesson,index,options){
       let fmt=null,data=null;for(let i=12;i+8<=b.length;){const n=v.getUint32(i+4,true);if(i+8+n>b.length)break;if(tag(i)==='fmt '&&n>=16)fmt={format:v.getUint16(i+8,true),channels:v.getUint16(i+10,true),rate:v.getUint32(i+12,true),bits:v.getUint16(i+22,true)};if(tag(i)==='data')data=b.subarray(i+8,i+8+n);i+=8+n+(n%2);}
       if(!fmt||!data||fmt.format!==1||fmt.bits!==16||fmt.channels<1||fmt.channels>2)throw Error('Unsupported native recording format.');
       const count=Math.floor(data.length/(fmt.channels*2)),samples=new Float32Array(count),d=new DataView(data.buffer,data.byteOffset,data.byteLength);
-      for(let i=0;i<count;i++){let sum=0;for(let ch=0;ch<fmt.channels;ch++)sum+=d.getInt16((i*fmt.channels+ch)*2,true)/32768;samples[i]=sum/fmt.channels;}return converseWav(converseTrim(samples,fmt.rate,vad),fmt.rate);
+      for(let i=0;i<count;i++){let sum=0;for(let ch=0;ch<fmt.channels;ch++)sum+=d.getInt16((i*fmt.channels+ch)*2,true)/32768;samples[i]=sum/fmt.channels;}return converseWav(samples,fmt.rate,allowBoost);
     }
 
+    function converseNativeMic(){const cap=window.Capacitor;const plugin=cap?.getPlatform?.()==='ios'&&cap?.Plugins?.NahtivePronunciation;return plugin?.start&&plugin?.stop?plugin:null;}
+    function converseMuteWeb(s){for(const t of s.webStream?.getAudioTracks?.()||[])t.enabled=false;}
+    function converseReleaseWebMic(s){
+      s.webEpoch=(s.webEpoch||0)+1;
+      for(const t of s.webStream?.getTracks?.()||[])t.stop();
+      s.webStream=null;s.webInput=null;s.webInputError=null;
+    }
+    function converseCloseWeb(s){converseReleaseWebMic(s);const ctx=s.webCtx;s.webCtx=null;if(ctx)try{ctx.close().catch(()=>{});}catch{}}
+    function converseDeadline(p,ms,message){let id;return Promise.race([p,new Promise((_,reject)=>{id=setTimeout(()=>reject(Error(message)),ms);})]).finally(()=>clearTimeout(id));}
+    function conversePrepareWeb(s,retry=false){
+      if(converseNativeMic()||!converseActive(s))return;
+      const C=window.AudioContext||window.webkitAudioContext;
+      if(!C||!navigator.mediaDevices?.getUserMedia){s.webInputError=Error('Microphone recording unavailable on this device.');return;}
+      // Called synchronously from the Start/Speak/Hands-free gesture, so subsequent
+      // automatic turns reuse an unlocked context instead of opening a suspended one.
+      if(!s.webCtx||s.webCtx.state==='closed')try{s.webCtx=new C();}catch(e){s.webInputError=e;return;}
+      if(s.webCtx.state!=='running')try{s.webCtx.resume().catch(()=>{});}catch{}
+      if(retry&&(s.webInputError||s.webStream?.getAudioTracks().every(t=>t.readyState==='ended')))converseReleaseWebMic(s);
+      if(s.webInput||s.webInputError||s.webStream)return;
+      const epoch=s.webEpoch||0;
+      try{
+        s.webInput=navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(stream=>{
+          if(!converseActive(s)||(s.webEpoch||0)!==epoch){stream.getTracks().forEach(t=>t.stop());throw Error('Microphone request cancelled.');}
+          s.webStream=stream;converseMuteWeb(s);return stream;
+        }).catch(e=>{if((s.webEpoch||0)===epoch)s.webInputError=e;throw e;});
+        void s.webInput.catch(()=>{});
+      }catch(e){s.webInputError=e;}
+    }
+    function conversePauseAuto(s,text){if(!converseActive(s))return;clearTimeout(s.autoTimer);s.handsFree=false;converseToggle(s);converseReleaseWebMic(s);converseReady(s,text);converseReplayButton(s,!!s.lastAudio);}
+    // A second, local pass over the actual recorded WAV recovers speech missed by
+    // a platform meter. No network request is sent for steady room noise or silence.
+    function converseRecordedSpeech(wav){
+      const d=new DataView(wav),levels=[];let sum=0,n=0;
+      for(let i=44;i+1<d.byteLength;i+=2){const x=d.getInt16(i,true)/32768;sum+=x*x;n++;if(n===1600){levels.push(20*Math.log10(Math.max(1e-5,Math.sqrt(sum/n))));sum=0;n=0;}}
+      if(levels.length<4)return false;
+      const sorted=levels.slice().sort((a,b)=>a-b),floor=sorted[Math.floor(sorted.length*.2)],threshold=Math.max(-70,floor+8);
+      // Require at least 300 ms of elevated energy, not an isolated click.
+      let hot=0;for(const db of levels){hot=db>=threshold?hot+1:0;if(hot>=3)return true;}return false;
+    }
     function converseStopAudio(s,destroy=false){
-      clearTimeout(s.playTimer);s.playToken=(s.playToken||0)+1;
+      clearTimeout(s.playTimer);s.playToken=(s.playToken||0)+1;const src=s.webPlayer;s.webPlayer=null;if(src){try{src.onended=null;src.stop();src.disconnect();}catch{}}
       if(s.nativePlaying){s.nativePlaying=false;try{Promise.resolve(s.nativePlugin.stopConversePlayback()).catch(()=>{});}catch{}}
       const p=s.player;if(p){p.onended=null;p.onerror=null;try{p.pause();p.removeAttribute('src');p.load();}catch{}}
       if(s.audioUrl){URL.revokeObjectURL(s.audioUrl);s.audioUrl=null;}if(s.silentUrl){URL.revokeObjectURL(s.silentUrl);s.silentUrl=null;}if(destroy)s.player=null;
@@ -4307,22 +4370,22 @@ function p7ReadingOptions(lesson,index,options){
     function conversePrime(s){
       converseStopAudio(s);const p=s.player||new Audio();s.player=p;p.playsInline=true;p.preload='auto';p.volume=0;p.loop=true;s.silentUrl=createSilentAudioUrl();p.src=s.silentUrl;try{p.play().catch(()=>{});}catch{}
     }
-    function converseReplayButton(s,show){const b=converseElement('converse-replay',s);if(b){b.hidden=!show;b.disabled=!show;b.onclick=()=>{if(!converseActive(s)||s.phase!=='ready'||!s.lastAudio)return;conversePrime(s);conversePlay(s,s.lastAudio);};}}
-    function converseLimit(s){s.phase='limit';converseButton('practice-live-start','Turn limit reached',true);converseStatus(s.mode==='lesson'?'Turn allowance reached. Finish & grade your response.':'Turn allowance reached. End the conversation for feedback.');converseReplayButton(s,false);}
+    function converseReplayButton(s,show){const b=converseElement('converse-replay',s);if(b){b.hidden=!show;b.disabled=!show;b.onclick=()=>{if(!converseActive(s)||s.phase!=='ready'||!s.lastAudio)return;conversePrepareWeb(s,true);conversePrime(s);conversePlay(s,s.lastAudio);};}}
+    function converseLimit(s){converseReleaseWebMic(s);s.phase='limit';converseButton('practice-live-start','Turn limit reached',true);converseStatus(s.mode==='lesson'?'Turn allowance reached. Finish & grade your response.':'Turn allowance reached. End the conversation for feedback.');converseReplayButton(s,false);}
     function converseScheduleCapture(s,delay=230){
       if(!converseActive(s)||!s.handsFree||s.remaining===0||s.taskDone)return;
-      clearTimeout(s.autoTimer);s.phase='arming';converseButton('practice-live-start','Listening…',true);converseStatus('Your turn. Speak naturally.');
+      clearTimeout(s.autoTimer);s.phase='arming';converseButton('practice-live-start','Preparing…',true);converseStatus('Preparing microphone…');
       s.autoTimer=setTimeout(()=>{if(converseActive(s)&&s.handsFree&&s.phase==='arming')converseCapture(s,false);},delay);
     }
     function conversePlay(s,encoded){
       if(!converseActive(s))return;
-      if(!encoded){converseStopAudio(s);converseReplayButton(s,false);if(s.remaining===0)converseLimit(s);else converseReady(s,'Reply shown above. Voice playback unavailable. Tap Speak to continue.');return;}
-      s.lastAudio=encoded;s.phase='playing';converseReplayButton(s,false);converseButton('practice-live-start','Listening…',true);converseStatus('Your partner is speaking…');
+      if(!encoded){converseStopAudio(s);converseReplayButton(s,false);if(s.remaining===0)converseLimit(s);else if(s.handsFree&&!s.taskDone)converseScheduleCapture(s,180);else converseReady(s,'Reply shown above. Voice playback unavailable. Tap Speak to continue.');return;}
+      s.lastAudio=encoded;s.phase='playing';converseReplayButton(s,false);converseMuteWeb(s);converseButton('practice-live-start','Partner speaking…',true);converseStatus('Your partner is speaking…');
       const token=++s.playToken;let settled=false;
       const valid=()=>!settled&&converseActive(s)&&s.playToken===token;
       const done=failed=>{if(!valid())return;settled=true;converseStopAudio(s);
         if(s.remaining===0){converseLimit(s);return;}
-        if(failed){converseReady(s,'Audio did not play. Tap Replay or Speak.');converseReplayButton(s,true);return;}
+        if(failed){conversePauseAuto(s,'Audio did not play. Tap Replay or Speak to resume.');return;}
         s.idleRounds=0;if(s.mode==='lesson'&&s.taskDone){converseReady(s,'Your response is ready for review. Finish & grade, or speak again if needed.');converseReplayButton(s,true);}else if(s.handsFree)converseScheduleCapture(s);else{converseReady(s);converseReplayButton(s,true);}
       };
       const web=()=>{if(!valid())return;try{const p=s.player||new Audio();s.player=p;const audio=new Blob([converseDecode(encoded)],{type:'audio/wav'});s.audioUrl=URL.createObjectURL(audio);
@@ -4333,9 +4396,15 @@ function p7ReadingOptions(lesson,index,options){
       // iOS: the opt-in native player avoids WKWebView autoplay restrictions on automatic turns.
       if(s.nativePlayback&&s.nativePlugin){
         try{s.player?.pause();s.nativePlaying=true;Promise.resolve(s.nativePlugin.playConverse({wav:encoded})).then(result=>{if(!valid())return;s.nativePlaying=false;if(result?.finished===true)done(false);else web();},()=>{if(!valid())return;s.nativePlaying=false;web();});}catch{s.nativePlaying=false;web();}
+      }else if(s.webCtx?.state==='running'){
+        // The shared, gesture-unlocked context avoids browser autoplay blocking
+        // the second or later TTS reply. Fall back to the existing audio element.
+        try{const ctx=s.webCtx;const bytes=converseDecode(encoded);ctx.decodeAudioData(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)).then(buffer=>{
+          if(!valid())return;try{const p=ctx.createBufferSource();p.buffer=buffer;p.connect(ctx.destination);s.webPlayer=p;p.onended=()=>done(false);p.start();}catch{web();}
+        },()=>web());}catch{web();}
       }else web();
     }
-    function converseDispose(s){if(!s||!['turn-v1','lesson-turn-v1'].includes(s.engine))return;clearTimeout(s.usageTimer);clearTimeout(s.autoTimer);s.controller?.abort();s.capture?.cancel();s.capture=null;converseStopAudio(s,true);converseReplayButton(s,false);converseHideToggle(s);if(s.engine==='lesson-turn-v1'){document.getElementById('lesson-turn-controls')?.remove();const old=document.getElementById('live-conversation-start');if(old)old.hidden=!!s.legacyStartHidden;}}
+    function converseDispose(s){if(!s||!['turn-v1','lesson-turn-v1'].includes(s.engine))return;clearTimeout(s.usageTimer);clearTimeout(s.autoTimer);s.controller?.abort();s.capture?.cancel();s.capture=null;converseStopAudio(s,true);converseCloseWeb(s);converseReplayButton(s,false);converseHideToggle(s);if(s.engine==='lesson-turn-v1'){document.getElementById('lesson-turn-controls')?.remove();const old=document.getElementById('live-conversation-start');if(old)old.hidden=!!s.legacyStartHidden;}}
     function converseLeave(){
       const s=liveVoiceSession;if(!s||!['turn-v1','lesson-turn-v1'].includes(s.engine))return;s.closing=true;converseDispose(s);liveVoiceSession=null;
       if(s.engine==='lesson-turn-v1'){
@@ -4356,53 +4425,60 @@ function p7ReadingOptions(lesson,index,options){
     }
 
     function converseCapture(s,manual=false){
-      if(!converseActive(s)||s.capture||!['arming','ready'].includes(s.phase))return;if(s.mode==='lesson'&&manual)s.taskDone=false;
+      if(!converseActive(s)||s.capture||!['arming','ready'].includes(s.phase))return;if(s.mode==='lesson'&&manual)s.taskDone=false;if(manual)conversePrepareWeb(s,true);
       s.phase='preparing';converseReplayButton(s,false);converseStopAudio(s);converseButton('practice-live-start','Preparing microphone…',true);converseStatus('Preparing microphone…');
       let cancelled=false,finished=false,timer=null,meterTimer=null,stream=null,ctx=null,processor=null,source=null,sink=null,native=null,nativeStarted=false,count=0,rate=16000;
       const chunks=[],vad=converseVad();const auto=s.handsFree;let autoCapable=auto;
-      const clean=()=>{clearTimeout(timer);clearTimeout(meterTimer);try{if(processor)processor.onaudioprocess=null;processor?.disconnect();source?.disconnect();sink?.disconnect();}catch{}stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});};
+      const clean=()=>{clearTimeout(timer);clearTimeout(meterTimer);try{if(processor)processor.onaudioprocess=null;processor?.disconnect();source?.disconnect();sink?.disconnect();}catch{}if(!s.capture||s.capture===captureHandle)converseMuteWeb(s);};
       const stopNative=()=>converseNativeOp(async()=>{if(!nativeStarted)return null;nativeStarted=false;return await native.stop();});
-      const fail=e=>{clean();if(converseActive(s)&&!cancelled){s.capture=null;converseReady(s,e?.message||'Microphone unavailable. Tap Speak to try again.');converseReplayButton(s,!!s.lastAudio);}};
+      const fail=e=>{clean();if(converseActive(s)&&!cancelled){s.capture=null;conversePauseAuto(s,e?.message||'Microphone unavailable. Tap Speak to try again.');}};
       const cancel=()=>{cancelled=true;clean();if(native)void stopNative().catch(()=>{});};
       const finish=async(reason='manual')=>{
         if(cancelled||finished||!converseActive(s))return;finished=true;clean();
-        const empty=reason==='timeout'&&autoCapable&&vad.onset===null;
+        const empty=reason==='timeout'&&auto&&vad.onset===null;
         try{
           let raw;if(native)raw=await stopNative();
           if(cancelled||!converseActive(s))return;s.capture=null;
-          if(empty){s.idleRounds=(s.idleRounds||0)+1;if(s.handsFree&&s.idleRounds<2){converseReady(s);converseScheduleCapture(s,180);}else{converseReady(s,'Listening paused after silence. Tap Speak when ready.');converseReplayButton(s,!!s.lastAudio);}return;}
+          const rearm=()=>{if(converseActive(s)&&s.handsFree){converseReady(s,'Listening for your voice…');converseScheduleCapture(s,80);}else converseReady(s);};
+          let wav;
+          try{const boost=vad.onset!==null||reason==='manual';if(native){wav=converseNativeWav(raw,boost);}else{const pcm=new Float32Array(count);let at=0;for(const chunk of chunks){pcm.set(chunk,at);at+=chunk.length;}wav=converseWav(pcm,rate,boost);}}
+          catch(e){if(empty){rearm();return;}throw e;}
+          if(empty&&!converseRecordedSpeech(wav)){rearm();return;}
           if(reason==='manual'&&!native)conversePrime(s);
           s.phase='processing';converseButton('practice-live-start','Thinking…',true);converseStatus('Recognizing your Spanish…');
-          let wav;if(native){wav=converseNativeWav(raw,autoCapable&&vad.onset!==null?vad:null);}else{const pcm=new Float32Array(count);let at=0;for(const chunk of chunks){pcm.set(chunk,at);at+=chunk.length;}wav=converseWav(converseTrim(pcm,rate,autoCapable&&vad.onset!==null?vad:null),rate);}
           if(cancelled||!converseActive(s))return;
           // No silent loop during capture; the existing audio element is primed only for explicit taps.
           const history=(state.liveConversation||[]).slice(-10).map(t=>({speaker:t.speaker,text:t.text.slice(0,350)}));
           const out=await converseRequest(s,{action:'turn',sessionId:s.sessionId,wav:converseEncode(wav),history});if(!converseActive(s))return;
           if(Number.isFinite(out.remaining))s.remaining=out.remaining;if(out.transcript)addConversationTurn('You',out.transcript,'microphone');
-          if(!out.ok){converseStopAudio(s);if(out.code==='turn_limit'||out.code==='session_ended'||s.remaining===0){s.phase='limit';converseButton('practice-live-start','Conversation limit reached',true);converseStatus((out.error||'Conversation ended.')+(s.mode==='lesson'?' Finish & grade your response.':' End conversation for feedback.'));}else{converseReady(s,out.error||'Tap Speak and try again.');converseReplayButton(s,!!s.lastAudio);}return;}
+          if(!out.ok){converseStopAudio(s);if(out.code==='turn_limit'||out.code==='session_ended'||s.remaining===0){converseReleaseWebMic(s);s.phase='limit';converseButton('practice-live-start','Conversation limit reached',true);converseStatus((out.error||'Conversation ended.')+(s.mode==='lesson'?' Finish & grade your response.':' End conversation for feedback.'));}else{conversePauseAuto(s,out.error||'Tap Speak and try again.');}return;}
           if(s.mode==='lesson')s.taskDone=out.done===true;addConversationTurn('Conversation partner',out.reply,'assistant_audio');conversePlay(s,out.audio);
         }catch(e){if(converseActive(s)&&!cancelled){converseStopAudio(s);fail(e);}}
       };
-      const observe=(db,t)=>{if(!autoCapable||cancelled||finished||!converseActive(s))return;const before=vad.onset;if(converseVadSample(vad,db,t)){void finish('speech');return;}if(before===null&&vad.onset!==null)converseStatus('Listening… Pause briefly when finished.');};
-      s.capture={cancel,finish:()=>{if(s.phase==='recording')void finish('manual');}};
+      const observe=(db,t)=>{if(!autoCapable||cancelled||finished||!converseActive(s))return;const before=vad.onset;if(converseVadSample(vad,db,t)){void finish('speech');return;}if(before===null&&vad.onset!==null)converseStatus('Speech detected — pause about 3 seconds to send, or tap Send.');};
+      const captureHandle={cancel,finish:()=>{if(s.phase==='recording')void finish('manual');}};s.capture=captureHandle;
       (async()=>{try{
-        const cap=window.Capacitor,ios=cap?.getPlatform?.()==='ios',plugin=ios&&cap?.Plugins?.NahtivePronunciation;
-        if(plugin?.start&&plugin?.stop){
+        const plugin=converseNativeMic();
+        if(plugin){
           native=plugin;
           const info=await converseNativeOp(async()=>{if(cancelled||!converseActive(s))return null;const r=await native.start({converseMeter:auto});nativeStarted=true;return r;});
           if(cancelled||!converseActive(s)){cancel();return;}
           s.nativePlugin=native;s.nativePlayback=info?.conversePlayback===true;
           autoCapable=auto&&info?.metering===true;
           if(auto&&!autoCapable){s.handsFree=false;converseToggle(s);}
-          if(autoCapable){const poll=async()=>{if(cancelled||finished||!converseActive(s))return;try{const m=await native.meter();if(cancelled||finished||!converseActive(s))return;if(!m?.recording){void finish('timeout');return;}observe(Number(m.db),Number(m.seconds));}catch{autoCapable=false;s.handsFree=false;converseToggle(s);converseStatus('Automatic detection unavailable. Tap Send when finished.');return;}if(!finished&&!cancelled)meterTimer=setTimeout(poll,110);};meterTimer=setTimeout(poll,100);}
+          if(autoCapable){const poll=async()=>{if(cancelled||finished||!converseActive(s))return;try{const m=await native.meter();if(cancelled||finished||!converseActive(s))return;if(!m?.recording){void finish('timeout');return;}const db=Number.parseFloat(String(m.db??''));if(!Number.isFinite(db))throw Error('Microphone meter returned no level');observe(db,performance.now()/1000);}catch{autoCapable=false;s.handsFree=false;converseToggle(s);converseStatus('Automatic detection unavailable. Tap Send when finished.');return;}if(!finished&&!cancelled)meterTimer=setTimeout(poll,110);};meterTimer=setTimeout(poll,100);}
         }else{
-          const C=window.AudioContext||window.webkitAudioContext;if(!C||!navigator.mediaDevices?.getUserMedia)throw Error('Microphone recording unavailable on this device.');
-          ctx=new C();const resumed=ctx.resume().catch(()=>{});stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(cancelled||!converseActive(s)){clean();return;}await resumed;if(ctx.state==='suspended')await ctx.resume();if(cancelled||!converseActive(s)){clean();return;}
+          conversePrepareWeb(s,false);if(s.webInputError)throw s.webInputError;ctx=s.webCtx;if(!ctx||!s.webInput)throw Error('Microphone recording unavailable on this device.');
+          stream=await converseDeadline(s.webInput,15000,'Microphone permission was not granted. Tap Speak to retry.');if(cancelled||!converseActive(s)){clean();return;}
+          if(ctx.state!=='running')await converseDeadline(ctx.resume(),3500,'Audio is paused by your browser. Tap Speak to resume.');
+          if(cancelled||!converseActive(s)){clean();return;}
+          if(!stream.getAudioTracks().some(t=>t.readyState!=='ended'))throw Error('Microphone disconnected. Tap Speak to retry.');
+          stream.getAudioTracks().forEach(t=>t.enabled=true);
           rate=ctx.sampleRate;source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);sink=ctx.createGain();sink.gain.value=0;
           processor.onaudioprocess=e=>{if(cancelled||finished||!converseActive(s))return;const x=e.inputBuffer.getChannelData(0),n=Math.min(x.length,Math.max(0,Math.floor(rate*15)-count));if(n){const copy=new Float32Array(x.subarray(0,n));chunks.push(copy);count+=n;let sum=0;for(const p of copy)sum+=p*p;observe(20*Math.log10(Math.max(1e-5,Math.sqrt(sum/n))),count/rate);}if(count>=rate*15)void finish('timeout');};
           source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);
         }
-        if(cancelled||!converseActive(s)){cancel();return;}s.phase='recording';converseButton('practice-live-start','Send',false);converseStatus(autoCapable?'Your turn. Speak naturally; pause briefly to send.':'Recording… Tap Send when finished.');timer=setTimeout(()=>void finish('timeout'),14800);
+        if(cancelled||!converseActive(s)){cancel();return;}s.phase='recording';converseButton('practice-live-start','Send',false);converseStatus(autoCapable?'Listening for your voice… Speak now.':'Recording… Tap Send when finished.');timer=setTimeout(()=>void finish('timeout'),14800);
       }catch(e){if(native)void stopNative().catch(()=>{});fail(e);}})();
     }
     async function startTurnConverse(){
@@ -4415,7 +4491,7 @@ function p7ReadingOptions(lesson,index,options){
       const s={engine:'turn-v1',mode:'practice',owner:state.user.id,level:state.selectedLevel||'A1',situation:'Open-ended Spanish conversation',phase:'starting',closing:false,ready:false,remaining:null,transcriptTimers:{},handsFree:true,idleRounds:0,playToken:0};
       liveVoiceSession=s;state.liveConversation=[];state.liveConversationEvaluation=null;converseToggle(s);
       document.getElementById('practice-live-transcript')?.replaceChildren();const feedback=document.getElementById('practice-live-feedback');if(feedback){feedback.classList.add('hidden');feedback.replaceChildren();}
-      converseButton('practice-live-start','Starting…',true);converseButton('practice-live-end','End conversation',false);converseStatus('Getting your conversation ready…');conversePrime(s);
+      converseButton('practice-live-start','Starting…',true);converseButton('practice-live-end','End conversation',false);converseStatus('Getting your conversation ready…');conversePrepareWeb(s,true);conversePrime(s);
       try{const out=await converseRequest(s,{action:'start',level:s.level});if(!converseActive(s))return;if(!out.ok||!out.sessionId)throw Error(out.error||'Could not start conversation.');
         s.sessionId=out.sessionId;s.remaining=out.turnLimit;s.usageTimer=setTimeout(()=>{if(converseActive(s))void endLiveConversation();},Math.max(30,Math.min(600,Number(out.sessionMaxSeconds)||240))*1000);
         addConversationTurn('Conversation partner',out.reply,'assistant_audio');conversePlay(s,out.audio);
@@ -4444,7 +4520,7 @@ function p7ReadingOptions(lesson,index,options){
       if(!lessonTurnControls(s))return;
       liveVoiceSession=s;lessonConversationBusy=true;state.liveConversation=[];state.liveConversationEvaluation=null;state.step5RetrySession=null;state.step5Passed=false;state.step5LiveTranscript='';state.step5ScorePct=0;state.step5FeedbackHtml='';saveActiveSession();
       document.getElementById('live-conversation-transcript')?.replaceChildren();if(typeof setLessonSpeakingPhase==='function')setLessonSpeakingPhase('connecting');converseToggle(s);
-      converseButton('practice-live-start','Starting…',true);converseButton('practice-live-end','Finish & grade',true);converseStatus('Preparing your lesson conversation…');conversePrime(s);
+      converseButton('practice-live-start','Starting…',true);converseButton('practice-live-end','Finish & grade',true);converseStatus('Preparing your lesson conversation…');conversePrepareWeb(s,true);conversePrime(s);
       try{
         const out=await converseRequest(s,{action:'start',level:s.level,lessonId:String(lesson.id),situation,objective:String(lesson.curriculum?.objective||lesson.title||'').slice(0,300),target:String(opi.targetEs||'').slice(0,250)});
         if(!converseActive(s))return;if(!out.ok||!out.sessionId){const e=Error(out.error||'Could not start lesson conversation.');e.code=out.code;e.quota=out.quota;throw e;}
