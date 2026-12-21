@@ -40,8 +40,16 @@ test('connection backlog, device fault, and hard cutoff stop microphone immediat
 test('server ending stops audio and requires explicit confirmed close',async()=>{
  const f=fixture();await f.ready();f.socket.event({type:'ending'});assert.equal(f.client.state,'stopping');f.frame();assert.equal(f.socket.sent.length,1);f.socket.close();assert.equal((await f.client.ended).confirmed,false);
 });
-test('idle silence never causes automatic restarts',async()=>{
- const f=fixture();await f.ready();f.advance(26000);assert.equal(f.socket.sent.at(-1).type,'stop');assert.equal(f.client.state,'stopping');
+test('quiet pauses do not end a session and the hard cutoff is still enforced',async()=>{
+ const f=fixture();await f.ready();f.advance(26000);assert.equal(f.client.state,'active');f.frame();f.advance(30000);assert.equal(f.client.state,'active');f.frame();f.advance(124001);assert.equal(f.client.state,'stopping');assert.equal(f.socket.sent.at(-1).type,'stop');
+ f.socket.event({type:'ended',confirmed:true,code:'stopped'});assert.deepEqual(await f.client.ended,{confirmed:true,reason:'session_limit'});
+});
+test('confirmed provider close preserves the reason rather than treating it as user stop',async()=>{
+ const f=fixture();await f.ready();f.socket.event({type:'ending',code:'input_timeout'});f.socket.event({type:'ended',confirmed:true,code:'input_timeout'});assert.deepEqual(await f.client.ended,{confirmed:true,reason:'input_timeout'});
+ const g=fixture();await g.ready();g.socket.event({type:'ended',confirmed:true,code:'provider_connection_lost'});assert.deepEqual(await g.client.ended,{confirmed:true,reason:'provider_connection_lost'});
+});
+test('playback backlog is distinguishable from a normal confirmed end',async()=>{
+ const f=fixture();await f.ready();f.audio.play=()=>{throw Error('playback_backlog');};f.socket.onmessage({data:new ArrayBuffer(960)});assert.equal(f.client.state,'stopping');f.socket.event({type:'ended',confirmed:true,code:'stopped'});assert.deepEqual(await f.client.ended,{confirmed:true,reason:'playback_backlog'});
 });
 test('worklet generates exact 20ms frames at common sample rates with valid PCM16',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../src/audio/converse-pilot-worklet.js'),'utf8');
