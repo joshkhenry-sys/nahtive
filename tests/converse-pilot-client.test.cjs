@@ -9,7 +9,7 @@ function fixture(overrides={}){
  let callbacks;
  const audio={prepare:async()=>{trace.push('prepare');},start(){trace.push('start');},play(x){trace.push(['play',x.byteLength]);},close(){trace.push('close');}};
  const client=createClient({settings,level:'A2',getToken:async()=>token(settings.issuer),makeSocket:url=>{trace.push(['dial',url]);return socket;},makeAudio:o=>{callbacks=o;return audio;},notify:e=>statuses.push(e),onTranscript:(...x)=>transcripts.push(x),now:()=>t,schedule:(fn,ms)=>{timers.set(++id,{fn,at:t+ms});return id;},cancel:k=>timers.delete(k),...overrides});
- async function ready(){assert.equal(await client.start(),true);socket.open();socket.event({type:'ready',sessionSeconds:180});}
+ async function ready(extra={}){assert.equal(await client.start(),true);socket.open();socket.event({type:'ready',sessionSeconds:180,...extra});}
  return{client,socket,audio,trace,statuses,transcripts,ready,frame:()=>callbacks.onFrame(new ArrayBuffer(960)),fault:()=>callbacks.onFault(),playback:playing=>callbacks.onPlayback(playing),advance(ms){t+=ms;for(const [k,v] of [...timers])if(v.at<=t&&timers.delete(k))v.fn();}};
 }
 test('configuration is opt in and rejects arbitrary or insecure endpoint shapes',()=>{
@@ -90,9 +90,26 @@ test('founder Converse has no engine-switch control and never falls back on live
  vm.runInNewContext(source,context);const ui=context.NahtiveConversePilotUI;
  context.billingEntitlement={founder:false};ui.refresh();assert.equal(span.textContent,'Start talking');assert.equal(ui.startDefault(),false);assert(!elements.has('practice-live-pilot-standard'));context.billingEntitlement={founder:true};ui.refresh();assert.equal(span.textContent,'Start live conversation');
  assert.equal(ui.startDefault(),true);assert.match(statuses.at(-1),/Live conversation audio is unavailable/);assert.equal(standardCalls,0);
- assert(!elements.has('practice-live-pilot-standard'));assert.match(note.textContent,/Speak naturally/);
+ assert(!elements.has('practice-live-pilot-standard'));assert.match(note.textContent,/up to 90 seconds/);
  assert.doesNotMatch(statuses.at(-1),/standard graded practice/i);
  elements.set('practice-live-pilot-standard',{remove:()=>elements.delete('practice-live-pilot-standard')});ui.refresh();assert(!elements.has('practice-live-pilot-standard'));
  context.liveVoiceSession={engine:'premium-live-pilot'};assert.equal(ui.startDefault(),true);ui.refresh();assert(!elements.has('practice-live-pilot-standard'));assert.equal(standardCalls,0);
  context.liveVoiceSession=null;context.state.plan='pro';context.billingOwner='different-user';ui.refresh();assert.equal(ui.startDefault(),false);assert.equal(span.textContent,'Start talking');assert.match(note.textContent,/get feedback/);assert(!elements.has('practice-live-pilot-standard'));
+});
+
+test('countdown follows server remaining lease rather than restarting the full timer',async()=>{
+ const f=fixture();await f.ready({sessionSeconds:90,remainingMs:75000});
+ assert.equal(f.statuses.at(-1).seconds,75);f.advance(1000);assert.equal(f.statuses.at(-1).seconds,74);
+ f.advance(73999);assert.equal(f.client.state,'active');f.advance(1);assert.equal(f.client.state,'stopping');assert.equal(f.socket.sent.at(-1).type,'stop');
+});
+test('confirmed usage is displayed only from a valid server settlement',async()=>{
+ const f=fixture();await f.ready();f.client.stop();
+ const usage={chargedSeconds:58,pilotRemainingSeconds:315,overrun:false};
+ f.socket.event({type:'ended',confirmed:true,usage});assert.deepEqual(await f.client.ended,{confirmed:true,reason:'user_stop',usage});
+ const g=fixture();await g.ready();g.socket.event({type:'ended',confirmed:false,usage});assert.equal((await g.client.ended).usage,undefined);
+ const h=fixture();await h.ready();h.socket.event({type:'ended',confirmed:true,usage:{...usage,pilotRemainingSeconds:601}});assert.equal((await h.client.ended).usage,undefined);
+});
+test('budget gate reason is preserved with no retry or old-engine start',async()=>{
+ const f=fixture();assert(await f.client.start());f.socket.open();f.socket.event({type:'ending',code:'live_allowance_reached'});f.socket.close();
+ assert.equal((await f.client.ended).reason,'live_allowance_reached');assert.equal(f.trace.filter(x=>Array.isArray(x)&&x[0]==='dial').length,1);
 });
