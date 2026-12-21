@@ -1,0 +1,8 @@
+{
+  "name": "nahtive-database-replay-tests",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {"test": "node --test voice-grants.test.mjs"},
+  "dependencies": {"@electric-sql/pglite": "0.3.15"}
+}

@@ -1,0 +1,7 @@
+-- REVIEW ONLY. Not a migration. Do not run against production.
+-- Tested with an isolated, synthetic fixture: free final-lesson eligibility
+-- needs these fields; no change to client roles, entitlements, or write access.
+GRANT SELECT (id, user_id, lesson_data, created_at)
+  ON public.generated_lessons TO service_role;
+GRANT SELECT (user_id, lesson_id)
+  ON public.learner_generated_attempts TO service_role;
