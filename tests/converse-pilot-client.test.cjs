@@ -69,20 +69,22 @@ test('mic continues streaming while partner audio plays; no manual turn or send 
  assert.equal(f.client.state,'active');assert.equal(f.trace.filter(x=>x==='start').length,1);
  f.client.abandon();
 });
-test('private preview primary control defaults to live and standard practice is distinctly labeled',()=>{
+test('founder Converse has no engine-switch control and never falls back on live start failure',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../src/audio/converse-pilot-ui.js'),'utf8');
  const elements=new Map(),span={textContent:'Start talking'},primary={querySelector:()=>span,setAttribute(n,v){this[n]=v},getAttribute(n){return this[n]}};
- const root={appendChild(b){elements.set(b.id,b);}};
+ const note={textContent:''};
  elements.set('practice-live-start',primary);
- const doc={querySelector:()=>root,getElementById:id=>elements.get(id)||null,createElement:()=>({addEventListener(n,fn){this[n]=fn;}})};
+ const doc={querySelector:()=>note,getElementById:id=>elements.get(id)||null,createElement:()=>{throw Error('unexpected fallback control');}};
  let standardCalls=0;const statuses=[];
  const context={document:doc,location:{origin:'https://www.nahtive.com'},navigator:{},state:{user:{id:'owner'},plan:'pro',activeWorkspaceView:'conversation'},billingOwner:'owner',billingEntitlement:{founder:true},sbClient:{},liveVoiceSession:null,converseReviewBusy:false,lessonConversationBusy:false,phase5SpeakingBusy:false,converseStatus:x=>statuses.push(x),startTurnConverse:()=>{standardCalls++;}};
  context.NahtiveConversePilot={config:()=>({issuer:'https://issuer.example.org/auth/v1'})};
  context.NahtiveConversePilotConfig={enabled:true,clientOrigin:context.location.origin,founderOnly:true};
  vm.runInNewContext(source,context);const ui=context.NahtiveConversePilotUI;
  context.billingEntitlement={founder:false};ui.refresh();assert.equal(span.textContent,'Start talking');assert.equal(ui.startDefault(),false);assert(!elements.has('practice-live-pilot-standard'));context.billingEntitlement={founder:true};ui.refresh();assert.equal(span.textContent,'Start live conversation');
- assert.equal(ui.startDefault(),true);assert.match(statuses.at(-1),/Live pilot audio is unavailable/);assert.equal(standardCalls,0);
- const fallback=elements.get('practice-live-pilot-standard');assert.equal(fallback.textContent,'Standard graded practice');fallback.click();assert.equal(standardCalls,1);
- context.liveVoiceSession={engine:'turn-v1'};assert.equal(ui.startDefault(),false);ui.refresh();assert.equal(fallback.hidden,true);
- context.liveVoiceSession=null;context.state.plan='pro';context.billingOwner='different-user';ui.refresh();assert.equal(ui.startDefault(),false);assert.equal(span.textContent,'Start talking');assert.equal(fallback.hidden,true);
+ assert.equal(ui.startDefault(),true);assert.match(statuses.at(-1),/Live conversation audio is unavailable/);assert.equal(standardCalls,0);
+ assert(!elements.has('practice-live-pilot-standard'));assert.match(note.textContent,/Speak naturally/);
+ assert.doesNotMatch(statuses.at(-1),/standard graded practice/i);
+ elements.set('practice-live-pilot-standard',{remove:()=>elements.delete('practice-live-pilot-standard')});ui.refresh();assert(!elements.has('practice-live-pilot-standard'));
+ context.liveVoiceSession={engine:'premium-live-pilot'};assert.equal(ui.startDefault(),true);ui.refresh();assert(!elements.has('practice-live-pilot-standard'));assert.equal(standardCalls,0);
+ context.liveVoiceSession=null;context.state.plan='pro';context.billingOwner='different-user';ui.refresh();assert.equal(ui.startDefault(),false);assert.equal(span.textContent,'Start talking');assert.match(note.textContent,/get feedback/);assert(!elements.has('practice-live-pilot-standard'));
 });
