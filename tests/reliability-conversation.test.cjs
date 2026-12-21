@@ -44,6 +44,7 @@ function harness({platform='ios',meter=true,turnReply=null,denyMic=false}={}){
   fetch:async(url,opt)=>{assert.equal(opt.headers.Authorization,'Bearer fixture-only');const body=JSON.parse(opt.body);const endpoint=new URL(url).pathname.split('/').pop();assert.ok(['converse-turn','lesson-voice-turn'].includes(endpoint));calls.push({kind:'request',endpoint,body});if(fetchOverride)return fetchOverride(body);const d=body.action==='start'?{sessionId:'fixture-session',turnLimit:8,sessionMaxSeconds:240,reply:'Hola',audio:'AQID'}:(turnReply??{transcript:'Un café, por favor.',reply:'Aquí tiene.',audio:'AQID',remaining:7,done:endpoint==='lesson-voice-turn'});return{ok:true,status:200,json:async()=>d}},
   endLiveConversation:async()=>{calls.push({kind:'end'});if(c.liveVoiceSession?.lessonRealtime){c.liveVoiceSession.stream.getTracks().forEach(t=>t.stop());c.liveVoiceSession.pc.close();c.liveVoiceSession=null}else c.converseLeave()}
  });
+ vm.runInContext(readFileSync(join(__dirname,'..','src/audio/conversation-audio.js'),'utf8'),c,{filename:'conversation-audio.js'});
  vm.runInContext(source,c,{filename:'index.html conversation'});
  audioFiles.push(c.converseEncode(c.converseWav(pcm,16000)));
  const finishGreeting=async()=>{const s=c.liveVoiceSession;assert.equal(s.phase,'playing');assert.equal(typeof s.player.onended,'function');s.player.onended();await flush()};

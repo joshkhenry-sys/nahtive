@@ -61,6 +61,8 @@ class OfflineBrowser(unittest.TestCase):
     route.fulfill(status=200,content_type="text/html",body=(ROOT/"index.html").read_text(encoding="utf-8"))
    elif url.netloc=="nahtive-fixture.invalid" and url.path=="/nahtive-analytics.js":
     route.fulfill(status=200,content_type="application/javascript",body=(ROOT/"nahtive-analytics.js").read_text(encoding="utf-8"))
+   elif url.netloc=="nahtive-fixture.invalid" and url.path in ("/src/audio/conversation-audio.js","/src/learning/lesson-language.js"):
+    route.fulfill(status=200,content_type="application/javascript",body=(ROOT/url.path.lstrip("/")).read_text(encoding="utf-8"))
    elif url.netloc=="cdn.jsdelivr.net" and "@supabase/supabase-js" in url.path:
     route.fulfill(status=200,content_type="application/javascript",body=SUPABASE_FIXTURE)
    elif url.netloc=="cdn.tailwindcss.com":
@@ -85,6 +87,7 @@ class OfflineBrowser(unittest.TestCase):
   page.on("pageerror",lambda error:errors.append(str(error)))
   page.goto(ORIGIN+"/",wait_until="domcontentloaded")
   page.wait_for_function("typeof state!=='undefined' && typeof sbClient!=='undefined' && sbClient!==null && !document.documentElement.classList.contains('nahtive-first-paint')")
+  assert page.evaluate("typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function'")
   return page,unexpected,errors
 
  def exercise(self,width,height):

@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as d:
         file=Path(d)/("inline-"+str(index)+ext)
         file.write_text(source,encoding="utf-8")
         subprocess.run(["node","--check",str(file)],check=True)
-files=[ROOT/name for name in ("nahtive-analytics.js","seo-library.js","seo-listening.js")]+list((ROOT/"mobile").glob("*.cjs"))
+files=[ROOT/name for name in ("nahtive-analytics.js","seo-library.js","seo-listening.js")]+list((ROOT/"mobile").glob("*.cjs"))+list((ROOT/"src").rglob("*.js"))
 for file in files:
     subprocess.run(["node","--check",str(file)],check=True)
 print(f"Passed syntax checks: {len(parser.scripts)} inline JS, {parser.json_count} JSON-LD, {len(files)} separate scripts.")
