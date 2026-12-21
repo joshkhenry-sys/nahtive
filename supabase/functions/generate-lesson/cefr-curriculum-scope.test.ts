@@ -29,7 +29,7 @@ Deno.test("all 24 curriculum units and 96 objectives resolve to a CEFR scope", (
   assert(objectiveCount === 96, "Expected exactly 96 curriculum objective mappings");
 });
 
-Deno.test("each CEFR level has progressively broader listening and response review bands", () => {
+Deno.test("CEFR bands preserve intentionally shorter A2 listening and broader higher-level review bands", () => {
   const levels = ["A1","A2","B1","B2","C1","C2"];
   const listening: number[] = [];
   const response: number[] = [];
@@ -39,10 +39,25 @@ Deno.test("each CEFR level has progressively broader listening and response revi
     listening.push(scope.listeningReviewWords);
     response.push(scope.responseReviewWords);
   }
+  // The A2 difficulty calibration intentionally shortened its listening review
+  // band (commit a94c720) without lowering the independent response band.
+  assert(listening[0] === 48, "Preserve the A1 listening review threshold");
+  assert(listening[1] === 40, "Preserve the intentionally shorter A2 listening threshold");
+  assert(response[1] === 16, "Preserve the calibrated A2 independent response threshold");
+  assert(listening[2] > Math.max(listening[0], listening[1]), "B1 listening must exceed both beginner bands");
+  for (let i = 3; i < levels.length; i++) {
+    assert(listening[i] > listening[i - 1], "Higher-level listening review bands must rise");
+  }
   for (let i = 1; i < levels.length; i++) {
-    assert(listening[i] > listening[i - 1], "Listening review bands must rise by level");
     assert(response[i] > response[i - 1], "Independent response review bands must rise by level");
   }
+});
+
+Deno.test("A2 review band detects excessive listening and independent response", () => {
+  const scope = getCEFRScope("A2", { code: "A2.01" }, { id: "A2-U01-OBJ1" });
+  const lesson = {level:"A2", blindListening:{promptEs:Array(81).fill("palabra").join(" ")}, opiScenario:{targetEs:Array(33).fill("palabra").join(" ")}};
+  const errors = validateCEFRScope(lesson, scope);
+  assert(errors.length === 2, "Both calibrated A2 severe overruns must be flagged");
 });
 
 Deno.test("scope guard rejects severe listening and target-response overruns", () => {
