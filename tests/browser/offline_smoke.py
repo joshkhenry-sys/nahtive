@@ -2,6 +2,9 @@
 CDN utility CSS and Supabase are stubbed; this is not a visual or provider test.
 """
 import os
+import json
+import subprocess
+import selectors
 import pathlib
 import unittest
 from urllib.parse import urlparse
@@ -37,6 +40,46 @@ LESSON={
  "assemble":{"targetEs":"Me llamo Ana.","promptEn":"My name is Ana.","tiles":["Me","llamo","Ana."]},
  "opiScenario":{"targetEs":"Me llamo Ana.","situationEn":"Introduce yourself.","hintEn":"Say your name."}
 }
+class VoiceBridge:
+ def __init__(self):
+  self.child=subprocess.Popen(["node",str(ROOT/"tests/database-replay/voice-bridge.mjs")],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=0)
+  self.pending=b""
+  self.selector=selectors.DefaultSelector()
+  self.selector.register(self.child.stdout,selectors.EVENT_READ)
+  try:
+   self.info=self.read()
+   assert self.info["ready"]
+  except BaseException:
+   self.close()
+   raise
+
+ def read(self):
+  import time
+  deadline=time.monotonic()+30
+  while True:
+   while b"\n" in self.pending:
+    line,self.pending=self.pending.split(b"\n",1)
+    if line.startswith(b"VOICE_FIXTURE "):
+     data=json.loads(line[len(b"VOICE_FIXTURE "):])
+     if "fixtureError" in data: raise AssertionError(data["fixtureError"])
+     return data
+   if not self.selector.select(max(0,deadline-time.monotonic())): raise TimeoutError("Local voice fixture response timed out")
+   chunk=os.read(self.child.stdout.fileno(),65536)
+   if not chunk: raise RuntimeError("Local voice fixture exited")
+   self.pending+=chunk
+
+ def request(self,payload):
+  self.child.stdin.write((json.dumps(payload)+"\n").encode())
+  return self.read()
+
+ def close(self):
+  self.selector.close()
+  if self.child.stdin: self.child.stdin.close()
+  try:self.child.wait(timeout=10)
+  except subprocess.TimeoutExpired:
+   self.child.kill();self.child.wait()
+  if self.child.stdout:self.child.stdout.close()
+
 class OfflineBrowser(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
@@ -50,7 +93,7 @@ class OfflineBrowser(unittest.TestCase):
   cls.browser.close()
   cls.pw.stop()
 
- def create_page(self, width, height):
+ def create_page(self, width, height, voice_bridge=None):
   context=self.browser.new_context(viewport={"width":width,"height":height},service_workers="block")
   self.addCleanup(context.close)
   unexpected=[]
@@ -67,6 +110,11 @@ class OfflineBrowser(unittest.TestCase):
     route.fulfill(status=200,content_type="application/javascript",body=SUPABASE_FIXTURE)
    elif url.netloc=="cdn.tailwindcss.com":
     route.fulfill(status=200,content_type="application/javascript",body="window.tailwind={config:{}};")
+   elif voice_bridge and url.netloc=="vhjnjajxfvpxvvdfxzmo.supabase.co" and url.path in ("/functions/v1/converse-turn","/functions/v1/lesson-voice-turn","/functions/v1/create-live-token") and req.method=="POST":
+    # The original app URL is intercepted and never visited. Forward the real
+    # request body to a local child process over stdin, never HTTP.
+    result=voice_bridge.request({"op":"request","name":url.path.split("/")[-1],"method":req.method,"auth":req.headers.get("authorization",""),"body":req.post_data_json})
+    route.fulfill(status=result["status"],content_type="application/json",headers={"Access-Control-Allow-Origin":"*"},body=json.dumps(result["body"]))
    elif req.resource_type in ("fetch","xhr","websocket"):
     unexpected.append((req.method,url.hostname,url.path))
     route.abort()
@@ -274,6 +322,66 @@ class OfflineBrowser(unittest.TestCase):
   self.assertEqual(page.evaluate("window.__fixtureInvocations"),[])
   self.assertEqual(unexpected,[])
   self.assertEqual(errors,[])
+
+ def test_voice_browser_to_backend_release_candidate(self):
+  bridge=VoiceBridge()
+  self.addCleanup(bridge.close)
+  page,unexpected,errors=self.create_page(390,844,bridge)
+  # Simulated native recorder and player. Actual application controller, audio
+  # normalization, HTTP contract, Edge handlers and PostgreSQL quota logic run.
+  page.evaluate("""info=>{
+    state.user={id:info.userId};state.selectedLevel='A1';
+    sbClient.auth.getSession=async()=>({data:{session:{access_token:info.token}}});
+    let recording=false;
+    window.Capacitor={getPlatform:()=> 'ios',isNativePlatform:()=>true,Plugins:{NahtivePronunciation:{
+      start:async()=>{if(recording)throw Error('duplicate microphone start');recording=true;return {metering:false,conversePlayback:true};},
+      stop:async()=>{if(!recording)throw Error('duplicate microphone stop');recording=false;return {wav:info.wav};},
+      playConverse:async()=>({finished:true}),stopConversePlayback:async()=>({})
+    }}};
+    window.Audio=class {play(){if(!this.loop){this.timer=setTimeout(()=>this.onended?.(),10);}return Promise.resolve();}pause(){clearTimeout(this.timer);}removeAttribute(){}load(){}};
+    document.getElementById('view-home').classList.remove('hidden');
+    document.getElementById('conversation-workspace').classList.remove('hidden');
+  }""",bridge.info)
+  # Start via real controller; send via actual control after automatic arm.
+  page.evaluate("startLiveConversation('practice')")
+  page.wait_for_function("liveVoiceSession?.phase==='recording'")
+  page.locator("#practice-live-start").evaluate("b=>b.click()")
+  page.wait_for_function("liveVoiceSession?.phase==='ready' && state.liveConversation.some(t=>t.speaker==='You')")
+  assert page.evaluate("liveVoiceSession.remaining")==11
+  expect(page.locator("#practice-live-transcript")).to_contain_text("Hola, me llamo Ana.")
+  expect(page.locator("#practice-live-transcript")).to_contain_text("Muy bien. ¿Y tú?")
+  trace=bridge.request({"op":"trace"})
+  self.assertEqual(trace["calls"],["auth","rpc:converse_start_v1","provider:tts","auth","rpc:converse_reserve_turn_v1","provider:stt","provider:text","provider:tts"])
+  # Text provider timeout must retain the transcript and remaining allowance.
+  bridge.request({"op":"fault","value":"text-timeout"})
+  page.locator("#practice-live-start").evaluate("b=>b.click()")
+  page.wait_for_function("liveVoiceSession?.phase==='recording'")
+  page.locator("#practice-live-start").evaluate("b=>b.click()")
+  page.wait_for_function("liveVoiceSession?.phase==='ready' && liveVoiceSession.remaining===10")
+  assert page.evaluate("state.liveConversation.filter(t=>t.speaker==='You'&&t.source==='microphone').length")==2
+  expect(page.locator("#practice-live-status")).to_contain_text("temporarily unavailable")
+  page.evaluate("converseLeave()")
+  bridge.request({"op":"fault","value":"none"})
+  lesson={**LESSON,"id":"lesson-11"}
+  page.evaluate("""lesson=>{
+    allLessons=[lesson];state.activeLesson=lesson;state.step=5;state.step5Passed=false;state.step5RetrySession=null;
+    document.getElementById('view-home').classList.add('hidden');
+    document.getElementById('conversation-workspace').classList.add('hidden');
+    document.getElementById('view-lesson').classList.remove('hidden');renderLessonStep();
+  }""",lesson)
+  page.evaluate("startLiveConversation('lesson')")
+  page.wait_for_function("liveVoiceSession?.engine==='lesson-turn-v1' && liveVoiceSession.phase==='recording'")
+  page.locator("#lesson-turn-start").evaluate("b=>b.click()")
+  page.wait_for_function("liveVoiceSession?.phase==='ready' && liveVoiceSession.taskDone")
+  assert page.evaluate("liveVoiceSession.remaining")==7
+  expect(page.locator("#live-conversation-transcript")).to_contain_text("Hola, me llamo Ana.")
+  expect(page.locator("#lesson-primary-btn")).to_have_text("Finish & grade")
+  trace=bridge.request({"op":"trace"})
+  self.assertEqual(trace["calls"][-9:],["auth","rpc:lesson_voice_start_v1","provider:text","provider:tts","auth","rpc:lesson_voice_reserve_turn_v1","provider:azure","provider:text","provider:tts"])
+  self.assertEqual(trace["unexpected"],[])
+  self.assertEqual(unexpected,[])
+  self.assertEqual(errors,[])
+  page.evaluate("converseLeave()")
 
  def test_signed_out_user_can_open_and_close_account(self):
   page,unexpected,errors=self.create_page(1280,900)
