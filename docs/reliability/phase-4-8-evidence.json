@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "candidate": "99b330801e0d36df3ce4eddb81efdb137975b9f0",
+  "productionBaseline": "11f964ff5bb33e59f6350257a1696fc33239842e",
+  "checks": {
+    "ci": {
+      "status": "passed",
+      "candidate": "99b330801e0d36df3ce4eddb81efdb137975b9f0",
+      "productionBaseline": "11f964ff5bb33e59f6350257a1696fc33239842e",
+      "capturedAt": "2026-12-21T15:17:23.449Z",
+      "reference": "GitHub runs 50829493100 and 50829493061",
+      "details": {
+        "jobs": {
+          "Offline regression and syntax": "success",
+          "Isolated browser interaction checks": "success",
+          "Isolated database and voice integration": "success",
+          "Curriculum and assessment checks": "success",
+          "Disposable Auth, PostgREST and Edge staging": "success"
+        },
+        "runIds": [
+          50829493100,
+          50829493061
+        ]
+      }
+    },
+    "productionBaseline": {
+      "status": "passed",
+      "candidate": "99b330801e0d36df3ce4eddb81efdb137975b9f0",
+      "productionBaseline": "11f964ff5bb33e59f6350257a1696fc33239842e",
+      "capturedAt": "2026-12-21T15:17:23.449Z",
+      "reference": "Read-only production alias, Edge bundle metadata and independently verified recovery inventory",
+      "details": {
+        "projectRef": "vhjnjajxfvpxvvdfxzmo",
+        "verifiedFunctions": 14,
+        "sourceInventoryMatched": true,
+        "webReady": true,
+        "webCommitMatches": true
+      }
+    },
+    "sourceRollback": {
+      "status": "passed",
+      "candidate": "99b330801e0d36df3ce4eddb81efdb137975b9f0",
+      "productionBaseline": "11f964ff5bb33e59f6350257a1696fc33239842e",
+      "capturedAt": "2026-12-21T15:17:23.449Z",
+      "reference": "Local byte-exact private source rehearsal, candidate Git blob identities checked",
+      "details": {
+        "kind": "source-rollback-rehearsal",
+        "passed": true,
+        "functions": 14,
+        "sourceFiles": 24,
+        "verifiedRecoveryFiles": 53,
+        "touchedFunctions": [
+          "converse-turn",
+          "create-live-token",
+          "lesson-voice-turn"
+        ],
+        "restoredExactly": true,
+        "candidateHashes": {
+          "converse-turn/index.ts": "ecfe78eaff38d74a24fbadd479c0d2b1f822250fdd59961dc0f401e1be65d824",
+          "create-live-token/index.ts": "d5c65c337696074e7449b8a0206dbc5c4f0231f2457f309d856e79d5e85ed772",
+          "lesson-voice-turn/index.ts": "526673c5eb3894d95d78f1065d2c9d6618c646dbd15468ada246475d1e90df53",
+          "_shared/voice-integration.ts": "366b6a27fa2074a860bd669d4a2bb4c0fb9a62c9978969da348119b42de23618"
+        },
+        "limitations": "Local byte-level rehearsal only; does not restore a hosted Edge version, web deployment, database, secrets or native build."
+      }
+    },
+    "grantRehearsal": {
+      "status": "passed",
+      "candidate": "99b330801e0d36df3ce4eddb81efdb137975b9f0",
+      "productionBaseline": "11f964ff5bb33e59f6350257a1696fc33239842e",
+      "capturedAt": "2026-12-21T15:17:23.449Z",
+      "reference": "voice-grant-rollback.test.mjs (isolated PGlite only)",
+      "details": {
+        "requiredReadsAfterGrant": true,
+        "originalAclRestored": true,
+        "unrelatedAclPreserved": true,
+        "quotaStillEnforced": true
+      }
+    },
+    "stagingIsolation": {
+      "status": "not-run"
+    },
+    "liveConverse": {
+      "status": "not-run"
+    },
+    "liveLessonFallback": {
+      "status": "not-run"
+    },
+    "desktopBrowser": {
+      "status": "not-run"
+    },
+    "iphoneSafari": {
+      "status": "not-run"
+    },
+    "iosNative": {
+      "status": "not-run"
+    },
+    "androidNative": {
+      "status": "not-run"
+    },
+    "premiumRealtime": {
+      "status": "not-run"
+    },
+    "billingAuth": {
+      "status": "not-run"
+    },
+    "rollbackReadiness": {
+      "status": "not-run"
+    },
+    "productionPrivileges": {
+      "status": "failed",
+      "candidate": "99b330801e0d36df3ce4eddb81efdb137975b9f0",
+      "productionBaseline": "11f964ff5bb33e59f6350257a1696fc33239842e",
+      "capturedAt": "2026-12-21T15:17:23.449Z",
+      "reference": "Read-only live catalog: both lesson-related column grants remain missing",
+      "details": {
+        "lessons_rls": true,
+        "attempts_rls": true,
+        "converse_rls": true,
+        "lesson_voice_rls": true,
+        "lesson_required_read": false,
+        "attempt_required_read": false,
+        "lesson_broad_read": false,
+        "attempt_broad_read": false,
+        "attempt_transcript_read": false,
+        "lesson_write_access": false,
+        "voice_rpc_privileges": {
+          "public.converse_start_v1(uuid,text)": {
+            "exists": true,
+            "definer": false,
+            "anon_execute": false,
+            "service_execute": true,
+            "authenticated_execute": false
+          },
+          "public.converse_reserve_turn_v1(uuid,uuid)": {
+            "exists": true,
+            "definer": false,
+            "anon_execute": false,
+            "service_execute": true,
+            "authenticated_execute": false
+          },
+          "public.lesson_voice_reserve_turn_v1(uuid,uuid)": {
+            "exists": true,
+            "definer": false,
+            "anon_execute": false,
+            "service_execute": true,
+            "authenticated_execute": false
+          },
+          "public.consume_live_conversation_usage(uuid,text,text,text)": {
+            "exists": true,
+            "definer": false,
+            "anon_execute": false,
+            "service_execute": true,
+            "authenticated_execute": false
+          },
+          "public.lesson_voice_start_v1(uuid,text,text,text,text,text)": {
+            "exists": true,
+            "definer": false,
+            "anon_execute": false,
+            "service_execute": true,
+            "authenticated_execute": false
+          }
+        }
+      }
+    }
+  }
+}
