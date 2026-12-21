@@ -2665,6 +2665,8 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
   <script src="/src/learning/lesson-session.js"></script>
   <script src="/src/learning/lesson-progress.js"></script>
   <script src="/src/learning/lesson-view.js"></script>
+  <script src="/src/account/learner-storage.js"></script>
+  <script src="/src/account/cloud-sync.js"></script>
   <!-- ===================================================================== -->
   <script>
     const LEVELS = [
@@ -3316,22 +3318,11 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
     }
 
     function persistGeneratedLessons() {
-      try {
-        const generated = allLessons.filter(lesson => lesson.generated === true);
-        localStorage.setItem(learnerStorageKey(KEYS.GENERATED), JSON.stringify(generated));
-      } catch (_e) {}
+      try{return globalThis.NahtiveLearnerStorage.persistGenerated(localStorage,KEYS.GENERATED,state.user?.id,allLessons);}catch(_e){return false;}
     }
 
     function loadGeneratedLessons() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(learnerStorageKey(KEYS.GENERATED)) || '[]');
-        if (!Array.isArray(saved)) return;
-        const valid = saved.filter(isValidLesson);
-        const existingIds = new Set(allLessons.map(lesson => lesson.id));
-        valid.forEach(lesson => {
-          if (!existingIds.has(lesson.id)) allLessons.push(lesson);
-        });
-      } catch (_e) {}
+      try{globalThis.NahtiveLearnerStorage.loadGenerated(localStorage,KEYS.GENERATED,state.user?.id,allLessons,isValidLesson);}catch(_e){}
     }
 
     async function loadCurriculumCatalog() {
@@ -3428,29 +3419,17 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
     }
     function independentEvidence(level) {
       if(!state.user)return [];
-      try{return JSON.parse(localStorage.getItem('nahtive-assessment-v1:'+state.user.id+':'+level)||'[]').filter(x=>x&&x.scores);}catch{return [];}
+      try{return globalThis.NahtiveLearnerStorage.readAssessment(localStorage,state.user.id,level);}catch{return [];}
     }
-    async function restoreAssessmentEvidence(owner) {
-      const {data,error}=await sbClient.from('learner_assessment_evidence').select('level,evidence_id,objective,scores,recorded_at').eq('user_id',owner).order('recorded_at',{ascending:false}).limit(600);
-      if(error)throw error;
-      if(state.user?.id!==owner)return;
-      for(const level of ['A1','A2','B1','B2','C1','C2']){
-        const local=independentEvidence(level), merged=new Map();
-        for(const x of [...(data||[]).filter(x=>x.level===level).map(x=>({id:x.evidence_id,objective:x.objective,scores:x.scores,at:x.recorded_at})),...local]){
-          if(!merged.has(x.id)||Date.parse(x.at)>Date.parse(merged.get(x.id).at))merged.set(x.id,x);
-        }
-        const entries=[...merged.values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-100);
-        localStorage.setItem('nahtive-assessment-v1:'+owner+':'+level,JSON.stringify(entries));
-        const pending=entries.filter(x=>!(data||[]).some(y=>y.level===level&&y.evidence_id===x.id&&Date.parse(y.recorded_at)>=Date.parse(x.at)));
-        if(pending.length){const {error}=await sbClient.from('learner_assessment_evidence').upsert(pending.map(x=>({user_id:owner,level,evidence_id:x.id,objective:x.objective,scores:x.scores,recorded_at:x.at})),{onConflict:'user_id,level,evidence_id'});if(error)throw error;}
-        if(state.user?.id!==owner)return;
-      }
+    async function restoreAssessmentEvidence(owner,token=learnerScope.capture()) {
+      if(owner!==token.owner||!learnerScope.isCurrent(token))return;
+      return globalThis.NahtiveCloudSync.restoreAssessmentEvidence(sbClient,localStorage,token,learnerScope.isCurrent);
     }
     function recordIndependentEvidence(level,id,objective,scores) {
       if(!state.user)return;
       const entries=independentEvidence(level).filter(x=>x.id!==id);
       entries.push({id,objective,scores,at:new Date().toISOString()});
-      localStorage.setItem('nahtive-assessment-v1:'+state.user.id+':'+level,JSON.stringify(entries.slice(-100)));
+      globalThis.NahtiveLearnerStorage.writeAssessment(localStorage,state.user.id,level,entries.slice(-100));
       renderReadinessBenchmark();
       const owner=state.user.id;void sbClient.from('learner_assessment_evidence').upsert({user_id:owner,level,evidence_id:id,objective,scores,recorded_at:entries.at(-1).at},{onConflict:'user_id,level,evidence_id'}).then(({error})=>{if(error)console.warn('Assessment saved locally; cloud sync pending',error);});
     }
@@ -3519,7 +3498,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
         setStatus('Your lesson is already being created. Please wait for it to open.');
         return;
       }
-      const generationOwner=state.user.id;
+      const generationOwner=state.user.id,generationToken=learnerScope.capture();
       state.lessonGenerationInProgress = true;
 
       try {
@@ -3534,7 +3513,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
           const loaded = await loadCurriculumCatalog();
           if (!loaded) throw new Error(state.curriculumLoadError || 'The curriculum could not be loaded. Please refresh and try again.');
         }
-        if(state.user?.id!==generationOwner)return;
+        if(!learnerScope.isCurrent(generationToken))return;
         const requestedLevel = state.selectedLevel;
         const assignment = requestedObjectiveId ? state.curriculumCatalog.filter(u=>u.level_code===requestedLevel).flatMap(unit=>(unit.objectives||[]).map(objective=>({unit,objective,reviewMode:false}))).find(x=>String(x.objective.id)===String(requestedObjectiveId)) : getNextCurriculumAssignment(requestedLevel);
         if (!assignment) throw new Error('No next objective is available for this level. Check your selected level or review schedule.');
@@ -3552,7 +3531,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
         }
         // The server is the only authority for the daily generation limit.
         const generationRequest = getLessonGenerationRequest(generationOwner, requestedLevel, objective.id, reviewMode);
-        await Promise.race([p6Flush(generationOwner),new Promise(resolve=>setTimeout(resolve,800))]);if(state.user?.id!==generationOwner||state.selectedLevel!==requestedLevel)return;
+        await Promise.race([p6Flush(generationOwner),new Promise(resolve=>setTimeout(resolve,800))]);if(!learnerScope.isCurrent(generationToken)||state.selectedLevel!==requestedLevel)return;
         const recentLessons = [...new Map(allLessons.filter(l=>l.generated&&l.level===requestedLevel).map(l=>[l.id,l])).values()].slice(-8).map(lesson => ({
           title: lesson.title,
           listening: lesson.blindListening?.promptEs || '',
@@ -3582,12 +3561,13 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
           }
         });
 
+        if(!learnerScope.isCurrent(generationToken))return;
         if (error) {
           let message = error.message || 'The lesson service could not be reached.';
           try {
             const details = await error.context?.json();
             if (details?.error) message = details.error;
-            if(state.user?.id!==generationOwner)return;
+            if(!learnerScope.isCurrent(generationToken))return;
             if(details?.quota)applyLessonQuota(details.quota,generationOwner);
             if(details?.code==='daily_lesson_limit'){setStatus('');openTrainingUpgrade();return;}
           } catch (_e) {}
@@ -3598,7 +3578,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
             .replace(/gpt-[a-z0-9.-]+/gi, 'lesson service');
           throw new Error(message);
         }
-        if(state.user?.id!==generationOwner)return;
+        if(!learnerScope.isCurrent(generationToken))return;
         if(data?.quota)applyLessonQuota(data.quota,generationOwner);
         const lesson = data?.lesson;
         if (lesson?.level !== requestedLevel) {
@@ -3629,16 +3609,18 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
         // A cloud-save hiccup must not prevent the learner from opening a
         // lesson that has already been generated and stored locally.
         syncGeneratedLesson(lesson).catch(error => {
+          if(!learnerScope.isCurrent(generationToken))return;
           console.error('Generated lesson cloud sync failed:', error);
           setStatus('Lesson opened. Cloud save needs attention in Account settings.', true);
         });
         setStatus(state.selectedLevel===requestedLevel?'Your new lesson is ready.':'Your '+requestedLevel+' lesson is saved in that level’s library.');
       } catch (error) {
+        if(!learnerScope.isCurrent(generationToken))return;
         console.error('Ñahtive lesson generation failed:', error);
         setStatus(error.message || 'Could not generate a lesson. Please try again.', true);
       } finally {
         state.lessonGenerationInProgress = false;
-        if(state.user?.id===generationOwner)void refreshDailyQuota();
+        if(learnerScope.isCurrent(generationToken))void refreshDailyQuota();
         if (button) button.classList.remove('opacity-60','cursor-wait');
         if (button && (button.id !== 'lesson-primary-btn' || button.onclick !== handlePrimaryLessonAction)) {
           button.disabled = false;
@@ -3649,50 +3631,30 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
     }
 
     let growthProfileReadyOwner=null;
-    function learnerStorageKey(key){return key+':owner:'+(state.user?.id||'guest');}
+    const learnerScope=globalThis.NahtiveLearnerStorage.createOwnerScope(()=>state.user?.id||null);
+    function learnerStorageKey(key){return globalThis.NahtiveLearnerStorage.ownerKey(key,state.user?.id);}
     function switchLearner(user){
       if((state.user?.id||null)===(user?.id||null)){state.user=user;return;}
+      learnerScope.invalidate();
       growthProfileReadyOwner=null;
       converseLeave();
       p6PrefToken++;p6PrefSaving=null;p6Reset();phase5Stop();phase4Reset();
       if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;clearTimeout(session.usageTimer);Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
       currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
-      state.dailyQuota=null;state.dailyQuotaError=false;state.dailyQuotaRevision=(state.dailyQuotaRevision||0)+1;
-      state.user=user;state.personalizationEnabled=true;state.collectiveLearningOptIn=false;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.speakingAllowanceLimit=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
+      state.dailyQuota=null;state.dailyQuotaError=false;state.dailyQuotaFetch=null;state.dailyQuotaRevision=(state.dailyQuotaRevision||0)+1;
+      globalThis.NahtiveLearnerStorage.resetLearnerState(state,user);allLessons=[];recallCheck=null;speakingAssessment=null;
       document.getElementById('assessment-speaking')?.classList.add('hidden');document.getElementById('recall-check')?.replaceChildren();
       document.getElementById('view-lesson')?.classList.add('hidden');document.getElementById('view-home')?.classList.remove('hidden');
       loadProgress();
     }
     function loadProgress() {
       loadGeneratedLessons();
-      try {
-        const saved = JSON.parse(localStorage.getItem(learnerStorageKey(KEYS.PROGRESS)) || '{}');
-        if (Array.isArray(saved.completedIds)) state.completedIds = saved.completedIds;
-        if (typeof saved.skillScore === 'number') state.skillScore = saved.skillScore;
-        if (typeof saved.streak === 'number') state.streak = saved.streak;
-        if (saved.lastPracticeDate) state.lastPracticeDate = saved.lastPracticeDate;
-        if (saved.selectedLevel) state.selectedLevel = saved.selectedLevel;
-
-        const savedPlan = localStorage.getItem(learnerStorageKey(KEYS.PLAN));
-        state.plan = 'free';
-
-        const savedPersona = localStorage.getItem(learnerStorageKey(KEYS.VOICE_PERSONA));
-        if (savedPersona && VOICE_PERSONAS[savedPersona]) state.voicePersona = savedPersona;
-      } catch (_e) {}
+      state.plan='free';
+      try{globalThis.NahtiveLearnerStorage.loadProgress(localStorage,KEYS,state,VOICE_PERSONAS);}catch(_e){}
     }
 
     function saveProgress() {
-      try {
-        localStorage.setItem(learnerStorageKey(KEYS.PROGRESS), JSON.stringify({
-          completedIds: state.completedIds,
-          skillScore: state.skillScore,
-          streak: state.streak,
-          lastPracticeDate: state.lastPracticeDate,
-          selectedLevel: state.selectedLevel
-        }));
-        localStorage.setItem(learnerStorageKey(KEYS.PLAN), state.plan);
-        localStorage.setItem(learnerStorageKey(KEYS.VOICE_PERSONA), state.voicePersona);
-      } catch (_e) {}
+      try{return globalThis.NahtiveLearnerStorage.saveProgress(localStorage,KEYS,state);}catch(_e){return false;}
     }
 
     // =========================================================================
@@ -3963,7 +3925,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
       const e=new Error(detail?.error||error?.message||fallback);
       e.code=detail?.code||'';e.quota=detail?.quota||null;return e;
     }
-    function speakingDraftKey(id){return learnerStorageKey('nahtive-speaking-pending:'+id);}
+    function speakingDraftKey(id){return globalThis.NahtiveLearnerStorage.speakingDraftKey(state.user?.id,id);}
     function currentSpeakingLimit(){
       const x=state.speakingAllowanceLimit;
       return x&&state.activeLesson&&x.owner===state.user?.id&&x.lessonId===state.activeLesson.id?x:null;
@@ -3971,21 +3933,15 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
     function saveSpeakingDraft(){
       if(!state.user||!state.activeLesson||state.step!==5)return false;
       try{
-        saveActiveSession();
-        const raw=sessionStorage.getItem(learnerStorageKey(KEYS.ACTIVE_SESSION));
-        const snapshot=JSON.parse(raw||'null');
-        if(!snapshot||snapshot.lessonId!==state.activeLesson.id||snapshot.step!==5)return false;
-        localStorage.setItem(speakingDraftKey(snapshot.lessonId),JSON.stringify(snapshot));return true;
+        if(!saveActiveSession())return false;
+        return globalThis.NahtiveLearnerStorage.copySpeakingDraft(localStorage,sessionStorage,KEYS.ACTIVE_SESSION,state.user.id,state.activeLesson.id);
       }catch{return false;}
     }
     function pendingSpeakingDraft(id){
       if(!state.user)return null;
-      try{
-        const draft=JSON.parse(localStorage.getItem(speakingDraftKey(id))||'null');
-        return draft?.lessonId===id&&draft.step===5?draft:null;
-      }catch{return null;}
+      try{return globalThis.NahtiveLearnerStorage.readSpeakingDraft(localStorage,state.user.id,id);}catch{return null;}
     }
-    function forgetSpeakingDraft(id){try{localStorage.removeItem(speakingDraftKey(id));}catch{}}
+    function forgetSpeakingDraft(id){try{globalThis.NahtiveLearnerStorage.forgetSpeakingDraft(localStorage,state.user?.id,id);}catch{}}
     function finishSpeakingLater(){
       if(!saveSpeakingDraft()){
         const dock=document.getElementById('lesson-dock-status');
@@ -5992,7 +5948,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn) {
       };
       state.speakingAllowanceLimit=null;
       const pending=pendingSpeakingDraft(found.id);
-      if(pending){try{sessionStorage.setItem(learnerStorageKey(KEYS.ACTIVE_SESSION),JSON.stringify(pending));if(restoreActiveSessionIfAny(state.activeLesson))return;}catch{}}
+      if(pending){try{if(globalThis.NahtiveLearnerStorage.saveSession(sessionStorage,KEYS.ACTIVE_SESSION,state.user?.id,pending)&&restoreActiveSessionIfAny(state.activeLesson))return;}catch{}}
       globalThis.NahtiveLessonSession.reset(state,found,activeBlind,activePattern,isReplay,shuffleArray,prepareAssembleTiles);
 
       saveActiveSession();
@@ -6008,18 +5964,15 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn) {
     }
 
     function saveActiveSession() {
-      try {
-        if (!state.activeLesson) {
-          sessionStorage.removeItem(learnerStorageKey(KEYS.ACTIVE_SESSION));
-          return;
-        }
-        sessionStorage.setItem(learnerStorageKey(KEYS.ACTIVE_SESSION), JSON.stringify(globalThis.NahtiveLessonSession.snapshot(state,currentSpeakingLimit())));
-      } catch (_e) {}
+      try{
+        const snapshot=state.activeLesson?globalThis.NahtiveLessonSession.snapshot(state,currentSpeakingLimit()):null;
+        return globalThis.NahtiveLearnerStorage.saveSession(sessionStorage,KEYS.ACTIVE_SESSION,state.user?.id,snapshot);
+      }catch(_e){return false;}
     }
 
     function restoreActiveSessionIfAny(activeOverride) {
       try {
-        const raw = JSON.parse(sessionStorage.getItem(learnerStorageKey(KEYS.ACTIVE_SESSION)));
+        const raw = globalThis.NahtiveLearnerStorage.readSession(sessionStorage,KEYS.ACTIVE_SESSION,state.user?.id);
         if (!raw || !raw.lessonId) return false;
         const found = allLessons.find(l => l.id === raw.lessonId);
         if (!found) return false;
@@ -6628,7 +6581,7 @@ async function paidAIRequestError(error,fallback){
       const lesson = state.activeLesson;
       if (!lesson || completingLesson) return;
       completingLesson = true;
-      const owner = state.user?.id;
+      const owner = state.user?.id,completionToken=learnerScope.capture();
       const primary = document.getElementById('lesson-primary-btn');
       primary.disabled = true;
       primary.textContent = 'Saving progress…';
@@ -6673,8 +6626,9 @@ async function paidAIRequestError(error,fallback){
         completionSyncFailed = true;
       }
       void intelligence;
-      phase3QueueCache=null;if(!completionSyncFailed&&state.user?.id===owner)void phase3RefreshQueue(true).catch(e=>console.warn('Recall schedule sync pending',e));
       completingLesson = false;
+      if(!learnerScope.isCurrent(completionToken))return;
+      phase3QueueCache=null;if(!completionSyncFailed&&state.user?.id===owner)void phase3RefreshQueue(true).catch(e=>console.warn('Recall schedule sync pending',e));
       if (state.activeLesson !== lesson || state.user?.id !== owner) return;
       const stage = document.getElementById('lesson-stage-card');
       stage.innerHTML = '<div class="space-y-5 py-6"><div class="text-sm font-extrabold text-cobalt">LESSON COMPLETE</div><h2 class="font-heading text-3xl font-black text-ink">'+escapeHtml(lesson.title)+'</h2><div class="text-4xl font-black text-ink">'+Math.round(Number(score)||0)+'/100</div><p class="text-sm text-slateMuted">Speaking assessment</p><div style="height:8px;background:#F5B800;border-radius:8px"></div><p class="text-base text-ink">Continue with your next curriculum objective whenever you are ready.</p><p id="completion-generation-status" role="status" class="text-sm text-slateMuted"></p><button type="button" onclick="exitLessonToHome()" class="text-sm font-bold text-ink underline">Return to dashboard</button></div>';
@@ -6925,7 +6879,8 @@ async function paidAIRequestError(error,fallback){
           renderHomeView();
           if (event === 'SIGNED_IN' && session?.user) {
             window.nahtiveAnalytics?.settleLogin(session.user);
-            setTimeout(() => {resumePendingCheckout();void settleBillingPurchase();void restoreCloudLearningData();}, 0);
+            const token=learnerScope.capture();
+            setTimeout(() => {if(learnerScope.isCurrent(token)){resumePendingCheckout();void settleBillingPurchase();void restoreCloudLearningData();}}, 0);
           }
           if (event === 'SIGNED_OUT') {
             state.user = null;
@@ -6934,8 +6889,10 @@ async function paidAIRequestError(error,fallback){
             renderHomeView();
           }
         });
+        const initialToken=learnerScope.capture();
         const { data, error } = await sbClient.auth.getSession();
         if (error) throw error;
+        if(!learnerScope.isCurrent(initialToken)&&(data.session?.user?.id||null)!==(state.user?.id||null))return;
         switchLearner(data.session?.user || null);
         updateAccountUi();
         if (state.user) {window.nahtiveAnalytics?.settleLogin(state.user);resumePendingCheckout();void settleBillingPurchase();await restoreCloudLearningData();}
@@ -7014,51 +6971,17 @@ async function paidAIRequestError(error,fallback){
 
     async function restoreCloudLearningData() {
       if (!sbClient || !state.user) return;
-      const owner=state.user.id,preferenceToken=p6PrefToken;
+      const token=learnerScope.capture(),owner=token.owner,preferenceToken=p6PrefToken;
+      const preferencesCurrent=()=>p6PrefToken===preferenceToken&&!p6PrefSaving;
       try {
-        await restoreAssessmentEvidence(owner);
-        if(state.user?.id!==owner)return;
-        const { data: profile, error: profileError } = await sbClient
-          .from('learner_profiles').select('*').eq('user_id', owner).maybeSingle();
-        if(state.user?.id!==owner)return;
-        if (profileError) throw profileError;
-        if (profile) {
-          state.completedIds = [...new Set([...(profile.completed_ids || []), ...state.completedIds])];
-          state.skillScore = Math.max(state.skillScore, Number(profile.skill_score || 0));
-          state.streak = Math.max(state.streak, Number(profile.streak || 0));
-          state.lastPracticeDate = profile.last_practice_date || state.lastPracticeDate;
-          state.selectedLevel = profile.selected_level || state.selectedLevel;
-          if(p6PrefToken===preferenceToken&&!p6PrefSaving){state.personalizationEnabled=profile.personalization_enabled!==false;if(!state.personalizationEnabled)clearSentenceHistory();state.collectiveLearningOptIn=profile.collective_learning_opt_in===true;}
-        }
-        growthProfileReadyOwner=owner;
-        if(p6PrefToken===preferenceToken&&!p6PrefSaving)p6ProfileReady(owner,profile?.adaptive_epoch??0);
-        const { data: curriculumProgress, error: curriculumProgressError } = await sbClient
-          .from('learner_competency_progress')
-          .select('competency_id,current_score,confidence,attempts,evidence,last_assessed_at,next_review_at,updated_at')
-          .eq('user_id', owner);
-        if(state.user?.id!==owner)return;
-        if (curriculumProgressError) throw curriculumProgressError;
-        state.curriculumProgress = curriculumProgress || [];
-        const { data: remoteLessons, error: lessonsError } = await sbClient
-          .from('generated_lessons').select('lesson_data').eq('user_id', owner)
-          .order('created_at', { ascending: false }).limit(100);
-        if(state.user?.id!==owner)return;
-        if (lessonsError) throw lessonsError;
-        const ids = new Set(allLessons.map(lesson => lesson.id));
-        (remoteLessons || []).slice().reverse().forEach(row => {
-          const lesson = row.lesson_data;
-          if (isValidLesson(lesson) && !ids.has(lesson.id)) {
-            lesson.generated = true;
-            allLessons.push(lesson);
-            ids.add(lesson.id);
-          }
+        await globalThis.NahtiveCloudSync.restoreCloud({
+          client:sbClient,state,lessons:allLessons,token,isCurrent:learnerScope.isCurrent,isValidLesson,
+          restoreAssessmentEvidence:()=>restoreAssessmentEvidence(owner,token),preferencesCurrent,clearSentenceHistory,
+          onProfileReady:profile=>{growthProfileReadyOwner=owner;if(preferencesCurrent())p6ProfileReady(owner,profile?.adaptive_epoch??0);},
+          onRestored:()=>{persistGeneratedLessons();saveProgress();renderHomeView();updateAccountUi();}
         });
-        persistGeneratedLessons();
-        saveProgress();
-        renderHomeView();
-        // Do not upload merged legacy browser data during account restore.
-        updateAccountUi();
       } catch (error) {
+        if(!learnerScope.isCurrent(token))return;
         console.error('Ñahtive cloud restore failed:', error);
         const box = document.getElementById('modal-user-box');
         if (box) box.textContent = 'Signed in, but cloud sync needs attention: ' + (error.message || 'unknown error');
@@ -7067,56 +6990,19 @@ async function paidAIRequestError(error,fallback){
 
     async function syncGeneratedLesson(lesson) {
       if (!sbClient || !state.user || !lesson?.generated) return;
-      const { error } = await sbClient.from('generated_lessons').upsert({
-        id: lesson.id,
-        user_id: state.user.id,
-        level_code: lesson.level,
-        title: lesson.title,
-        lesson_data: lesson
-      }, { onConflict: 'id' });
-      if (error) throw error;
+      return globalThis.NahtiveCloudSync.syncGeneratedLesson(sbClient,learnerScope.capture(),learnerScope.isCurrent,lesson);
     }
 
     async function syncGeneratedAttempt(lesson) {
       if (!sbClient || !state.user || !lesson?.generated) return;
-      const attemptOwner=state.user.id;
-      const stageScores = {
-        listening: state.p7ListeningHelp?null:(state.step1Correct?100:0),
-        phrase_exposure: state.step2Listened ? 100 : 0,
-        pattern_drill: p7GrammarFirst(lesson).masteryEligible?p7GrammarFirst(lesson).score:null,
-        ...(state.readingSubmitted?{reading:state.readingResults?.length?Math.round(state.readingResults.reduce((a,b)=>a+b,0)/state.readingResults.length):state.readingCorrect?100:0}:{}),
-        sentence_assembly: state.step4HelpUsed||state.step4Mode!=='independent'||state.step4Attempts!==1||!state.step4Correct ? null : 100,
-        independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
-      };
-      // Listening to the phrase is exposure, not proof of shadowing mastery.
-      // Keep it visible in the evidence record but exclude it from the assessed mean.
-      const assessedValues = [stageScores.listening,stageScores.pattern_drill,stageScores.reading,stageScores.sentence_assembly,stageScores.independent_speaking].filter(Number.isFinite);
-      const overall = Math.round(assessedValues.reduce((sum, score) => sum + score, 0) / assessedValues.length);
-      const attemptRow={
-        user_id: attemptOwner,
-        lesson_id: lesson.id,
-        stage_scores: { ...stageScores, sentence_construction: {mode:state.step4OriginalMode,attempts:state.step4Attempts,assisted:!!state.step4HelpUsed,reviewed:!!state.step4Reviewed,model_match:!!state.step4Correct}, live_conversation_evaluation: state.liveConversationEvaluation || null },
-        overall_score: overall,
-        listening_correct: state.step1Correct,
-        pattern_correct: state.step3Correct,
-        assembly_correct: !!(state.step4Correct&&!state.step4HelpUsed),
-        speaking_score: stageScores.independent_speaking,
-        transcript: state.step5LiveTranscript || null,
-        completed_at: new Date().toISOString()
-      };
-      await syncGeneratedLesson(lesson);if(state.user?.id!==attemptOwner)return;
-      const {error}=await sbClient.from('learner_generated_attempts').upsert(attemptRow,{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
-      if(error)throw error;
+      const token=learnerScope.capture(),row=globalThis.NahtiveCloudSync.attemptRow(state,lesson,token.owner,p7GrammarFirst);
+      return globalThis.NahtiveCloudSync.syncGeneratedAttempt(sbClient,token,learnerScope.isCurrent,lesson,row);
     }
 
     async function syncCurriculumObjectiveProgress(lesson) {
       if(!sbClient||!state.user||!lesson?.curriculum?.objectiveId)return;
-      const owner=state.user.id,competencyId=lesson.curriculum.objectiveId,evaluation=evaluateCurriculumObjective(lesson);
-      await syncGeneratedLesson(lesson);
-      if(state.user?.id!==owner)return;
-      const {data,error}=await sbClient.rpc('record_curriculum_evidence_v7',{p_objective:competencyId,p_lesson:lesson.id,p_score:evaluation.score,p_criterion:evaluation.criterionMet,p_eligible:evaluation.masteryEligible,p_basis:evaluation.basis});
-      if(error)throw error;
-      if(data&&state.user?.id===owner)state.curriculumProgress=[...(state.curriculumProgress||[]).filter(r=>r.competency_id!==competencyId),data];
+      const token=learnerScope.capture(),evaluation=evaluateCurriculumObjective(lesson);
+      return globalThis.NahtiveCloudSync.syncCurriculumObjectiveProgress(sbClient,state,token,learnerScope.isCurrent,lesson,evaluation);
     }
 
     async function syncProgressToSupabase() {
@@ -7124,32 +7010,16 @@ async function paidAIRequestError(error,fallback){
         updateAccountUi();
         return;
       }
+      const token=learnerScope.capture();
       try {
-        const lessons = allLessons.filter(lesson => lesson.generated && isValidLesson(lesson));
-        if (lessons.length) {
-          const { error: lessonsError } = await sbClient.from('generated_lessons').upsert(
-            lessons.map(lesson => ({
-              id: lesson.id, user_id: state.user.id, level_code: lesson.level,
-              title: lesson.title, lesson_data: lesson
-            })), { onConflict: 'id' }
-          );
-          if (lessonsError) throw lessonsError;
-        }
-        const { error } = await sbClient.from('learner_profiles').upsert({
-          user_id: state.user.id,
-          selected_level: state.selectedLevel,
-          skill_score: state.skillScore,
-          streak: state.streak,
-          completed_ids: state.completedIds,
-          last_practice_date: state.lastPracticeDate || null,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id' });
-        if (error) throw error;
+        const synced=await globalThis.NahtiveCloudSync.syncProgress(sbClient,state,allLessons,token,learnerScope.isCurrent,isValidLesson);
+        if(!synced||!learnerScope.isCurrent(token))return;
         const statusEl = document.getElementById('modal-sb-status');
         if (statusEl) statusEl.textContent = 'Connected · Synced';
         const box = document.getElementById('modal-user-box');
         if (box) box.textContent = 'Your progress and generated lessons are synced to your Google account.';
       } catch (error) {
+        if(!learnerScope.isCurrent(token))return;
         console.error('Ñahtive progress sync failed:', error);
         const box = document.getElementById('modal-user-box');
         if (box) box.textContent = 'Cloud sync failed: ' + (error.message || 'unknown error');

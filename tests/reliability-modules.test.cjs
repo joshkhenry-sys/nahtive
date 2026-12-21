@@ -70,7 +70,7 @@ test('language normalization and listening guard retain previous behavior',()=>{
 test('all same-origin modules load synchronously before the application runtime',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),app=html.indexOf('    const LEVELS = [');
  assert.ok(app>0);
- for(const url of ['/src/audio/conversation-audio.js','/src/learning/lesson-language.js','/src/learning/lesson-grading.js','/src/learning/lesson-session.js','/src/learning/lesson-progress.js','/src/learning/lesson-view.js']){
+ for(const url of ['/src/audio/conversation-audio.js','/src/learning/lesson-language.js','/src/learning/lesson-grading.js','/src/learning/lesson-session.js','/src/learning/lesson-progress.js','/src/learning/lesson-view.js','/src/account/learner-storage.js','/src/account/cloud-sync.js']){
   const tag='<script src="'+url+'"></script>';
   assert.equal(html.split(tag).length,2);
   assert.ok(html.indexOf(tag)<app);

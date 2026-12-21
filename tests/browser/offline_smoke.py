@@ -61,7 +61,7 @@ class OfflineBrowser(unittest.TestCase):
     route.fulfill(status=200,content_type="text/html",body=(ROOT/"index.html").read_text(encoding="utf-8"))
    elif url.netloc=="nahtive-fixture.invalid" and url.path=="/nahtive-analytics.js":
     route.fulfill(status=200,content_type="application/javascript",body=(ROOT/"nahtive-analytics.js").read_text(encoding="utf-8"))
-   elif url.netloc=="nahtive-fixture.invalid" and url.path in ("/src/audio/conversation-audio.js","/src/learning/lesson-language.js","/src/learning/lesson-grading.js","/src/learning/lesson-session.js","/src/learning/lesson-progress.js","/src/learning/lesson-view.js"):
+   elif url.netloc=="nahtive-fixture.invalid" and url.path in ("/src/audio/conversation-audio.js","/src/learning/lesson-language.js","/src/learning/lesson-grading.js","/src/learning/lesson-session.js","/src/learning/lesson-progress.js","/src/learning/lesson-view.js","/src/account/learner-storage.js","/src/account/cloud-sync.js"):
     route.fulfill(status=200,content_type="application/javascript",body=(ROOT/url.path.lstrip("/")).read_text(encoding="utf-8"))
    elif url.netloc=="cdn.jsdelivr.net" and "@supabase/supabase-js" in url.path:
     route.fulfill(status=200,content_type="application/javascript",body=SUPABASE_FIXTURE)
@@ -87,7 +87,7 @@ class OfflineBrowser(unittest.TestCase):
   page.on("pageerror",lambda error:errors.append(str(error)))
   page.goto(ORIGIN+"/",wait_until="domcontentloaded")
   page.wait_for_function("typeof state!=='undefined' && typeof sbClient!=='undefined' && sbClient!==null && !document.documentElement.classList.contains('nahtive-first-paint')")
-  assert page.evaluate("typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function' && typeof NahtiveLessonSession?.restore === 'function' && typeof NahtiveLessonGrading?.p7GrammarScore === 'function' && typeof NahtiveLessonProgress?.advanceGrammar === 'function' && typeof NahtiveLessonView?.renderListening === 'function'")
+  assert page.evaluate("typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function' && typeof NahtiveLessonSession?.restore === 'function' && typeof NahtiveLessonGrading?.p7GrammarScore === 'function' && typeof NahtiveLessonProgress?.advanceGrammar === 'function' && typeof NahtiveLessonView?.renderListening === 'function' && typeof NahtiveLearnerStorage?.createOwnerScope === 'function' && typeof NahtiveCloudSync?.syncProgress === 'function'")
   return page,unexpected,errors
 
  def exercise(self,width,height):
@@ -224,6 +224,31 @@ class OfflineBrowser(unittest.TestCase):
   expect(page.locator("[data-speaking-status-heading]")).to_have_text("Ready to grade")
   expect(page.locator("#lesson-primary-btn")).to_have_text("Retry assessment")
   expect(page.locator("#live-conversation-transcript")).not_to_contain_text("Typed fixture")
+  self.assertEqual(page.evaluate("window.__fixtureInvocations"),[])
+  self.assertEqual(unexpected,[])
+  self.assertEqual(errors,[])
+
+ def test_account_switch_keeps_progress_and_saved_speaking_private(self):
+  page,unexpected,errors=self.create_page(390,844)
+  result=page.evaluate("""lesson=>{
+    const a={id:'fixture-A'},b={id:'fixture-B'};
+    switchLearner(a);
+    const token=learnerScope.capture();
+    allLessons=[{...lesson,generated:true}];state.completedIds=['A-only'];state.selectedLevel='A2';state.skillScore=83;
+    persistGeneratedLessons();saveProgress();
+    state.activeLesson=allLessons[0];state.step=5;state.step5Passed=false;state.liveConversation=[{speaker:'You',source:'microphone',text:'A private fixture'}];
+    const savedA=saveSpeakingDraft();
+    switchLearner(b);
+    const bClean=state.completedIds.length===0&&allLessons.length===0&&state.activeLesson===null&&pendingSpeakingDraft(lesson.id)===null;
+    state.completedIds=['B-only'];state.skillScore=12;saveProgress();
+    switchLearner(a);
+    const restored=state.completedIds.join(',')==='A-only'&&state.skillScore===83&&state.selectedLevel==='A2'&&allLessons.length===1;
+    const draft=pendingSpeakingDraft(lesson.id);
+    const oldTokenRejected=!learnerScope.isCurrent(token);
+    switchLearner(null);
+    return {savedA,bClean,restored,oldTokenRejected,draft: draft?.liveConversation?.[0]?.text,guestClean:state.completedIds.length===0&&pendingSpeakingDraft(lesson.id)===null};
+  }""",LESSON)
+  self.assertEqual(result,{"savedA":True,"bClean":True,"restored":True,"oldTokenRejected":True,"draft":"A private fixture","guestClean":True})
   self.assertEqual(page.evaluate("window.__fixtureInvocations"),[])
   self.assertEqual(unexpected,[])
   self.assertEqual(errors,[])
