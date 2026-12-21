@@ -87,7 +87,11 @@ function start(){
    if(e.type==='first_audio')s.firstAudioQueueMs=e.ms; // queued, not measured audible latency
   },
   onTranscript:(speaker,delta)=>renderDelta(s,speaker,delta),
-  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;const errors={pilot_auth_mismatch:'Sign in again to start live AI.',audio_unavailable:'Live microphone/audio could not start. Check permissions.',startup_timeout:'Live connection timed out before it was ready.',connection_lost:'Live connection could not start or was interrupted.',server_stop:'The live server ended this session.'};resetUi(result.confirmed?'Conversation ended. Start again whenever you are ready.':(errors[result.reason]||'Live connection ended or was unavailable.')+' Try starting a new live conversation.');}
+  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;
+   const messages={user_stop:'Conversation ended.',session_limit:'Private test time limit reached.',deadline:'Private test time limit reached.',usage_limit:'Private test time limit reached.',edge_runtime_limit:'Private test time limit reached.',pilot_auth_mismatch:'Sign in again to start live AI.',audio_unavailable:'Microphone or audio became unavailable. Check permissions.',startup_timeout:'Live connection timed out before it was ready.',connection_lost:'Live connection was interrupted.',connection_slow:'Network audio upload fell behind.',client_backpressure:'Network audio download fell behind.',playback_backlog:'Audio playback fell behind.',invalid_playback:'Audio playback became unavailable.',input_timeout:'Microphone stopped sending audio.',audio_rate_exceeded:'Microphone audio arrived too quickly.',provider_content:'The voice service ended this conversation.',provider_expired:'The voice session expired.',provider_remote_hangup:'The voice service disconnected.',provider_connection_lost:'The voice service lost its connection.',provider_closed:'The voice service ended this conversation.',provider_error:'The voice service reported an error.',provider_lost:'Connection to the voice service was lost.',pilot_unavailable:'The private live test is unavailable or has reached its allowance.'};
+   const message=Object.hasOwn(messages,result.reason)?messages[result.reason]:'Live conversation ended unexpectedly.';
+   resetUi(message+(result.reason==='provider_content'?'':result.confirmed?' Start again whenever you are ready.':' Check the connection before trying again.'));
+  }
  });
  void s.pilot.start();
 }
