@@ -51,17 +51,19 @@ const pcmDecode=v=>{
 // Socket interface follows ws. Injection allows deterministic offline tests.
 export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date.now,schedule=setTimeout,cancel=clearTimeout,makeId=randomUUID,onFinished=()=>{}}){
  let phase='auth',guard,upstream,dead=false,stopped=false,startSent=false,providerStarted=false,closePending=false,finalEvent=false;
+ let endCode=null;
  let peakUsage=0,credit=RATE/2,lastCredit=now(),lastInput=now(),startTimer,idleTimer;
  let authTimer=schedule(()=>stop('authentication_timeout'),5000);
  function clearTimers(){for(const t of [authTimer,startTimer,idleTimer])if(t!==undefined)cancel(t);}
  function note(type,extra={}){try{json(client,{type,...extra});}catch{stop('client_send_failed');}}
  function stop(code='stopped'){
-  if(stopped)return;stopped=true;clearTimers();note('ending',{code});
+  if(stopped)return;endCode=code;stopped=true;clearTimers();note('ending',{code});
   if(guard)guard.stop();else destroy();
  }
  function destroy(){if(dead)return;clearTimers();dead=true;safeEnd(upstream);safeEnd(client);try{onFinished();}catch{}}
  function sendUp(event){if(upstream?.readyState!==1)throw Error('provider_not_open');if(upstream.bufferedAmount>BUFFER_MAX)throw Error('provider_backpressure');json(upstream,event);}
- function closeUp(){
+ function closeUp(reason){
+  if(!endCode){endCode=reason||'provider_closed';note('ending',{code:endCode});}
   stopped=true;clearTimers();
   if(!startSent){safeEnd(upstream);return;}
   if(!providerStarted){closePending=true;return;}
@@ -88,7 +90,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   if(res?.allowed!==true){stop('pilot_unavailable');return;}
   try{
    guard=createPilotLeaseGuard({reservation:res,leaseId:lease,bind:db.bind,finalize:db.finalize,now,schedule,cancel,sendClose:closeUp,abortTransport:destroy,
-    onState:state=>{if(state==='closed')note('ended',{confirmed:true});if(state==='unconfirmed')note('ended',{confirmed:false});if(state==='closing'){stopped=true;clearTimers();}}});
+    onState:state=>{if(state==='closed'||state==='unconfirmed'){const code=endCode||'provider_closed';console.info('converse_live_end',JSON.stringify({code,confirmed:state==='closed'}));note('ended',{confirmed:state==='closed',code});}if(state==='closing'){stopped=true;clearTimers();}}});
   }catch{stop('invalid_reservation');return;}
   if(authTimer!==undefined)cancel(authTimer);phase='starting';
   startTimer=schedule(()=>stop('provider_start_timeout'),START_TIMEOUT);
@@ -121,6 +123,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
    // Only the authenticated upstream can emit this. Identity and cumulative
    // usage must match; no estimate or raw client event can release funds.
    if(!providerStarted||typeof e.usage?.seconds!=='number'||!Number.isFinite(e.usage.seconds)||e.usage.seconds<peakUsage)throw Error('invalid_final_usage');
+   if(!endCode){const codes={expired:'provider_expired',content:'provider_content',remote_hangup:'provider_remote_hangup',connection_lost:'provider_connection_lost',close_requested:'provider_closed'};endCode=Object.hasOwn(codes,e.reason)?codes[e.reason]:'provider_closed';note('ending',{code:endCode});}
    stopped=true;clearTimers();finalEvent=true;
    await guard.providerClosed({id:e.session?.id,seconds:e.usage.seconds});return;
   }
