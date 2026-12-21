@@ -15,7 +15,7 @@ function fixture(overrides={}){
 test('configuration is opt in and rejects arbitrary or insecure endpoint shapes',()=>{
  assert.equal(config({enabled:false}),null);assert.equal(config({...settings,endpoint:'ws://pilot.example.org/v1/converse/pilot'}),null);
  assert.equal(config({...settings,endpoint:settings.endpoint+'?token=bad'}),null);assert.equal(config({...settings,issuer:'https://bad.example.org/'}),null);
- assert.equal(config(settings).endpoint,settings.endpoint);assert(tokenMatches(token(settings.issuer),settings.issuer));assert(!tokenMatches(token('https://production.example.org/auth/v1'),settings.issuer));
+ assert.equal(config(settings).endpoint,settings.endpoint);assert(config({...settings,endpoint:'wss://staging.example.org/functions/v1/converse-live-pilot'}));assert.equal(config({...settings,endpoint:'wss://wrong.example.org/functions/v1/converse-live-pilot'}),null);assert(tokenMatches(token(settings.issuer),settings.issuer));assert(!tokenMatches(token('https://production.example.org/auth/v1'),settings.issuer));
 });
 test('mic must prepare before opening gateway; no audio before ready',async()=>{
  const f=fixture();assert(await f.client.start());assert.deepEqual(f.trace,['prepare',['dial',settings.endpoint]]);f.socket.open();
@@ -58,5 +58,5 @@ test('web integration is idempotent and only adds pilot hooks; lesson remains un
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.equal(patch(html),html);
  assert.match(html,/NahtiveConversePilotUI\?\.leave\(liveVoiceSession\)/);assert.match(html,/NahtiveConversePilotUI\?\.end\(liveVoiceSession\)/);
  assert.match(html,/if\(mode==='practice'\)return startTurnConverse\(\)/);
- const cfg=fs.readFileSync(path.join(__dirname,'../src/audio/converse-pilot-config.js'),'utf8');assert.match(cfg,/enabled:false/);
+ const cfg=fs.readFileSync(path.join(__dirname,'../src/audio/converse-pilot-config.js'),'utf8');const sandbox={location:{origin:'https://nahtive.com'}};vm.runInNewContext(cfg,sandbox);assert.equal(sandbox.NahtiveConversePilotConfig.enabled,false);sandbox.location.origin='https://nahtive-git-reliability-converse-live-pilot-joshkhenry-7156.vercel.app';vm.runInNewContext(cfg,sandbox);assert.equal(sandbox.NahtiveConversePilotConfig.enabled,true);
 });

@@ -6,7 +6,7 @@ function config(value){
  if(value?.enabled!==true)return null;
  try{
   const endpoint=new URL(value.endpoint),issuer=new URL(value.issuer);
-  if(endpoint.protocol!=='wss:'||endpoint.pathname!=='/v1/converse/pilot'||endpoint.search||endpoint.hash||endpoint.username||endpoint.password||
+  if(endpoint.protocol!=='wss:'||!(endpoint.pathname==='/v1/converse/pilot'||(endpoint.pathname==='/functions/v1/converse-live-pilot'&&endpoint.host===issuer.host))||endpoint.search||endpoint.hash||endpoint.username||endpoint.password||
     issuer.protocol!=='https:'||issuer.pathname!=='/auth/v1'||issuer.search||issuer.hash||issuer.username||issuer.password)return null;
   return Object.freeze({endpoint:endpoint.href,issuer:issuer.href});
  }catch{return null;}

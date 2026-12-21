@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
-const SQL=await readFile(new URL('../../docs/reliability/converse-live-pilot-budget.sql.review',import.meta.url),'utf8');
+const SQL=await readFile(new URL('../../supabase/migrations/20261221202800_converse_live_pilot_edge_budget.sql',import.meta.url),'utf8');
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const A=id(1),B=id(2),C=id(3),D=id(4);
 async function fixture(){
@@ -59,8 +59,8 @@ test('reserves budget before provider opens; duplicate and simultaneous starts f
  const f=await fixture();try{
   await f.enable(A,B);
   const q=await f.reserve(A,id(11));
-  assert.equal(q.allowed,true);assert.equal(q.session_seconds,180);assert.equal(q.reserved_seconds,195);
-  assert.equal(q.user_remaining_seconds,3405);assert.equal(q.pilot_remaining_seconds,405);
+  assert.equal(q.allowed,true);assert.equal(q.session_seconds,90);assert.equal(q.reserved_seconds,105);
+  assert.equal(q.user_remaining_seconds,3495);assert.equal(q.pilot_remaining_seconds,495);
   assert.equal((await f.reserve(A,id(11))).code,'duplicate_request');
   assert.equal((await f.reserve(A,id(12))).code,'pilot_session_unconfirmed');
   assert.equal((await f.reserve(B,id(13))).code,'pilot_session_unconfirmed');
@@ -86,19 +86,19 @@ test('only the bound provider closure reconciles exact rounded usage; finalizati
   assert.equal((await f.finish(id(11),'provider-1',75.2)).ok,true);
   assert.equal((await f.finish(id(11),'provider-1',10)).ok,false);
   assert.equal((await f.reserve(A,id(11))).code,'duplicate_request');
-  assert.equal((await f.reserve(A,id(12))).pilot_remaining_seconds,329);
+  assert.equal((await f.reserve(A,id(12))).pilot_remaining_seconds,419);
  }finally{await f.db.close();}
 });
 test('global pilot budget is shared, final session shrinks to remaining budget',async()=>{
  const f=await fixture();try{
   await f.enable(A,B);
-  for(let i=0;i<3;i++){
-   assert.equal((await f.reserve(i%2===0?A:B,id(11+i))).reserved_seconds,195);
-   await f.close(id(11+i),'provider-'+i,180);
+  for(let i=0;i<6;i++){
+   assert.equal((await f.reserve(i%2===0?A:B,id(11+i))).reserved_seconds,105);
+   await f.close(id(11+i),'provider-'+i,90);
   }
-  const q=await f.reserve(B,id(14));assert.equal(q.session_seconds,45);assert.equal(q.reserved_seconds,60);assert.equal(q.pilot_remaining_seconds,0);
-  await f.close(id(14),'provider-4',45);
-  assert.equal((await f.reserve(A,id(15))).code,'live_allowance_reached');
+  const q=await f.reserve(B,id(17));assert.equal(q.session_seconds,45);assert.equal(q.reserved_seconds,60);assert.equal(q.pilot_remaining_seconds,0);
+  await f.close(id(17),'provider-last',45);
+  assert.equal((await f.reserve(A,id(18))).code,'live_allowance_reached');
  }finally{await f.db.close();}
 });
 test('provider overrun records actual usage and blocks new sessions pending operator review',async()=>{
@@ -116,7 +116,7 @@ test('account deletion does not erase global charge, and revoked pilot membershi
   assert.equal((await f.finish(id(11),'provider-1',60)).ok,true);
   await f.db.query('DELETE FROM auth.users WHERE id=$1',[A]);
   assert.deepEqual((await f.db.query('SELECT user_id,charged_seconds FROM public.converse_live_leases_v1 WHERE id=$1',[id(11)])).rows,[{user_id:null,charged_seconds:60}]);
-  assert.equal((await f.reserve(B,id(12))).pilot_remaining_seconds,345);
+  assert.equal((await f.reserve(B,id(12))).pilot_remaining_seconds,435);
  }finally{await f.db.close();}
 });
 test('missing existing entitlement column permission fails closed, creates no reservation',async()=>{
