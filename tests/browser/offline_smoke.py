@@ -93,7 +93,7 @@ class OfflineBrowser(unittest.TestCase):
   cls.browser.close()
   cls.pw.stop()
 
- def create_page(self, width, height, voice_bridge=None):
+ def create_page(self, width, height, voice_bridge=None, *, device_rehearsal=False):
   context=self.browser.new_context(viewport={"width":width,"height":height},service_workers="block")
   self.addCleanup(context.close)
   unexpected=[]
@@ -126,14 +126,15 @@ class OfflineBrowser(unittest.TestCase):
   context.add_init_script("""
     window.__fixtureInvocations=[];
     localStorage.setItem('nahtive-analytics-consent-v1','denied');
-    // Never allow real browser microphone or WebRTC traffic in this fixture.
-    Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>{throw Error('Fixture microphone disabled')}}});
+    // Even the manual device rehearsal cannot establish WebRTC.
     window.RTCPeerConnection=class {constructor(){throw Error('Fixture realtime disabled')}};
   """)
+  if not device_rehearsal:
+   context.add_init_script("""Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>{throw Error('Fixture microphone disabled')}}});""")
   page=context.new_page()
   errors=[]
   page.on("pageerror",lambda error:errors.append(str(error)))
-  page.goto(ORIGIN+"/",wait_until="domcontentloaded")
+  page.goto(("https://nahtive-fixture.invalid" if device_rehearsal else ORIGIN)+"/",wait_until="domcontentloaded")
   page.wait_for_function("typeof state!=='undefined' && typeof sbClient!=='undefined' && sbClient!==null && !document.documentElement.classList.contains('nahtive-first-paint')")
   assert page.evaluate("typeof NahtiveAudioLifecycle?.createCaptureGraph === 'function' && typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function' && typeof NahtiveLessonSession?.restore === 'function' && typeof NahtiveLessonGrading?.p7GrammarScore === 'function' && typeof NahtiveLessonProgress?.advanceGrammar === 'function' && typeof NahtiveLessonView?.renderListening === 'function' && typeof NahtiveLearnerStorage?.createOwnerScope === 'function' && typeof NahtiveCloudSync?.syncProgress === 'function'")
   return page,unexpected,errors

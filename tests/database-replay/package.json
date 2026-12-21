@@ -3,6 +3,6 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": {"test": "node --test voice-grants.test.mjs voice-integration.test.mjs release-preflight.test.mjs"},
+  "scripts": {"test": "node --test voice-grants.test.mjs voice-integration.test.mjs release-preflight.test.mjs voice-probe-integration.test.mjs"},
   "dependencies": {"@electric-sql/pglite": "0.3.15"}
 }

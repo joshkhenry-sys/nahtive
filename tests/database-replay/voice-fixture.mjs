@@ -43,7 +43,8 @@ export function wav(quiet=false){
 }
 
 // Only used by local integration tests. No production credentials or transport.
-export async function createVoiceFixture(){
+export async function createVoiceFixture({providerTransport=null}={}){
+  if(providerTransport!==null&&typeof providerTransport!=='function')throw Error('Invalid manual validation transport');
   const db=new PGlite();await db.waitReady;
   const originalFetch=globalThis.fetch, originalDeno=globalThis.Deno;
   const handlers={},calls=[],unexpected=[];
@@ -68,7 +69,9 @@ export async function createVoiceFixture(){
     if(f==='silence')return Response.json(name==='azure'?{RecognitionStatus:'NoMatch'}:{text:''});
     return normal();
   }
-  // No fallback to real fetch, no real provider credentials, no Supabase URL.
+  // By default all requests are synthetic. An explicit function from the manual
+  // validation command can handle only the known provider branches below. Auth
+  // and database requests always stay inside this fixture.
   globalThis.fetch=async (input,opts={})=>{
     const url=new URL(input), headers=new Headers(opts.headers);
     if(url.origin===env.SUPABASE_URL&&url.pathname==='/auth/v1/user'){
@@ -98,26 +101,31 @@ export async function createVoiceFixture(){
       assert.equal(headers.get('authorization'),'Bearer '+env.OPENAI_API_KEY);
       if(url.pathname==='/v1/audio/transcriptions'){
         calls.push('provider:stt');assert.ok(opts.body.get('file').size>10000);
+        if(providerTransport)return providerTransport('stt',input,opts);
         return mode('stt',()=>Response.json({text:phrase}));
       }
       if(url.pathname==='/v1/responses'){
         calls.push('provider:text');const body=JSON.parse(opts.body);
         assert.equal(body.store,false);
         const text=body.text?.format?.name==='lesson_partner_turn'?JSON.stringify({reply:'Muy bien. ¿Y tú?',done:true}):'Muy bien. ¿Y tú?';
+        if(providerTransport)return providerTransport('text',input,opts);
         return mode('text',()=>Response.json({output:[{content:[{type:'output_text',text}]}]}));
       }
       if(url.pathname==='/v1/audio/speech'){
         calls.push('provider:tts');assert.equal(JSON.parse(opts.body).response_format,'wav');
+        if(providerTransport)return providerTransport('tts',input,opts);
         return mode('tts',()=>new Response(wav()));
       }
       if(url.pathname==='/v1/live/sessions'){
+        if(providerTransport)return fail('live provider is not supported by the bounded turn validation');
         calls.push('provider:live');assert.equal(JSON.parse(opts.body).session.model,'gpt-live-1.1');
         return mode('live',()=>Response.json({transport:{sdp:'v=0\r\n'},session:{id:'fixture-session'}}));
       }
     }
     if(url.origin==='https://fixture.stt.speech.microsoft.com'){
       calls.push('provider:azure');assert.equal(headers.get('Ocp-Apim-Subscription-Key'),env.AZURE_SPEECH_KEY);
-      return mode('azure',()=>Response.json({RecognitionStatus:'Success',DisplayText:phrase}));
+      if(providerTransport)return providerTransport('azure',input,opts);
+        return mode('azure',()=>Response.json({RecognitionStatus:'Success',DisplayText:phrase}));
     }
     return fail(url.origin+url.pathname);
   };
