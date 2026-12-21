@@ -8,7 +8,7 @@ Deno.test('native Deno upgrade supports PCM audio and confirmed close',async()=>
  const origin='https://pilot.example.org',p=new EventEmitter();let lifetime;
  p.readyState=1;p.bufferedAmount=0;p.terminate=()=>{p.readyState=3;};
  const event=(type,extra)=>queueMicrotask(()=>p.emit('message',Buffer.from(JSON.stringify({type,...extra})),false));
- p.send=raw=>{const m=JSON.parse(raw);if(m.type==='session.start')event('session.started',{session:{id:'test',model:'gpt-live-1.1'}});if(m.type==='session.input_audio.append')event('session.output_audio.delta',{delta:m.audio});if(m.type==='session.close')event('session.closed',{session:{id:'test'},usage:{seconds:1}});};
+ p.send=raw=>{const m=JSON.parse(raw);if(m.type==='session.start'){assert.equal(m.session.model,'gpt-live-1.2');assert.equal(m.session.audio.output.voice,'luciernaga');event('session.started',{session:{id:'test',model:'gpt-live-1.2'}});}if(m.type==='session.input_audio.append')event('session.output_audio.delta',{delta:m.audio});if(m.type==='session.close')event('session.closed',{session:{id:'test'},usage:{seconds:1}});};
  const stopAt=new Date(Date.now()+90000).toISOString();
  const h=createEdgeHandler({origin,enabled:true,upgrade:req=>Deno.upgradeWebSocket(req),keepAlive:p=>{lifetime=p;},openProvider:()=>{queueMicrotask(()=>p.emit('open'));return p;},db:{
  authenticate:async()=> '00000000-0000-4000-8000-000000000001',
