@@ -10,7 +10,7 @@ function fixture(overrides={}){
  const audio={prepare:async()=>{trace.push('prepare');},start(){trace.push('start');},play(x){trace.push(['play',x.byteLength]);},close(){trace.push('close');}};
  const client=createClient({settings,level:'A2',getToken:async()=>token(settings.issuer),makeSocket:url=>{trace.push(['dial',url]);return socket;},makeAudio:o=>{callbacks=o;return audio;},notify:e=>statuses.push(e),onTranscript:(...x)=>transcripts.push(x),now:()=>t,schedule:(fn,ms)=>{timers.set(++id,{fn,at:t+ms});return id;},cancel:k=>timers.delete(k),...overrides});
  async function ready(){assert.equal(await client.start(),true);socket.open();socket.event({type:'ready',sessionSeconds:180});}
- return{client,socket,audio,trace,statuses,transcripts,ready,frame:()=>callbacks.onFrame(new ArrayBuffer(960)),fault:()=>callbacks.onFault(),advance(ms){t+=ms;for(const [k,v] of [...timers])if(v.at<=t&&timers.delete(k))v.fn();}};
+ return{client,socket,audio,trace,statuses,transcripts,ready,frame:()=>callbacks.onFrame(new ArrayBuffer(960)),fault:()=>callbacks.onFault(),playback:playing=>callbacks.onPlayback(playing),advance(ms){t+=ms;for(const [k,v] of [...timers])if(v.at<=t&&timers.delete(k))v.fn();}};
 }
 test('configuration is opt in and rejects arbitrary or insecure endpoint shapes',()=>{
  assert.equal(config({enabled:false}),null);assert.equal(config({...settings,endpoint:'ws://pilot.example.org/v1/converse/pilot'}),null);
@@ -59,4 +59,13 @@ test('web integration is idempotent and only adds pilot hooks; lesson remains un
  assert.match(html,/NahtiveConversePilotUI\?\.leave\(liveVoiceSession\)/);assert.match(html,/NahtiveConversePilotUI\?\.end\(liveVoiceSession\)/);
  assert.match(html,/if\(mode==='practice'\)return startTurnConverse\(\)/);
  const cfg=fs.readFileSync(path.join(__dirname,'../src/audio/converse-pilot-config.js'),'utf8');const sandbox={location:{origin:'https://nahtive.com'}};vm.runInNewContext(cfg,sandbox);assert.equal(sandbox.NahtiveConversePilotConfig.enabled,false);sandbox.location.origin='https://nahtive-git-reliability-converse-live-pilot-joshkhenry-7156.vercel.app';vm.runInNewContext(cfg,sandbox);assert.equal(sandbox.NahtiveConversePilotConfig.enabled,true);
+});
+
+test('mic continues streaming while partner audio plays; no manual turn or send button',async()=>{
+ const f=fixture();await f.ready();f.playback(true);
+ f.socket.onmessage({data:new ArrayBuffer(960)});f.frame();f.frame();
+ assert.equal(f.socket.sent.length,3);assert(f.socket.sent.slice(1).every(x=>x instanceof ArrayBuffer));
+ f.playback(false);f.frame();assert.equal(f.socket.sent.length,4);
+ assert.equal(f.client.state,'active');assert.equal(f.trace.filter(x=>x==='start').length,1);
+ f.client.abandon();
 });

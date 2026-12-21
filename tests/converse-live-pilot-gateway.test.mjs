@@ -39,7 +39,7 @@ test('invalid bearer, denied reservation, and failed reserve cannot dial',async(
 });
 test('reserves before provider and uses fixed natural voice and no tools',async()=>{
  const f=fixture();await f.auth();assert.deepEqual(f.trace.map(x=>x[0]),['auth','reserve','dial']);await f.started();
- const s=f.up.sent[0].session;assert.equal(s.model,MODEL);assert.equal(s.audio.output.voice,VOICE);assert.equal(s.store,false);assert.deepEqual(s.delegation,{type:'client'});
+ const s=f.up.sent[0].session;assert.equal(s.model,MODEL);assert.equal(s.audio.output.voice,VOICE);assert.equal(s.store,false);assert.deepEqual(s.delegation,{type:'client'});assert.equal(s.speech_eagerness,'medium');assert.match(s.instructions,/Backchannel policy:.*DURING/);assert.match(s.instructions,/Interruption policy:.*yield promptly/);assert.match(s.instructions,/Delegation policy:.*Do not delegate/);
  assert.equal(f.c.state,'active');assert.equal(f.client.sent.at(-1).type,'ready');
  f.client.pcm(960);assert.deepEqual(f.up.sent.at(-1),{type:'session.input_audio.append',audio:Buffer.alloc(960).toString('base64')});
  f.up.event({type:'session.output_audio.delta',delta:Buffer.alloc(960).toString('base64')});

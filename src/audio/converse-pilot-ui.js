@@ -21,7 +21,7 @@ function stagingLogin(){
  const submit=document.createElement('button');submit.type='submit';submit.textContent='Sign in to pilot';submit.className='bg-cobalt text-white rounded-xl p-3';const close=document.createElement('button');close.type='button';close.textContent='Cancel';close.onclick=()=>form.remove();
  const status=document.createElement('p');status.setAttribute('role','status');form.append(label,email,password,submit,close,status);root.after(form);
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;status.textContent='Signing in…';const owner=state.user?.id;
-  try{const {data,error}=await stagingAuth.auth.signInWithPassword({email:email.value,password:password.value});password.value='';if(error||!data?.session||owner!==state.user?.id||!form.isConnected)throw Error('sign_in_failed');stagingSession=data.session;form.remove();converseStatus('Staging account ready. Tap Try live Converse to begin.');}catch{status.textContent='Staging sign-in failed. Check the test account credentials.';submit.disabled=false;}};
+  try{const {data,error}=await stagingAuth.auth.signInWithPassword({email:email.value,password:password.value});password.value='';if(error||!data?.session||owner!==state.user?.id||!form.isConnected)throw Error('sign_in_failed');stagingSession=data.session;form.remove();converseStatus('Staging account ready. Tap Start live conversation to begin.');}catch{status.textContent='Staging sign-in failed. Check the test account credentials.';submit.disabled=false;}};
  return false;
 }
 const sessionCurrent=s=>liveVoiceSession===s&&state.user?.id===s.owner&&state.activeWorkspaceView==='conversation';
@@ -31,7 +31,7 @@ function refresh(){
  const root=document.querySelector('#conversation-workspace .academy-studio-actions');
  if(!root)return;
  let b=button();
- if(!b){b=document.createElement('button');b.id=buttonId;b.type='button';b.className='bg-transparent text-ink font-bold border border-hairline rounded-xl px-4 py-3';b.textContent='Try live Converse';b.addEventListener('click',start);root.appendChild(b);}
+ if(!b){b=document.createElement('button');b.id=buttonId;b.type='button';b.className='bg-transparent text-ink font-bold border border-hairline rounded-xl px-4 py-3';b.textContent='Start live conversation';b.addEventListener('click',start);root.appendChild(b);}
  b.hidden=!state.user||state.plan!=='pro';b.disabled=!!liveVoiceSession||converseReviewBusy||lessonConversationBusy||phase5SpeakingBusy;
 }
 function resetUi(message){
@@ -63,12 +63,12 @@ function start(){
  s.pilot=api.createClient({settings,level:s.level,workletUrl:api.workletUrl,
   getToken:async()=>{if(settings.stagingAnonKey){if(!sessionCurrent(s)||!stagingSession)throw Error('pilot_account_changed');return stagingSession.access_token;}const {data}=await sbClient.auth.getSession();if(!sessionCurrent(s)||data?.session?.user?.id!==s.owner)throw Error('account_changed');return data.session.access_token;},
   notify:e=>{if(!sessionCurrent(s)||s.closing)return;
-   const messages={preparing:'Preparing microphone…',connecting:'Connecting live conversation…',ready:'Listening. Say hola to begin.',listening:'Listening. Speak naturally.',partner_speaking:'Conversation partner speaking…',ending:'Ending live conversation…'};
+   const messages={preparing:'Preparing microphone…',connecting:'Connecting live conversation…',ready:'Live conversation. Say hola to begin.',listening:'Live conversation · microphone on',partner_speaking:'Live conversation · microphone on',ending:'Ending live conversation…'};
    if(messages[e.type])converseStatus(messages[e.type]);
    if(e.type==='first_audio')s.firstAudioQueueMs=e.ms; // queued, not measured audible latency
   },
   onTranscript:(speaker,delta)=>renderDelta(s,speaker,delta),
-  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;resetUi(result.confirmed?'Live pilot ended. Captions are provisional; use standard Converse for graded feedback.':'Live pilot ended or was unavailable. Use Start talking for standard Converse.');}
+  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;resetUi(result.confirmed?'Live pilot ended. Captions are provisional; use Start talking for graded practice.':'Live pilot ended or was unavailable. Use Start talking for standard Converse.');}
  });
  void s.pilot.start();
 }
