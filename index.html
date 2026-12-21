@@ -2660,6 +2660,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
   <!-- ===================================================================== -->
   <!-- APPLICATION DATA & CONDITIONING ENGINE                                -->
   <script src="/src/audio/conversation-audio.js"></script>
+  <script src="/src/audio/audio-lifecycle.js"></script>
   <script src="/src/learning/lesson-language.js"></script>
   <script src="/src/learning/lesson-grading.js"></script>
   <script src="/src/learning/lesson-session.js"></script>
@@ -3639,8 +3640,9 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
       growthProfileReadyOwner=null;
       converseLeave();
       p6PrefToken++;p6PrefSaving=null;p6Reset();phase5Stop();phase4Reset();
-      if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;clearTimeout(session.usageTimer);Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
-      currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
+      cancelPendingRealtimeStart();if(liveVoiceSession)disposeRealtimeSession(liveVoiceSession,true);
+      lessonConversationBusy=false;phase5SpeakingBusy=false;converseReviewBusy=false;
+      phase4StopModel();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
       state.dailyQuota=null;state.dailyQuotaError=false;state.dailyQuotaFetch=null;state.dailyQuotaRevision=(state.dailyQuotaRevision||0)+1;
       globalThis.NahtiveLearnerStorage.resetLearnerState(state,user);allLessons=[];recallCheck=null;speakingAssessment=null;
       document.getElementById('assessment-speaking')?.classList.add('hidden');document.getElementById('recall-check')?.replaceChildren();
@@ -3742,15 +3744,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
       if (!cleanText || liveVoiceSession) return;
       state.lastSpokenText = cleanText;
 
-      if (currentAudioObj) {
-        try {
-          currentAudioObj.pause?.();
-          currentAudioObj.currentTime = 0;
-          if (currentAudioObj._nahtiveObjectUrl) URL.revokeObjectURL(currentAudioObj._nahtiveObjectUrl);
-          if (currentAudioObj._nahtiveSilentUrl) URL.revokeObjectURL(currentAudioObj._nahtiveSilentUrl);
-        } catch (_e) {}
-        currentAudioObj = null;
-      }
+      phase4StopModel();
 
       const badge = document.getElementById('voice-engine-badge');
       const previewStatus = document.getElementById('voice-preview-status');
@@ -3780,6 +3774,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
         const isDialogue = turns.length >= 2 && turns.length <= 12;
         const cacheKey = (isDialogue ? 'dialogue-v1:' : 'marin:') + cleanText;
         let encodedAudio = voiceAudioCache.get(cacheKey) || await readCachedVoiceAudio(cacheKey);
+        if(currentAudioObj!==player)return false;
         if (!encodedAudio) {
           if (!sbClient) throw new Error('Voice services are still connecting. Refresh the page and try again.');
           if (!state.user && !HERO_SAMPLES.includes(cleanText) && !evolutionExamples.some(example => example[1] === cleanText)) throw new Error('Sign in to use lesson audio. The homepage preview is available without an account.');
@@ -3807,30 +3802,31 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
         player.load();
 
         player.onended = () => {
-          URL.revokeObjectURL(audioUrl);
-          if (player._nahtiveSilentUrl) URL.revokeObjectURL(player._nahtiveSilentUrl);
-          if (currentAudioObj === player) currentAudioObj = null;
+          globalThis.NahtiveAudioLifecycle.releasePlayerUrls(player,URL);
+          if(currentAudioObj!==player)return;
+          currentAudioObj = null;
           const status = document.getElementById('voice-preview-status');
           if (status) status.textContent = 'Audio ready. Select another line to listen again.';
         };
         player.onerror = () => {
-          if (currentAudioObj === player) currentAudioObj = null;
-          if (player._nahtiveObjectUrl) URL.revokeObjectURL(player._nahtiveObjectUrl);
-          if (player._nahtiveSilentUrl) URL.revokeObjectURL(player._nahtiveSilentUrl);
+          globalThis.NahtiveAudioLifecycle.releasePlayerUrls(player,URL);
+          if(currentAudioObj!==player)return;
+          currentAudioObj = null;
           if (previewStatus) previewStatus.textContent = 'Audio could not be decoded by this browser. Tap to retry.';
         };
 
         // Reuse the element that was already granted playback by the original tap.
         await player.play();
+        if(currentAudioObj!==player)return false;
         if (previewStatus) previewStatus.textContent = 'Playing natural Latin American Spanish…';
         if (badge) badge.textContent = 'Natural Spanish voice';
         return true;
       } catch (error) {
+        const active=currentAudioObj===player;
+        if(active)currentAudioObj=null;
+        globalThis.NahtiveAudioLifecycle.disposeElement(player,URL,{clearSource:true});
+        if(!active)return false;
         console.error('Ñahtive audio playback failed:', error);
-        try { player.pause(); } catch (_e) {}
-        if (currentAudioObj === player) currentAudioObj = null;
-        if (player._nahtiveObjectUrl) URL.revokeObjectURL(player._nahtiveObjectUrl);
-        if (player._nahtiveSilentUrl) URL.revokeObjectURL(player._nahtiveSilentUrl);
         if(error.code==='ai_daily_limit'&&!document.getElementById('view-lesson')?.classList.contains('hidden')){const dock=document.getElementById('lesson-dock-status');if(dock)dock.textContent=error.message;}
         if (badge) badge.textContent = 'Audio unavailable · Retry';
         if (previewStatus) previewStatus.textContent = 'Audio unavailable: ' + (error.message || 'Please try again.');
@@ -4056,7 +4052,11 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
     // NAHTIVE_CONVERSE_HANDSFREE_V2 — local voice activity detection; no idle audio uploads.
     // NAHTIVE_LESSON_VOICE_V1 — isolated Stage 5 role-play on the same local audio pipeline.
     // NAHTIVE_CONVERSE_SIMPLE_CONTROLS_V5 — automatic conversation with no mode/replay controls.
-    var converseReviewBusy=false, converseNativeBarrier=Promise.resolve();
+    var converseReviewBusy=false;
+    const converseNativeQueue=globalThis.NahtiveAudioLifecycle.createSerialQueue();
+    const realtimeStartGate=globalThis.NahtiveAudioLifecycle.createStartGate();
+    function cancelPendingRealtimeStart(){const pending=realtimeStartGate.cancel();if(pending){lessonConversationBusy=false;phase5SpeakingBusy=false;}return pending;}
+    function disposeRealtimeSession(s,notify=false){globalThis.NahtiveAudioLifecycle.disposeRealtime(s,{clearTimeout,notify});if(liveVoiceSession===s)liveVoiceSession=null;}
     function converseActive(s){return liveVoiceSession===s&&state.user?.id===s.owner&&!s.closing&&(s.mode!=='lesson'||(state.activeLesson?.id===s.lessonId&&state.step===5));}
     function converseElement(id,s=liveVoiceSession){
       if(s?.engine==='lesson-turn-v1'){id=({'practice-live-start':'lesson-turn-start','practice-live-end':'live-conversation-end','practice-live-status':'live-conversation-status'})[id]||id;}
@@ -4077,7 +4077,6 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
       if(s?.mode==='lesson'){const heading=document.querySelector('#lesson-stage-card [data-speaking-status-heading]');if(heading)heading.textContent=({arming:'Preparing microphone',preparing:'Preparing microphone',recording:'Your turn',playing:'Partner speaking',processing:'Recognizing speech',ready:'Ready to speak',limit:'Ready to grade',starting:'Connecting…'})[s.phase]||'Speaking practice';}
     }
     function converseReady(s,text){if(!converseActive(s))return;converseMuteWeb(s);s.phase='ready';converseButton('practice-live-start',s.mode==='lesson'&&s.taskDone?'Speak again':'Resume conversation',false);converseButton('practice-live-end','End conversation',false);converseStatus(text||'Tap Resume conversation to continue.');}
-    function converseNativeOp(fn){const work=converseNativeBarrier.then(fn);converseNativeBarrier=work.catch(()=>{});return work;}
     // NAHTIVE_CONVERSE_SESSION_V4 — one browser audio context, continuous automatic rearming.
     // Audio algorithm implementations live in src/audio/conversation-audio.js.
     function converseVad(){return globalThis.NahtiveConversationAudio.converseVad();}
@@ -4087,47 +4086,20 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
     function converseWav(pcm,rate,allowBoost=false){return globalThis.NahtiveConversationAudio.converseWav(pcm,rate,allowBoost);}
     function converseNativeWav(result,allowBoost=false){return globalThis.NahtiveConversationAudio.converseNativeWav(result,allowBoost);}
 
-    function converseNativeMic(){const cap=window.Capacitor;const plugin=cap?.getPlatform?.()==='ios'&&cap?.Plugins?.NahtivePronunciation;return plugin?.start&&plugin?.stop?plugin:null;}
-    function converseMuteWeb(s){for(const t of s.webStream?.getAudioTracks?.()||[])t.enabled=false;}
-    function converseReleaseWebMic(s){
-      s.webEpoch=(s.webEpoch||0)+1;
-      for(const t of s.webStream?.getTracks?.()||[])t.stop();
-      s.webStream=null;s.webInput=null;s.webInputError=null;
-    }
-    function converseCloseWeb(s){converseReleaseWebMic(s);const ctx=s.webCtx;s.webCtx=null;if(ctx)try{ctx.close().catch(()=>{});}catch{}}
-    function converseDeadline(p,ms,message){let id;return Promise.race([p,new Promise((_,reject)=>{id=setTimeout(()=>reject(Error(message)),ms);})]).finally(()=>clearTimeout(id));}
+    function converseNativeMic(){return globalThis.NahtiveAudioLifecycle.nativeMic(window.Capacitor);}
+    function converseMuteWeb(s){globalThis.NahtiveAudioLifecycle.muteWeb(s);}
+    function converseReleaseWebMic(s){globalThis.NahtiveAudioLifecycle.releaseWebMic(s);}
+    function converseCloseWeb(s){globalThis.NahtiveAudioLifecycle.closeWeb(s);}
+    function converseDeadline(p,ms,message){return globalThis.NahtiveAudioLifecycle.deadline(p,ms,message,{setTimeout,clearTimeout});}
     function conversePrepareWeb(s,retry=false){
-      if(converseNativeMic()||!converseActive(s))return;
-      const C=window.AudioContext||window.webkitAudioContext;
-      if(!C||!navigator.mediaDevices?.getUserMedia){s.webInputError=Error('Microphone recording unavailable on this device.');return;}
-      // Called synchronously from the Start/Speak/Hands-free gesture, so subsequent
-      // automatic turns reuse an unlocked context instead of opening a suspended one.
-      if(!s.webCtx||s.webCtx.state==='closed')try{s.webCtx=new C();}catch(e){s.webInputError=e;return;}
-      if(s.webCtx.state!=='running')try{s.webCtx.resume().catch(()=>{});}catch{}
-      if(retry&&(s.webInputError||s.webStream?.getAudioTracks().every(t=>t.readyState==='ended')))converseReleaseWebMic(s);
-      if(s.webInput||s.webInputError||s.webStream)return;
-      const epoch=s.webEpoch||0;
-      try{
-        s.webInput=navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(stream=>{
-          if(!converseActive(s)||(s.webEpoch||0)!==epoch){stream.getTracks().forEach(t=>t.stop());throw Error('Microphone request cancelled.');}
-          s.webStream=stream;converseMuteWeb(s);return stream;
-        }).catch(e=>{if((s.webEpoch||0)===epoch)s.webInputError=e;throw e;});
-        void s.webInput.catch(()=>{});
-      }catch(e){s.webInputError=e;}
+      return globalThis.NahtiveAudioLifecycle.prepareWeb(s,retry,{AudioContextCtor:window.AudioContext||window.webkitAudioContext,mediaDevices:navigator.mediaDevices,isActive:converseActive,native:converseNativeMic()});
     }
     function conversePauseAuto(s,text){if(!converseActive(s))return;clearTimeout(s.autoTimer);s.handsFree=false;converseReleaseWebMic(s);converseReady(s,String(text||'Microphone paused.').replace(/Tap (?:Replay or )?Speak/gi,'Tap Resume conversation'));}
     // A second, local pass over the actual recorded WAV recovers speech missed by
     // a platform meter. No network request is sent for steady room noise or silence.
     function converseRecordedSpeech(wav){return globalThis.NahtiveConversationAudio.converseRecordedSpeech(wav);}
-    function converseStopAudio(s,destroy=false){
-      clearTimeout(s.playTimer);s.playToken=(s.playToken||0)+1;const src=s.webPlayer;s.webPlayer=null;if(src){try{src.onended=null;src.stop();src.disconnect();}catch{}}
-      if(s.nativePlaying){s.nativePlaying=false;try{Promise.resolve(s.nativePlugin.stopConversePlayback()).catch(()=>{});}catch{}}
-      const p=s.player;if(p){p.onended=null;p.onerror=null;try{p.pause();p.removeAttribute('src');p.load();}catch{}}
-      if(s.audioUrl){URL.revokeObjectURL(s.audioUrl);s.audioUrl=null;}if(s.silentUrl){URL.revokeObjectURL(s.silentUrl);s.silentUrl=null;}if(destroy)s.player=null;
-    }
-    function conversePrime(s){
-      converseStopAudio(s);const p=s.player||new Audio();s.player=p;p.playsInline=true;p.preload='auto';p.volume=0;p.loop=true;s.silentUrl=createSilentAudioUrl();p.src=s.silentUrl;try{p.play().catch(()=>{});}catch{}
-    }
+    function converseStopAudio(s,destroy=false){globalThis.NahtiveAudioLifecycle.stopPlayback(s,destroy,{urlApi:URL,clearTimeout});}
+    function conversePrime(s){converseStopAudio(s);globalThis.NahtiveAudioLifecycle.prime(s,{AudioCtor:Audio,createSilentAudioUrl});}
     function converseLimit(s){converseReleaseWebMic(s);s.phase='limit';converseButton('practice-live-start','Turn limit reached',true);converseStatus(s.mode==='lesson'?'Turn allowance reached. Finish & grade your response.':'Turn allowance reached. End the conversation for feedback.');}
     function converseScheduleCapture(s,delay=230){
       if(!converseActive(s)||!s.handsFree||s.remaining===0||s.taskDone)return;
@@ -4145,23 +4117,10 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
         if(failed){conversePauseAuto(s,'Audio did not play. Tap Resume conversation.');return;}
         s.idleRounds=0;if(s.mode==='lesson'&&s.taskDone){converseReady(s,'Your response is ready for review. Finish & grade, or speak again if needed.');}else if(s.handsFree)converseScheduleCapture(s);else{converseReady(s);}
       };
-      const web=()=>{if(!valid())return;try{const p=s.player||new Audio();s.player=p;const audio=new Blob([converseDecode(encoded)],{type:'audio/wav'});s.audioUrl=URL.createObjectURL(audio);
-        p.loop=false;p.volume=1;p.playsInline=true;p.src=s.audioUrl;if(s.silentUrl){URL.revokeObjectURL(s.silentUrl);s.silentUrl=null;}
-        p.onended=()=>done(false);p.onerror=()=>done(true);p.play().catch(()=>done(true));
-      }catch{done(true);}};
       s.playTimer=setTimeout(()=>done(true),45000);
-      // iOS: the opt-in native player avoids WKWebView autoplay restrictions on automatic turns.
-      if(s.nativePlayback&&s.nativePlugin){
-        try{s.player?.pause();s.nativePlaying=true;Promise.resolve(s.nativePlugin.playConverse({wav:encoded})).then(result=>{if(!valid())return;s.nativePlaying=false;if(result?.finished===true)done(false);else web();},()=>{if(!valid())return;s.nativePlaying=false;web();});}catch{s.nativePlaying=false;web();}
-      }else if(s.webCtx?.state==='running'){
-        // The shared, gesture-unlocked context avoids browser autoplay blocking
-        // the second or later TTS reply. Fall back to the existing audio element.
-        try{const ctx=s.webCtx;const bytes=converseDecode(encoded);ctx.decodeAudioData(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)).then(buffer=>{
-          if(!valid())return;try{const p=ctx.createBufferSource();p.buffer=buffer;p.connect(ctx.destination);s.webPlayer=p;p.onended=()=>done(false);p.start();}catch{web();}
-        },()=>web());}catch{web();}
-      }else web();
+      globalThis.NahtiveAudioLifecycle.playReply(s,encoded,{valid,done,decode:converseDecode,AudioCtor:Audio,BlobCtor:Blob,urlApi:URL});
     }
-    function converseDispose(s){if(!s||!['turn-v1','lesson-turn-v1'].includes(s.engine))return;clearTimeout(s.usageTimer);clearTimeout(s.autoTimer);s.controller?.abort();s.capture?.cancel();s.capture=null;converseStopAudio(s,true);converseCloseWeb(s);if(s.engine==='lesson-turn-v1'){document.getElementById('lesson-turn-controls')?.remove();const old=document.getElementById('live-conversation-start');if(old)old.hidden=!!s.legacyStartHidden;}}
+    function converseDispose(s){if(!s||!['turn-v1','lesson-turn-v1'].includes(s.engine))return;globalThis.NahtiveAudioLifecycle.disposeTurn(s,{clearTimeout,urlApi:URL});if(s.engine==='lesson-turn-v1'){document.getElementById('lesson-turn-controls')?.remove();const old=document.getElementById('live-conversation-start');if(old)old.hidden=!!s.legacyStartHidden;}}
     function converseLeave(){
       const s=liveVoiceSession;if(!s||!['turn-v1','lesson-turn-v1'].includes(s.engine))return;s.closing=true;converseDispose(s);liveVoiceSession=null;
       if(s.engine==='lesson-turn-v1'){
@@ -4184,10 +4143,10 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
     function converseCapture(s,manual=false){
       if(!converseActive(s)||s.capture||!['arming','ready'].includes(s.phase))return;if(manual){s.handsFree=true;s.noSpeechRetries=0;if(s.mode==='lesson')s.taskDone=false;conversePrepareWeb(s,true);}
       s.phase='preparing';converseStopAudio(s);converseButton('practice-live-start','Preparing microphone…',true);converseStatus('Preparing microphone…');
-      let cancelled=false,finished=false,timer=null,meterTimer=null,stream=null,ctx=null,processor=null,source=null,sink=null,native=null,nativeStarted=false,count=0,rate=16000;
+      let cancelled=false,finished=false,timer=null,meterTimer=null,stream=null,ctx=null,graph=null,native=null,nativeCapture=null,count=0,rate=16000;
       const chunks=[],vad=converseVad();const auto=s.handsFree;let autoCapable=auto;
-      const clean=()=>{clearTimeout(timer);clearTimeout(meterTimer);try{if(processor)processor.onaudioprocess=null;processor?.disconnect();source?.disconnect();sink?.disconnect();}catch{}if(!s.capture||s.capture===captureHandle)converseMuteWeb(s);};
-      const stopNative=()=>converseNativeOp(async()=>{if(!nativeStarted)return null;nativeStarted=false;return await native.stop();});
+      const clean=()=>{clearTimeout(timer);clearTimeout(meterTimer);graph?.dispose();graph=null;if(!s.capture||s.capture===captureHandle)converseMuteWeb(s);};
+      const stopNative=()=>nativeCapture?.stop()||Promise.resolve(null);
       const fail=e=>{clean();if(converseActive(s)&&!cancelled){s.capture=null;conversePauseAuto(s,e?.message||'Microphone unavailable. Tap Speak to try again.');}};
       const cancel=()=>{cancelled=true;clean();if(native)void stopNative().catch(()=>{});};
       const finish=async(reason='manual')=>{
@@ -4218,7 +4177,8 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
         const plugin=converseNativeMic();
         if(plugin){
           native=plugin;
-          const info=await converseNativeOp(async()=>{if(cancelled||!converseActive(s))return null;const r=await native.start({converseMeter:auto});nativeStarted=true;return r;});
+          nativeCapture=globalThis.NahtiveAudioLifecycle.createNativeCapture(native,converseNativeQueue);
+          const info=await nativeCapture.start({converseMeter:auto},()=>!cancelled&&converseActive(s));
           if(cancelled||!converseActive(s)){cancel();return;}
           s.nativePlugin=native;s.nativePlayback=info?.conversePlayback===true;
           autoCapable=auto&&info?.metering===true;
@@ -4231,9 +4191,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
           if(cancelled||!converseActive(s)){clean();return;}
           if(!stream.getAudioTracks().some(t=>t.readyState!=='ended'))throw Error('Microphone disconnected. Tap Speak to retry.');
           stream.getAudioTracks().forEach(t=>t.enabled=true);
-          rate=ctx.sampleRate;source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);sink=ctx.createGain();sink.gain.value=0;
-          processor.onaudioprocess=e=>{if(cancelled||finished||!converseActive(s))return;const x=e.inputBuffer.getChannelData(0),n=Math.min(x.length,Math.max(0,Math.floor(rate*15)-count));if(n){const copy=new Float32Array(x.subarray(0,n));chunks.push(copy);count+=n;let sum=0;for(const p of copy)sum+=p*p;observe(20*Math.log10(Math.max(1e-5,Math.sqrt(sum/n))),count/rate);}if(count>=rate*15)void finish('timeout');};
-          source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);
+          rate=ctx.sampleRate;graph=globalThis.NahtiveAudioLifecycle.createCaptureGraph(ctx,stream,e=>{if(cancelled||finished||!converseActive(s))return;const x=e.inputBuffer.getChannelData(0),n=Math.min(x.length,Math.max(0,Math.floor(rate*15)-count));if(n){const copy=new Float32Array(x.subarray(0,n));chunks.push(copy);count+=n;let sum=0;for(const p of copy)sum+=p*p;observe(20*Math.log10(Math.max(1e-5,Math.sqrt(sum/n))),count/rate);}if(count>=rate*15)void finish('timeout');});
         }
         if(cancelled||!converseActive(s)){cancel();return;}s.phase='recording';converseButton('practice-live-start','Send',false);converseStatus(autoCapable?'Your turn. Speak naturally.':'Recording… Tap Send when finished.');timer=setTimeout(()=>void finish('timeout'),14800);
       }catch(e){if(native)void stopNative().catch(()=>{});fail(e);}})();
@@ -4291,11 +4249,38 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
       }finally{if(liveVoiceSession===s)lessonConversationBusy=false;}
     }
 
+    function pauseScreenAudio(){
+      if(typeof shadowCapture!=='undefined'&&shadowCapture){
+        phase4Reset();
+        const button=document.getElementById('shadow-record'),result=document.getElementById('shadow-result');
+        if(button){button.disabled=false;button.textContent='Start speaking';}
+        if(result)result.textContent='Recording stopped when you left the screen. Start speaking to try again.';
+      }
+      if(typeof phase4StopReplay==='function')phase4StopReplay();
+      if(typeof phase4StopModel==='function')phase4StopModel();
+    }
+    function restoreInterruptedRealtimeControls(){
+      for(const prefix of ['live-conversation','assessment-live']){
+        const start=document.getElementById(prefix+'-start'),status=document.getElementById(prefix+'-status'),end=document.getElementById(prefix+'-end');
+        if(start){start.disabled=false;start.textContent='Start live conversation';}
+        if(status)status.textContent='Voice connection stopped. Start the conversation to try again.';
+        if(end)end.disabled=true;
+      }
+      if(state.activeLesson&&state.step===5){setLessonSpeakingPhase('error');const primary=document.getElementById('lesson-primary-btn');if(primary){primary.disabled=false;primary.textContent='Start conversation';}}
+    }
     window.addEventListener('pagehide',()=>{
-      const s=liveVoiceSession;if(s?.lessonRealtime){clearTimeout(s.usageTimer);try{if(s.dataChannel?.readyState==='open')s.dataChannel.send(JSON.stringify({type:'session.close'}));}catch{}try{s.stream?.getTracks().forEach(t=>t.stop());s.pc?.close();s.remoteAudio?.remove();}catch{}return;}
+      const pending=cancelPendingRealtimeStart();
+      pauseScreenAudio();
+      const s=liveVoiceSession;if(s?.pc){disposeRealtimeSession(s,true);lessonConversationBusy=false;phase5SpeakingBusy=false;restoreInterruptedRealtimeControls();return;}
+      if(pending)restoreInterruptedRealtimeControls();
       converseLeave();
     });
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){if(liveVoiceSession?.lessonRealtime)void endLiveConversation();else converseLeave();}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){
+      const pending=cancelPendingRealtimeStart();
+      pauseScreenAudio();
+      if(pending){if(liveVoiceSession?.pc)disposeRealtimeSession(liveVoiceSession,true);restoreInterruptedRealtimeControls();return;}
+      if(liveVoiceSession?.lessonRealtime)void endLiveConversation();else if(liveVoiceSession?.mode==='assessment'&&liveVoiceSession.pc){disposeRealtimeSession(liveVoiceSession,true);phase5SpeakingBusy=false;restoreInterruptedRealtimeControls();}else converseLeave();
+    }});
 
     async function startLiveConversation(mode = 'lesson') {
       if(mode==='practice')return startTurnConverse();
@@ -4332,8 +4317,10 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
       if (status) status.textContent = 'Requesting microphone access and connecting securely…';
       const primary = document.getElementById('lesson-primary-btn');
       if (!practiceMode) { setLessonSpeakingPhase('connecting');lessonConversationBusy = true; if (primary) { primary.disabled = true; primary.textContent = 'Connecting…'; } }
+      const startToken=realtimeStartGate.begin(),accountToken=learnerScope.capture();
+      const activeRequest=()=>realtimeStartGate.isCurrent(startToken)&&learnerScope.isCurrent(accountToken)&&(assessmentMode?speakingAssessment===assessment:state.activeLesson===lesson&&state.step===5);
       let stream = null, pc = null, ownedSession=null, ownedAudio=null;
-      if(assessmentMode){phase5SpeakingBusy=true;phase4StopModel();}
+      if(assessmentMode)phase5SpeakingBusy=true;if(typeof phase4StopModel==='function')phase4StopModel();
       try {
         const level = practiceMode ? (state.selectedLevel || 'A1') : (lesson?.level || state.selectedLevel || 'A1');
         const lessonScenario = lesson?._activeOpi || lesson?.opiScenario;
@@ -4347,13 +4334,12 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
           : baseSituation;
         if (!situation) throw new Error('This lesson is missing its live conversation scenario. Generate the lesson again.');
         stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-        if(assessmentMode&&(state.user?.id!==allowanceOwner||speakingAssessment!==assessment)){stream.getTracks().forEach(t=>t.stop());throw Error('Assessment no longer active.');}
-        if(mode==='lesson'&&(state.user?.id!==allowanceOwner||state.activeLesson?.id!==allowanceLessonId||state.step!==5)){stream.getTracks().forEach(t=>t.stop());throw Error('Lesson no longer active.');}
+        if(!activeRequest())throw Error('Speaking session no longer active.');
         pc = new RTCPeerConnection();
         const remoteAudio = document.createElement('audio');ownedAudio=remoteAudio;
         remoteAudio.autoplay = true; remoteAudio.playsInline = true; remoteAudio.id = 'nahtive-live-audio'; remoteAudio.style.display = 'none';
         document.body.appendChild(remoteAudio);
-        pc.ontrack = event => { remoteAudio.srcObject = event.streams[0]; remoteAudio.play().catch(() => {}); };
+        pc.ontrack = event => { if(!activeRequest()||liveVoiceSession!==ownedSession)return;remoteAudio.srcObject = event.streams[0]; remoteAudio.play().catch(() => {}); };
         stream.getTracks().forEach(track => pc.addTrack(track, stream));
         const channel = pc.createDataChannel('oai-events');
         liveVoiceSession = { pc, stream, dataChannel: channel, remoteAudio, ready: false, closing: false, closeResolver: null, closeTimeout: null, mode: assessmentMode?'assessment':practiceMode ? 'practice' : 'lesson', owner:state.user.id, lessonId:mode==='lesson'?allowanceLessonId:null, lessonRealtime:mode==='lesson', assessment, level, situation, transcriptBuffers: { You: '', 'Conversation partner': '' }, transcriptTimers: {} };
@@ -4374,8 +4360,9 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
             if (value) addConversationTurn(speaker, value, speaker === 'You' ? 'microphone' : 'assistant_audio');
           }, 1800);
         };
-        channel.onopen = () => { if (status) status.textContent = 'Connected · Getting your conversation ready…'; if (end) end.disabled = false; };
+        channel.onopen = () => { if(!activeRequest()||liveVoiceSession!==activeSession)return; if (status) status.textContent = 'Connected · Getting your conversation ready…'; if (end) end.disabled = false; };
         channel.onmessage = event => {
+          if(!activeRequest()||liveVoiceSession!==activeSession)return;
           let message; try { message = JSON.parse(event.data); } catch { return; }
           if (message.type === 'session.started') {
             if (liveVoiceSession === activeSession) activeSession.ready = true;
@@ -4407,37 +4394,38 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
         };
         if (status) status.textContent = 'Preparing the secure voice connection…';
         const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-        await new Promise((resolve, reject) => {
-          if (pc.iceGatheringState === 'complete') return resolve(true);
-          const timeout = setTimeout(() => reject(new Error('The secure audio connection timed out. Please try again.')), 12000);
-          pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(timeout); resolve(true); } });
-        });
-        if(mode==='lesson'&&(state.user?.id!==allowanceOwner||state.activeLesson?.id!==allowanceLessonId||state.step!==5||liveVoiceSession!==activeSession))throw Error('Lesson no longer active.');
+        activeSession.iceController=new AbortController();
+        await globalThis.NahtiveAudioLifecycle.waitForIce(pc,12000,{setTimeout,clearTimeout,signal:activeSession.iceController.signal});
+        if(activeSession.closing)return;
+        if(!activeRequest()||liveVoiceSession!==activeSession)throw Error('Speaking session no longer active.');
         const liveRequestedAt=performance.now();
         const result = await sbClient.functions.invoke('create-live-token', { body: { situation: practiceMode ? situation : (objectiveContext + ' Setting: ' + situation).slice(0,1200), mode: assessmentMode?'assessment':practiceMode ? 'practice' : 'lesson', lessonId: !practiceMode && !assessmentMode ? lesson?.id || null : null, level, sdp: pc.localDescription?.sdp || '' } });
+        if(activeSession.closing)return;
+        if(!activeRequest()||liveVoiceSession!==activeSession)throw Error('Speaking session no longer active.');
         if (result.error) {
           throw await readConversationError(result.error,'Could not create a live session.');
         }
         if (!result.data?.sdp) throw new Error(result.data?.error || "The conversation connection couldn't be started. Please try again.");
-        if(assessmentMode&&(state.user?.id!==allowanceOwner||liveVoiceSession!==activeSession))throw Error('Assessment no longer active.');
-        if(mode==='lesson'&&(state.user?.id!==allowanceOwner||state.activeLesson?.id!==allowanceLessonId||state.step!==5||liveVoiceSession!==activeSession))throw Error('Lesson no longer active.');
+        if(!activeRequest()||liveVoiceSession!==activeSession)throw Error('Speaking session no longer active.');
         const allottedMs=mode==='lesson'?Math.min(90000,Math.max(0,(Number(result.data.sessionMaxSeconds)||90)*1000)):Math.max(30,Math.min(600,Number(result.data.sessionMaxSeconds)||240))*1000;
         const remainingMs=mode==='lesson'?Math.max(0,allottedMs-(performance.now()-liveRequestedAt)):allottedMs;
         activeSession.usageTimer=setTimeout(()=>{if(liveVoiceSession===activeSession&&!activeSession.closing)void endLiveConversation();},remainingMs);
         await pc.setRemoteDescription({ type: 'answer', sdp: result.data.sdp });
+        if(activeSession.closing)return;
+        if(!activeRequest()||liveVoiceSession!==activeSession)throw Error('Speaking session no longer active.');
         if (status) status.textContent = 'Connecting to your conversation partner…'; if (end) end.disabled = false;
       } catch (error) {
+        if(ownedSession)disposeRealtimeSession(ownedSession);else globalThis.NahtiveAudioLifecycle.disposeRealtime({stream,pc,remoteAudio:ownedAudio},{clearTimeout});
+        if(!activeRequest()||(liveVoiceSession&&liveVoiceSession!==ownedSession))return;
         console.error('Ñahtive GPT-Live connection failed:', error);
-        try { pc?.close(); } catch {} stream?.getTracks().forEach(track => track.stop());
-        ownedAudio?.remove();clearTimeout(ownedSession?.usageTimer);if(liveVoiceSession===ownedSession)liveVoiceSession=null;
-        if(mode==='lesson'&&(state.user?.id!==allowanceOwner||state.activeLesson?.id!==allowanceLessonId||state.step!==5||(liveVoiceSession&&liveVoiceSession!==ownedSession)))return;
         if(!practiceMode)setLessonSpeakingPhase('error');
         if (status) status.textContent = error.message || 'Could not start the live conversation.';
         if (start) { start.disabled = false; start.textContent = practiceMode ? 'Start talking' : 'Start live conversation'; } if (end) end.disabled = true;
         recordSpeakingAllowance(error,'live',practiceMode,allowanceOwner,allowanceLessonId);
       } finally {
-        if(assessmentMode)phase5SpeakingBusy=false;
-        if (!practiceMode&&state.user?.id===allowanceOwner&&state.activeLesson?.id===allowanceLessonId&&state.step===5&&(!liveVoiceSession||liveVoiceSession===ownedSession)) { lessonConversationBusy = false; if(currentSpeakingLimit()){renderLessonStep();}else if (primary) { primary.disabled = false; primary.textContent = liveVoiceSession ? 'Finish & grade' : 'Start conversation'; } }
+        realtimeStartGate.finish(startToken);
+        if(assessmentMode&&activeRequest())phase5SpeakingBusy=false;
+        if (!practiceMode&&activeRequest()&&!ownedSession?.closing&&(!liveVoiceSession||liveVoiceSession===ownedSession)) { lessonConversationBusy = false; if(currentSpeakingLimit()){renderLessonStep();}else if (primary) { primary.disabled = false; primary.textContent = liveVoiceSession ? 'Finish & grade' : 'Start conversation'; } }
       }
     }
 
@@ -4448,12 +4436,14 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
       state.step5RetrySession = null;
       session.closing = true;
       clearTimeout(session.usageTimer);
-      if(session.lessonRealtime)session.stream?.getTracks().forEach(track=>track.stop());
+      if(session.lessonRealtime)globalThis.NahtiveAudioLifecycle.stopStream(session.stream);
       if (session.mode === 'lesson') { setLessonSpeakingPhase('grading');lessonConversationBusy = true; const b = document.getElementById('lesson-primary-btn'); if (b) { b.disabled = true; b.textContent = 'Grading conversation…'; } }
       const assessmentMode=session.mode==='assessment';
       if(assessmentMode)phase5SpeakingBusy=true;
-      const allowanceOwner=state.user?.id,allowanceLessonId=state.activeLesson?.id;
+      const allowanceOwner=state.user?.id,allowanceLessonId=state.activeLesson?.id,closeOwnerToken=learnerScope.capture();
       const practiceMode = session.mode === 'practice'||assessmentMode;
+      const closingLesson=state.activeLesson;
+      const closeCurrent=()=>learnerScope.isCurrent(closeOwnerToken)&&(practiceMode||state.activeLesson===closingLesson);
       try {
       const closeButton = document.getElementById(assessmentMode ? 'assessment-live-end' : practiceMode ? 'practice-live-end' : 'live-conversation-end');
       if (closeButton) closeButton.disabled = true;
@@ -4474,11 +4464,12 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
           session.closeResolver = null;
         }
       }
+      if(!closeCurrent()||session.audioDisposed||(liveVoiceSession&&liveVoiceSession!==session)){if(session.pc)disposeRealtimeSession(session);return;}
       Object.entries(session.transcriptTimers || {}).forEach(([speaker, timer]) => {
         clearTimeout(timer); const value = (session.transcriptBuffers?.[speaker] || '').trim();
         if (value) addConversationTurn(speaker, value, speaker === 'You' ? 'microphone' : 'assistant_audio');
       });
-      if(state.user?.id!==allowanceOwner||(!practiceMode&&state.activeLesson?.id!==allowanceLessonId))return;
+      if(!closeCurrent())return;
       const learnerTurns = (state.liveConversation || []).filter(turn => turn.speaker === 'You' && turn.source === 'microphone');
       const level = session.level || state.selectedLevel || 'A1';
       const policy=phase1SpeakingEvidence(level,practiceMode);
@@ -4486,7 +4477,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
       const requiredTurns=policy.turns;
       const scenario = session.situation || 'Open Spanish conversation';
       liveVoiceSession = null;
-      try { session.stream?.getTracks().forEach(track => track.stop()); session.pc?.close(); session.remoteAudio?.remove(); } catch (_e) {}
+      if(session.pc)disposeRealtimeSession(session);
       const statusId = assessmentMode ? 'assessment-live-status' : practiceMode ? 'practice-live-status' : 'live-conversation-status';
       const start = document.getElementById(assessmentMode ? 'assessment-live-start' : practiceMode ? 'practice-live-start' : 'live-conversation-start');
       const end = document.getElementById(assessmentMode ? 'assessment-live-end' : practiceMode ? 'practice-live-end' : 'live-conversation-end');
@@ -4520,7 +4511,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
               evidence: curriculum.evidence || ''
             }
           } });
-          if(state.user?.id!==allowanceOwner||(!practiceMode&&state.activeLesson?.id!==allowanceLessonId))return;
+          if(!closeCurrent())return;
           if (result.error) {
             throw await readConversationError(result.error,'Conversation assessment failed.');
           }
@@ -4578,7 +4569,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
             else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
           }
         } catch (error) {
-          if(state.user?.id!==allowanceOwner||(!practiceMode&&state.activeLesson?.id!==allowanceLessonId))return;
+          if(!closeCurrent())return;
           const message = error.message || 'Conversation assessment is temporarily unavailable.';
           if (practiceMode) { if (status) status.textContent = message; if(assessmentMode&&phase5Session?.id===session.assessment?.id)phase5RetryButton(phase5Session); recordSpeakingAllowance(error,'assessment',true,allowanceOwner,allowanceLessonId); }
           else { state.step5Passed = false; state.step5RetrySession = { mode: 'lesson', level, situation: scenario, ready: false }; recordSpeakingAllowance(error,'assessment',false,allowanceOwner,allowanceLessonId); state.step5FeedbackHtml = '<p>'+escapeHtml(message)+' Your spoken exchange is retained. Retry assessment without speaking again.</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
@@ -4589,9 +4580,11 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
         else { state.step5Passed = false; state.step5FeedbackHtml = '<p>' + escapeHtml(message) + '</p>'; if (status) status.textContent = message; saveActiveSession(); renderLessonStep(); }
       }
       } finally {
-        if(session.engine==='turn-v1'){converseReviewBusy=false;converseButton('practice-live-start','Start a new conversation',false);}
-        if(assessmentMode)phase5SpeakingBusy=false;
-        if (!practiceMode) { lessonConversationBusy = false; if (state.activeLesson && state.step === 5) renderLessonStep(); }
+        if(learnerScope.isCurrent(closeOwnerToken)){
+          if(session.engine==='turn-v1'){converseReviewBusy=false;converseButton('practice-live-start','Start a new conversation',false);}
+          if(assessmentMode)phase5SpeakingBusy=false;
+          if (!practiceMode) { lessonConversationBusy = false; if (closeCurrent()&&state.activeLesson&&state.step===5)renderLessonStep(); }
+        }
       }
     }
 
@@ -5929,8 +5922,8 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn) {
     function languageLabScore(answer,target){return globalThis.NahtiveLessonGrading.languageLabScore(answer,target);}
     function startLesson(lessonId) {
       if(liveVoiceSession?.engine==='lesson-turn-v1')converseLeave();
-      else if(liveVoiceSession?.lessonRealtime){const s=liveVoiceSession;clearTimeout(s.usageTimer);try{if(s.dataChannel?.readyState==='open')s.dataChannel.send(JSON.stringify({type:'session.close'}));}catch{}try{s.stream?.getTracks().forEach(t=>t.stop());s.pc?.close();s.remoteAudio?.remove();}catch{}liveVoiceSession=null;lessonConversationBusy=false;}
-      phase4Reset();
+      else if(liveVoiceSession?.lessonRealtime){disposeRealtimeSession(liveVoiceSession,true);lessonConversationBusy=false;}
+      cancelPendingRealtimeStart();phase4Reset();phase4StopModel();
       const found = allLessons.find(l => l.id === lessonId);
       if (!found) return;
       if (!isValidLesson(found)) { alert('This lesson contains invalid listening content. Return to Overview and generate a new lesson.'); return; }
@@ -5994,8 +5987,8 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn) {
       state.speakingAllowanceLimit=null;
       clearReflexTimer();
       stopActiveSpeechRecognition();
-      if (currentAudioObj) { try { currentAudioObj.stop?.(); currentAudioObj.pause?.(); } catch (_e) {} }
-      if(liveVoiceSession?.engine==='lesson-turn-v1')converseLeave();else if (liveVoiceSession) endLiveConversation();
+      cancelPendingRealtimeStart();phase4StopModel();
+      if(liveVoiceSession?.engine==='lesson-turn-v1')converseLeave();else if(liveVoiceSession?.lessonRealtime){disposeRealtimeSession(liveVoiceSession,true);lessonConversationBusy=false;}else if (liveVoiceSession) endLiveConversation();
       state.activeLesson = null;
       saveActiveSession();
       document.getElementById('view-lesson').classList.add('hidden');
@@ -6132,11 +6125,11 @@ async function paidAIRequestError(error,fallback){
       return 'Keep Spanish vowels clear and steady. Say each word without rushing.';
     }
     function phase4StopReplay(){
-      try{phase4Replay?.pause();}catch{}phase4Replay=null;
-      if(phase4ReplayUrl){URL.revokeObjectURL(phase4ReplayUrl);phase4ReplayUrl=null;}
+      const player=phase4Replay,url=phase4ReplayUrl;phase4Replay=null;phase4ReplayUrl=null;
+      globalThis.NahtiveAudioLifecycle.disposeElement(player,URL,{clearSource:true});globalThis.NahtiveAudioLifecycle.revoke(URL,url);
     }
     function phase4StopModel(){
-      if(currentAudioObj){try{currentAudioObj.pause?.();if(currentAudioObj._nahtiveObjectUrl)URL.revokeObjectURL(currentAudioObj._nahtiveObjectUrl);if(currentAudioObj._nahtiveSilentUrl)URL.revokeObjectURL(currentAudioObj._nahtiveSilentUrl);}catch{}currentAudioObj=null;}
+      const player=currentAudioObj;currentAudioObj=null;globalThis.NahtiveAudioLifecycle.disposeElement(player,URL,{reset:true,clearSource:true});
     }
     function phase4Reset(){
       phase4Epoch++;if(shadowCapture)shadowCapture.cancel();
@@ -6273,8 +6266,8 @@ async function paidAIRequestError(error,fallback){
       const epoch=phase4Epoch,lesson=state.activeLesson,owner=state.user?.id,reference=getPronunciationTarget(lesson).es;
       if(!reference||!owner){result.textContent='No practice phrase or sign-in session available.';return;}
       button.disabled=true;result.textContent='Preparing microphone…';
-      let stream,ctx,processor,source,sink,timer,closed=false,count=0,rate=16000;const chunks=[];
-      const cleanup=()=>{if(closed)return;closed=true;clearTimeout(timer);try{if(processor)processor.onaudioprocess=null;processor?.disconnect();source?.disconnect();sink?.disconnect();}catch{}stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});if(shadowCapture===capture)shadowCapture=null;wave?.classList.add('hidden');};
+      let stream,ctx,graph,timer,closed=false,count=0,rate=16000;const chunks=[];
+      const cleanup=()=>{if(closed)return;closed=true;clearTimeout(timer);graph?.dispose();graph=null;globalThis.NahtiveAudioLifecycle.stopStream(stream);globalThis.NahtiveAudioLifecycle.closeContext(ctx);if(shadowCapture===capture)shadowCapture=null;wave?.classList.add('hidden');};
       const finish=()=>{
         cleanup();if(!phase4Current(lesson,owner,epoch,result))return;
         button.disabled=false;button.textContent='Record again';
@@ -6286,18 +6279,17 @@ async function paidAIRequestError(error,fallback){
       try{
         const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor||!navigator.mediaDevices?.getUserMedia)throw Error('Microphone recording is unavailable.');
         ctx=new AudioCtor();const resumed=ctx.resume().catch(()=>{});stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
-        if(closed||!phase4Current(lesson,owner,epoch,result)){stream.getTracks().forEach(t=>t.stop());cleanup();return;}
+        if(closed||!phase4Current(lesson,owner,epoch,result)){globalThis.NahtiveAudioLifecycle.stopStream(stream);cleanup();return;}
         await resumed;if(ctx.state==='suspended')await ctx.resume();
         if(closed||!phase4Current(lesson,owner,epoch,result)){cleanup();return;}
-        rate=ctx.sampleRate;source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);sink=ctx.createGain();sink.gain.value=0;
-        processor.onaudioprocess=e=>{
+        rate=ctx.sampleRate;graph=globalThis.NahtiveAudioLifecycle.createCaptureGraph(ctx,stream,e=>{
           if(!phase4Current(lesson,owner,epoch,result)){cleanup();return;}
           const data=e.inputBuffer.getChannelData(0);const max=Math.min(data.length,Math.max(0,Math.floor(rate*15)-count));
           if(max>0){chunks.push(new Float32Array(data.subarray(0,max)));count+=max;}
           if(wave){const c=wave.getContext('2d');if(c){c.clearRect(0,0,wave.width,wave.height);c.strokeStyle='#D6A000';c.lineWidth=2;c.beginPath();for(let i=0;i<wave.width;i++){const y=wave.height/2+data[Math.floor(i*data.length/wave.width)]*wave.height/2;i?c.lineTo(i,y):c.moveTo(i,y);}c.stroke();}}
           if(count>=rate*15)finish();
-        };
-        source.connect(processor);processor.connect(sink);sink.connect(ctx.destination);wave?.classList.remove('hidden');button.disabled=false;button.textContent='Finish recording';result.replaceChildren();phase4Element(result,'p','Recording… Say the phrase above, then finish.','phase4-muted');phase4Button(result,'Cancel recording',()=>{phase4Reset();button.disabled=false;button.textContent='Start speaking';result.textContent='Recording cancelled. No pronunciation check used.';});
+        });
+        wave?.classList.remove('hidden');button.disabled=false;button.textContent='Finish recording';result.replaceChildren();phase4Element(result,'p','Recording… Say the phrase above, then finish.','phase4-muted');phase4Button(result,'Cancel recording',()=>{phase4Reset();button.disabled=false;button.textContent='Start speaking';result.textContent='Recording cancelled. No pronunciation check used.';});
         timer=setTimeout(finish,15000);
       }catch(e){cleanup();if(phase4Current(lesson,owner,epoch,result)){button.disabled=false;button.textContent='Start speaking';result.textContent='Microphone unavailable. Check permissions and try again.';}}
     }

@@ -61,7 +61,7 @@ class OfflineBrowser(unittest.TestCase):
     route.fulfill(status=200,content_type="text/html",body=(ROOT/"index.html").read_text(encoding="utf-8"))
    elif url.netloc=="nahtive-fixture.invalid" and url.path=="/nahtive-analytics.js":
     route.fulfill(status=200,content_type="application/javascript",body=(ROOT/"nahtive-analytics.js").read_text(encoding="utf-8"))
-   elif url.netloc=="nahtive-fixture.invalid" and url.path in ("/src/audio/conversation-audio.js","/src/learning/lesson-language.js","/src/learning/lesson-grading.js","/src/learning/lesson-session.js","/src/learning/lesson-progress.js","/src/learning/lesson-view.js","/src/account/learner-storage.js","/src/account/cloud-sync.js"):
+   elif url.netloc=="nahtive-fixture.invalid" and url.path in ("/src/audio/conversation-audio.js","/src/audio/audio-lifecycle.js","/src/learning/lesson-language.js","/src/learning/lesson-grading.js","/src/learning/lesson-session.js","/src/learning/lesson-progress.js","/src/learning/lesson-view.js","/src/account/learner-storage.js","/src/account/cloud-sync.js"):
     route.fulfill(status=200,content_type="application/javascript",body=(ROOT/url.path.lstrip("/")).read_text(encoding="utf-8"))
    elif url.netloc=="cdn.jsdelivr.net" and "@supabase/supabase-js" in url.path:
     route.fulfill(status=200,content_type="application/javascript",body=SUPABASE_FIXTURE)
@@ -87,7 +87,7 @@ class OfflineBrowser(unittest.TestCase):
   page.on("pageerror",lambda error:errors.append(str(error)))
   page.goto(ORIGIN+"/",wait_until="domcontentloaded")
   page.wait_for_function("typeof state!=='undefined' && typeof sbClient!=='undefined' && sbClient!==null && !document.documentElement.classList.contains('nahtive-first-paint')")
-  assert page.evaluate("typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function' && typeof NahtiveLessonSession?.restore === 'function' && typeof NahtiveLessonGrading?.p7GrammarScore === 'function' && typeof NahtiveLessonProgress?.advanceGrammar === 'function' && typeof NahtiveLessonView?.renderListening === 'function' && typeof NahtiveLearnerStorage?.createOwnerScope === 'function' && typeof NahtiveCloudSync?.syncProgress === 'function'")
+  assert page.evaluate("typeof NahtiveAudioLifecycle?.createCaptureGraph === 'function' && typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function' && typeof NahtiveLessonSession?.restore === 'function' && typeof NahtiveLessonGrading?.p7GrammarScore === 'function' && typeof NahtiveLessonProgress?.advanceGrammar === 'function' && typeof NahtiveLessonView?.renderListening === 'function' && typeof NahtiveLearnerStorage?.createOwnerScope === 'function' && typeof NahtiveCloudSync?.syncProgress === 'function'")
   return page,unexpected,errors
 
  def exercise(self,width,height):
@@ -249,6 +249,28 @@ class OfflineBrowser(unittest.TestCase):
     return {savedA,bClean,restored,oldTokenRejected,draft: draft?.liveConversation?.[0]?.text,guestClean:state.completedIds.length===0&&pendingSpeakingDraft(lesson.id)===null};
   }""",LESSON)
   self.assertEqual(result,{"savedA":True,"bClean":True,"restored":True,"oldTokenRejected":True,"draft":"A private fixture","guestClean":True})
+  self.assertEqual(page.evaluate("window.__fixtureInvocations"),[])
+  self.assertEqual(unexpected,[])
+  self.assertEqual(errors,[])
+
+ def test_switch_account_cancels_audio_waiting_for_cache(self):
+  page,unexpected,errors=self.create_page(390,844)
+  result=page.evaluate("""async()=>{
+    switchLearner({id:'fixture-A'});
+    let release;readCachedVoiceAudio=()=>new Promise(r=>release=r);
+    const stopped=[];
+    window.Audio=class {
+      play(){return Promise.resolve();}
+      pause(){stopped.push(true);}
+      removeAttribute(){} load(){} addEventListener(){}
+    };
+    const pending=playNativeAudio('Una frase nueva para esta prueba.');
+    if(!release)throw Error('Expected pending audio cache lookup');
+    switchLearner({id:'fixture-B'});
+    release(null);
+    return {played:await pending,cleared:currentAudioObj===null,stopped:stopped.length>0};
+  }""")
+  self.assertEqual(result,{"played":False,"cleared":True,"stopped":True})
   self.assertEqual(page.evaluate("window.__fixtureInvocations"),[])
   self.assertEqual(unexpected,[])
   self.assertEqual(errors,[])

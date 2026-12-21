@@ -6,12 +6,12 @@ const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const html=readFileSync(join(__dirname,'..','index.html'),'utf8');
 // Exercise the actual application functions, not a copied implementation.
-const start=html.indexOf('    var converseReviewBusy=false, converseNativeBarrier=Promise.resolve();');
+const start=html.indexOf('    var converseReviewBusy=false;');
 const end=html.indexOf('    async function endLiveConversation()',start);
 assert.ok(start>=0&&end>start,'conversation boundaries changed: update regression harness');
 const source=html.slice(start,end);
 
-function harness({platform='ios',meter=true,turnReply=null,denyMic=false}={}){
+function harness({platform='ios',meter=true,turnReply=null,denyMic=false,micGate=null}={}){
  let now=0,seq=0,meterReadings=[],nativeRecording=false,webTracks=[],fetchOverride=null;
  const timers=new Map(),calls=[],turns=[],els={},events={},docEvents={},sent=[];
  const setTimeout=(fn,delay=0)=>{const id=++seq;timers.set(id,{fn,at:now+delay});return id};
@@ -34,7 +34,7 @@ function harness({platform='ios',meter=true,turnReply=null,denyMic=false}={}){
   constructor(){this.iceGatheringState='complete';this.localDescription={sdp:'fixture-offer'};this.channel={readyState:'open',send:x=>sent.push(JSON.parse(x))};calls.push({kind:'peer'})}
   addTrack(){} createDataChannel(){return this.channel}async createOffer(){return this.localDescription}async setLocalDescription(){}async setRemoteDescription(){}close(){calls.push({kind:'peer-close'})}
  }
- const getUserMedia=async()=>{calls.push({kind:'web-mic'});if(denyMic)throw Error('Fixture microphone denied');const track={readyState:'live',enabled:true,stop(){this.readyState='ended';calls.push({kind:'web-stop'})}};webTracks.push(track);return{getTracks:()=>[track],getAudioTracks:()=>[track]}};
+ const getUserMedia=async()=>{calls.push({kind:'web-mic'});if(denyMic)throw Error('Fixture microphone denied');if(micGate)await micGate;const track={readyState:'live',enabled:true,stop(){this.readyState='ended';calls.push({kind:'web-stop'})}};webTracks.push(track);return{getTracks:()=>[track],getAudioTracks:()=>[track]}};
  const c=vm.createContext({
   window:{addEventListener:(name,fn)=>events[name]=fn,Capacitor:{getPlatform:()=>platform,Plugins:{NahtivePronunciation:native}},RTCPeerConnection:Peer},
   navigator:{mediaDevices:{getUserMedia}},RTCPeerConnection:Peer,document,Audio,Blob,URL:{createObjectURL:()=>'blob:fixture',revokeObjectURL(){}},atob,btoa,AbortController,console:{error(){},warn(){},log(){}},performance:{now:()=>now},
@@ -45,6 +45,8 @@ function harness({platform='ios',meter=true,turnReply=null,denyMic=false}={}){
   endLiveConversation:async()=>{calls.push({kind:'end'});if(c.liveVoiceSession?.lessonRealtime){c.liveVoiceSession.stream.getTracks().forEach(t=>t.stop());c.liveVoiceSession.pc.close();c.liveVoiceSession=null}else c.converseLeave()}
  });
  vm.runInContext(readFileSync(join(__dirname,'..','src/audio/conversation-audio.js'),'utf8'),c,{filename:'conversation-audio.js'});
+ for(const file of ['src/audio/audio-lifecycle.js','src/account/learner-storage.js'])vm.runInContext(readFileSync(join(__dirname,'..',file),'utf8'),c,{filename:file});
+ c.learnerScope=c.NahtiveLearnerStorage.createOwnerScope(()=>c.state.user?.id||null);
  vm.runInContext(source,c,{filename:'index.html conversation'});
  audioFiles.push(c.converseEncode(c.converseWav(pcm,16000)));
  const finishGreeting=async()=>{const s=c.liveVoiceSession;assert.equal(s.phase,'playing');assert.equal(typeof s.player.onended,'function');s.player.onended();await flush()};
@@ -105,4 +107,14 @@ test('browser permission denial does not request a realtime token',async()=>{
  const h=harness({platform:'web',denyMic:true});await h.c.startLiveConversation('lesson');await h.flush();
  assert.equal(h.calls.filter(x=>x.kind==='invoke').length,0);assert.equal(h.requests().length,0);assert.equal(h.c.liveVoiceSession,null);
  assert.match(h.els['live-conversation-status'].textContent,/microphone denied/);
+});
+
+test('a late microphone permission grant after pagehide releases the stream without requesting a paid live token',async()=>{
+ let release;const micGate=new Promise(r=>release=r),h=harness({platform:'web',micGate});
+ const pending=h.c.startLiveConversation('lesson');await h.flush();
+ assert.ok(h.calls.some(x=>x.kind==='web-mic'));
+ h.events.pagehide();release();await pending;await h.flush();
+ assert.equal(h.c.liveVoiceSession,null);assert.equal(h.c.lessonConversationBusy,false);assert.equal(h.els['lesson-primary-btn'].disabled,false);
+ assert.ok(h.webTracks.length===1&&h.webTracks.every(t=>t.readyState==='ended'));
+ assert.equal(h.calls.filter(x=>x.kind==='peer'||x.kind==='invoke').length,0);
 });
