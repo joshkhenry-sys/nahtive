@@ -25,10 +25,11 @@ jobs:
     name: Disposable Auth, PostgREST and Edge staging
     runs-on: ubuntu-latest
     timeout-minutes: 18
-    env:
-      STAGING_DIR: ${{ runner.temp }}/nahtive-voice-staging
-      CLI_DIR: ${{ runner.temp }}/nahtive-staging-cli
     steps:
+      - name: Set isolated runner paths
+        run: |
+          echo "STAGING_DIR=$RUNNER_TEMP/nahtive-voice-staging" >> "$GITHUB_ENV"
+          echo "CLI_DIR=$RUNNER_TEMP/nahtive-staging-cli" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
