@@ -2656,6 +2656,10 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- NAHTIVE_PREMIUM_CONVERSE_PILOT_V1 -->
+  <script src="./src/audio/converse-pilot-config.js"></script>
+  <script src="./src/audio/converse-pilot-client.js"></script>
+  <script src="./src/audio/converse-pilot-ui.js"></script>
 
   <!-- ===================================================================== -->
   <!-- APPLICATION DATA & CONDITIONING ENGINE                                -->
@@ -4239,6 +4243,7 @@ function p7ReadingOptions(lesson,index,options){
       const lesson=s?.engine==='lesson-turn-v1';
       if(lesson&&id==='practice-live-end')label='Finish & grade';
       const b=converseElement(id,s);if(b){b.disabled=!!disabled;const span=b.querySelector('span');if(span)span.textContent=label;else b.textContent=label;b.setAttribute('aria-label',label);}
+      if(!lesson&&id==='practice-live-start')globalThis.NahtiveConversePilotUI?.refresh();
       if(lesson&&id==='practice-live-start'){
         const primary=document.getElementById('lesson-primary-btn'),end=document.getElementById('live-conversation-end'),locked=['starting','processing'].includes(s.phase)||s.closing;
         if(primary){primary.disabled=locked;primary.textContent=s.phase==='starting'?'Starting conversation…':s.phase==='processing'?'Recognizing response…':'Finish & grade';}
@@ -4397,6 +4402,7 @@ function p7ReadingOptions(lesson,index,options){
     }
     function converseDispose(s){if(!s||!['turn-v1','lesson-turn-v1'].includes(s.engine))return;clearTimeout(s.usageTimer);clearTimeout(s.autoTimer);s.controller?.abort();s.capture?.cancel();s.capture=null;converseStopAudio(s,true);converseCloseWeb(s);if(s.engine==='lesson-turn-v1'){document.getElementById('lesson-turn-controls')?.remove();const old=document.getElementById('live-conversation-start');if(old)old.hidden=!!s.legacyStartHidden;}}
     function converseLeave(){
+      if(globalThis.NahtiveConversePilotUI?.leave(liveVoiceSession))return;
       const s=liveVoiceSession;if(!s||!['turn-v1','lesson-turn-v1'].includes(s.engine))return;s.closing=true;converseDispose(s);liveVoiceSession=null;
       if(s.engine==='lesson-turn-v1'){
         lessonConversationBusy=false;
@@ -4532,7 +4538,8 @@ function p7ReadingOptions(lesson,index,options){
     document.addEventListener('visibilitychange',()=>{if(document.hidden){if(liveVoiceSession?.lessonRealtime)void endLiveConversation();else converseLeave();}});
 
     async function startLiveConversation(mode = 'lesson') {
-      if(mode==='practice')return startTurnConverse();
+      if(liveVoiceSession?.engine==='premium-live-pilot')return;
+      if(mode==='practice'){if(globalThis.NahtiveConversePilotUI?.startDefault())return;return startTurnConverse();}
       // NAHTIVE_LESSON_REALTIME_PILOT_V1: browser-only realtime final exercise.
       if(mode==='lesson'){
         if(state.step!==5||!state.activeLesson)return;
@@ -4676,6 +4683,7 @@ function p7ReadingOptions(lesson,index,options){
     }
 
     async function endLiveConversation() {
+      if(globalThis.NahtiveConversePilotUI?.end(liveVoiceSession))return;
       const session = liveVoiceSession || state.step5RetrySession; if (!session || session.closing) return;
       if(session.engine==='lesson-turn-v1'){if(state.user?.id!==session.owner||state.activeLesson?.id!==session.lessonId){converseLeave();return;}session.closing=true;converseDispose(session);}
       if(session.engine==='turn-v1'){converseReviewBusy=true;session.closing=true;converseDispose(session);converseButton('practice-live-start','Reviewing…',true);}
@@ -4833,6 +4841,7 @@ function p7ReadingOptions(lesson,index,options){
     // MEMBERSHIP PLAN TOGGLE (BETA PRO UNLOCKED)
     // =========================================================================
     function renderPlanUi() {
+      globalThis.NahtiveConversePilotUI?.refresh();
       renderDailyAllowance();
       const isPro = state.plan === 'pro';
       const upgrade = document.getElementById('workspace-upgrade'); if(upgrade){const visible=!!state.user&&!isPro;upgrade.hidden=!visible;upgrade.style.display=visible?'flex':'none';}
@@ -5452,6 +5461,7 @@ function p6Draw(c){
 function syncReviewLocation(){const row=document.getElementById('reinforcement-summary')?.closest('.practice-tool');const slot=document.getElementById('reinforcement-slot');const mobile=document.querySelector('#conversation-workspace .practice-tools');const dest=slot;if(row&&dest&&row.parentElement!==dest)dest.prepend(row);}
     window.addEventListener('resize',()=>{syncReviewLocation();if(window.innerWidth>=768&&state.activeWorkspaceView==='more')showWorkspacePanel('progress');});
     function showWorkspacePanel(view) {syncReviewLocation();
+      globalThis.NahtiveConversePilotUI?.refresh();
       if(view!=='conversation')converseLeave();
       if(view!=='assessment'&&(phase5SpeakingBusy||liveVoiceSession?.mode==='assessment'))return;
       if(view!=='assessment'&&phase5Session)phase5Stop();
