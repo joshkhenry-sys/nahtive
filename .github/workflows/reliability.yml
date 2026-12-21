@@ -45,6 +45,7 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno check supabase/functions/generate-lesson/index.ts supabase/functions/evaluate-conversation/index.ts
+      - run: deno check supabase/functions/converse-turn/index.ts supabase/functions/lesson-voice-turn/index.ts supabase/functions/create-live-token/index.ts
       - run: deno test --no-prompt supabase/functions/generate-lesson/a1-curriculum-scope.test.ts supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts supabase/functions/evaluate-conversation/assessment.test.ts
 
   browser-fixture:
@@ -63,7 +64,7 @@ jobs:
       - run: python tests/browser/offline_smoke.py
 
   database-voice-fixture:
-    name: Isolated database voice permissions
+    name: Isolated database and voice integration
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

@@ -1,3 +1,4 @@
+import { resolveVoiceUser } from "../_shared/voice-integration.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -6,30 +7,6 @@ const corsHeaders = {
 };
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
-}
-function authenticated(req: Request): boolean {
-  const auth = req.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) return false;
-  try {
-    const part = auth.slice(7).trim().split(".")[1];
-    if (!part) return false;
-    const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
-    const claims = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")));
-    return claims.role === "authenticated" && Boolean(claims.sub);
-  } catch { return false; }
-}
-
-// Account-based cost guard: service-only RPC, atomic across all devices.
-async function paidAIUser(req: Request): Promise<string | null> {
-  const authorization=req.headers.get("Authorization")||"";
-  const url=Deno.env.get("SUPABASE_URL")||"", key=Deno.env.get("SUPABASE_ANON_KEY")||"";
-  if(!authorization.startsWith("Bearer ")||!url||!key)return null;
-  try {
-    const r=await fetch(url+"/auth/v1/user",{headers:{Authorization:authorization,apikey:key}});
-    if(!r.ok)return null;
-    const u=await r.json();
-    return typeof u?.id==="string"?u.id:null;
-  }catch{return null;}
 }
 async function paidAICharge(userId:string|null,service:string,mode:string,lessonId:string|null,situation:string):Promise<{status:number;body:any;quota?:any}>{
   if(service!=="public_speech"&&(!userId||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId))))return {status:401,body:{error:"Sign in again."}};
@@ -45,7 +22,7 @@ async function paidAICharge(userId:string|null,service:string,mode:string,lesson
     const serviceLabel=labels[service]||"AI requests";
     const message=service==="public_speech"?"Today's public audio preview allowance has been reached.":("Today's allowance for "+serviceLabel+" has been reached. Keep reviewing saved lessons; this allowance resets at midnight UTC.");
     return {status:429,body:{error:message,code:"ai_daily_limit",quota:q}};
-  }catch(err){console.error("Paid AI allowance verification failed:",service,String(err));return {status:503,body:{error:"Usage allowance temporarily unavailable. Please retry.",code:"ai_quota_unavailable"}};}
+  }catch(err){console.error("Paid AI allowance verification failed:",service,err instanceof Error?err.name:"unknown");return {status:503,body:{error:"Usage allowance temporarily unavailable. Please retry.",code:"ai_quota_unavailable"}};}
 }
 
 // A lesson gets a bounded realtime session. The browser's independent timer
@@ -82,11 +59,17 @@ async function watchLessonLive(sessionId:string,apiKey:string,deadline:number){
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
-  if (!authenticated(req)) return jsonResponse({ error: "Sign in to start a live conversation." }, 401);
+  const account=await resolveVoiceUser(req.headers.get("Authorization")||"",k=>Deno.env.get(k)||"");
+  if(!account.ok)return jsonResponse({error:account.status===401?"Sign in to start a live conversation.":"Sign-in verification temporarily unavailable. Try again."},account.status);
   const apiKey = Deno.env.get("OPENAI_API_KEY");
   if (!apiKey) return jsonResponse({ error: "OpenAI Live is not configured. Add OPENAI_API_KEY to Supabase Edge Function Secrets." }, 503);
   try {
-    const body = await req.json().catch(() => ({}));
+    const maxBytes=500000;
+    if(Number(req.headers.get("content-length")||0)>maxBytes)return jsonResponse({error:"Connection offer too large."},413);
+    const reader=req.body?.getReader();if(!reader)return jsonResponse({error:"Missing request."},400);
+    let total=0;const chunks:Uint8Array[]=[];
+    while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>maxBytes){await reader.cancel();return jsonResponse({error:"Connection offer too large."},413);}chunks.push(value);}
+    let body:any;try{const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}body=JSON.parse(new TextDecoder().decode(bytes));}catch{return jsonResponse({error:"Invalid request."},400);}
     const situation = String(body?.situation || "").trim().slice(0, 1200);
     const requestedLevel = String(body?.level || "A2").toUpperCase();
     const level = /^([ABC][12])$/.test(requestedLevel) ? requestedLevel : "A2";
@@ -110,8 +93,7 @@ Deno.serve(async (req: Request) => {
     const teachingContract = " In A1/A2 use only familiar concrete language and one question per turn. In lesson mode stay within the taught objective; never introduce a new required grammar pattern or unrelated scenario. If the learner struggles, repeat more simply, then offer a short model and allow a retry. In open practice, naturally recast one important error at a time and invite reuse; do not interrupt every mistake. In assessment, avoid supplying answers before the learner attempts the task. At every level accept natural alternative responses and allow thinking time.";
     const sessionContract = mode === "assessment" ? " This is a cumulative check. Complete each supplied situation in order; one short prompt at a time. Do not end after the first successful situation. Do not give the learner the answer." : mode === "lesson" ? " In a narrow lesson, one meaningful learner response can be sufficient at A1/A2/B1. Ask a follow-up only when a required part of the taught task remains incomplete. Start with familiar words and a short concrete prompt; when the learner needs clarification, paraphrase rather than introduce new vocabulary. Never add a new task to satisfy a turn count." : "";
     const instructions = roleplayMethod + "Scenario: " + situation + ". Selected level: " + level + ". " + levelMethod + " " + assessmentMethod + teachingContract + sessionContract;
-    const account=await paidAIUser(req);
-    const allowance=await paidAICharge(account,"live_conversation",mode,lessonId,situation);if(allowance.status!==200)return jsonResponse(allowance.body,allowance.status);
+    const allowance=await paidAICharge(account.id,"live_conversation",mode,lessonId,situation);if(allowance.status!==200)return jsonResponse(allowance.body,allowance.status);
     const openedAt=Date.now();
     const response = await fetch("https://api.openai.com/v1/live/sessions", {
       method: "POST",
@@ -128,10 +110,9 @@ Deno.serve(async (req: Request) => {
       })
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok || !payload?.transport?.sdp) {
-      console.error("OpenAI Live session creation failed:", response.status, payload);
-      const detail = payload?.error?.message || "OpenAI could not start the live session. Check GPT-Live access for this project.";
-      return jsonResponse({ error: String(detail).slice(0, 500) }, 502);
+    if (!response.ok || typeof payload?.transport?.sdp!=="string" || !payload.transport.sdp.trim() || payload.transport.sdp.length>100000) {
+      console.warn("OpenAI Live session creation failed:", response.status);
+      return jsonResponse({ error: "Live conversation could not start. Please try again." }, 502);
     }
     const sessionId=typeof payload.session?.id==="string"?payload.session.id:null;
     const sessionMaxSeconds=mode==="lesson"?LESSON_LIVE_SECONDS:(allowance.quota?.is_premium?600:240);
@@ -144,7 +125,7 @@ Deno.serve(async (req: Request) => {
     }
     return jsonResponse({ sdp: payload.transport.sdp, sessionId, model: "gpt-live-1.1", quota:allowance.quota, sessionMaxSeconds });
   } catch (error) {
-    console.error("OpenAI Live session exception:", error);
-    return jsonResponse({ error: "Live conversation is temporarily unavailable." }, 500);
+    console.warn("OpenAI Live session exception:", error instanceof Error?error.name:"unknown");
+    return jsonResponse({ error: "Live conversation is temporarily unavailable." }, 502);
   }
 });
