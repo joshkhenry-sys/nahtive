@@ -2,7 +2,7 @@
 'use strict';
 const LEVELS=new Set(['A1','A2','B1','B2','C1','C2']);
 const CLIENT_BUFFER=48000,PLAYBACK_QUEUE_SECONDS=3,START_MS=20000,CLOSE_MS=6500;
-const SERVER_END_CODES=new Set(['stopped','deadline','usage_limit','edge_runtime_limit','input_timeout','provider_start_timeout','provider_lost','provider_error','provider_protocol_error','provider_send_failed','provider_connect_failed','provider_start_failed','provider_closed','provider_expired','provider_content','provider_remote_hangup','provider_connection_lost','client_backpressure','audio_rate_exceeded','invalid_audio_frame','pilot_unavailable','authentication_failed','authentication_timeout','reservation_unavailable','bind_rejected','bind_unavailable','lease_not_active']);
+const SERVER_END_CODES=new Set(['stopped','deadline','usage_limit','edge_runtime_limit','input_timeout','provider_start_timeout','provider_lost','provider_error','provider_protocol_error','provider_send_failed','provider_connect_failed','provider_start_failed','provider_closed','provider_expired','provider_content','provider_remote_hangup','provider_connection_lost','client_backpressure','audio_rate_exceeded','invalid_audio_frame','pilot_unavailable','live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review','authentication_failed','authentication_timeout','reservation_unavailable','bind_rejected','bind_unavailable','lease_not_active']);
 const serverReason=(code,fallback='server_stop')=>SERVER_END_CODES.has(code)?code:fallback;
 function config(value){
  if(value?.enabled!==true)return null;
@@ -52,11 +52,11 @@ function browserAudio({AudioContextCtor=globalThis.AudioContext||globalThis.webk
  };
 }
 function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url),makeAudio=browserAudio,workletUrl,notify=()=>{},onTranscript=()=>{},onEnded=()=>{},schedule=setTimeout,cancel=clearTimeout,now=Date.now}){
- const cfg=config(settings);let state='idle',audio,socket,startTimer,stopTimer,hardTimer,closed=false,stopSent=false,resolveEnd,stopReason=null,firstAudio=false,activeAt=0;
+ const cfg=config(settings);let state='idle',audio,socket,startTimer,stopTimer,hardTimer,countdownTimer,closed=false,stopSent=false,resolveEnd,stopReason=null,firstAudio=false,activeAt=0,clientDeadline=0;
  const ended=new Promise(r=>resolveEnd=r);
  function status(type,extra={}){try{notify({type,...extra});}catch{}}
- function clearTimers(){for(const t of [startTimer,stopTimer,hardTimer])if(t!==undefined)cancel(t);}
- function finish(confirmed,reason){if(closed)return;closed=true;state='ended';clearTimers();try{audio?.close();}catch{}try{socket?.close();}catch{}const result={confirmed,reason:stopReason||reason};resolveEnd(result);try{onEnded(result);}catch{}}
+ function clearTimers(){for(const t of [startTimer,stopTimer,hardTimer,countdownTimer])if(t!==undefined)cancel(t);}
+ function finish(confirmed,reason,usage){if(closed)return;closed=true;state='ended';clearTimers();try{audio?.close();}catch{}try{socket?.close();}catch{}const result={confirmed,reason:stopReason||reason,...(confirmed&&usage?{usage}: {})};resolveEnd(result);try{onEnded(result);}catch{}}
  function stop(reason='user_stop'){
   if(closed||state==='stopping')return ended;
   stopReason=reason;state='stopping';clearTimers();try{audio?.close();}catch{}
@@ -64,6 +64,18 @@ function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url
   if(socket?.readyState===1&&stopSent===false){stopSent=true;try{socket.send(JSON.stringify({type:'stop'}));}catch{finish(false,reason);return ended;}stopTimer=schedule(()=>finish(false,reason),CLOSE_MS);}
   else finish(false,reason);
   return ended;
+ }
+ function tickRemaining(){
+  if(state!=='active')return;
+  const remainingMs=Math.max(0,clientDeadline-now());
+  status('remaining',{seconds:Math.ceil(remainingMs/1000)});
+  if(remainingMs>0)countdownTimer=schedule(tickRemaining,Math.min(1000,remainingMs));
+ }
+ function confirmedUsage(value){
+  if(!value||!Number.isSafeInteger(value.chargedSeconds)||value.chargedSeconds<0||value.chargedSeconds>86400||
+     !Number.isSafeInteger(value.pilotRemainingSeconds)||value.pilotRemainingSeconds<0||value.pilotRemainingSeconds>600||
+     typeof value.overrun!=='boolean'||(value.overrun&&value.pilotRemainingSeconds!==0))return null;
+  return {chargedSeconds:value.chargedSeconds,pilotRemainingSeconds:value.pilotRemainingSeconds,overrun:value.overrun};
  }
  function onFrame(frame){
   if(state!=='active'||closed)return;
@@ -83,11 +95,14 @@ function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url
    const m=JSON.parse(e.data);
    if(m.type==='ready'){
     if(state!=='connecting'||!Number.isInteger(m.sessionSeconds)||m.sessionSeconds<30||m.sessionSeconds>180)throw Error('invalid_ready');
-    cancel(startTimer);state='active';activeAt=now();hardTimer=schedule(()=>void stop('session_limit'),m.sessionSeconds*1000);
-    audio.start();status('ready',{sessionSeconds:m.sessionSeconds});return;
+    const maxMs=m.sessionSeconds*1000,remainingMs=m.remainingMs===undefined?maxMs:m.remainingMs;
+    if(!Number.isInteger(remainingMs)||remainingMs<1||remainingMs>maxMs)throw Error('invalid_remaining_time');
+    cancel(startTimer);state='active';activeAt=now();clientDeadline=activeAt+remainingMs;
+    hardTimer=schedule(()=>void stop('session_limit'),remainingMs);
+    audio.start();status('ready',{sessionSeconds:m.sessionSeconds,remainingMs});tickRemaining();return;
    }
    if(m.type==='ending'){if(state!=='stopping'){stopReason=serverReason(m.code);state='stopping';clearTimers();audio?.close();status('ending',{reason:stopReason});stopTimer=schedule(()=>finish(false,stopReason),CLOSE_MS);}return;}
-   if(m.type==='ended'){if(typeof m.confirmed!=='boolean')throw Error('invalid_close');finish(m.confirmed,serverReason(m.code,'server_end'));return;}
+   if(m.type==='ended'){if(typeof m.confirmed!=='boolean')throw Error('invalid_close');finish(m.confirmed,serverReason(m.code,'server_end'),confirmedUsage(m.usage));return;}
    if(m.type==='transcript'&&state==='active'&&['learner','partner'].includes(m.speaker)&&typeof m.delta==='string'&&m.delta.length<=4096){onTranscript(m.speaker,m.delta);return;}
   }catch(err){void stop(err?.message==='playback_backlog'?'playback_backlog':err?.message==='invalid_playback'?'invalid_playback':'stream_error');}
  }
