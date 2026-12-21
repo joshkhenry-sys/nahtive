@@ -14,6 +14,7 @@ function harness(){
  nodes['lesson-stage-card']=stage;
  const state={activeLesson:{id:'fixture',level:'A1',title:'Name',blindListening:{options:opts,correct:'Ana',contextEn:'Introductions',questionEn:'Name?',promptEs:'Me llamo Ana.',explanation:'She says Ana.'}},step:1,step1Submitted:false,step1TranscriptUnlocked:false,step1Answer:null};
  const c=vm.createContext({state,document:{getElementById:id=>nodes[id]??(nodes[id]=node())},phase4Reset(){},saveActiveSession(){},clearReflexTimer(){},stopActiveSpeechRecognition(){},lessonReading:()=>null,shuffleArray:a=>a.slice().reverse(),escapeHtml:s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;'),encodeArg:encodeURIComponent,normalizeText:s=>String(s).toLowerCase(),p6LessonCheck:(_lesson,kind,index,score)=>evidence.push({kind,index,score})});
+ for(const file of ['lesson-language','lesson-grading','lesson-session','lesson-progress'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','src','learning',file+'.js'),'utf8'),c,{filename:file});
  vm.runInContext(source,c,{filename:'index.html lesson'});
  c.renderLessonStep();
  return{state,c,evidence,stage,nodes,button:label=>buttons.find(b=>state._step1Opts[b.index]===label),all:()=>buttons};

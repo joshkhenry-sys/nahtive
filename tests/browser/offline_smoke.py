@@ -61,7 +61,7 @@ class OfflineBrowser(unittest.TestCase):
     route.fulfill(status=200,content_type="text/html",body=(ROOT/"index.html").read_text(encoding="utf-8"))
    elif url.netloc=="nahtive-fixture.invalid" and url.path=="/nahtive-analytics.js":
     route.fulfill(status=200,content_type="application/javascript",body=(ROOT/"nahtive-analytics.js").read_text(encoding="utf-8"))
-   elif url.netloc=="nahtive-fixture.invalid" and url.path in ("/src/audio/conversation-audio.js","/src/learning/lesson-language.js"):
+   elif url.netloc=="nahtive-fixture.invalid" and url.path in ("/src/audio/conversation-audio.js","/src/learning/lesson-language.js","/src/learning/lesson-grading.js","/src/learning/lesson-session.js","/src/learning/lesson-progress.js"):
     route.fulfill(status=200,content_type="application/javascript",body=(ROOT/url.path.lstrip("/")).read_text(encoding="utf-8"))
    elif url.netloc=="cdn.jsdelivr.net" and "@supabase/supabase-js" in url.path:
     route.fulfill(status=200,content_type="application/javascript",body=SUPABASE_FIXTURE)
@@ -87,7 +87,7 @@ class OfflineBrowser(unittest.TestCase):
   page.on("pageerror",lambda error:errors.append(str(error)))
   page.goto(ORIGIN+"/",wait_until="domcontentloaded")
   page.wait_for_function("typeof state!=='undefined' && typeof sbClient!=='undefined' && sbClient!==null && !document.documentElement.classList.contains('nahtive-first-paint')")
-  assert page.evaluate("typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function'")
+  assert page.evaluate("typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function' && typeof NahtiveLessonSession?.restore === 'function' && typeof NahtiveLessonGrading?.p7GrammarScore === 'function' && typeof NahtiveLessonProgress?.advanceGrammar === 'function'")
   return page,unexpected,errors
 
  def exercise(self,width,height):
@@ -125,6 +125,30 @@ class OfflineBrowser(unittest.TestCase):
 
  def test_mobile_viewport_can_change_answer_before_grading(self):
   self.exercise(390,844)
+
+ def test_saved_listening_answer_restores_without_regrading(self):
+  page,unexpected,errors=self.create_page(390,844)
+  page.evaluate("""lesson=>{
+    allLessons=[lesson];state.activeLesson=lesson;state.step=1;
+    state.step1Answer=null;state.step1Submitted=false;state.step1TranscriptUnlocked=false;
+    state.p7EvidenceVersion=7;state.p7ListeningHelp=false;state._step1Opts=null;
+    document.getElementById('view-home').classList.add('hidden');
+    document.getElementById('view-lesson').classList.remove('hidden');
+    renderLessonStep();
+  }""",LESSON)
+  page.locator("[data-stage1-choice]").filter(has_text="Ana").click()
+  page.locator("#lesson-primary-btn").click()
+  assert page.evaluate("""()=>{
+    saveActiveSession();state.activeLesson=null;state.step=99;state.step1Answer=null;
+    state.step1Submitted=false;state.step1Correct=false;
+    return restoreActiveSessionIfAny();
+  }""")
+  expect(page.locator("[data-stage1-choice]").filter(has_text="Ana")).to_have_attribute("data-answer-state","correct")
+  expect(page.locator("[data-stage1-choice]").filter(has_text="Ana")).to_be_disabled()
+  assert page.evaluate("state.step===1 && state.step1Correct && state.step1Submitted")
+  self.assertEqual(page.evaluate("window.__fixtureInvocations"),[])
+  self.assertEqual(unexpected,[])
+  self.assertEqual(errors,[])
 
  def test_signed_out_user_can_open_and_close_account(self):
   page,unexpected,errors=self.create_page(1280,900)
