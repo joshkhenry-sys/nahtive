@@ -6,7 +6,8 @@ const api=globalThis.NahtiveConversePilot;
 const settings=globalThis.NahtiveConversePilotConfig;
 const config=api?.config(settings);
 const permitted=!!config&&settings.clientOrigin===location.origin;
-const buttonId='practice-live-pilot';
+const buttonId='practice-live-pilot-standard';
+const eligible=()=>permitted&&!!state.user&&state.plan==='pro';
 let stagingAuth=null,stagingSession=null;
 function stagingLogin(){
  if(!settings.stagingAnonKey||!window.supabase?.createClient)return false;
@@ -28,14 +29,24 @@ const sessionCurrent=s=>liveVoiceSession===s&&state.user?.id===s.owner&&state.ac
 function button(){return document.getElementById(buttonId);}
 function refresh(){
  if(!permitted)return;
- const root=document.querySelector('#conversation-workspace .academy-studio-actions');
- if(!root)return;
+ const root=document.querySelector('#conversation-workspace .academy-studio-actions'),primary=document.getElementById('practice-live-start');
+ if(!root||!primary)return;
  let b=button();
- if(!b){b=document.createElement('button');b.id=buttonId;b.type='button';b.className='bg-transparent text-ink font-bold border border-hairline rounded-xl px-4 py-3';b.textContent='Start live conversation';b.addEventListener('click',start);root.appendChild(b);}
- b.hidden=!state.user||state.plan!=='pro';b.disabled=!!liveVoiceSession||converseReviewBusy||lessonConversationBusy||phase5SpeakingBusy;
+ if(!b){b=document.createElement('button');b.id=buttonId;b.type='button';b.className='bg-transparent text-ink font-bold border border-hairline rounded-xl px-4 py-3';b.textContent='Standard graded practice';b.addEventListener('click',()=>{if(!eligible()||liveVoiceSession||converseReviewBusy||lessonConversationBusy||phase5SpeakingBusy)return;void startTurnConverse();refresh();});root.appendChild(b);}
+ b.hidden=!eligible()||!!liveVoiceSession||converseReviewBusy;
+ if(eligible()&&!liveVoiceSession&&!converseReviewBusy&&!lessonConversationBusy&&!phase5SpeakingBusy){
+  const span=primary.querySelector('span');if(span)span.textContent='Start live conversation';
+  primary.setAttribute('aria-label','Start live conversation');
+ }
+}
+function startDefault(){
+ // Only on the exact private preview and only when no conversation is active.
+ // Standard practice has its own distinct control and keeps its resume/send logic.
+ if(!eligible()||liveVoiceSession||state.activeWorkspaceView!=='conversation')return false;
+ start();return true;
 }
 function resetUi(message){
- converseButton('practice-live-start','Start talking',false);converseButton('practice-live-end','End conversation',true);converseStatus(message);refresh();
+ converseButton('practice-live-start','Start live conversation',false);converseButton('practice-live-end','End conversation',true);converseStatus(message);refresh();
 }
 function renderDelta(s,speaker,delta){
  if(!sessionCurrent(s)||s.closing)return;
@@ -54,7 +65,7 @@ function renderDelta(s,speaker,delta){
 function start(){
  if(!permitted||!sbClient||!state.user||state.plan!=='pro'||state.activeWorkspaceView!=='conversation'||liveVoiceSession||converseReviewBusy||lessonConversationBusy||phase5SpeakingBusy)return;
  if(settings.stagingAnonKey&&!stagingLogin())return;
- if(!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)||!window.AudioWorkletNode){converseStatus('Live pilot audio is unavailable on this device. Start talking to use standard Converse.');return;}
+ if(!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)||!window.AudioWorkletNode){converseStatus('Live pilot audio is unavailable on this device. Select Standard graded practice instead.');return;}
  if(typeof pauseScreenAudio==='function')pauseScreenAudio();
  const s={engine:'premium-live-pilot',mode:'practice',owner:state.user.id,level:state.selectedLevel||'A1',closing:false,captionRows:{},pilot:null};
  liveVoiceSession=s;state.liveConversation=[];state.liveConversationEvaluation=null;
@@ -68,7 +79,7 @@ function start(){
    if(e.type==='first_audio')s.firstAudioQueueMs=e.ms; // queued, not measured audible latency
   },
   onTranscript:(speaker,delta)=>renderDelta(s,speaker,delta),
-  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;resetUi(result.confirmed?'Live pilot ended. Captions are provisional; use Start talking for graded practice.':'Live pilot ended or was unavailable. Use Start talking for standard Converse.');}
+  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;resetUi(result.confirmed?'Live pilot ended. Captions are provisional; use Standard graded practice for feedback.':'Live connection ended or was unavailable. Try Start live conversation again or use Standard graded practice.');}
  });
  void s.pilot.start();
 }
@@ -82,5 +93,5 @@ function end(s){
  if(!s.closing){s.closing=true;converseButton('practice-live-end','Ending…',true);converseStatus('Ending live conversation…');void s.pilot.stop();}
  return true;
 }
-globalThis.NahtiveConversePilotUI=Object.freeze({refresh,leave,end});
+globalThis.NahtiveConversePilotUI=Object.freeze({refresh,leave,end,startDefault});
 })();

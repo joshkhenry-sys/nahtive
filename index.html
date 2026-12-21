@@ -4070,6 +4070,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
       const lesson=s?.engine==='lesson-turn-v1';
       if(lesson&&id==='practice-live-end')label='Finish & grade';
       const b=converseElement(id,s);if(b){b.disabled=!!disabled;const span=b.querySelector('span');if(span)span.textContent=label;else b.textContent=label;b.setAttribute('aria-label',label);}
+      if(!lesson&&id==='practice-live-start')globalThis.NahtiveConversePilotUI?.refresh();
       if(lesson&&id==='practice-live-start'){
         const primary=document.getElementById('lesson-primary-btn'),end=document.getElementById('live-conversation-end'),locked=['starting','processing'].includes(s.phase)||s.closing;
         if(primary){primary.disabled=locked;primary.textContent=s.phase==='starting'?'Starting conversation…':s.phase==='processing'?'Recognizing response…':'Finish & grade';}
@@ -4289,7 +4290,7 @@ function p7ReadingOptions(lesson,index,options){return globalThis.NahtiveLessonG
 
     async function startLiveConversation(mode = 'lesson') {
       if(liveVoiceSession?.engine==='premium-live-pilot')return;
-      if(mode==='practice')return startTurnConverse();
+      if(mode==='practice'){if(globalThis.NahtiveConversePilotUI?.startDefault())return;return startTurnConverse();}
       // NAHTIVE_LESSON_REALTIME_PILOT_V1: browser-only realtime final exercise.
       if(mode==='lesson'){
         if(state.step!==5||!state.activeLesson)return;

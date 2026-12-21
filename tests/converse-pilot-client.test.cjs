@@ -57,7 +57,7 @@ test('worklet generates exact 20ms frames at common sample rates with valid PCM1
 test('web integration is idempotent and only adds pilot hooks; lesson remains untouched',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.equal(patch(html),html);
  assert.match(html,/NahtiveConversePilotUI\?\.leave\(liveVoiceSession\)/);assert.match(html,/NahtiveConversePilotUI\?\.end\(liveVoiceSession\)/);
- assert.match(html,/if\(mode==='practice'\)return startTurnConverse\(\)/);
+ assert.match(html,/if\(mode==='practice'\)\{if\(globalThis.NahtiveConversePilotUI\?\.startDefault\(\)\)return;return startTurnConverse\(\);\}/);
  const cfg=fs.readFileSync(path.join(__dirname,'../src/audio/converse-pilot-config.js'),'utf8');const sandbox={location:{origin:'https://nahtive.com'}};vm.runInNewContext(cfg,sandbox);assert.equal(sandbox.NahtiveConversePilotConfig.enabled,false);sandbox.location.origin='https://nahtive-git-reliability-converse-live-pilot-joshkhenry-7156.vercel.app';vm.runInNewContext(cfg,sandbox);assert.equal(sandbox.NahtiveConversePilotConfig.enabled,true);
 });
 
@@ -68,4 +68,21 @@ test('mic continues streaming while partner audio plays; no manual turn or send 
  f.playback(false);f.frame();assert.equal(f.socket.sent.length,4);
  assert.equal(f.client.state,'active');assert.equal(f.trace.filter(x=>x==='start').length,1);
  f.client.abandon();
+});
+test('private preview primary control defaults to live and standard practice is distinctly labeled',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../src/audio/converse-pilot-ui.js'),'utf8');
+ const elements=new Map(),span={textContent:'Start talking'},primary={querySelector:()=>span,setAttribute(n,v){this[n]=v}};
+ const root={appendChild(b){elements.set(b.id,b);}};
+ elements.set('practice-live-start',primary);
+ const doc={querySelector:()=>root,getElementById:id=>elements.get(id)||null,createElement:()=>({addEventListener(n,fn){this[n]=fn;}})};
+ let standardCalls=0;const statuses=[];
+ const context={document:doc,location:{origin:'https://preview.example.org'},navigator:{},state:{user:{id:'owner'},plan:'pro',activeWorkspaceView:'conversation'},sbClient:{},liveVoiceSession:null,converseReviewBusy:false,lessonConversationBusy:false,phase5SpeakingBusy:false,converseStatus:x=>statuses.push(x),startTurnConverse:()=>{standardCalls++;}};
+ context.NahtiveConversePilot={config:()=>({issuer:'https://issuer.example.org/auth/v1'})};
+ context.NahtiveConversePilotConfig={enabled:true,clientOrigin:context.location.origin};
+ vm.runInNewContext(source,context);const ui=context.NahtiveConversePilotUI;
+ ui.refresh();assert.equal(span.textContent,'Start live conversation');
+ assert.equal(ui.startDefault(),true);assert.match(statuses.at(-1),/Live pilot audio is unavailable/);assert.equal(standardCalls,0);
+ const fallback=elements.get('practice-live-pilot-standard');assert.equal(fallback.textContent,'Standard graded practice');fallback.click();assert.equal(standardCalls,1);
+ context.liveVoiceSession={engine:'turn-v1'};assert.equal(ui.startDefault(),false);ui.refresh();assert.equal(fallback.hidden,true);
+ context.liveVoiceSession=null;context.state.plan='free';assert.equal(ui.startDefault(),false);
 });
