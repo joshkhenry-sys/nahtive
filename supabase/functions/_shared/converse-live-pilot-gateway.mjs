@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {Buffer} from 'node:buffer';
 import {createPilotLeaseGuard} from './converse-live-pilot-guard.mjs';
 
-export const MODEL='gpt-live-1.1', VOICE='luciernaga';
+export const MODEL='gpt-live-1.2', VOICE='luciernaga';
 const RATE=48000, FRAME_MAX=4800, BUFFER_MAX=96000, START_TIMEOUT=12000, INPUT_TIMEOUT=20000;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LEVELS=new Set(['A1','A2','B1','B2','C1','C2']);
