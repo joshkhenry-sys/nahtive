@@ -7,7 +7,7 @@ const settings=globalThis.NahtiveConversePilotConfig;
 const config=api?.config(settings);
 const permitted=!!config&&settings.clientOrigin===location.origin;
 const eligible=()=>permitted&&!!state.user&&state.plan==='pro'&&(!settings.founderOnly||(billingOwner===state.user.id&&billingEntitlement?.founder===true));
-let stagingAuth=null,stagingSession=null;
+let stagingAuth=null,stagingSession=null,lastUsage=null;
 function stagingLogin(){
  if(!settings.stagingAnonKey||!window.supabase?.createClient)return false;
  if(stagingSession)return true;
@@ -25,6 +25,7 @@ function stagingLogin(){
  return false;
 }
 const sessionCurrent=s=>liveVoiceSession===s&&state.user?.id===s.owner&&state.activeWorkspaceView==='conversation';
+const clockText=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 function refresh(){
  // Remove any legacy engine-switch control left in a previously rendered DOM.
  document.getElementById('practice-live-pilot-standard')?.remove();
@@ -33,7 +34,14 @@ function refresh(){
  if(!primary)return;
  const live=eligible();
  const note=document.querySelector('#conversation-workspace .academy-conversation > p.text-xs');
- if(note)note.textContent=live?'Speak naturally. End the conversation when you are finished.':'This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.';
+ if(lastUsage&&lastUsage.owner!==state.user?.id)lastUsage=null;
+ if(note){
+  const s=liveVoiceSession;
+  if(!live)note.textContent='This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.';
+  else if(s?.engine==='premium-live-pilot')note.textContent=s.closing?'Confirming conversation usage…':Number.isInteger(s.remainingSeconds)?'Session time remaining · '+clockText(s.remainingSeconds):'Preparing live conversation…';
+  else if(lastUsage)note.textContent=lastUsage.usage.overrun?'Private test paused for billing review.':'Private test balance after last call · '+clockText(lastUsage.usage.pilotRemainingSeconds);
+  else note.textContent='Private test · up to 90 seconds per conversation.';
+ }
  if(!live){
   if(!liveVoiceSession&&primary.getAttribute('aria-label')==='Start live conversation'){
    const span=primary.querySelector('span');if(span)span.textContent='Start talking';
@@ -76,7 +84,7 @@ function start(){
  if(!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)||!window.AudioWorkletNode){converseStatus('Live conversation audio is unavailable on this device. Check microphone permissions or try a supported browser.');return;}
  if(typeof pauseScreenAudio==='function')pauseScreenAudio();else if(typeof phase4StopModel==='function')phase4StopModel();
  const s={engine:'premium-live-pilot',mode:'practice',owner:state.user.id,level:state.selectedLevel||'A1',closing:false,captionRows:{},pilot:null};
- liveVoiceSession=s;state.liveConversation=[];state.liveConversationEvaluation=null;
+ lastUsage=null;liveVoiceSession=s;state.liveConversation=[];state.liveConversationEvaluation=null;
  document.getElementById('practice-live-transcript')?.replaceChildren();const feedback=document.getElementById('practice-live-feedback');if(feedback){feedback.classList.add('hidden');feedback.replaceChildren();}
  converseButton('practice-live-start','Live pilot active',true);converseButton('practice-live-end','End conversation',false);converseStatus('Preparing live conversation…');refresh();
  s.pilot=api.createClient({settings,level:s.level,workletUrl:api.workletUrl,
@@ -84,13 +92,14 @@ function start(){
   notify:e=>{if(!sessionCurrent(s)||s.closing)return;
    const messages={preparing:'Preparing microphone…',connecting:'Connecting live conversation…',ready:'Live conversation. Say hola to begin.',listening:'Live conversation · microphone on',partner_speaking:'Live conversation · microphone on',ending:'Ending live conversation…'};
    if(messages[e.type])converseStatus(messages[e.type]);
+   if(e.type==='remaining'){s.remainingSeconds=e.seconds;refresh();}
    if(e.type==='first_audio')s.firstAudioQueueMs=e.ms; // queued, not measured audible latency
   },
   onTranscript:(speaker,delta)=>renderDelta(s,speaker,delta),
-  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;
-   const messages={user_stop:'Conversation ended.',session_limit:'Private test time limit reached.',deadline:'Private test time limit reached.',usage_limit:'Private test time limit reached.',edge_runtime_limit:'Private test time limit reached.',pilot_auth_mismatch:'Sign in again to start live AI.',audio_unavailable:'Microphone or audio became unavailable. Check permissions.',startup_timeout:'Live connection timed out before it was ready.',connection_lost:'Live connection was interrupted.',connection_slow:'Network audio upload fell behind.',client_backpressure:'Network audio download fell behind.',playback_backlog:'Audio playback fell behind.',invalid_playback:'Audio playback became unavailable.',input_timeout:'Microphone stopped sending audio.',audio_rate_exceeded:'Microphone audio arrived too quickly.',provider_content:'The voice service ended this conversation.',provider_expired:'The voice session expired.',provider_remote_hangup:'The voice service disconnected.',provider_connection_lost:'The voice service lost its connection.',provider_closed:'The voice service ended this conversation.',provider_error:'The voice service reported an error.',provider_lost:'Connection to the voice service was lost.',pilot_unavailable:'The private live test is unavailable or has reached its allowance.'};
+  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;lastUsage=result.confirmed&&result.usage?{owner:s.owner,usage:result.usage}:null;
+   const messages={user_stop:'Conversation ended.',session_limit:'Private test time limit reached.',deadline:'Private test time limit reached.',usage_limit:'Private test time limit reached.',edge_runtime_limit:'Private test time limit reached.',pilot_auth_mismatch:'Sign in again to start live AI.',audio_unavailable:'Microphone or audio became unavailable. Check permissions.',startup_timeout:'Live connection timed out before it was ready.',connection_lost:'Live connection was interrupted.',connection_slow:'Network audio upload fell behind.',client_backpressure:'Network audio download fell behind.',playback_backlog:'Audio playback fell behind.',invalid_playback:'Audio playback became unavailable.',input_timeout:'Microphone stopped sending audio.',audio_rate_exceeded:'Microphone audio arrived too quickly.',provider_content:'The voice service ended this conversation.',provider_expired:'The voice session expired.',provider_remote_hangup:'The voice service disconnected.',provider_connection_lost:'The voice service lost its connection.',provider_closed:'The voice service ended this conversation.',provider_error:'The voice service reported an error.',provider_lost:'Connection to the voice service was lost.',pilot_unavailable:'The private live test is unavailable.',live_allowance_reached:'The private test allowance has been used.',pilot_session_unconfirmed:'An earlier session is awaiting usage confirmation.',pilot_overrun_review:'The private test is paused for billing review.'};
    const message=Object.hasOwn(messages,result.reason)?messages[result.reason]:'Live conversation ended unexpectedly.';
-   resetUi(message+(result.reason==='provider_content'?'':result.confirmed?' Start again whenever you are ready.':' Check the connection before trying again.'));
+   resetUi(message+(['provider_content','live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review'].includes(result.reason)||result.usage?.overrun?'':result.confirmed?' Start again whenever you are ready.':' Check the connection before trying again.'));
   }
  });
  void s.pilot.start();
@@ -102,7 +111,7 @@ function leave(s){
 }
 function end(s){
  if(!s||s.engine!=='premium-live-pilot')return false;
- if(!s.closing){s.closing=true;converseButton('practice-live-end','Ending…',true);converseStatus('Ending live conversation…');void s.pilot.stop();}
+ if(!s.closing){s.closing=true;converseButton('practice-live-end','Ending…',true);converseStatus('Ending live conversation…');refresh();void s.pilot.stop();}
  return true;
 }
 globalThis.NahtiveConversePilotUI=Object.freeze({refresh,leave,end,startDefault});
