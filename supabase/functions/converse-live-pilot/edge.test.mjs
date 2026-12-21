@@ -21,7 +21,7 @@ Deno.test('native Deno upgrade supports PCM audio and confirmed close',async()=>
  const next=()=>once(client,'message');
  try{
   await once(client,'open');let result=next();client.send(JSON.stringify({type:'authenticate',token:'fake.token.abcdefghijklmnop',level:'A1'}));await result;
-  assert.equal(messages.at(-1).type,'ready');result=next();client.send(Buffer.alloc(960,12));await result;assert.deepEqual(messages.at(-1),Buffer.alloc(960,12));
-  const closed=once(client,'close');client.send(JSON.stringify({type:'stop'}));await closed;await lifetime;assert(messages.some(m=>m.confirmed===true));
+  assert.equal(messages.at(-1).type,'ready');assert(messages.at(-1).remainingMs>0&&messages.at(-1).remainingMs<=90000);result=next();client.send(Buffer.alloc(960,12));await result;assert.deepEqual(messages.at(-1),Buffer.alloc(960,12));
+  const closed=once(client,'close');client.send(JSON.stringify({type:'stop'}));await closed;await lifetime;assert(messages.some(m=>m.confirmed===true&&m.usage?.chargedSeconds===1&&m.usage?.pilotRemainingSeconds===599));
  }finally{client.terminate();await server.shutdown();}
 });
