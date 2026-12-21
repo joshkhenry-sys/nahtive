@@ -44,3 +44,19 @@ Do not run link, db push, functions deploy, --remote, or use production credenti
 The local package, strict target validation and provider transport guard are unit tested. This execution environment has no Docker runtime. The CLI version 3.7.0 successfully initialized and parsed local configuration; a bounded attempt to download the experimental native service stack did not complete. The separate hosted GitHub runner is the full local-stack validation route. Do not mark the real staging smoke as passed unless that job actually succeeds.
 
 This is not a full production schema restore, a device build, a public preview, or a real provider quality test. Live OAuth/Google/Apple, actual speech quality and hands-free capture, the premium WebRTC lesson, Stripe, and final grading still require separate approval and validation. No hosted branch or paid provider requests are part of this implementation.
+
+## Verified disposable staging result
+
+**PASS** — 2026-12-21, [GitHub staging run 50827334718](https://github.com/joshkhenry-sys/nahtive/actions/runs/50827334718), candidate commit `8a7cc5436fd5aa92d4de6bcec45e720d99aa7335`. The first workflow configuration attempt failed before creating services; the runner-path correction resolved it.
+
+The actual runner log confirms:
+
+- Local project identity; real local signup, sign-in, refresh, and user verification.
+- Anonymous Edge access and direct authenticated quota RPC rejected.
+- Actual PostgREST row ownership.
+- Actual Converse handler, cross-account denial, and turn reservation.
+- Actual final-lesson handler and independent protected allowance.
+- The read-only catalog query returned all four RLS flags true, both required-read flags true, broad table read, transcript read, and lesson write flags false. All five exact RPCs existed, ran with invoker privileges, and were executable by service role but not anon or authenticated.
+- Local Supabase was stopped at the end of the runner.
+
+Speech outputs remained synthetic and testing used synthetic accounts only; the WebRTC route was excluded. No hosted staging branch, production grant, production deployment, or actual AI calls occurred. This is a successful scoped real-stack rehearsal, not approval for production promotion.
