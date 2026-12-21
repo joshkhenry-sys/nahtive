@@ -87,10 +87,31 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   // If the client vanished while reserve was executing the reservation remains
   // unconfirmed for manual review; absolutely no downstream call is made.
   if(dead||stopped)return;
-  if(res?.allowed!==true){stop('pilot_unavailable');return;}
+  if(res?.allowed!==true){
+   const limited=new Set(['live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review']);
+   stop(limited.has(res?.code)?res.code:'pilot_unavailable');return;
+  }
   try{
-   guard=createPilotLeaseGuard({reservation:res,leaseId:lease,bind:db.bind,finalize:db.finalize,now,schedule,cancel,sendClose:closeUp,abortTransport:destroy,
-    onState:state=>{if(state==='closed'||state==='unconfirmed'){const code=endCode||'provider_closed';console.info('converse_live_end',JSON.stringify({code,confirmed:state==='closed'}));note('ended',{confirmed:state==='closed',code});}if(state==='closing'){stopped=true;clearTimers();}}});
+   let settlement=null;
+   guard=createPilotLeaseGuard({reservation:res,leaseId:lease,bind:db.bind,
+    finalize:async(id,provider,seconds)=>{
+     const result=await db.finalize(id,provider,seconds);
+     if(result?.ok===true&&result.charged_seconds===Math.ceil(seconds)){
+      const chargedSeconds=result.charged_seconds,overrun=chargedSeconds>res.reserved_seconds;
+      // This balance is a snapshot at settlement, not authorization to start.
+      // Release unused reservation only after provider-confirmed reconciliation.
+      settlement={chargedSeconds,overrun,pilotRemainingSeconds:overrun?0:Math.max(0,Math.min(600,res.pilot_remaining_seconds+res.reserved_seconds-chargedSeconds))};
+     }
+     return result;
+    },now,schedule,cancel,sendClose:closeUp,abortTransport:destroy,
+    onState:state=>{
+     if(state==='closed'||state==='unconfirmed'){
+      const code=endCode||'provider_closed',confirmed=state==='closed';
+      const usage=confirmed&&settlement?{usage:settlement}:{};
+      console.info('converse_live_end',JSON.stringify({code,confirmed,...usage}));note('ended',{confirmed,code,...usage});
+     }
+     if(state==='closing'){stopped=true;clearTimers();}
+    }});
   }catch{stop('invalid_reservation');return;}
   if(authTimer!==undefined)cancel(authTimer);phase='starting';
   startTimer=schedule(()=>stop('provider_start_timeout'),START_TIMEOUT);
@@ -117,7 +138,9 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
    const ok=await ready;
    if(!ok||stopped||dead||!guard.canForwardAudio())return;
    cancel(startTimer);phase='active';lastInput=now();lastCredit=now();
-   note('ready',{sessionSeconds:guard.lease.sessionSeconds});watchInput();return;
+   const remainingMs=Math.min(guard.lease.sessionSeconds*1000,Math.floor(guard.lease.deadline-now()));
+   if(remainingMs<=0){stop('deadline');return;}
+   note('ready',{sessionSeconds:guard.lease.sessionSeconds,remainingMs});watchInput();return;
   }
   if(e.type==='session.closed'){
    // Only the authenticated upstream can emit this. Identity and cumulative
