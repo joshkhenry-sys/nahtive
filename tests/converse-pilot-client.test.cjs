@@ -1,0 +1,62 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const {createClient,config,tokenMatches}=require('../src/audio/converse-pilot-client.js');
+const {patch}=require('../mobile/install-converse-live-pilot.cjs');
+const settings={enabled:true,endpoint:'wss://pilot.example.org/v1/converse/pilot',issuer:'https://staging.example.org/auth/v1'};
+const token=issuer=>'header.'+Buffer.from(JSON.stringify({iss:issuer,exp:Date.now()/1000+3600})).toString('base64url')+'.signature';
+function fixture(overrides={}){
+ let t=100000,id=0;const timers=new Map(),trace=[],statuses=[],transcripts=[];
+ const socket={readyState:0,bufferedAmount:0,sent:[],send(x){this.sent.push(typeof x==='string'?JSON.parse(x):x);},close(){this.readyState=3;this.onclose?.();},open(){this.readyState=1;this.onopen?.();},event(x){this.onmessage?.({data:JSON.stringify(x)});}};
+ let callbacks;
+ const audio={prepare:async()=>{trace.push('prepare');},start(){trace.push('start');},play(x){trace.push(['play',x.byteLength]);},close(){trace.push('close');}};
+ const client=createClient({settings,level:'A2',getToken:async()=>token(settings.issuer),makeSocket:url=>{trace.push(['dial',url]);return socket;},makeAudio:o=>{callbacks=o;return audio;},notify:e=>statuses.push(e),onTranscript:(...x)=>transcripts.push(x),now:()=>t,schedule:(fn,ms)=>{timers.set(++id,{fn,at:t+ms});return id;},cancel:k=>timers.delete(k),...overrides});
+ async function ready(){assert.equal(await client.start(),true);socket.open();socket.event({type:'ready',sessionSeconds:180});}
+ return{client,socket,audio,trace,statuses,transcripts,ready,frame:()=>callbacks.onFrame(new ArrayBuffer(960)),fault:()=>callbacks.onFault(),advance(ms){t+=ms;for(const [k,v] of [...timers])if(v.at<=t&&timers.delete(k))v.fn();}};
+}
+test('configuration is opt in and rejects arbitrary or insecure endpoint shapes',()=>{
+ assert.equal(config({enabled:false}),null);assert.equal(config({...settings,endpoint:'ws://pilot.example.org/v1/converse/pilot'}),null);
+ assert.equal(config({...settings,endpoint:settings.endpoint+'?token=bad'}),null);assert.equal(config({...settings,issuer:'https://bad.example.org/'}),null);
+ assert.equal(config(settings).endpoint,settings.endpoint);assert(tokenMatches(token(settings.issuer),settings.issuer));assert(!tokenMatches(token('https://production.example.org/auth/v1'),settings.issuer));
+});
+test('mic must prepare before opening gateway; no audio before ready',async()=>{
+ const f=fixture();assert(await f.client.start());assert.deepEqual(f.trace,['prepare',['dial',settings.endpoint]]);f.socket.open();
+ assert.equal(f.socket.sent[0].type,'authenticate');assert.equal(f.socket.sent[0].level,'A2');f.frame();assert.equal(f.socket.sent.length,1);
+ f.socket.event({type:'ready',sessionSeconds:180});f.frame();assert.equal(f.trace[2],'start');assert.equal(f.socket.sent[1].byteLength,960);
+ f.socket.onmessage({data:new ArrayBuffer(960)});assert.deepEqual(f.trace.at(-1),['play',960]);f.socket.event({type:'transcript',speaker:'partner',delta:'Hola'});assert.deepEqual(f.transcripts,[['partner','Hola']]);
+ assert(f.statuses.some(x=>x.type==='first_audio'));const ended=f.client.stop();assert.equal(f.socket.sent.at(-1).type,'stop');f.frame();assert.equal(f.socket.sent.at(-1).type,'stop');f.socket.event({type:'ended',confirmed:true});assert.equal((await ended).confirmed,true);
+});
+test('bad staging auth or missing device audio does not dial',async()=>{
+ const f=fixture({getToken:async()=>token('https://production.example.org/auth/v1')});assert.equal(await f.client.start(),false);assert.equal((await f.client.ended).reason,'pilot_auth_mismatch');assert(!f.trace.some(x=>Array.isArray(x)&&x[0]==='dial'));
+ const g=fixture({makeAudio:()=>({prepare:async()=>{throw Error('no mic');},close(){}})});assert.equal(await g.client.start(),false);assert.equal((await g.client.ended).reason,'audio_unavailable');
+});
+test('late permission completion after navigation cannot start a paid socket',async()=>{
+ let release;const f=fixture({makeAudio:()=>({prepare:()=>new Promise(r=>release=r),close(){}})});
+ const p=f.client.start();f.client.abandon();release();assert.equal(await p,false);assert.equal((await f.client.ended).reason,'navigation');assert.equal(f.socket.sent.length,0);
+});
+test('connection backlog, device fault, and hard cutoff stop microphone immediately',async()=>{
+ const f=fixture();await f.ready();f.socket.bufferedAmount=50000;f.frame();assert.equal(f.socket.sent.at(-1).type,'stop');assert.equal(f.client.state,'stopping');f.advance(6501);assert.equal((await f.client.ended).confirmed,false);
+ const g=fixture();await g.ready();g.fault();assert.equal(g.socket.sent.at(-1).type,'stop');
+ const h=fixture();await h.ready();h.advance(180001);assert.equal(h.socket.sent.at(-1).type,'stop');assert.equal(h.client.state,'stopping');
+});
+test('server ending stops audio and requires explicit confirmed close',async()=>{
+ const f=fixture();await f.ready();f.socket.event({type:'ending'});assert.equal(f.client.state,'stopping');f.frame();assert.equal(f.socket.sent.length,1);f.socket.close();assert.equal((await f.client.ended).confirmed,false);
+});
+test('idle silence never causes automatic restarts',async()=>{
+ const f=fixture();await f.ready();f.advance(26000);assert.equal(f.socket.sent.at(-1).type,'stop');assert.equal(f.client.state,'stopping');
+});
+test('worklet generates exact 20ms frames at common sample rates with valid PCM16',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../src/audio/converse-pilot-worklet.js'),'utf8');
+ for(const rate of [16000,24000,44100,48000]){
+  let C;const frames=[];class Base{constructor(){this.port={postMessage:b=>frames.push(b),onmessage:null};}}
+  vm.runInNewContext(source,{AudioWorkletProcessor:Base,registerProcessor:(n,c)=>C=c,sampleRate:rate,ArrayBuffer,DataView});
+  const c=new C();c.port.onmessage({data:'start'});
+  for(let n=0;n<rate;n+=128)c.process([[new Float32Array(Math.min(128,rate-n)).fill(.25)]],[[new Float32Array(128)]]);
+  assert.equal(frames.length,50,'sample rate '+rate);assert(frames.every(b=>b.byteLength===960&&Math.abs(new DataView(b).getInt16(0,true)-8192)<=1));
+  c.port.onmessage({data:'stop'});c.process([[new Float32Array(128)]],[[new Float32Array(128)]]);assert.equal(frames.length,50);
+ }
+});
+test('web integration is idempotent and only adds pilot hooks; lesson remains untouched',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.equal(patch(html),html);
+ assert.match(html,/NahtiveConversePilotUI\?\.leave\(liveVoiceSession\)/);assert.match(html,/NahtiveConversePilotUI\?\.end\(liveVoiceSession\)/);
+ assert.match(html,/if\(mode==='practice'\)return startTurnConverse\(\)/);
+ const cfg=fs.readFileSync(path.join(__dirname,'../src/audio/converse-pilot-config.js'),'utf8');assert.match(cfg,/enabled:false/);
+});

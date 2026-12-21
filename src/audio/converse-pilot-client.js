@@ -1,0 +1,114 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else {root.NahtiveConversePilot=api;api.workletUrl=new URL('converse-pilot-worklet.js',document.currentScript.src).href;}})(globalThis,function(){
+'use strict';
+const LEVELS=new Set(['A1','A2','B1','B2','C1','C2']);
+const CLIENT_BUFFER=48000,PLAYBACK_QUEUE_SECONDS=3,START_MS=20000,CLOSE_MS=6500;
+function config(value){
+ if(value?.enabled!==true)return null;
+ try{
+  const endpoint=new URL(value.endpoint),issuer=new URL(value.issuer);
+  if(endpoint.protocol!=='wss:'||endpoint.pathname!=='/v1/converse/pilot'||endpoint.search||endpoint.hash||endpoint.username||endpoint.password||
+    issuer.protocol!=='https:'||issuer.pathname!=='/auth/v1'||issuer.search||issuer.hash||issuer.username||issuer.password)return null;
+  return Object.freeze({endpoint:endpoint.href,issuer:issuer.href});
+ }catch{return null;}
+}
+function tokenMatches(token,issuer,decode=atob){
+ try{const parts=token.split('.');if(parts.length!==3||token.length>8192)return false;
+  const payload=JSON.parse(decode(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+  return payload.iss===issuer&&typeof payload.exp==='number'&&payload.exp>Date.now()/1000;
+ }catch{return false;}
+}
+function browserAudio({AudioContextCtor=globalThis.AudioContext||globalThis.webkitAudioContext,WorkletCtor=globalThis.AudioWorkletNode,mediaDevices=globalThis.navigator?.mediaDevices,workletUrl,onFrame,onFault,onPlayback}){
+ let ctx,stream,input,worker,muted,closed=false,pending=new Set(),next=0;
+ function clearPlayback(){for(const p of pending){try{p.stop();p.disconnect();}catch{}}pending.clear();next=0;onPlayback(false);}
+ function close(){if(closed)return;closed=true;clearPlayback();try{worker?.port.postMessage('stop');worker?.disconnect();input?.disconnect();muted?.disconnect();}catch{}for(const t of stream?.getTracks()||[])t.stop();if(ctx)Promise.resolve(ctx.close()).catch(()=>{});}
+ return {
+  async prepare(){
+   // Construct and resume directly in the user's start-gesture call stack.
+   if(!AudioContextCtor||!WorkletCtor||!mediaDevices?.getUserMedia)throw Error('streaming_audio_unavailable');
+   ctx=new AudioContextCtor({latencyHint:'interactive'});const resumed=ctx.resume();const mic=mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(s=>{if(closed){for(const t of s.getTracks())t.stop();throw Error('audio_closed');}stream=s;return s;});
+   await Promise.all([resumed,mic]);if(closed||ctx.state!=='running')throw Error('audio_unavailable');
+   await ctx.audioWorklet.addModule(workletUrl);if(closed)throw Error('audio_closed');
+   worker=new WorkletCtor(ctx,'nahtive-pilot-capture',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
+   worker.port.onmessage=e=>{if(!closed&&e.data instanceof ArrayBuffer&&e.data.byteLength===960)onFrame(e.data);};worker.onprocessorerror=()=>onFault();
+   input=ctx.createMediaStreamSource(stream);muted=ctx.createGain();muted.gain.value=0;
+   input.connect(worker);worker.connect(muted).connect(ctx.destination);
+   for(const t of stream.getAudioTracks()){t.addEventListener('ended',()=>{if(!closed)onFault();},{once:true});}
+   ctx.addEventListener?.('statechange',()=>{if(!closed&&ctx.state!=='running')onFault();});
+  },
+  start(){if(closed||ctx.state!=='running')throw Error('audio_unavailable');worker.port.postMessage('start');},
+  play(bytes){
+   if(closed||ctx.state!=='running'||!(bytes instanceof ArrayBuffer)||!bytes.byteLength||bytes.byteLength%2||bytes.byteLength>96000)throw Error('invalid_playback');
+   const samples=bytes.byteLength/2,b=ctx.createBuffer(1,samples,24000),channel=b.getChannelData(0),v=new DataView(bytes);
+   for(let i=0;i<samples;i++)channel[i]=v.getInt16(i*2,true)/32768;
+   const at=Math.max(ctx.currentTime+0.035,next);
+   if(at+b.duration-ctx.currentTime>PLAYBACK_QUEUE_SECONDS)throw Error('playback_backlog');
+   const node=ctx.createBufferSource();node.buffer=b;node.connect(ctx.destination);pending.add(node);
+   node.onended=()=>{pending.delete(node);try{node.disconnect();}catch{}if(!pending.size)onPlayback(false);};
+   node.start(at);next=at+b.duration;onPlayback(true);
+  },
+  close,interrupt:clearPlayback
+ };
+}
+function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url),makeAudio=browserAudio,workletUrl,notify=()=>{},onTranscript=()=>{},onEnded=()=>{},schedule=setTimeout,cancel=clearTimeout,now=Date.now}){
+ const cfg=config(settings);let state='idle',audio,socket,startTimer,stopTimer,hardTimer,idleTimer,closed=false,stopSent=false,resolveEnd,lastActivity=now(),talking=false,firstAudio=false,activeAt=0;
+ const ended=new Promise(r=>resolveEnd=r);
+ function status(type,extra={}){try{notify({type,...extra});}catch{}}
+ function clearTimers(){for(const t of [startTimer,stopTimer,hardTimer,idleTimer])if(t!==undefined)cancel(t);}
+ function finish(confirmed,reason){if(closed)return;closed=true;state='ended';clearTimers();try{audio?.close();}catch{}try{socket?.close();}catch{}const result={confirmed,reason};resolveEnd(result);try{onEnded(result);}catch{}}
+ function stop(reason='user_stop'){
+  if(closed||state==='stopping')return ended;
+  state='stopping';clearTimers();try{audio?.close();}catch{}
+  status('ending',{reason});
+  if(socket?.readyState===1&&stopSent===false){stopSent=true;try{socket.send(JSON.stringify({type:'stop'}));}catch{finish(false,reason);return ended;}stopTimer=schedule(()=>finish(false,reason),CLOSE_MS);}
+  else finish(false,reason);
+  return ended;
+ }
+ function idleCheck(){if(state!=='active')return;if(!talking&&now()-lastActivity>25000){void stop('idle');return;}idleTimer=schedule(idleCheck,1000);}
+ function onFrame(frame){
+  if(state!=='active'||closed)return;
+  if(socket?.readyState!==1||socket.bufferedAmount>CLIENT_BUFFER){void stop('connection_slow');return;}
+  // Only a local silence cutoff, not a pronunciation score or definitive VAD.
+  const v=new DataView(frame);let square=0;for(let i=0;i<v.byteLength;i+=2){const sample=v.getInt16(i,true)/32768;square+=sample*sample;}
+  if(Math.sqrt(square/(frame.byteLength/2))>.015)lastActivity=now();
+  try{socket.send(frame);}catch{void stop('connection_lost');}
+ }
+ function message(e){
+  if(closed)return;
+  try{
+   if(e.data instanceof ArrayBuffer){
+    if(state!=='active')return;
+    audio.play(e.data);lastActivity=now();if(!firstAudio){firstAudio=true;status('first_audio',{ms:now()-activeAt});}return;
+   }
+   if(typeof e.data!=='string'||e.data.length>8192)throw Error('invalid_message');
+   const m=JSON.parse(e.data);
+   if(m.type==='ready'){
+    if(state!=='connecting'||!Number.isInteger(m.sessionSeconds)||m.sessionSeconds<30||m.sessionSeconds>180)throw Error('invalid_ready');
+    cancel(startTimer);state='active';activeAt=lastActivity=now();hardTimer=schedule(()=>void stop('session_limit'),m.sessionSeconds*1000);
+    audio.start();status('ready',{sessionSeconds:m.sessionSeconds});idleCheck();return;
+   }
+   if(m.type==='ending'){if(state!=='stopping'){state='stopping';clearTimers();audio?.close();status('ending',{reason:'server_stop'});stopTimer=schedule(()=>finish(false,'server_stop'),CLOSE_MS);}return;}
+   if(m.type==='ended'){if(typeof m.confirmed!=='boolean')throw Error('invalid_close');finish(m.confirmed,'server_end');return;}
+   if(m.type==='transcript'&&state==='active'&&['learner','partner'].includes(m.speaker)&&typeof m.delta==='string'&&m.delta.length<=4096){onTranscript(m.speaker,m.delta);return;}
+  }catch{void stop('stream_error');}
+ }
+ async function start(){
+  if(state!=='idle')return false;
+  if(!cfg||!LEVELS.has(level)){finish(false,'pilot_unavailable');return false;}
+  state='preparing';status('preparing');startTimer=schedule(()=>void stop('startup_timeout'),START_MS);
+  try{
+   audio=makeAudio({workletUrl,onFrame,onFault:()=>void stop('audio_unavailable'),onPlayback:playing=>{talking=playing;if(playing)lastActivity=now();if(state==='active')status(playing?'partner_speaking':'listening');}});
+   await audio.prepare();if(state!=='preparing')return false;
+   const token=await getToken();if(state!=='preparing')return false;
+   if(!tokenMatches(token,cfg.issuer))throw Error('pilot_auth_mismatch');
+   state='connecting';status('connecting');socket=makeSocket(cfg.endpoint);socket.binaryType='arraybuffer';
+   socket.onopen=()=>{if(state!=='connecting'){try{socket.close();}catch{}return;}try{socket.send(JSON.stringify({type:'authenticate',token,level}));}catch{void stop('connection_lost');}};
+   socket.onmessage=message;
+   socket.onerror=()=>void stop('connection_lost');
+   socket.onclose=()=>finish(false,'connection_lost');
+   return true;
+  }catch(e){if(!closed)finish(false,e?.message==='pilot_auth_mismatch'?'pilot_auth_mismatch':'audio_unavailable');return false;}
+ }
+ return Object.freeze({start,stop,ended,get state(){return state;},abandon(){void stop('navigation');}});
+}
+return{config,tokenMatches,createClient,browserAudio,workletUrl:null};
+});
