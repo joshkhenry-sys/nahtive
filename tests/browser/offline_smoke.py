@@ -61,7 +61,7 @@ class OfflineBrowser(unittest.TestCase):
     route.fulfill(status=200,content_type="text/html",body=(ROOT/"index.html").read_text(encoding="utf-8"))
    elif url.netloc=="nahtive-fixture.invalid" and url.path=="/nahtive-analytics.js":
     route.fulfill(status=200,content_type="application/javascript",body=(ROOT/"nahtive-analytics.js").read_text(encoding="utf-8"))
-   elif url.netloc=="nahtive-fixture.invalid" and url.path in ("/src/audio/conversation-audio.js","/src/learning/lesson-language.js","/src/learning/lesson-grading.js","/src/learning/lesson-session.js","/src/learning/lesson-progress.js"):
+   elif url.netloc=="nahtive-fixture.invalid" and url.path in ("/src/audio/conversation-audio.js","/src/learning/lesson-language.js","/src/learning/lesson-grading.js","/src/learning/lesson-session.js","/src/learning/lesson-progress.js","/src/learning/lesson-view.js"):
     route.fulfill(status=200,content_type="application/javascript",body=(ROOT/url.path.lstrip("/")).read_text(encoding="utf-8"))
    elif url.netloc=="cdn.jsdelivr.net" and "@supabase/supabase-js" in url.path:
     route.fulfill(status=200,content_type="application/javascript",body=SUPABASE_FIXTURE)
@@ -87,7 +87,7 @@ class OfflineBrowser(unittest.TestCase):
   page.on("pageerror",lambda error:errors.append(str(error)))
   page.goto(ORIGIN+"/",wait_until="domcontentloaded")
   page.wait_for_function("typeof state!=='undefined' && typeof sbClient!=='undefined' && sbClient!==null && !document.documentElement.classList.contains('nahtive-first-paint')")
-  assert page.evaluate("typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function' && typeof NahtiveLessonSession?.restore === 'function' && typeof NahtiveLessonGrading?.p7GrammarScore === 'function' && typeof NahtiveLessonProgress?.advanceGrammar === 'function'")
+  assert page.evaluate("typeof NahtiveConversationAudio?.converseWav === 'function' && typeof NahtiveLessonLanguage?.getPronunciationTarget === 'function' && typeof NahtiveLessonSession?.restore === 'function' && typeof NahtiveLessonGrading?.p7GrammarScore === 'function' && typeof NahtiveLessonProgress?.advanceGrammar === 'function' && typeof NahtiveLessonView?.renderListening === 'function'")
   return page,unexpected,errors
 
  def exercise(self,width,height):
@@ -146,6 +146,84 @@ class OfflineBrowser(unittest.TestCase):
   expect(page.locator("[data-stage1-choice]").filter(has_text="Ana")).to_have_attribute("data-answer-state","correct")
   expect(page.locator("[data-stage1-choice]").filter(has_text="Ana")).to_be_disabled()
   assert page.evaluate("state.step===1 && state.step1Correct && state.step1Submitted")
+  self.assertEqual(page.evaluate("window.__fixtureInvocations"),[])
+  self.assertEqual(unexpected,[])
+  self.assertEqual(errors,[])
+
+ def test_lesson_controls_through_reading_and_sentence_to_speaking(self):
+  page,unexpected,errors=self.create_page(390,844)
+  lesson={**LESSON,"reading":{"passageEs":"Luis vive en Lima y trabaja en una escuela.","questionEn":"Where does Luis live?","options":["Lima","Bogotá","Quito"],"correct":"Lima","explanation":"Vive en Lima.", "additionalQuestions":[{"questionEn":"Where does he work?","options":["A school","A shop","A hotel"],"correct":"A school","explanation":"Trabaja en una escuela."}]}}
+  # Actual controller starts the synthetic lesson; only audio playback/prewarming
+  # are stubbed here so no paid service is requested by a stage transition.
+  page.evaluate("""lesson=>{
+    window.__audioFixtureCalls=[];playNativeAudio=async text=>{window.__audioFixtureCalls.push(text);return true;};prewarmLessonAudio=()=>{};
+    allLessons=[lesson];startLesson(lesson.id);
+  }""",lesson)
+  primary=page.locator("#lesson-primary-btn")
+  expect(page.locator("#lesson-step-counter")).to_have_text("1 / 6")
+  page.locator("[data-stage1-choice]").filter(has_text="Ana").click()
+  primary.click()
+  primary.click()
+  expect(page.locator("#lesson-step-counter")).to_have_text("2 / 6")
+  expect(page.locator("#studio-speak")).to_be_visible()
+  page.locator("#studio-type-tab").click()
+  expect(page.locator("#studio-type")).to_be_visible()
+  page.locator("#studio-written").fill("Me llamo Ana.")
+  page.locator("#studio-type").get_by_role("button",name="Check response").click()
+  expect(page.locator("#studio-written-result")).to_have_text("Matches the model sentence.")
+  page.locator("#studio-speak-tab").click()
+  expect(page.locator("#studio-speak")).to_be_visible()
+  primary.click()
+  expect(page.locator("#lesson-step-counter")).to_have_text("3 / 6")
+  tasks=page.evaluate("languageLabTasks(state.activeLesson).map(t=>t.correct)")
+  self.assertGreaterEqual(len(tasks),1)
+  for answer in tasks:
+   page.locator("#pattern-response").fill(answer)
+   primary.click()
+   expect(page.locator("#language-lab")).to_contain_text("Written assessment")
+   expect(page.locator("#pattern-response")).to_be_disabled()
+   primary.click()
+  expect(page.locator("#lesson-step-counter")).to_have_text("4 / 6")
+  for answer in ["Lima","A school"]:
+   page.locator(".reading-options").get_by_role("button",name=answer,exact=True).click()
+   primary.click()
+   expect(page.locator(".reading-feedback-title")).to_have_text("Correct answer")
+   primary.click()
+  expect(page.locator("#lesson-step-counter")).to_have_text("5 / 6")
+  expect(page.locator("#sentence-construction-training")).to_be_visible()
+  page.get_by_role("button",name="Try without word bank").click()
+  page.locator("#sentence-typed-response").fill("Me llamo Ana.")
+  primary.click()
+  expect(page.locator("#sentence-construction-feedback")).to_contain_text("Correct response")
+  primary.click()
+  expect(page.locator("#lesson-step-counter")).to_have_text("6 / 6")
+  expect(page.locator("[data-speaking-status-heading]")).to_have_text("Ready to speak")
+  expect(primary).to_have_text("Start conversation")
+  assert page.evaluate("state.step===5 && state.step4Correct && state.readingResults.every(v=>v===100) && state.labResults.every(v=>v===100)")
+  self.assertEqual(page.evaluate("window.__fixtureInvocations"),[])
+  self.assertEqual(unexpected,[])
+  self.assertEqual(errors,[])
+
+ def test_speaking_feedback_and_retry_views_preserve_microphone_evidence(self):
+  page,unexpected,errors=self.create_page(1280,900)
+  page.evaluate("""lesson=>{
+    allLessons=[lesson];state.activeLesson=lesson;state.step=5;state.step5Passed=true;state.step5ScorePct=87;
+    state.liveConversation=[{speaker:'Partner',text:'¿Cómo te llamas?'},{speaker:'You',source:'typed',text:'Typed fixture'},{speaker:'You',source:'microphone',text:'Me llamo Ana.'}];
+    state.step5FeedbackHtml='<div><h3>Conversation objective met · 87/100</h3><p><strong>Next focus:</strong> Natural rhythm.</p><p>Clear Spanish.</p></div>';
+    document.getElementById('view-home').classList.add('hidden');document.getElementById('view-lesson').classList.remove('hidden');renderLessonStep();
+  }""",LESSON)
+  expect(page.locator(".speaking-result")).to_contain_text("Objective achieved")
+  expect(page.locator(".speaking-result-score")).to_contain_text("87")
+  expect(page.locator(".speaking-result-focus")).to_contain_text("Natural rhythm.")
+  expect(page.locator("#lesson-primary-btn")).to_have_text("Complete lesson")
+  expect(page.locator(".speaking-result-transcript")).to_contain_text("Me llamo Ana.")
+  expect(page.locator(".speaking-result-transcript")).not_to_contain_text("Typed fixture")
+  page.evaluate("""()=>{
+    state.step5Passed=false;state.step5RetrySession={mode:'lesson',level:'A1',ready:false};renderLessonStep();
+  }""")
+  expect(page.locator("[data-speaking-status-heading]")).to_have_text("Ready to grade")
+  expect(page.locator("#lesson-primary-btn")).to_have_text("Retry assessment")
+  expect(page.locator("#live-conversation-transcript")).not_to_contain_text("Typed fixture")
   self.assertEqual(page.evaluate("window.__fixtureInvocations"),[])
   self.assertEqual(unexpected,[])
   self.assertEqual(errors,[])
