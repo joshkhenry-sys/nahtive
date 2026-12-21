@@ -1,0 +1,61 @@
+name: Ñahtive local Supabase staging
+
+on:
+  push:
+    branches: ['reliability/**']
+    paths:
+      - 'scripts/reliability/**'
+      - 'supabase/functions/converse-turn/**'
+      - 'supabase/functions/lesson-voice-turn/**'
+      - 'supabase/functions/_shared/voice-integration.ts'
+      - 'supabase/migrations/**'
+      - 'docs/reliability/phase-4-3-voice-read.sql.review'
+      - '.github/workflows/voice-staging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voice-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-supabase:
+    name: Disposable Auth, PostgREST and Edge staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      STAGING_DIR: ${{ runner.temp }}/nahtive-voice-staging
+      CLI_DIR: ${{ runner.temp }}/nahtive-staging-cli
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify staging safety contracts
+        run: node --test tests/reliability-staging-kit.test.mjs
+      - name: Install pinned local CLI
+        run: |
+          npm install --prefix "$CLI_DIR" --ignore-scripts --no-audit --no-fund supabase@3.7.0
+          "$CLI_DIR/node_modules/.bin/supabase" --version
+      - name: Generate isolated local project
+        run: node scripts/reliability/prepare-voice-staging.mjs "$STAGING_DIR"
+      - name: Start disposable local services
+        run: |
+          "$CLI_DIR/node_modules/.bin/supabase" start --workdir "$STAGING_DIR"
+      - name: Exercise real local Auth, PostgREST and two candidate Edge handlers
+        run: |
+          set -o pipefail
+          "$CLI_DIR/node_modules/.bin/supabase" status -o json --workdir "$STAGING_DIR" | node scripts/reliability/smoke-voice-staging.mjs "$STAGING_DIR"
+      - name: Read-only local privilege preflight
+        run: |
+          "$CLI_DIR/node_modules/.bin/supabase" db query --read-only --file "$GITHUB_WORKSPACE/docs/reliability/phase-4-5-voice-preflight.sql" --workdir "$STAGING_DIR"
+      - name: Stop disposable services
+        if: always()
+        run: |
+          if [ -f "$STAGING_DIR/LOCAL-STAGING.json" ] && [ -x "$CLI_DIR/node_modules/.bin/supabase" ]; then
+            "$CLI_DIR/node_modules/.bin/supabase" stop --workdir "$STAGING_DIR"
+          fi
