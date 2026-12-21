@@ -6,7 +6,6 @@ const api=globalThis.NahtiveConversePilot;
 const settings=globalThis.NahtiveConversePilotConfig;
 const config=api?.config(settings);
 const permitted=!!config&&settings.clientOrigin===location.origin;
-const buttonId='practice-live-pilot-standard';
 const eligible=()=>permitted&&!!state.user&&state.plan==='pro'&&(!settings.founderOnly||(billingOwner===state.user.id&&billingEntitlement?.founder===true));
 let stagingAuth=null,stagingSession=null;
 function stagingLogin(){
@@ -26,32 +25,33 @@ function stagingLogin(){
  return false;
 }
 const sessionCurrent=s=>liveVoiceSession===s&&state.user?.id===s.owner&&state.activeWorkspaceView==='conversation';
-function button(){return document.getElementById(buttonId);}
 function refresh(){
+ // Remove any legacy engine-switch control left in a previously rendered DOM.
+ document.getElementById('practice-live-pilot-standard')?.remove();
  if(!permitted)return;
- const root=document.querySelector('#conversation-workspace .academy-studio-actions'),primary=document.getElementById('practice-live-start');
- if(!root||!primary)return;
- let b=button();
- if(!eligible()){
-  if(b)b.hidden=true;
+ const primary=document.getElementById('practice-live-start');
+ if(!primary)return;
+ const live=eligible();
+ const note=document.querySelector('#conversation-workspace .academy-conversation > p.text-xs');
+ if(note)note.textContent=live?'Speak naturally. End the conversation when you are finished.':'This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.';
+ if(!live){
   if(!liveVoiceSession&&primary.getAttribute('aria-label')==='Start live conversation'){
    const span=primary.querySelector('span');if(span)span.textContent='Start talking';
    primary.setAttribute('aria-label','Start talking');
   }
   return;
  }
- if(!b){b=document.createElement('button');b.id=buttonId;b.type='button';b.className='bg-transparent text-ink font-bold border border-hairline rounded-xl px-4 py-3';b.textContent='Standard graded practice';b.addEventListener('click',()=>{if(!eligible()||liveVoiceSession||converseReviewBusy||lessonConversationBusy||phase5SpeakingBusy)return;void startTurnConverse();refresh();});root.appendChild(b);}
- b.hidden=!eligible()||!!liveVoiceSession||converseReviewBusy;
- if(eligible()&&!liveVoiceSession&&!converseReviewBusy&&!lessonConversationBusy&&!phase5SpeakingBusy){
+ if(!liveVoiceSession&&!converseReviewBusy&&!lessonConversationBusy&&!phase5SpeakingBusy){
   const span=primary.querySelector('span');if(span)span.textContent='Start live conversation';
   primary.setAttribute('aria-label','Start live conversation');
  }
 }
 function startDefault(){
- // Only on the exact private preview and only when no conversation is active.
- // Standard practice has its own distinct control and keeps its resume/send logic.
- if(!eligible()||liveVoiceSession||state.activeWorkspaceView!=='conversation')return false;
- start();return true;
+ // An eligible Converse start is always owned by the live controller.
+ // Never start a different engine on a live connection failure or repeat click.
+ if(!eligible()||state.activeWorkspaceView!=='conversation')return false;
+ if(!liveVoiceSession)start();
+ return true;
 }
 function resetUi(message){
  converseButton('practice-live-start','Start live conversation',false);converseButton('practice-live-end','End conversation',true);converseStatus(message);refresh();
@@ -73,7 +73,7 @@ function renderDelta(s,speaker,delta){
 function start(){
  if(!eligible()||!sbClient||state.activeWorkspaceView!=='conversation'||liveVoiceSession||converseReviewBusy||lessonConversationBusy||phase5SpeakingBusy)return;
  if(settings.stagingAnonKey&&!stagingLogin())return;
- if(!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)||!window.AudioWorkletNode){converseStatus('Live pilot audio is unavailable on this device. Select Standard graded practice instead.');return;}
+ if(!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)||!window.AudioWorkletNode){converseStatus('Live conversation audio is unavailable on this device. Check microphone permissions or try a supported browser.');return;}
  if(typeof pauseScreenAudio==='function')pauseScreenAudio();else if(typeof phase4StopModel==='function')phase4StopModel();
  const s={engine:'premium-live-pilot',mode:'practice',owner:state.user.id,level:state.selectedLevel||'A1',closing:false,captionRows:{},pilot:null};
  liveVoiceSession=s;state.liveConversation=[];state.liveConversationEvaluation=null;
@@ -87,7 +87,7 @@ function start(){
    if(e.type==='first_audio')s.firstAudioQueueMs=e.ms; // queued, not measured audible latency
   },
   onTranscript:(speaker,delta)=>renderDelta(s,speaker,delta),
-  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;const errors={pilot_auth_mismatch:'Sign in again to start live AI.',audio_unavailable:'Live microphone/audio could not start. Check permissions.',startup_timeout:'Live connection timed out before it was ready.',connection_lost:'Live connection could not start or was interrupted.',server_stop:'The live server ended this session.'};resetUi(result.confirmed?'Live pilot ended. Captions are provisional; use Standard graded practice for feedback.':(errors[result.reason]||'Live connection ended or was unavailable.')+' Use Standard graded practice if needed.');}
+  onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;const errors={pilot_auth_mismatch:'Sign in again to start live AI.',audio_unavailable:'Live microphone/audio could not start. Check permissions.',startup_timeout:'Live connection timed out before it was ready.',connection_lost:'Live connection could not start or was interrupted.',server_stop:'The live server ended this session.'};resetUi(result.confirmed?'Conversation ended. Start again whenever you are ready.':(errors[result.reason]||'Live connection ended or was unavailable.')+' Try starting a new live conversation.');}
  });
  void s.pilot.start();
 }
