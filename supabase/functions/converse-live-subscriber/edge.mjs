@@ -12,5 +12,5 @@ export function createSubscriberEdgeHandler(options={}){
  const concurrentRollout=options.concurrencyEnabled===true&&options.concurrencyAck===CONCURRENCY_ACK;
  // Partial configuration disables admissions instead of silently falling back.
  const enabled=options.enabled===true&&options.rolloutAck===ROLLOUT_ACK&&(!requested||concurrentRollout);
- return createEdgeHandler({...options,origin:ORIGINS,enabled,budgetScope:'subscriber',concurrentRollout});
+ return createEdgeHandler({...options,origin:ORIGINS,enabled,budgetScope:'subscriber',concurrentRollout,monitoring:true});
 }
