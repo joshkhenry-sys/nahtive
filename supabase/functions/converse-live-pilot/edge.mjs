@@ -20,7 +20,7 @@ export function adaptBrowserSocket(socket) {
   }
  };
 }
-export function createEdgeHandler({origin,url,anonKey,serviceKey,enabled,upgrade,keepAlive,openProvider,db=null,now=Date.now,schedule=setTimeout,cancel=clearTimeout,budgetScope='pilot',concurrentRollout=false}){
+export function createEdgeHandler({origin,url,anonKey,serviceKey,enabled,upgrade,keepAlive,openProvider,db=null,now=Date.now,schedule=setTimeout,cancel=clearTimeout,budgetScope='pilot',concurrentRollout=false,monitoring=false,telemetrySink}){
  if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
  if(concurrentRollout&&budgetScope!=='subscriber')throw Error('invalid_concurrency_scope');
  const allowed=new Set(Array.isArray(origin)?origin:[origin]);
@@ -46,7 +46,7 @@ export function createEdgeHandler({origin,url,anonKey,serviceKey,enabled,upgrade
   const cleanup=()=>{if(finished)return;finished=true;connections--;if(hardTimer!==undefined)cancel(hardTimer);finish();};
   try{
    keepAlive(lifetime); // Supabase worker stays available for closure reconciliation.
-   controller=attachPilotClient(adaptBrowserSocket(socket),{enabled,db:boundedDb,openProvider,now,schedule,cancel,onFinished:cleanup,budgetScope,concurrentRollout});
+   controller=attachPilotClient(adaptBrowserSocket(socket),{enabled,db:boundedDb,openProvider,now,schedule,cancel,onFinished:cleanup,budgetScope,concurrentRollout,monitoring,telemetrySink});
    // A private Edge session is deliberately shorter than the free-worker
    // lifetime. The gateway independently enforces its database lease + grace.
    hardTimer=schedule(()=>controller.stop('edge_runtime_limit'),110000);
