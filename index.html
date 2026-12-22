@@ -2587,7 +2587,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 <div class="premium-mark" aria-hidden="true">✧ Ñahtive Premium</div>
 <h2 id="premium-offer-heading">Keep learning.</h2>
 <p id="premium-offer-context"></p>
-<div class="premium-offer"><strong id="premium-offer-price">Premium membership</strong><span class="premium-includes">Everything in Free, plus:</span><ul><li><span><b>Unlimited new lessons</b></span></li><li><span><b>40 live conversations daily</b><small>Up to 10 minutes per session</small></span></li><li><span><b>120 pronunciation checks daily</b></span></li><li><span><b>150 writing assessments daily</b></span></li><li><span><b>80 conversation assessments daily</b></span></li><li><span><b>60 personalized analyses daily</b></span></li></ul></div>
+<div class="premium-offer"><strong id="premium-offer-price">Premium membership</strong><span class="premium-includes">Everything in Free, plus:</span><ul><li><span><b>Unlimited new lessons</b></span></li><li><span><b>60 minutes of live Converse monthly</b><small>Per account; session limits apply</small></span></li><li><span><b>120 pronunciation checks daily</b></span></li><li><span><b>150 writing assessments daily</b></span></li><li><span><b>80 conversation assessments daily</b></span></li><li><span><b>60 personalized analyses daily</b></span></li></ul></div>
 <div class="premium-actions"><button type="button" class="premium-purchase" id="premium-offer-purchase" onclick="purchasePremiumOffer()" hidden>Continue to checkout</button><p id="premium-purchase-note"></p><p id="premium-purchase-status" role="status" hidden></p><button type="button" class="premium-dismiss" id="premium-offer-dismiss" onclick="closePremiumOffer()">Not now</button></div>
 </section></dialog>
 <dialog id="training-upgrade" aria-labelledby="training-upgrade-title"><div class="upgrade-content"><button type="button" class="upgrade-close" onclick="closeTrainingUpgrade()" aria-label="Close upgrade">×</button><p class="upgrade-kicker">YOUR DAILY TRAINING</p><h2 id="training-upgrade-title">Your daily training is complete.<br>Keep your momentum.</h2><p>You've reached today's three-new-lesson allowance. Unlock unlimited new lessons and keep building your Spanish.</p><div class="upgrade-segments" aria-label="Three of three new lessons used"><span>Lesson 1</span><span>Lesson 2</span><span>Lesson 3</span></div><div class="upgrade-price"><p>Ñahtive Premium</p><strong>$19.99 <small>/ month</small></strong><span>About 67¢ a day · Cancel anytime</span></div><ul><li>Unlimited new lessons</li><li>Live conversation practice</li><li>Personalized training and detailed feedback</li><li>Speaking, listening and writing assessments</li></ul><button type="button" class="upgrade-cta" onclick="requestBilling('checkout')">Unlock Premium · $19.99/mo →</button><p class="upgrade-note">Secure checkout · Cancel anytime.</p><button type="button" class="upgrade-dismiss" onclick="closeTrainingUpgrade()">Not now · Return tomorrow for free</button><button type="button" class="upgrade-dismiss" onclick="closeTrainingUpgrade();exitLessonToHome();showWorkspacePanel('curriculum')">Review previous lessons</button></div></dialog>
@@ -2647,6 +2647,24 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
   <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.6c0 4.3 3.1 7.8 7.5 9.4 4.4-1.6 7.5-5.1 7.5-9.4V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacy &amp; data</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><button class="account-analytics-preferences" type="button" onclick="window.nahtiveAnalytics?.showPreferences(true)">Analytics preferences</button><a href="mailto:joshk.henry@gmail.com">Privacy questions and requests</a></div></details>
   <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a2.9 2.9 0 1 1 4.6 2.3c-1.2.9-1.7 1.2-1.7 2.7M12 17.3h.01"/></svg><span>Help &amp; support</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><nav id="workspace-account-links" class="hidden flex-wrap gap-4 text-sm" aria-label="Account resources"><a href="/resources">Resources</a><a href="/methodology">Methodology</a></nav><div class="account-native-help"><a href="https://www.nahtive.com/resources/">Resources</a><a href="https://www.nahtive.com/methodology/">Methodology</a></div></div></details>
   </div>
+  <!-- NAHTIVE_ACCOUNT_DELETION_7_5 -->
+  <details id="account-deletion-details" class="account-row" ontoggle="accountDeletionToggle()">
+    <summary style="color:#963823"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/></svg><span>Delete account</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary>
+    <div class="account-row-body" style="display:grid;gap:12px;color:#334155">
+      <p style="margin:0;font-size:14px;line-height:1.55">Request permanent deletion of your account and associated learning history, assessments and personal data. Some records may be retained where required for legal, security or payment purposes.</p>
+      <p style="margin:0;font-size:13px;line-height:1.5">We aim to complete verified requests within 30 days and will email you when deletion is complete. Your account may become unavailable while deletion is processed.</p>
+      <p style="margin:0;font-size:13px;line-height:1.5"><strong>Have a subscription?</strong> Account deletion does not cancel automatic renewal. Cancel through the original provider: <a href="https://apps.apple.com/account/subscriptions" target="_blank" rel="noopener noreferrer">Apple</a>, <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">Google Play</a>, or your Ñahtive web billing settings. You can still request deletion now.</p>
+      <p id="account-deletion-status" role="status" aria-live="polite" style="margin:0;font-size:13px;line-height:1.5">Open to check for an existing request.</p>
+      <div id="account-deletion-confirmation" hidden style="display:none;gap:8px">
+        <label for="account-deletion-phrase" style="font-size:13px;font-weight:700;color:#0B1D36">Type DELETE to confirm</label>
+        <input id="account-deletion-phrase" type="text" autocomplete="off" autocapitalize="characters" maxlength="6" spellcheck="false" oninput="accountDeletionUpdateButton()" style="width:100%;min-height:44px;border:1px solid #64748B;border-radius:8px;padding:10px;color:#0B1D36;background:white">
+        <button id="account-deletion-submit" type="button" disabled onclick="submitAccountDeletion()" style="width:100%;min-height:44px;padding:10px 14px;border:1px solid #963823;color:#963823;border-radius:8px;font-weight:700;background:white">Request permanent deletion</button>
+      </div>
+      <button id="account-deletion-retry" type="button" hidden onclick="refreshAccountDeletion()" style="min-height:44px;border:1px solid #64748B;border-radius:8px;color:#0B1D36;background:white;font-weight:700">Check request status again</button>
+      <a href="https://www.nahtive.com/support#delete-account" target="_blank" rel="noopener noreferrer">Account deletion support</a>
+    </div>
+  </details>
+  <!-- END_NAHTIVE_ACCOUNT_DELETION_7_5 -->
   <button id="modal-sign-out" type="button" onclick="signOutNahtive()" class="hidden w-full min-h-[44px] border border-slate-500 bg-white text-ink font-bold px-4 py-3 rounded-lg">Sign out</button>
  </div>
       <div class="signin-footer pt-1 border-t border-hairline text-xs leading-relaxed text-slateMuted">
@@ -7335,6 +7353,7 @@ async function paidAIRequestError(error,fallback){
     function closeAccountModal() {
       const modal = document.getElementById('account-modal');
       if (modal) modal.classList.add('hidden');
+      closeAccountDeletion();
     }
 
     // SERVER_LESSON_QUOTA_V2
@@ -7390,6 +7409,86 @@ async function paidAIRequestError(error,fallback){
     function closeTrainingUpgrade(){document.getElementById('training-upgrade').close();}
     function unlockTrainingBeta(){return requestBilling('checkout');}
 
+    // BEGIN_ACCOUNT_DELETION_CLIENT_7_5
+    let accountDeletionOwner = null, accountDeletionVersion = 0, accountDeletionBusy = false, accountDeletionReady = false;
+    function accountDeletionElement(id){return document.getElementById('account-deletion-'+id);}
+    function accountDeletionCurrent(owner,version){
+      return !!owner && state.user?.id===owner && accountDeletionOwner===owner && accountDeletionVersion===version && accountDeletionElement('details')?.open===true;
+    }
+    function accountDeletionForm(show){
+      const form=accountDeletionElement('confirmation'), phrase=accountDeletionElement('phrase');
+      if(form){form.hidden=!show;form.style.display=show?'grid':'none';}
+      if(!show&&phrase)phrase.value='';
+      accountDeletionUpdateButton();
+    }
+    function accountDeletionUpdateButton(){
+      const button=accountDeletionElement('submit');
+      if(button)button.disabled=!state.user||state.user.id!==accountDeletionOwner||!accountDeletionElement('details')?.open||!accountDeletionReady||accountDeletionBusy||accountDeletionElement('phrase')?.value!=='DELETE';
+    }
+    function accountDeletionMessage(message,{retry=false}={}){
+      const status=accountDeletionElement('status'), retryButton=accountDeletionElement('retry');
+      if(status)status.textContent=message;
+      if(retryButton){retryButton.hidden=!retry;retryButton.disabled=!retry||accountDeletionBusy;}
+    }
+    function closeAccountDeletion(){
+      ++accountDeletionVersion;accountDeletionBusy=false;accountDeletionReady=false;
+      accountDeletionForm(false);
+      accountDeletionMessage('Open to check for an existing request.');
+      const details=accountDeletionElement('details');if(details?.open)details.open=false;
+    }
+    function resetAccountDeletionOwner(){
+      const owner=state.user?.id||null;
+      if(owner!==accountDeletionOwner){accountDeletionOwner=owner;closeAccountDeletion();}
+    }
+    function accountDeletionToggle(){
+      if(!accountDeletionElement('details')?.open){closeAccountDeletion();return;}
+      void refreshAccountDeletion();
+    }
+    function validAccountDeletionReceipt(data){
+      return !!data && typeof data.pending==='boolean' && (data.pending ? typeof data.requested_at==='string' && Number.isFinite(Date.parse(data.requested_at)) : data.requested_at===null);
+    }
+    function paintAccountDeletionReceipt(data){
+      if(!validAccountDeletionReceipt(data))throw new Error('invalid receipt');
+      accountDeletionBusy=false;accountDeletionReady=!data.pending;
+      accountDeletionForm(!data.pending);
+      accountDeletionMessage(data.pending?'Request received. Your account has not yet been deleted. We will email you when deletion is complete.':'No pending request. Confirm below only if you want permanent account deletion.');
+    }
+    async function refreshAccountDeletion(){
+      const owner=state.user?.id;
+      if(!owner||!sbClient||owner!==accountDeletionOwner||!accountDeletionElement('details')?.open||accountDeletionBusy)return;
+      const version=++accountDeletionVersion;
+      accountDeletionBusy=true;accountDeletionReady=false;
+      accountDeletionForm(false);accountDeletionMessage('Checking deletion request status…');
+      try{
+        const {data,error}=await sbClient.rpc('account_deletion_status_v1');
+        if(!accountDeletionCurrent(owner,version))return;
+        if(error)throw new Error('status unavailable');
+        paintAccountDeletionReceipt(data);
+      }catch(_){
+        if(!accountDeletionCurrent(owner,version))return;
+        accountDeletionBusy=false;accountDeletionReady=false;
+        accountDeletionForm(false);accountDeletionMessage('Request status is unavailable. Check again or use account deletion support.',{retry:true});
+      }
+    }
+    async function submitAccountDeletion(){
+      const owner=state.user?.id;
+      if(!owner||!sbClient||owner!==accountDeletionOwner||!accountDeletionElement('details')?.open||accountDeletionBusy||!accountDeletionReady||accountDeletionElement('phrase')?.value!=='DELETE')return;
+      const version=++accountDeletionVersion;
+      accountDeletionBusy=true;accountDeletionReady=false;
+      accountDeletionForm(false);accountDeletionMessage('Submitting your deletion request…');
+      try{
+        const {data,error}=await sbClient.rpc('submit_account_deletion_request_v1',{p_confirmation:'DELETE'});
+        if(!accountDeletionCurrent(owner,version))return;
+        if(error||!validAccountDeletionReceipt(data)||!data.pending)throw new Error('no receipt');
+        paintAccountDeletionReceipt(data);
+      }catch(_){
+        if(!accountDeletionCurrent(owner,version))return;
+        accountDeletionBusy=false;accountDeletionReady=false;
+        accountDeletionForm(false);accountDeletionMessage('We could not confirm your request. Check its status before trying again.',{retry:true});
+      }
+    }
+    // END_ACCOUNT_DELETION_CLIENT_7_5
+
     async function signOutNahtive(){if(!sbClient||!state.user)return;const button=document.getElementById('modal-sign-out');const box=document.getElementById('modal-user-box');button.disabled=true;try{const {error}=await sbClient.auth.signOut({scope:'local'});if(error)throw error;closeAccountModal();window.location.replace(window.location.pathname);}catch(e){if(box)box.textContent='Could not sign out. Please try again.';}finally{button.disabled=false;}}
     function renderAccountMembership() {
       const label=document.getElementById('billing-membership'),detail=document.getElementById('account-membership-detail'),benefits=document.getElementById('account-plan-benefits');
@@ -7415,6 +7514,7 @@ async function paidAIRequestError(error,fallback){
     function updateAccountUi() {
       document.getElementById("account-modal")?.classList.toggle("account-authenticated",!!state.user);
       renderAccountIdentity();
+      resetAccountDeletionOwner();
       if(state.user)setTimeout(refreshBillingEntitlement,0);else{billingOwner=null;billingEntitlement=null;const b=document.getElementById('billing-membership');if(b)b.textContent='';const p=document.getElementById('billing-portal');if(p)p.hidden=true;}
       document.getElementById('modal-sign-out')?.classList.toggle('hidden',!state.user);
       document.getElementById('modal-google-sign-in')?.classList.toggle('hidden',!!state.user);
