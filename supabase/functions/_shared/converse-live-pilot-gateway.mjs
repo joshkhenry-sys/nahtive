@@ -25,7 +25,9 @@ export function startup(level) {
 }
 // Fetch adapter authenticates via Supabase Auth, not a locally decoded JWT.
 // All budget calls are service-only; never trust client-supplied identity.
-export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch}) {
+export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch,budgetScope='pilot'}) {
+ if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
+ const version=budgetScope==='subscriber'?'v3':'v1';
  const base=new URL(url);if(base.protocol!=='https:'||base.username||base.password||base.pathname!=='/'||base.search||base.hash||!anonKey||!serviceKey)throw Error('invalid_supabase_configuration');
  async function request(path,key,bearer,body) {
   const r=await fetcher(new URL(path,base),{method:body?'POST':'GET',headers:{apikey:key,Authorization:'Bearer '+bearer,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(5000),redirect:'error'});
@@ -35,8 +37,8 @@ export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch}) {
  const rpc=(name,body)=>request('/rest/v1/rpc/'+name,serviceKey,serviceKey,body);
  return {
   async authenticate(token){const u=await request('/auth/v1/user',anonKey,token);return UUID.test(u?.id??'')?u.id:null;},
-  reserve:(user,id)=>rpc('converse_live_reserve_v1',{p_user:user,p_lease:id}),
-  bind:(id,provider)=>rpc('converse_live_bind_v1',{p_lease:id,p_provider_session:provider}),
+  reserve:(user,id)=>rpc('converse_live_reserve_'+version,{p_user:user,p_lease:id}),
+  bind:(id,provider)=>rpc('converse_live_bind_'+version,{p_lease:id,p_provider_session:provider}),
   finalize:(id,provider,seconds)=>rpc('converse_live_finalize_v1',{p_lease:id,p_provider_session:provider,p_usage_seconds:seconds})
  };
 }
@@ -49,7 +51,9 @@ const pcmDecode=v=>{
 };
 
 // Socket interface follows ws. Injection allows deterministic offline tests.
-export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date.now,schedule=setTimeout,cancel=clearTimeout,makeId=randomUUID,onFinished=()=>{}}){
+export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date.now,schedule=setTimeout,cancel=clearTimeout,makeId=randomUUID,onFinished=()=>{},budgetScope='pilot'}){
+ if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
+ const subscriber=budgetScope==='subscriber';
  let phase='auth',guard,upstream,dead=false,stopped=false,startSent=false,providerStarted=false,closePending=false,finalEvent=false;
  let endCode=null;
  let peakUsage=0,credit=RATE/2,lastCredit=now(),lastInput=now(),startTimer,idleTimer;
@@ -88,19 +92,20 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   // unconfirmed for manual review; absolutely no downstream call is made.
   if(dead||stopped)return;
   if(res?.allowed!==true){
-   const limited=new Set(['live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review']);
+   const limited=new Set(['live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review',...(subscriber?['subscriber_rollout_disabled','subscriber_not_enabled']:[])]);
    stop(limited.has(res?.code)?res.code:'pilot_unavailable');return;
   }
   try{
    let settlement=null;
-   guard=createPilotLeaseGuard({reservation:res,leaseId:lease,bind:db.bind,
+   guard=createPilotLeaseGuard({reservation:res,leaseId:lease,bind:db.bind,budgetScope,
     finalize:async(id,provider,seconds)=>{
      const result=await db.finalize(id,provider,seconds);
      if(result?.ok===true&&result.charged_seconds===Math.ceil(seconds)){
       const chargedSeconds=result.charged_seconds,overrun=chargedSeconds>res.reserved_seconds;
       // This balance is a snapshot at settlement, not authorization to start.
       // Release unused reservation only after provider-confirmed reconciliation.
-      settlement={chargedSeconds,overrun,pilotRemainingSeconds:overrun?0:Math.max(0,Math.min(600,res.pilot_remaining_seconds+res.reserved_seconds-chargedSeconds))};
+      settlement=subscriber?{scope:'subscriber',chargedSeconds,overrun,userRemainingSeconds:overrun?0:Math.max(0,Math.min(3600,res.user_remaining_seconds+res.reserved_seconds-chargedSeconds))}:
+        {chargedSeconds,overrun,pilotRemainingSeconds:overrun?0:Math.max(0,Math.min(600,res.pilot_remaining_seconds+res.reserved_seconds-chargedSeconds))};
      }
      return result;
     },now,schedule,cancel,sendClose:closeUp,abortTransport:destroy,
@@ -108,7 +113,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
      if(state==='closed'||state==='unconfirmed'){
       const code=endCode||'provider_closed',confirmed=state==='closed';
       const usage=confirmed&&settlement?{usage:settlement}:{};
-      console.info('converse_live_end',JSON.stringify({code,confirmed,...usage}));note('ended',{confirmed,code,...usage});
+      console.info(subscriber?'converse_subscriber_end':'converse_live_end',JSON.stringify(subscriber?{code,confirmed,...(settlement?{chargedSeconds:settlement.chargedSeconds,overrun:settlement.overrun}:{})}:{code,confirmed,...usage}));note('ended',{confirmed,code,...usage});
      }
      if(state==='closing'){stopped=true;clearTimers();}
     }});
