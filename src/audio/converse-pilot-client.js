@@ -2,15 +2,21 @@
 'use strict';
 const LEVELS=new Set(['A1','A2','B1','B2','C1','C2']);
 const CLIENT_BUFFER=48000,PLAYBACK_QUEUE_SECONDS=3,START_MS=20000,CLOSE_MS=6500;
-const SERVER_END_CODES=new Set(['stopped','deadline','usage_limit','edge_runtime_limit','input_timeout','provider_start_timeout','provider_lost','provider_error','provider_protocol_error','provider_send_failed','provider_connect_failed','provider_start_failed','provider_closed','provider_expired','provider_content','provider_remote_hangup','provider_connection_lost','client_backpressure','audio_rate_exceeded','invalid_audio_frame','pilot_unavailable','live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review','authentication_failed','authentication_timeout','reservation_unavailable','bind_rejected','bind_unavailable','lease_not_active']);
+const SERVER_END_CODES=new Set(['stopped','deadline','usage_limit','edge_runtime_limit','input_timeout','provider_start_timeout','provider_lost','provider_error','provider_protocol_error','provider_send_failed','provider_connect_failed','provider_start_failed','provider_closed','provider_expired','provider_content','provider_remote_hangup','provider_connection_lost','client_backpressure','audio_rate_exceeded','invalid_audio_frame','pilot_unavailable','subscriber_rollout_disabled','subscriber_not_enabled','live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review','authentication_failed','authentication_timeout','reservation_unavailable','bind_rejected','bind_unavailable','lease_not_active']);
 const serverReason=(code,fallback='server_stop')=>SERVER_END_CODES.has(code)?code:fallback;
 function config(value){
  if(value?.enabled!==true)return null;
  try{
-  const endpoint=new URL(value.endpoint),issuer=new URL(value.issuer);
-  if(endpoint.protocol!=='wss:'||!(endpoint.pathname==='/v1/converse/pilot'||(endpoint.pathname==='/functions/v1/converse-live-pilot'&&endpoint.host===issuer.host))||endpoint.search||endpoint.hash||endpoint.username||endpoint.password||
+  const endpoint=new URL(value.endpoint),issuer=new URL(value.issuer),budgetScope=value.budgetScope??'pilot';
+  if(!['pilot','subscriber'].includes(budgetScope))return null;
+  const subscriber=budgetScope==='subscriber';
+  const allowedPath=subscriber?endpoint.pathname==='/functions/v1/converse-live-subscriber'&&endpoint.host===issuer.host:
+    endpoint.pathname==='/v1/converse/pilot'||(endpoint.pathname==='/functions/v1/converse-live-pilot'&&endpoint.host===issuer.host);
+  if(endpoint.protocol!=='wss:'||!allowedPath||endpoint.search||endpoint.hash||endpoint.username||endpoint.password||
     issuer.protocol!=='https:'||issuer.pathname!=='/auth/v1'||issuer.search||issuer.hash||issuer.username||issuer.password)return null;
-  return Object.freeze({endpoint:endpoint.href,issuer:issuer.href});
+  // Scope is fixed in the installed configuration, never an app control or
+  // an identifier sent to the gateway.
+  return Object.freeze({endpoint:endpoint.href,issuer:issuer.href,budgetScope});
  }catch{return null;}
 }
 function tokenMatches(token,issuer,decode=atob){
@@ -74,9 +80,14 @@ function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url
   if(remainingMs>0)countdownTimer=schedule(tickRemaining,Math.min(1000,remainingMs));
  }
  function confirmedUsage(value){
-  if(!value||!Number.isSafeInteger(value.chargedSeconds)||value.chargedSeconds<0||value.chargedSeconds>86400||
-     !Number.isSafeInteger(value.pilotRemainingSeconds)||value.pilotRemainingSeconds<0||value.pilotRemainingSeconds>600||
-     typeof value.overrun!=='boolean'||(value.overrun&&value.pilotRemainingSeconds!==0))return null;
+  if(!value||!Number.isSafeInteger(value.chargedSeconds)||value.chargedSeconds<0||value.chargedSeconds>86400||typeof value.overrun!=='boolean')return null;
+  if(cfg.budgetScope==='subscriber'){
+   if(value.scope!=='subscriber'||!Number.isSafeInteger(value.userRemainingSeconds)||value.userRemainingSeconds<0||value.userRemainingSeconds>3600||
+      Object.hasOwn(value,'pilotRemainingSeconds')||Object.hasOwn(value,'sharedRemainingSeconds')||(value.overrun&&value.userRemainingSeconds!==0))return null;
+   return {scope:'subscriber',chargedSeconds:value.chargedSeconds,userRemainingSeconds:value.userRemainingSeconds,overrun:value.overrun};
+  }
+  if(value.scope!==undefined||Object.hasOwn(value,'userRemainingSeconds')||!Number.isSafeInteger(value.pilotRemainingSeconds)||value.pilotRemainingSeconds<0||value.pilotRemainingSeconds>600||
+    (value.overrun&&value.pilotRemainingSeconds!==0))return null;
   return {chargedSeconds:value.chargedSeconds,pilotRemainingSeconds:value.pilotRemainingSeconds,overrun:value.overrun};
  }
  function withinDeadline(){
@@ -104,7 +115,7 @@ function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url
    if(typeof e.data!=='string'||e.data.length>8192)throw Error('invalid_message');
    const m=JSON.parse(e.data);
    if(m.type==='ready'){
-    if(state!=='connecting'||!Number.isInteger(m.sessionSeconds)||m.sessionSeconds<30||m.sessionSeconds>180)throw Error('invalid_ready');
+    if(state!=='connecting'||!Number.isInteger(m.sessionSeconds)||m.sessionSeconds<30||m.sessionSeconds>(cfg.budgetScope==='subscriber'?90:180))throw Error('invalid_ready');
     const maxMs=m.sessionSeconds*1000,remainingMs=m.remainingMs===undefined?maxMs:m.remainingMs;
     if(!Number.isInteger(remainingMs)||remainingMs<1||remainingMs>maxMs)throw Error('invalid_remaining_time');
     cancel(startTimer);state='active';activeAt=now();clientDeadline=activeAt+remainingMs;
