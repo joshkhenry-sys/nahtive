@@ -35,3 +35,19 @@ test('real local WebSockets authenticate, stream PCM, and reconcile provider clo
   assert.deepEqual(trace,['auth','reserve','session.start','session.input_audio.append','session.close','finalize']);assert(events.some(e=>e.type==='ended'&&e.confirmed&&e.usage.chargedSeconds===5&&e.usage.pilotRemainingSeconds===595));
  }finally{client?.terminate();app.shutdown();for(const p of provider.clients)p.terminate();provider.close();}
 });
+test('unauthenticated client never reserves or dials', {timeout:4000}, async()=>{
+ let reserved=0,dialed=0;
+ const app=createPilotServer({enabled:true,origins:new Set([ORIGIN]),db:{authenticate:async()=>null,reserve:async()=>{reserved++;}},openProvider:()=>{dialed++;}});
+ const url=await listen(app.server);let client;
+ try{
+  client=new WebSocket(url+'/v1/converse/pilot',{origin:ORIGIN});await once(client,'open');
+  const closed=once(client,'close');client.send(JSON.stringify({type:'authenticate',token:'fake.token.abcdefghijklmnop',level:'A2'}));await closed;
+  assert.equal(reserved,0);assert.equal(dialed,0);
+ }finally{client?.terminate();app.shutdown();}
+});
+test('health reports disabled and no arbitrary routes are exposed', {timeout:4000}, async()=>{
+ const app=createPilotServer();const url=(await listen(app.server)).replace('ws:','http:');
+ try{
+  const r=await fetch(url+'/health');assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true,enabled:false});assert.equal((await fetch(url+'/other')).status,404);
+ }finally{app.shutdown();}
+});
