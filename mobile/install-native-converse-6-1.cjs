@@ -109,26 +109,33 @@ function install(project,source=path.resolve(__dirname,'..'),options={}){
  const changes=new Map([[html,Buffer.from(patch(fs.readFileSync(html,'utf8'),source))]]);
  const assets=['converse-pilot-client.js','converse-pilot-worklet.js','converse-pilot-ui.js','converse-pilot-native-audio.js','converse-pilot-native-isolation.js'];
  for(const name of assets){const data=fs.readFileSync(path.join(source,'src/audio',name));new vm.Script(data.toString());changes.set(path.join(www,'src/audio',name),data);}
- const duplex=options.iosNative===true,phase62=options.preserveConfig===true;
+ const duplex=options.iosNative===true,launch=options.productionLaunch===true,phase62=options.preserveConfig===true||launch;
  if(phase62&&duplex)throw Error("Phase 6.2 preserves the installed native Swift code. Do not combine with --ios-native.");
  const duplexConfig=live=>nativeConfig.replace('founderOnly:true,','founderOnly:true,nativeDuplexRequired:platform==="ios",nativeDuplexDiagnosticOnly:platform==="ios"&&'+(live?'false':'true')+',');
  if(phase62){
   const configPath=path.join(www,'src/audio/converse-pilot-config.js');
   if(!fs.existsSync(configPath)||!fs.readFileSync(html,'utf8').includes(INLINE_BEGIN))throw Error('Install the working 6.1 native pilot first. No files changed.');
   const existing=fs.readFileSync(configPath,'utf8');
-  if(![nativeConfig,duplexConfig(true),duplexConfig(false)].includes(existing))throw Error('The existing native pilot configuration differs from the verified builds. No files changed.');
+  const known=[nativeConfig,duplexConfig(true),duplexConfig(false)];
+  const productionConfig=value=>value.replace("founderOnly:true,", "founderOnly:true,subscriberEndpoint:'wss://vhjnjajxfvpxvvdfxzmo.supabase.co/functions/v1/converse-live-subscriber',subscriberFounder:true,");
+  const launchKnown=known.map(productionConfig);
+  if(!known.includes(existing)&&!(launch&&launchKnown.includes(existing)))throw Error('The existing native pilot configuration differs from the verified builds. No files changed.');
+  if(launch){
+   const next=launchKnown.includes(existing)?existing:productionConfig(existing);
+   new vm.Script(next);changes.set(configPath,Buffer.from(next));
+  }
  }else{
   const config=duplex?duplexConfig(options.live===true):nativeConfig;
   new vm.Script(config);changes.set(path.join(www,'src/audio/converse-pilot-config.js'),Buffer.from(config));
  }
  if(duplex){const [file,next]=swiftChange(root,source,options.parseSwift||parseSwift);changes.set(file,next);}
  const pending=[...changes].map(([f,next])=>({f,next,old:fs.existsSync(f)?fs.readFileSync(f):null})).filter(x=>!x.old?.equals(x.next));
- if(!pending.length)return (phase62?'Phase 6.2':'Phase 6.1')+' already installed. Run npx cap copy ios, then rebuild in Xcode.';
+ if(!pending.length)return (launch?'Phase 6.8':phase62?'Phase 6.2':'Phase 6.1')+' already installed. Run npx cap copy ios, then rebuild in Xcode.';
  const backup=fs.mkdtempSync(path.join(root,'.nahtive-phase-6-1-backup-'));const written=[];
  for(const {f,old} of pending){if(old){const dest=path.join(backup,path.relative(root,f));fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,old,{flag:'wx'});}}
  try{for(const x of pending){fs.mkdirSync(path.dirname(x.f),{recursive:true});const temp=x.f+'.'+process.pid+'.tmp';try{fs.writeFileSync(temp,x.next,{flag:'wx'});fs.renameSync(temp,x.f);written.push(x);}finally{if(fs.existsSync(temp))fs.unlinkSync(temp);}}}
  catch(err){for(const {f,old} of written.reverse()){if(old)fs.writeFileSync(f,old);else fs.unlinkSync(f);}throw err;}
- return (phase62?'Phase 6.2 conversation reliability':duplex?'Phase 6.1.5 iPhone native '+(options.live?'live audio':'offline microphone and speaker test'):'Phase 6.1.4 iPhone microphone preflight')+' installed locally. Backup: '+backup+'\nRun npx cap copy '+(phase62?'ios or npx cap copy android, then rebuild your chosen app.':duplex?'ios, then rebuild in Xcode.':', then rebuild on iOS and Android.');
+ return (launch?'Phase 6.8 Premium Converse':phase62?'Phase 6.2 conversation reliability':duplex?'Phase 6.1.5 iPhone native '+(options.live?'live audio':'offline microphone and speaker test'):'Phase 6.1.4 iPhone microphone preflight')+' installed locally. Backup: '+backup+'\nRun npx cap copy '+(phase62?'ios or npx cap copy android, then rebuild your chosen app.':duplex?'ios, then rebuild in Xcode.':', then rebuild on iOS and Android.');
 }
-if(require.main===module){try{console.log(install(process.argv[2]||'.',undefined,{iosNative:process.argv.includes('--ios-native'),live:process.argv.includes('--live'),preserveConfig:process.argv.includes('--phase-6-2')}));}catch(e){console.error(e.message);process.exitCode=2;}}
+if(require.main===module){try{console.log(install(process.argv[2]||'.',undefined,{iosNative:process.argv.includes('--ios-native'),live:process.argv.includes('--live'),preserveConfig:process.argv.includes('--phase-6-2'),productionLaunch:process.argv.includes('--phase-6-8')}));}catch(e){console.error(e.message);process.exitCode=2;}}
 module.exports={patch,install,nativeConfig,swiftChange};
