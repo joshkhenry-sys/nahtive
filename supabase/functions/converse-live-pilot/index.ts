@@ -5,7 +5,7 @@ import {createEdgeHandler} from './edge.mjs';
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 const env = (key: string) => Deno.env.get(key) || '';
-const origins = ['https://www.nahtive.com','https://nahtive-git-reliability-converse-live-pilot-joshkhenry-7156.vercel.app'];
+const origins = ['https://www.nahtive.com','https://nahtive-git-reliability-converse-live-pilot-joshkhenry-7156.vercel.app','capacitor://localhost','https://localhost'];
 const key = env('OPENAI_API_KEY');
 const handler = createEdgeHandler({
   origin: origins,
