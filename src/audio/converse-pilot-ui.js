@@ -3,12 +3,21 @@
 (function(){
 'use strict';
 const api=globalThis.NahtiveConversePilot;
-const settings=globalThis.NahtiveConversePilotConfig;
-const config=api?.config(settings);
-const permitted=!!config&&settings.clientOrigin===location.origin;
-const subscriber=config?.budgetScope==='subscriber';
+const baseSettings=globalThis.NahtiveConversePilotConfig;
+let settings=baseSettings,config=api?.config(settings),permitted=!!config&&settings.clientOrigin===location.origin,subscriber=config?.budgetScope==='subscriber';
+function selectRoute(){
+ // Existing fixed-scope installed configs remain compatible. Production
+ // routes by verified app membership for UX only; the gateway independently
+ // authenticates and the database enforces entitlement and spending.
+ if(!baseSettings?.subscriberEndpoint)return;
+ let current;
+ try{if(liveVoiceSession?.engine==='premium-live-pilot')return;if(state.user)current=billingOwner===state.user.id&&billingEntitlement;}catch{return;}
+ const useSubscriber=!!current&&(current.subscription_status==='active'||(baseSettings.subscriberFounder===true&&current.founder===true));
+ settings=useSubscriber?{...baseSettings,budgetScope:'subscriber',endpoint:baseSettings.subscriberEndpoint}:baseSettings;
+ config=api?.config(settings);permitted=!!config&&settings.clientOrigin===location.origin;subscriber=useSubscriber||config?.budgetScope==='subscriber';
+}
 const eligible=()=>permitted&&!!state.user&&state.plan==='pro'&&(subscriber?
- billingOwner===state.user.id&&billingEntitlement?.subscription_status==='active':
+ billingOwner===state.user.id&&(billingEntitlement?.subscription_status==='active'||(settings.subscriberFounder===true&&billingEntitlement?.founder===true)):
  !settings.founderOnly||(billingOwner===state.user.id&&billingEntitlement?.founder===true));
 let stagingAuth=null,stagingSession=null,lastUsage=null;
 const settling=new Map();
@@ -33,11 +42,12 @@ const clockText=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(
 const pendingForOwner=()=>settling.has(state.user?.id);
 const limitReason=reason=>['session_limit','deadline','usage_limit','edge_runtime_limit'].includes(reason);
 function rememberUsage(owner,result){
- if(result?.confirmed&&result.usage&&state.user?.id===owner)lastUsage={owner,usage:result.usage};
+ if(result?.confirmed&&result.usage&&state.user?.id===owner)lastUsage={owner,subscriber:result.usage.scope==='subscriber',usage:result.usage};
 }
 const remainingAllowance=usage=>subscriber?usage?.userRemainingSeconds:usage?.pilotRemainingSeconds;
 function balanceText(){
  if(lastUsage.usage.overrun)return subscriber?'Live conversation is temporarily paused.':'Private test paused for billing review.';
+ if(lastUsage.usage.founderUnlimited===true)return 'Founder Premium · no individual monthly limit · shared operating allowance applies.';
  const seconds=remainingAllowance(lastUsage.usage);
  return (subscriber?'Your last confirmed monthly allowance · ':'Last confirmed test balance · ')+clockText(seconds)+(seconds<45?' · Not enough time for another session.':'');
 }
@@ -50,12 +60,13 @@ function activeNote(s){
 function refresh(){
  // Remove any legacy engine-switch control left in a previously rendered DOM.
  document.getElementById('practice-live-pilot-standard')?.remove();
+ selectRoute();
  if(!permitted)return;
  const primary=document.getElementById('practice-live-start');
  if(!primary)return;
  const live=eligible();
  const note=document.querySelector('#conversation-workspace .academy-conversation > p.text-xs');
- if(lastUsage&&lastUsage.owner!==state.user?.id)lastUsage=null;
+ if(lastUsage&&(lastUsage.owner!==state.user?.id||lastUsage.subscriber!==subscriber))lastUsage=null;
  if(note){
   const s=liveVoiceSession;
   if(!live)note.textContent=subscriber?'Live conversation requires an active Premium subscription.':'This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.';
@@ -82,6 +93,9 @@ function startDefault(){
  // An eligible Converse start is always owned by the live controller.
  // Never start a different engine on a live connection failure or repeat click.
  if(state.activeWorkspaceView!=='conversation')return false;
+ selectRoute();
+ if(baseSettings?.subscriberEndpoint&&state.user&&state.plan==='pro'&&billingOwner!==state.user.id){converseStatus('Checking your Premium membership. Please try again.');return true;}
+ if(subscriber&&baseSettings?.subscriberEndpoint&&!permitted){converseStatus('Live conversation configuration could not be verified.');return true;}
  if(subscriber&&permitted&&!eligible()){converseStatus('An active Premium subscription is required for live conversation.');return true;}
  if(!eligible())return false;
  if(pendingForOwner()){converseStatus('Finishing your previous conversation. Please wait.');return true;}
@@ -111,12 +125,13 @@ function start(){
  if(settings.stagingAnonKey&&!stagingLogin())return;
  if(!(settings.nativePlatform==='ios'&&settings.nativeDuplexRequired)&&(!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)||!window.AudioWorkletNode)){converseStatus('Live conversation audio is unavailable on this device. Check microphone permissions or try a supported browser.');return;}
  if(typeof pauseScreenAudio==='function')pauseScreenAudio();else if(typeof phase4StopModel==='function')phase4StopModel();
+ const sessionSettings=settings,sessionSubscriber=subscriber;
  const s={engine:'premium-live-pilot',mode:'practice',owner:state.user.id,level:state.selectedLevel||'A1',closing:false,endingSoon:false,wasReady:false,captionRows:{},pilot:null};
  liveVoiceSession=s;state.liveConversation=[];state.liveConversationEvaluation=null;
  document.getElementById('practice-live-transcript')?.replaceChildren();const feedback=document.getElementById('practice-live-feedback');if(feedback){feedback.classList.add('hidden');feedback.replaceChildren();}
  converseButton('practice-live-start','Live pilot active',true);converseButton('practice-live-end','End conversation',false);converseStatus('Preparing live conversation…');refresh();
- s.pilot=api.createClient({settings,level:s.level,workletUrl:api.workletUrl,
-  getToken:async()=>{if(settings.stagingAnonKey){if(!sessionCurrent(s)||!stagingSession)throw Error('pilot_account_changed');return stagingSession.access_token;}const {data}=await sbClient.auth.getSession();if(!sessionCurrent(s)||data?.session?.user?.id!==s.owner)throw Error('account_changed');return data.session.access_token;},
+ s.pilot=api.createClient({settings:sessionSettings,level:s.level,workletUrl:api.workletUrl,
+  getToken:async()=>{if(sessionSettings.stagingAnonKey){if(!sessionCurrent(s)||!stagingSession)throw Error('pilot_account_changed');return stagingSession.access_token;}const {data}=await sbClient.auth.getSession();if(!sessionCurrent(s)||data?.session?.user?.id!==s.owner)throw Error('account_changed');return data.session.access_token;},
   notify:e=>{if(!sessionCurrent(s))return;
    if(e.type==='ending'){
     s.closing=true;
@@ -137,10 +152,11 @@ function start(){
   },
   onTranscript:(speaker,delta)=>renderDelta(s,speaker,delta),
   onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;rememberUsage(s.owner,result);
+   const subscriber=sessionSubscriber;
    const messages={user_stop:'Conversation ended.',session_limit:'Conversation ended at its time limit.',deadline:'Conversation ended at its time limit.',usage_limit:'Conversation ended at its time limit.',edge_runtime_limit:'Conversation ended at its time limit.',pilot_auth_mismatch:'Sign in again to start live AI.',audio_unavailable:'Microphone or audio became unavailable. Check permissions.',mic_no_frames:'iPhone microphone is not delivering audio. No live AI session was started.',mic_no_signal:'iPhone microphone received no usable signal. No live AI session was started.',native_duplex_unavailable:'Native iPhone audio could not start. No live AI session was started.',native_duplex_fault:'Native iPhone audio was interrupted.',native_duplex_speaker_failed:'The native speaker test did not complete. No live AI session was started.',native_duplex_check_done:'Native microphone signal detected and speaker tone played. Did you hear the tone? No AI session was started.',startup_timeout:'Live connection timed out before it was ready.',connection_lost:'Live connection was interrupted.',connection_slow:'Network audio upload fell behind.',client_backpressure:'Network audio download fell behind.',playback_backlog:'Audio playback fell behind.',invalid_playback:'Audio playback became unavailable.',input_timeout:'Microphone stopped sending audio.',audio_rate_exceeded:'Microphone audio arrived too quickly.',provider_content:'The voice service ended this conversation.',provider_expired:'The voice session expired.',provider_remote_hangup:'The voice service disconnected.',provider_connection_lost:'The voice service lost its connection.',provider_closed:'The voice service ended this conversation.',provider_error:'The voice service reported an error.',provider_lost:'Connection to the voice service was lost.',pilot_unavailable:subscriber?'Live conversation is temporarily unavailable.':'The private live test is unavailable.',subscriber_not_enabled:'Live conversation has not been enabled for this account yet.',subscriber_rollout_disabled:'Live conversation is not available yet.',subscriber_session_active:'A conversation is already active on your account. End it before trying again.',subscriber_capacity_reached:'Live conversation is busy. Try again shortly.',live_allowance_reached:subscriber?'There is not enough available conversation time for another session. No AI session was started.':'There is not enough private test time remaining to start another conversation. No AI session was started.',pilot_session_unconfirmed:'An earlier session is awaiting usage confirmation. Try again in a moment.',pilot_overrun_review:subscriber?'Live conversation is temporarily paused.':'The private test is paused for billing review.',authentication_failed:'Sign in again to start live AI.',authentication_timeout:'Sign-in verification timed out.',reservation_unavailable:subscriber?'The conversation allowance could not be verified. Try again later.':'The test allowance could not be verified. Try again later.',bind_rejected:'Live session could not be confirmed. Try again later.',bind_unavailable:'Live session verification is temporarily unavailable.',lease_not_active:'The live session is no longer active.',provider_start_timeout:'The voice service took too long to connect.',provider_connect_failed:'The voice service could not connect.',provider_start_failed:'The voice service could not start.',invalid_audio_frame:'Microphone audio format became unavailable.',stream_error:'The live audio connection encountered an error.'};
    const message=Object.hasOwn(messages,result.reason)?messages[result.reason]:'Live conversation ended unexpectedly.';
    const noRetry=['provider_content','subscriber_not_enabled','subscriber_rollout_disabled','subscriber_capacity_reached','subscriber_session_active','live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review','native_duplex_check_done','native_duplex_speaker_failed','mic_no_frames','mic_no_signal','native_duplex_unavailable'].includes(result.reason)||result.usage?.overrun;
-   const tooLittle=result.confirmed&&result.usage&&remainingAllowance(result.usage)<45;
+   const tooLittle=result.confirmed&&result.usage&&!result.usage.founderUnlimited&&(subscriber?result.usage.userRemainingSeconds:result.usage.pilotRemainingSeconds)<45;
    const suffix=noRetry?'':tooLittle?(subscriber?' Not enough monthly conversation time remains.':' Not enough private test time remains for another conversation.'):result.confirmed?' Start again whenever you are ready.':s.wasReady?' Usage confirmation may still be pending.':'';
    resetUi(message+suffix);
   }
