@@ -36,7 +36,13 @@ function patch(original,source=path.resolve(__dirname,'..')){
  // lexical scope. External scripts in the mobile build must not assume
  // access to the application's private state or function bindings.
  s=s.replace(ui+'\n','').replace('  <!-- '+ISOLATED+' -->\n  <script src="./src/audio/converse-pilot-native-isolation.js"></script>\n','');
- const uiSource=fs.readFileSync(path.join(source,'src/audio/converse-pilot-ui.js'),'utf8');
+ let uiSource=fs.readFileSync(path.join(source,'src/audio/converse-pilot-ui.js'),'utf8');
+ // Older mobile builds may contain guarded references to this optional
+ // assessment flag without declaring it. Retain an active guard whenever
+ // it exists, while allowing legacy builds to use their existing session,
+ // lesson and navigation guards. Do not create or reset an assessment flag.
+ uiSource=one(uiSource,'!phase5SpeakingBusy',"(typeof phase5SpeakingBusy==='undefined'||!phase5SpeakingBusy)");
+ uiSource=one(uiSource,'||phase5SpeakingBusy',"||(typeof phase5SpeakingBusy!=='undefined'&&phase5SpeakingBusy)");
  const isolation=fs.readFileSync(path.join(source,'src/audio/converse-pilot-native-isolation.js'),'utf8');
  if(/<\/script/i.test(uiSource+isolation))throw Error('Unsafe inline script content');
  const block=INLINE_BEGIN+'\n;'+uiSource+'\n;'+isolation+'\n'+INLINE_END+'\n';
@@ -82,12 +88,12 @@ function install(project,source=path.resolve(__dirname,'..')){
  for(const name of assets){const data=fs.readFileSync(path.join(source,'src/audio',name));new vm.Script(data.toString());changes.set(path.join(www,'src/audio',name),data);}
  changes.set(path.join(www,'src/audio/converse-pilot-config.js'),Buffer.from(nativeConfig));
  const pending=[...changes].map(([f,next])=>({f,next,old:fs.existsSync(f)?fs.readFileSync(f):null})).filter(x=>!x.old?.equals(x.next));
- if(!pending.length)return 'Phase 6.1.2 already installed. Run npx cap copy to update both builds.';
+ if(!pending.length)return 'Phase 6.1.3 already installed. Run npx cap copy to update both builds.';
  const backup=fs.mkdtempSync(path.join(root,'.nahtive-phase-6-1-backup-'));const written=[];
  for(const {f,old} of pending){if(old){const dest=path.join(backup,path.relative(www,f));fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,old,{flag:'wx'});}}
  try{for(const x of pending){fs.mkdirSync(path.dirname(x.f),{recursive:true});const temp=x.f+'.'+process.pid+'.tmp';try{fs.writeFileSync(temp,x.next,{flag:'wx'});fs.renameSync(temp,x.f);written.push(x);}finally{if(fs.existsSync(temp))fs.unlinkSync(temp);}}}
  catch(err){for(const {f,old} of written.reverse()){if(old)fs.writeFileSync(f,old);else fs.unlinkSync(f);}throw err;}
- return 'Phase 6.1.2 scoped voice update installed locally. Backup: '+backup+'\nRun npx cap copy, then rebuild on iOS and Android.';
+ return 'Phase 6.1.3 legacy assessment flag compatibility installed locally. Backup: '+backup+'\nRun npx cap copy, then rebuild on iOS and Android.';
 }
 if(require.main===module){try{console.log(install(process.argv[2]||'.'));}catch(e){console.error(e.message);process.exitCode=2;}}
 module.exports={patch,install,nativeConfig};
