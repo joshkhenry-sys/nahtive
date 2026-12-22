@@ -7,8 +7,8 @@ import {validatePilotLease} from '../supabase/functions/_shared/converse-live-pi
 const USER='00000000-0000-4000-8000-000000000001',LEASE='00000000-0000-4000-8000-000000000002',TOKEN='fake.token.abcdefghijklmnop';
 const tick=()=>new Promise(r=>setImmediate(r));
 const request=(origin='capacitor://localhost')=>new Request('https://test.example.org/functions/v1/converse-live-subscriber',{headers:{Origin:origin,Upgrade:'websocket'}});
-function fixture({reservation,denial,mayStream=true,scope='subscriber',reserveWait,markWait,markError=false}={}){
- let now=Date.now(),t=0;const trace=[],timers=new Map();
+function fixture({reservation,denial,mayStream=true,scope='subscriber',reserveWait,markWait,markError=false,monitoring=false}={}){
+ let now=Date.now(),t=0;const trace=[],events=[],timers=new Map();
  class Socket extends EventEmitter{constructor(){super();this.readyState=1;this.bufferedAmount=0;this.sent=[];}send(x){this.sent.push(typeof x==='string'?JSON.parse(x):x);}terminate(){if(this.readyState===3)return;this.readyState=3;this.emit('close');}event(m){this.emit('message',Buffer.from(JSON.stringify(m)),false);}}
  const client=new Socket(),provider=new Socket();provider.readyState=0;
  const stopAt=new Date(now+90000).toISOString();
@@ -16,11 +16,11 @@ function fixture({reservation,denial,mayStream=true,scope='subscriber',reserveWa
  const db={authenticate:async token=>{trace.push('auth');return token===TOKEN?USER:null;},reserve:async(u,id)=>{trace.push('reserve');assert.equal(u,USER);assert.equal(id,LEASE);if(reserveWait)await reserveWait;return denial?{allowed:false,code:denial}:q;},bind:async(l,p)=>{trace.push('bind');assert.equal(l,LEASE);assert.equal(p,'provider1');return{ok:true,may_stream:mayStream,stop_at:stopAt};},finalize:async(l,p,s)=>{trace.push('finalize');assert.equal(l,LEASE);assert.equal(p,'provider1');return{ok:true,charged_seconds:Math.ceil(s)};}};
  db.markUnconfirmed=async l=>{trace.push('mark');assert.equal(l,LEASE);if(markWait)await markWait;if(markError)throw Error('failed');return {ok:true};};
  function advance(ms){now+=ms;for(const [key,timer] of [...timers])if(timer.at<=now){timers.delete(key);timer.fn();}}
- const controller=attachPilotClient(client,{enabled:true,budgetScope:scope,concurrentRollout:true,db,onFinished:()=>trace.push('finished'),openProvider:()=>{trace.push('dial');return provider;},makeId:()=>LEASE,now:()=>now,schedule:(fn,ms)=>{timers.set(++t,{fn,at:now+ms});return t;},cancel:k=>timers.delete(k)});
+ const controller=attachPilotClient(client,{enabled:true,budgetScope:scope,concurrentRollout:true,monitoring,telemetrySink:e=>events.push(e),db,onFinished:()=>trace.push('finished'),openProvider:()=>{trace.push('dial');return provider;},makeId:()=>LEASE,now:()=>now,schedule:(fn,ms)=>{timers.set(++t,{fn,at:now+ms});return t;},cancel:k=>timers.delete(k)});
  async function auth(extra={}){client.event({type:'authenticate',token:TOKEN,level:'A2',...extra});await tick();}
  async function ready(){await auth();provider.readyState=1;provider.emit('open');provider.event({type:'session.started',session:{id:'provider1',model:MODEL}});await tick();}
  async function finish(seconds){provider.event({type:'session.closed',session:{id:'provider1'},usage:{seconds},reason:'close_requested',private_metadata:'do not leak'});await tick();}
- return{client,provider,controller,trace,auth,ready,finish,q,advance};
+ return{client,provider,controller,trace,auth,ready,finish,q,advance,events};
 }
 test('concurrency needs both explicit opt-in flags and never accepts a mismatched configuration',()=>{
  const never=()=>{throw Error('must not upgrade')};
@@ -67,4 +67,13 @@ test('disconnect during reservation waits to mark the committed lease and never 
 test('failed uncertainty mark never releases or guesses provider usage',async()=>{
  const f=fixture({markError:true});await f.ready();f.client.event({type:'stop'});f.advance(5000);await tick();
  assert.equal(f.controller.state,'unconfirmed');assert.deepEqual(f.trace,['auth','reserve','dial','bind','mark','finished']);
+});
+
+test('v4 gateway emits only one private terminal telemetry record for confirmed or uncertain sessions',async()=>{
+ const f=fixture({monitoring:true});await f.ready();f.client.event({type:'stop'});await f.finish(44.5);
+ assert.equal(f.events.length,1);assert.equal(f.events[0].outcome,'confirmed');assert.equal(f.events[0].charged_seconds,45);assert.equal(f.events[0].ready,true);
+ assert(!JSON.stringify(f.events).includes(USER));assert(!JSON.stringify(f.events).includes(LEASE));assert(!JSON.stringify(f.events).includes('provider1'));
+ const g=fixture({monitoring:true,markError:true});await g.ready();g.client.event({type:'stop'});g.advance(5000);await tick();
+ assert.equal(g.events.length,1);assert.equal(g.events[0].outcome,'unconfirmed');assert.equal(g.events[0].uncertainty_marked,false);assert.equal(g.events[0].charged_seconds,null);
+ const d=fixture({monitoring:true,denial:'subscriber_capacity_reached'});await d.auth();assert.equal(d.events.length,1);assert.equal(d.events[0].outcome,'denied');assert.equal(d.events[0].dialed,false);
 });
