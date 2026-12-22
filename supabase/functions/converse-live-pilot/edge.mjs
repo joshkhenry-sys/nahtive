@@ -20,9 +20,10 @@ export function adaptBrowserSocket(socket) {
   }
  };
 }
-export function createEdgeHandler({origin,url,anonKey,serviceKey,enabled,upgrade,keepAlive,openProvider,db=null,now=Date.now,schedule=setTimeout,cancel=clearTimeout}){
+export function createEdgeHandler({origin,url,anonKey,serviceKey,enabled,upgrade,keepAlive,openProvider,db=null,now=Date.now,schedule=setTimeout,cancel=clearTimeout,budgetScope='pilot'}){
+ if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
  const allowed=new Set(Array.isArray(origin)?origin:[origin]);
- const backing=db||(enabled?createSupabaseAdapter({url,anonKey,serviceKey}):null);
+ const backing=db||(enabled?createSupabaseAdapter({url,anonKey,serviceKey,budgetScope}):null);
  const boundedDb=backing&&{
   authenticate:backing.authenticate,
   reserve:async(...args)=>{const r=await backing.reserve(...args);if(r?.allowed&&r.session_seconds>90)throw Error('edge_lease_too_long');return r;},
@@ -43,7 +44,7 @@ export function createEdgeHandler({origin,url,anonKey,serviceKey,enabled,upgrade
   const cleanup=()=>{if(finished)return;finished=true;connections--;if(hardTimer!==undefined)cancel(hardTimer);finish();};
   try{
    keepAlive(lifetime); // Supabase worker stays available for closure reconciliation.
-   controller=attachPilotClient(adaptBrowserSocket(socket),{enabled,db:boundedDb,openProvider,now,schedule,cancel,onFinished:cleanup});
+   controller=attachPilotClient(adaptBrowserSocket(socket),{enabled,db:boundedDb,openProvider,now,schedule,cancel,onFinished:cleanup,budgetScope});
    // A private Edge session is deliberately shorter than the free-worker
    // lifetime. The gateway independently enforces its database lease + grace.
    hardTimer=schedule(()=>controller.stop('edge_runtime_limit'),110000);
