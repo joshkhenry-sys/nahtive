@@ -7,11 +7,13 @@ const boundedInt=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export function validatePilotLease(q,leaseId,now=Date.now(),budgetScope='pilot'){
  if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
  const subscriber=budgetScope==='subscriber';
- const correctScope=!!q&&(subscriber?q.budget_scope==='subscriber'&&boundedInt(q.shared_remaining_seconds,0,180000)&&q.shared_remaining_seconds+q.reserved_seconds<=180000&&q.user_remaining_seconds+q.reserved_seconds<=3600&&!Object.hasOwn(q,'pilot_remaining_seconds'):
-   q.budget_scope===undefined&&boundedInt(q.pilot_remaining_seconds,0,600)&&!Object.hasOwn(q,'shared_remaining_seconds'));
+ const founderUnlimited=!!q&&subscriber&&q.founder_unlimited===true;
+ const correctUser=founderUnlimited?q.user_remaining_seconds===null:!!q&&boundedInt(q.user_remaining_seconds,0,3600)&&(!Object.hasOwn(q,'founder_unlimited')||q.founder_unlimited===false);
+ const correctScope=!!q&&(subscriber?q.budget_scope==='subscriber'&&boundedInt(q.shared_remaining_seconds,0,180000)&&q.shared_remaining_seconds+q.reserved_seconds<=180000&&(founderUnlimited||q.user_remaining_seconds+q.reserved_seconds<=3600)&&!Object.hasOwn(q,'pilot_remaining_seconds'):
+   q.budget_scope===undefined&&boundedInt(q.pilot_remaining_seconds,0,600)&&!Object.hasOwn(q,'shared_remaining_seconds')&&!Object.hasOwn(q,'founder_unlimited'));
  if(!q||q.allowed!==true||typeof leaseId!=='string'||!validUUID.test(leaseId)||q.lease_id!==leaseId||
     !boundedInt(q.session_seconds,30,subscriber?90:180)||q.reserved_seconds!==q.session_seconds+15||
-    !boundedInt(q.user_remaining_seconds,0,3600)||!correctScope||
+    !correctUser||!correctScope||
     typeof q.stop_at!=='string')throw Error('pilot_lease_invalid');
  const deadline=Date.parse(q.stop_at);
  if(!Number.isFinite(deadline)||deadline<=now||deadline>now+q.session_seconds*1000+1000)throw Error('pilot_lease_expired');
