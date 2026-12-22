@@ -1,0 +1,12 @@
+{
+  "name": "nahtive-database-replay-tests",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test converse-subscriber-budget-6-3.test.mjs converse-subscriber-integration-6-4.test.mjs converse-concurrency-6-5.test.mjs converse-concurrency-integration-6-5.test.mjs converse-operations-6-6.test.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.15"
+  }
+}

@@ -2,6 +2,7 @@
 // allowlisted, paid identity and a fresh database reservation.
 import {randomUUID} from 'node:crypto';
 import {Buffer} from 'node:buffer';
+import {createAttemptTelemetry} from './converse-operations-telemetry.mjs';
 import {createPilotLeaseGuard} from './converse-live-pilot-guard.mjs';
 
 export const MODEL='gpt-live-1.2', VOICE='luciernaga';
@@ -25,7 +26,10 @@ export function startup(level) {
 }
 // Fetch adapter authenticates via Supabase Auth, not a locally decoded JWT.
 // All budget calls are service-only; never trust client-supplied identity.
-export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch}) {
+export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch,budgetScope='pilot',concurrentRollout=false}) {
+ if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
+ if(concurrentRollout&&budgetScope!=='subscriber')throw Error('invalid_concurrency_scope');
+ const version=budgetScope==='subscriber'?(concurrentRollout?'v4':'v3'):'v1';
  const base=new URL(url);if(base.protocol!=='https:'||base.username||base.password||base.pathname!=='/'||base.search||base.hash||!anonKey||!serviceKey)throw Error('invalid_supabase_configuration');
  async function request(path,key,bearer,body) {
   const r=await fetcher(new URL(path,base),{method:body?'POST':'GET',headers:{apikey:key,Authorization:'Bearer '+bearer,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(5000),redirect:'error'});
@@ -35,8 +39,9 @@ export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch}) {
  const rpc=(name,body)=>request('/rest/v1/rpc/'+name,serviceKey,serviceKey,body);
  return {
   async authenticate(token){const u=await request('/auth/v1/user',anonKey,token);return UUID.test(u?.id??'')?u.id:null;},
-  reserve:(user,id)=>rpc('converse_live_reserve_v1',{p_user:user,p_lease:id}),
-  bind:(id,provider)=>rpc('converse_live_bind_v1',{p_lease:id,p_provider_session:provider}),
+  reserve:(user,id)=>rpc('converse_live_reserve_'+version,{p_user:user,p_lease:id}),
+  bind:(id,provider)=>rpc('converse_live_bind_'+version,{p_lease:id,p_provider_session:provider}),
+  ...(concurrentRollout?{markUnconfirmed:id=>rpc('converse_live_mark_unconfirmed_v4',{p_lease:id})}:{}),
   finalize:(id,provider,seconds)=>rpc('converse_live_finalize_v1',{p_lease:id,p_provider_session:provider,p_usage_seconds:seconds})
  };
 }
@@ -49,9 +54,13 @@ const pcmDecode=v=>{
 };
 
 // Socket interface follows ws. Injection allows deterministic offline tests.
-export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date.now,schedule=setTimeout,cancel=clearTimeout,makeId=randomUUID,onFinished=()=>{}}){
+export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date.now,schedule=setTimeout,cancel=clearTimeout,makeId=randomUUID,onFinished=()=>{},budgetScope='pilot',concurrentRollout=false,monitoring=false,telemetrySink}){
+ if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
+ const subscriber=budgetScope==='subscriber';
+ if(concurrentRollout&&(!subscriber||typeof db?.markUnconfirmed!=='function'))throw Error('invalid_concurrency_adapter');
  let phase='auth',guard,upstream,dead=false,stopped=false,startSent=false,providerStarted=false,closePending=false,finalEvent=false;
- let endCode=null;
+ let endCode=null,leaseAttempt=null,reserveWork=null,reservationOutcome='none',finalSettlement=null,uncertaintyMarked=null;
+ const telemetry=monitoring&&subscriber?createAttemptTelemetry({now,sink:telemetrySink,concurrentRollout}):null;
  let peakUsage=0,credit=RATE/2,lastCredit=now(),lastInput=now(),startTimer,idleTimer;
  let authTimer=schedule(()=>stop('authentication_timeout'),5000);
  function clearTimers(){for(const t of [authTimer,startTimer,idleTimer])if(t!==undefined)cancel(t);}
@@ -60,7 +69,23 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   if(stopped)return;endCode=code;stopped=true;clearTimers();note('ending',{code});
   if(guard)guard.stop();else destroy();
  }
- function destroy(){if(dead)return;clearTimers();dead=true;safeEnd(upstream);safeEnd(client);try{onFinished();}catch{}}
+ function finishWorker(){
+  try{telemetry?.finish({reason:endCode||'unknown',reservationOutcome,confirmed:guard?.state==='closed',settlement:finalSettlement,uncertaintyMarked});}catch{}
+  try{onFinished();}catch{}
+ }
+ function destroy(){
+  if(dead)return;clearTimers();dead=true;safeEnd(upstream);safeEnd(client);
+  // A v4 worker survives transport loss until its reservation attempt settles
+  // and uncertainty is recorded. No guessed usage or refund is ever submitted.
+  if(concurrentRollout&&leaseAttempt&&guard?.state!=='closed'){
+   void Promise.resolve(reserveWork).catch(()=>{}).then(async()=>{
+    if(reservationOutcome==='denied')return;
+    const result=await db.markUnconfirmed(leaseAttempt);
+    if(result?.ok!==true)throw Error('uncertain_mark_failed');
+    uncertaintyMarked=result.recorded===true;
+   }).catch(()=>{uncertaintyMarked=false;console.warn('converse_subscriber_uncertain_mark_failed');}).finally(finishWorker);
+  }else finishWorker();
+ }
  function sendUp(event){if(upstream?.readyState!==1)throw Error('provider_not_open');if(upstream.bufferedAmount>BUFFER_MAX)throw Error('provider_backpressure');json(upstream,event);}
  function closeUp(reason){
   if(!endCode){endCode=reason||'provider_closed';note('ending',{code:endCode});}
@@ -83,24 +108,32 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   try{user=await db.authenticate(msg.token);}catch{}
   if(dead||stopped)return;
   if(!UUID.test(user??'')){stop('authentication_failed');return;}
-  lease=makeId();try{res=await db.reserve(user,lease);}catch{stop('reservation_unavailable');return;}
+  lease=makeId();
+  if(concurrentRollout){
+   leaseAttempt=lease;reservationOutcome='pending';
+   reserveWork=Promise.resolve().then(()=>db.reserve(user,lease));
+   try{res=await reserveWork;reservationOutcome=res?.allowed===true?'allowed':res?.allowed===false?'denied':'unknown';}
+   catch{reservationOutcome='unknown';stop('reservation_unavailable');return;}
+  }else{reservationOutcome='pending';try{res=await db.reserve(user,lease);reservationOutcome=res?.allowed===true?'allowed':res?.allowed===false?'denied':'unknown';}catch{reservationOutcome='unknown';stop('reservation_unavailable');return;}}
   // If the client vanished while reserve was executing the reservation remains
   // unconfirmed for manual review; absolutely no downstream call is made.
   if(dead||stopped)return;
   if(res?.allowed!==true){
-   const limited=new Set(['live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review']);
+   const limited=new Set(['live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review',...(subscriber?['subscriber_rollout_disabled','subscriber_not_enabled','subscriber_session_active','subscriber_capacity_reached']:[])]);
    stop(limited.has(res?.code)?res.code:'pilot_unavailable');return;
   }
   try{
    let settlement=null;
-   guard=createPilotLeaseGuard({reservation:res,leaseId:lease,bind:db.bind,
+   guard=createPilotLeaseGuard({reservation:res,leaseId:lease,bind:db.bind,budgetScope,
     finalize:async(id,provider,seconds)=>{
      const result=await db.finalize(id,provider,seconds);
      if(result?.ok===true&&result.charged_seconds===Math.ceil(seconds)){
       const chargedSeconds=result.charged_seconds,overrun=chargedSeconds>res.reserved_seconds;
       // This balance is a snapshot at settlement, not authorization to start.
       // Release unused reservation only after provider-confirmed reconciliation.
-      settlement={chargedSeconds,overrun,pilotRemainingSeconds:overrun?0:Math.max(0,Math.min(600,res.pilot_remaining_seconds+res.reserved_seconds-chargedSeconds))};
+      settlement=subscriber?(res.founder_unlimited===true?{scope:'subscriber',chargedSeconds,overrun,founderUnlimited:true,userRemainingSeconds:null}:{scope:'subscriber',chargedSeconds,overrun,userRemainingSeconds:overrun?0:Math.max(0,Math.min(3600,res.user_remaining_seconds+res.reserved_seconds-chargedSeconds))}):
+        {chargedSeconds,overrun,pilotRemainingSeconds:overrun?0:Math.max(0,Math.min(600,res.pilot_remaining_seconds+res.reserved_seconds-chargedSeconds))};
+      finalSettlement=settlement;
      }
      return result;
     },now,schedule,cancel,sendClose:closeUp,abortTransport:destroy,
@@ -108,7 +141,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
      if(state==='closed'||state==='unconfirmed'){
       const code=endCode||'provider_closed',confirmed=state==='closed';
       const usage=confirmed&&settlement?{usage:settlement}:{};
-      console.info('converse_live_end',JSON.stringify({code,confirmed,...usage}));note('ended',{confirmed,code,...usage});
+      console.info(subscriber?'converse_subscriber_end':'converse_live_end',JSON.stringify(subscriber?{code,confirmed,...(settlement?{chargedSeconds:settlement.chargedSeconds,overrun:settlement.overrun}:{})}:{code,confirmed,...usage}));note('ended',{confirmed,code,...usage});
      }
      if(state==='closing'){stopped=true;clearTimers();}
     }});
@@ -116,7 +149,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   if(authTimer!==undefined)cancel(authTimer);phase='starting';
   startTimer=schedule(()=>stop('provider_start_timeout'),START_TIMEOUT);
   try{
-   upstream=openProvider({user});
+   telemetry?.dial();upstream=openProvider({user});
    upstream.on('error',()=>{if(!finalEvent)stop('provider_error');});
    upstream.on('close',()=>{if(!finalEvent)stop('provider_lost');});
    upstream.on('open',()=>{
@@ -140,7 +173,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
    cancel(startTimer);phase='active';lastInput=now();lastCredit=now();
    const remainingMs=Math.min(guard.lease.sessionSeconds*1000,Math.floor(guard.lease.deadline-now()));
    if(remainingMs<=0){stop('deadline');return;}
-   note('ready',{sessionSeconds:guard.lease.sessionSeconds,remainingMs});watchInput();return;
+   telemetry?.ready();note('ready',{sessionSeconds:guard.lease.sessionSeconds,remainingMs});watchInput();return;
   }
   if(e.type==='session.closed'){
    // Only the authenticated upstream can emit this. Identity and cumulative

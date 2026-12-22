@@ -1,0 +1,12 @@
+{
+  "name": "nahtive-postgres-stress-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test converse-postgres-6-7.test.mjs converse-launch-6-8.test.mjs"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}
