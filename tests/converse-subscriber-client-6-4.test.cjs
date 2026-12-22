@@ -47,3 +47,9 @@ test('subscriber UI shows only own confirmed allowance and handles uninvited use
  assert.match(f.notes.textContent,/Your last confirmed monthly allowance · 59:02/);assert.doesNotMatch(f.notes.textContent,/Private test|shared/i);
  f.context.ui.startDefault();f.sessions[1].options.onEnded({confirmed:false,reason:'subscriber_not_enabled'});assert.match(f.statuses.at(-1),/not been enabled/);assert.deepEqual(f.warnings,[]);
 });
+test('confirmed founder unlimited settlement remains scoped to subscriber and never leaks shared balance',async()=>{
+ const good={scope:'subscriber',chargedSeconds:70,overrun:false,founderUnlimited:true,userRemainingSeconds:null};
+ assert.deepEqual((await resultFor(settings,good)).result.usage,good);
+ assert.equal((await resultFor(pilot,good)).result.usage,undefined);
+ for(const invalid of [{...good,userRemainingSeconds:3600},{...good,sharedRemainingSeconds:12000},{...good,founderUnlimited:false}])assert.equal((await resultFor(settings,invalid)).result.usage,undefined);
+});
