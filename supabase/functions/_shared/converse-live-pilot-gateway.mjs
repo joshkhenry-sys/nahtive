@@ -2,6 +2,7 @@
 // allowlisted, paid identity and a fresh database reservation.
 import {randomUUID} from 'node:crypto';
 import {Buffer} from 'node:buffer';
+import {createAttemptTelemetry} from './converse-operations-telemetry.mjs';
 import {createPilotLeaseGuard} from './converse-live-pilot-guard.mjs';
 
 export const MODEL='gpt-live-1.2', VOICE='luciernaga';
@@ -53,12 +54,13 @@ const pcmDecode=v=>{
 };
 
 // Socket interface follows ws. Injection allows deterministic offline tests.
-export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date.now,schedule=setTimeout,cancel=clearTimeout,makeId=randomUUID,onFinished=()=>{},budgetScope='pilot',concurrentRollout=false}){
+export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date.now,schedule=setTimeout,cancel=clearTimeout,makeId=randomUUID,onFinished=()=>{},budgetScope='pilot',concurrentRollout=false,monitoring=false,telemetrySink}){
  if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
  const subscriber=budgetScope==='subscriber';
  if(concurrentRollout&&(!subscriber||typeof db?.markUnconfirmed!=='function'))throw Error('invalid_concurrency_adapter');
  let phase='auth',guard,upstream,dead=false,stopped=false,startSent=false,providerStarted=false,closePending=false,finalEvent=false;
- let endCode=null,leaseAttempt=null,reserveWork=null,reservationOutcome='none';
+ let endCode=null,leaseAttempt=null,reserveWork=null,reservationOutcome='none',finalSettlement=null,uncertaintyMarked=null;
+ const telemetry=monitoring&&subscriber?createAttemptTelemetry({now,sink:telemetrySink,concurrentRollout}):null;
  let peakUsage=0,credit=RATE/2,lastCredit=now(),lastInput=now(),startTimer,idleTimer;
  let authTimer=schedule(()=>stop('authentication_timeout'),5000);
  function clearTimers(){for(const t of [authTimer,startTimer,idleTimer])if(t!==undefined)cancel(t);}
@@ -67,7 +69,10 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   if(stopped)return;endCode=code;stopped=true;clearTimers();note('ending',{code});
   if(guard)guard.stop();else destroy();
  }
- function finishWorker(){try{onFinished();}catch{}}
+ function finishWorker(){
+  try{telemetry?.finish({reason:endCode||'unknown',reservationOutcome,confirmed:guard?.state==='closed',settlement:finalSettlement,uncertaintyMarked});}catch{}
+  try{onFinished();}catch{}
+ }
  function destroy(){
   if(dead)return;clearTimers();dead=true;safeEnd(upstream);safeEnd(client);
   // A v4 worker survives transport loss until its reservation attempt settles
@@ -77,7 +82,8 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
     if(reservationOutcome==='denied')return;
     const result=await db.markUnconfirmed(leaseAttempt);
     if(result?.ok!==true)throw Error('uncertain_mark_failed');
-   }).catch(()=>console.warn('converse_subscriber_uncertain_mark_failed')).finally(finishWorker);
+    uncertaintyMarked=result.recorded===true;
+   }).catch(()=>{uncertaintyMarked=false;console.warn('converse_subscriber_uncertain_mark_failed');}).finally(finishWorker);
   }else finishWorker();
  }
  function sendUp(event){if(upstream?.readyState!==1)throw Error('provider_not_open');if(upstream.bufferedAmount>BUFFER_MAX)throw Error('provider_backpressure');json(upstream,event);}
@@ -108,7 +114,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
    reserveWork=Promise.resolve().then(()=>db.reserve(user,lease));
    try{res=await reserveWork;reservationOutcome=res?.allowed===true?'allowed':res?.allowed===false?'denied':'unknown';}
    catch{reservationOutcome='unknown';stop('reservation_unavailable');return;}
-  }else{try{res=await db.reserve(user,lease);}catch{stop('reservation_unavailable');return;}}
+  }else{reservationOutcome='pending';try{res=await db.reserve(user,lease);reservationOutcome=res?.allowed===true?'allowed':res?.allowed===false?'denied':'unknown';}catch{reservationOutcome='unknown';stop('reservation_unavailable');return;}}
   // If the client vanished while reserve was executing the reservation remains
   // unconfirmed for manual review; absolutely no downstream call is made.
   if(dead||stopped)return;
@@ -127,6 +133,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
       // Release unused reservation only after provider-confirmed reconciliation.
       settlement=subscriber?{scope:'subscriber',chargedSeconds,overrun,userRemainingSeconds:overrun?0:Math.max(0,Math.min(3600,res.user_remaining_seconds+res.reserved_seconds-chargedSeconds))}:
         {chargedSeconds,overrun,pilotRemainingSeconds:overrun?0:Math.max(0,Math.min(600,res.pilot_remaining_seconds+res.reserved_seconds-chargedSeconds))};
+      finalSettlement=settlement;
      }
      return result;
     },now,schedule,cancel,sendClose:closeUp,abortTransport:destroy,
@@ -142,7 +149,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   if(authTimer!==undefined)cancel(authTimer);phase='starting';
   startTimer=schedule(()=>stop('provider_start_timeout'),START_TIMEOUT);
   try{
-   upstream=openProvider({user});
+   telemetry?.dial();upstream=openProvider({user});
    upstream.on('error',()=>{if(!finalEvent)stop('provider_error');});
    upstream.on('close',()=>{if(!finalEvent)stop('provider_lost');});
    upstream.on('open',()=>{
@@ -166,7 +173,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
    cancel(startTimer);phase='active';lastInput=now();lastCredit=now();
    const remainingMs=Math.min(guard.lease.sessionSeconds*1000,Math.floor(guard.lease.deadline-now()));
    if(remainingMs<=0){stop('deadline');return;}
-   note('ready',{sessionSeconds:guard.lease.sessionSeconds,remainingMs});watchInput();return;
+   telemetry?.ready();note('ready',{sessionSeconds:guard.lease.sessionSeconds,remainingMs});watchInput();return;
   }
   if(e.type==='session.closed'){
    // Only the authenticated upstream can emit this. Identity and cumulative
