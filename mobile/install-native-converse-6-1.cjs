@@ -6,10 +6,12 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const MARK='NAHTIVE_PREMIUM_CONVERSE_PILOT_V1';
 const NATIVE='NAHTIVE_NATIVE_CONVERSE_6_1';
 const ISOLATED='NAHTIVE_NATIVE_CONVERSE_6_1_1';
+const INLINE_BEGIN='    // NAHTIVE_NATIVE_CONVERSE_6_1_2_INLINE_BEGIN';
+const INLINE_END='    // NAHTIVE_NATIVE_CONVERSE_6_1_2_INLINE_END';
 const start="      if(mode==='practice')return startTurnConverse();";
 const routed="      if(mode==='practice'){if(globalThis.NahtiveConversePilotUI?.startDefault())return;return startTurnConverse();}";
 function one(s,from,to){if(s.split(from).length!==2)throw Error('Unsupported app version: '+from.slice(0,95));return s.replace(from,()=>to);}
-function patch(original){
+function patch(original,source=path.resolve(__dirname,'..')){
  let s=original;
  s=s.replace('    function showWorkspacePanel(view) {syncReviewLocation();\n      globalThis.NahtiveConversePilotUI?.refresh();','    function showWorkspacePanel(view) {syncReviewLocation();');
  if(!s.includes(MARK)){
@@ -30,7 +32,21 @@ function patch(original){
  if(!s.includes(refresh))s=one(s,label,refresh+'\n'+label);
  const ui='  <script src="./src/audio/converse-pilot-ui.js"></script>';
  if(!s.includes(NATIVE))s=one(s,ui,'  <!-- '+NATIVE+' -->\n  <script src="./src/audio/converse-pilot-native-audio.js"></script>\n'+ui);
- if(!s.includes(ISOLATED))s=one(s,ui,ui+'\n  <!-- '+ISOLATED+' -->\n  <script src="./src/audio/converse-pilot-native-isolation.js"></script>');
+ // Keep the UI and navigation boundary in the original application's
+ // lexical scope. External scripts in the mobile build must not assume
+ // access to the application's private state or function bindings.
+ s=s.replace(ui+'\n','').replace('  <!-- '+ISOLATED+' -->\n  <script src="./src/audio/converse-pilot-native-isolation.js"></script>\n','');
+ const uiSource=fs.readFileSync(path.join(source,'src/audio/converse-pilot-ui.js'),'utf8');
+ const isolation=fs.readFileSync(path.join(source,'src/audio/converse-pilot-native-isolation.js'),'utf8');
+ if(/<\/script/i.test(uiSource+isolation))throw Error('Unsafe inline script content');
+ const block=INLINE_BEGIN+'\n;'+uiSource+'\n;'+isolation+'\n'+INLINE_END+'\n';
+ const startFunction="    async function startLiveConversation(mode = 'lesson') {";
+ if(s.includes(INLINE_BEGIN)||s.includes(INLINE_END)){
+  const a=s.indexOf(INLINE_BEGIN),b=s.indexOf(INLINE_END);
+  if(a<0||b<a||s.indexOf(INLINE_BEGIN,a+1)>=0||s.indexOf(INLINE_END,b+1)>=0)throw Error('Unexpected inline pilot markers');
+  s=s.slice(0,a)+block+s.slice(b+INLINE_END.length+1);
+ }else s=one(s,startFunction,block+startFunction);
+
  // Fail before writing if inline JavaScript is invalid.
  for(const tag of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi))if(!/\bsrc\s*=/.test(tag[1])&&!/application\/(?:ld\+json|json)/.test(tag[1]))new vm.Script(tag[2]);
  return s;
@@ -61,17 +77,17 @@ function checkConfig(root){
 function install(project,source=path.resolve(__dirname,'..')){
  const root=path.resolve(project);checkConfig(root);
  const www=path.join(root,'www'),html=path.join(www,'index.html');
- const changes=new Map([[html,Buffer.from(patch(fs.readFileSync(html,'utf8')))]]);
+ const changes=new Map([[html,Buffer.from(patch(fs.readFileSync(html,'utf8'),source))]]);
  const assets=['converse-pilot-client.js','converse-pilot-worklet.js','converse-pilot-ui.js','converse-pilot-native-audio.js','converse-pilot-native-isolation.js'];
  for(const name of assets){const data=fs.readFileSync(path.join(source,'src/audio',name));new vm.Script(data.toString());changes.set(path.join(www,'src/audio',name),data);}
  changes.set(path.join(www,'src/audio/converse-pilot-config.js'),Buffer.from(nativeConfig));
  const pending=[...changes].map(([f,next])=>({f,next,old:fs.existsSync(f)?fs.readFileSync(f):null})).filter(x=>!x.old?.equals(x.next));
- if(!pending.length)return 'Phase 6.1.1 already installed. Run npx cap copy to update both builds.';
+ if(!pending.length)return 'Phase 6.1.2 already installed. Run npx cap copy to update both builds.';
  const backup=fs.mkdtempSync(path.join(root,'.nahtive-phase-6-1-backup-'));const written=[];
  for(const {f,old} of pending){if(old){const dest=path.join(backup,path.relative(www,f));fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,old,{flag:'wx'});}}
  try{for(const x of pending){fs.mkdirSync(path.dirname(x.f),{recursive:true});const temp=x.f+'.'+process.pid+'.tmp';try{fs.writeFileSync(temp,x.next,{flag:'wx'});fs.renameSync(temp,x.f);written.push(x);}finally{if(fs.existsSync(temp))fs.unlinkSync(temp);}}}
  catch(err){for(const {f,old} of written.reverse()){if(old)fs.writeFileSync(f,old);else fs.unlinkSync(f);}throw err;}
- return 'Phase 6.1.1 navigation isolation installed locally. Backup: '+backup+'\nRun npx cap copy, then rebuild on iOS and Android.';
+ return 'Phase 6.1.2 scoped voice update installed locally. Backup: '+backup+'\nRun npx cap copy, then rebuild on iOS and Android.';
 }
 if(require.main===module){try{console.log(install(process.argv[2]||'.'));}catch(e){console.error(e.message);process.exitCode=2;}}
 module.exports={patch,install,nativeConfig};
