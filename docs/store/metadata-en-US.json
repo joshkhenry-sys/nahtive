@@ -1,0 +1,31 @@
+{
+  "status": "draft_for_native_store_launch",
+  "locale": "en-US",
+  "apple": {
+    "name": "Ñahtive: Learn Spanish",
+    "subtitle": "Speak Spanish with AI",
+    "keywords": "conversation,pronunciation,listening,grammar,vocabulary,travel,latin,american,practice,lessons",
+    "promotional_text": "Build real-world Spanish with structured lessons, listening practice, pronunciation feedback and live AI conversations.",
+    "description": "Spanish that works in real life.\n\nÑahtive helps you build practical Latin American Spanish through structured lessons and real communication. Learn how to introduce yourself, make plans, navigate everyday services, travel and express what you mean.\n\nBUILD YOUR SPANISH\n• Choose a learning level from beginner A1 through advanced C2.\n• Listen to Spanish in context and practice understanding what you hear.\n• Train pronunciation, recall useful vocabulary and apply grammar.\n• Construct sentences and practice speaking with purpose.\n• Review your learning progress, notebook and assessment feedback.\n\nCONVERSE NATURALLY\nPractice speaking with a live AI conversation partner. Respond aloud, follow the conversation and build confidence using Spanish in everyday situations. Live Converse is a Premium feature.\n\nLEARN YOUR WAY\nFree access includes up to three new lessons per day. Ñahtive Premium provides expanded lesson access and 60 minutes of live Converse per account per month. Session and usage limits apply. Subscription price and renewal terms are shown before purchase.\n\nAn internet connection is required; voice features require microphone access. Learning assessments are educational feedback, not official language proficiency certification.\n\nPrivacy: https://www.nahtive.com/privacy\nSupport: https://www.nahtive.com/support",
+    "primary_category": "Education",
+    "support_url": "https://www.nahtive.com/support",
+    "marketing_url": "https://www.nahtive.com",
+    "privacy_url": "https://www.nahtive.com/privacy"
+  },
+  "google": {
+    "name": "Ñahtive: Learn Spanish",
+    "short_description": "Learn real-world Spanish with structured lessons and live AI conversations.",
+    "full_description": "Spanish that works in real life.\n\nÑahtive helps you build practical Latin American Spanish through structured lessons and real communication. Learn how to introduce yourself, make plans, navigate everyday services, travel and express what you mean.\n\nBUILD YOUR SPANISH\n• Choose a learning level from beginner A1 through advanced C2.\n• Listen to Spanish in context and practice understanding what you hear.\n• Train pronunciation, recall useful vocabulary and apply grammar.\n• Construct sentences and practice speaking with purpose.\n• Review your learning progress, notebook and assessment feedback.\n\nCONVERSE NATURALLY\nPractice speaking with a live AI conversation partner. Respond aloud, follow the conversation and build confidence using Spanish in everyday situations. Live Converse is a Premium feature.\n\nLEARN YOUR WAY\nFree access includes up to three new lessons per day. Ñahtive Premium provides expanded lesson access and 60 minutes of live Converse per account per month. Session and usage limits apply. Subscription price and renewal terms are shown before purchase.\n\nAn internet connection is required; voice features require microphone access. Learning assessments are educational feedback, not official language proficiency certification.\n\nPrivacy: https://www.nahtive.com/privacy\nSupport: https://www.nahtive.com/support",
+    "category": "Education",
+    "support_url": "https://www.nahtive.com/support",
+    "privacy_url": "https://www.nahtive.com/privacy",
+    "account_deletion_url": "https://www.nahtive.com/support#delete-account"
+  },
+  "subscription": {
+    "display_name": "Ñahtive Premium",
+    "intended_us_monthly_price": "19.99 USD",
+    "billing_period": "1 month",
+    "description": "Expanded lessons and 60 minutes of live Converse per month. Session limits apply.",
+    "native_status": "Not activated; confirm actual product, entitlement, price, billing and cancellation in each store before submission."
+  }
+}
