@@ -51,24 +51,26 @@ function browserAudio({AudioContextCtor=globalThis.AudioContext||globalThis.webk
   close,interrupt:clearPlayback
  };
 }
-function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url),makeAudio=browserAudio,workletUrl,notify=()=>{},onTranscript=()=>{},onEnded=()=>{},schedule=setTimeout,cancel=clearTimeout,now=Date.now}){
- const cfg=config(settings);let state='idle',audio,socket,startTimer,stopTimer,hardTimer,countdownTimer,closed=false,stopSent=false,resolveEnd,stopReason=null,firstAudio=false,activeAt=0,clientDeadline=0;
+function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url),makeAudio=browserAudio,workletUrl,notify=()=>{},onTranscript=()=>{},onEnded=()=>{},schedule=setTimeout,cancel=clearTimeout,now=()=>globalThis.performance?.now?.()??Date.now()}){
+ const cfg=config(settings);let state='idle',audio,socket,startTimer,stopTimer,hardTimer,countdownTimer,closed=false,stopSent=false,resolveEnd,stopReason=null,firstAudio=false,activeAt=0,clientDeadline=0,audioClosed=false,authPending=false;
  const ended=new Promise(r=>resolveEnd=r);
  function status(type,extra={}){try{notify({type,...extra});}catch{}}
  function clearTimers(){for(const t of [startTimer,stopTimer,hardTimer,countdownTimer])if(t!==undefined)cancel(t);}
- function finish(confirmed,reason,usage){if(closed)return;closed=true;state='ended';clearTimers();try{audio?.close();}catch{}try{socket?.close();}catch{}const result={confirmed,reason:stopReason||reason,...(confirmed&&usage?{usage}: {})};resolveEnd(result);try{onEnded(result);}catch{}}
+ function closeAudio(){if(audioClosed||!audio)return;audioClosed=true;try{audio?.close();}catch{}}
+ function finish(confirmed,reason,usage){if(closed)return;closed=true;state='ended';clearTimers();closeAudio();try{socket?.close();}catch{}const result={confirmed,reason:stopReason||reason,...(confirmed&&usage?{usage}: {})};resolveEnd(result);try{onEnded(result);}catch{}}
  function stop(reason='user_stop'){
   if(closed||state==='stopping')return ended;
-  stopReason=reason;state='stopping';clearTimers();try{audio?.close();}catch{}
+  stopReason=reason;state='stopping';clearTimers();closeAudio();
   status('ending',{reason});
-  if(socket?.readyState===1&&stopSent===false){stopSent=true;try{socket.send(JSON.stringify({type:'stop'}));}catch{finish(false,reason);return ended;}stopTimer=schedule(()=>finish(false,reason),CLOSE_MS);}
+  if(socket?.readyState===1&&stopSent===false){stopSent=true;stopTimer=schedule(()=>finish(false,reason),CLOSE_MS);try{socket.send(JSON.stringify({type:'stop'}));}catch{finish(false,reason);return ended;}}
   else finish(false,reason);
   return ended;
  }
  function tickRemaining(){
   if(state!=='active')return;
   const remainingMs=Math.max(0,clientDeadline-now());
-  status('remaining',{seconds:Math.ceil(remainingMs/1000)});
+  const seconds=Math.ceil(remainingMs/1000);
+  status('remaining',{seconds,endingSoon:seconds<=15});
   if(remainingMs>0)countdownTimer=schedule(tickRemaining,Math.min(1000,remainingMs));
  }
  function confirmedUsage(value){
@@ -77,8 +79,16 @@ function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url
      typeof value.overrun!=='boolean'||(value.overrun&&value.pilotRemainingSeconds!==0))return null;
   return {chargedSeconds:value.chargedSeconds,pilotRemainingSeconds:value.pilotRemainingSeconds,overrun:value.overrun};
  }
+ function withinDeadline(){
+  if(state!=='active'||closed)return false;
+  // Timers may be deferred when a mobile WebView is suspended. Never
+  // upload or play late audio, even before the scheduled cutoff runs.
+  if(now()>=clientDeadline){void stop('session_limit');return false;}
+  return true;
+ }
  function onFrame(frame){
-  if(state!=='active'||closed)return;
+  if(!withinDeadline())return;
+  if(!(frame instanceof ArrayBuffer)||frame.byteLength!==960){void stop('invalid_audio_frame');return;}
   if(socket?.readyState!==1||socket.bufferedAmount>CLIENT_BUFFER){void stop('connection_slow');return;}
   // Send continuous audio including quiet pauses. The server lease and transport
   // watchdog still bound cost; amplitude is not a reliable indicator of inactivity.
@@ -88,7 +98,7 @@ function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url
   if(closed)return;
   try{
    if(e.data instanceof ArrayBuffer){
-    if(state!=='active')return;
+    if(!withinDeadline())return;
     audio.play(e.data);if(!firstAudio){firstAudio=true;status('first_audio',{ms:now()-activeAt});}return;
    }
    if(typeof e.data!=='string'||e.data.length>8192)throw Error('invalid_message');
@@ -101,19 +111,20 @@ function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url
     hardTimer=schedule(()=>void stop('session_limit'),remainingMs);
     audio.start();status('ready',{sessionSeconds:m.sessionSeconds,remainingMs});tickRemaining();return;
    }
-   if(m.type==='ending'){if(state!=='stopping'){stopReason=serverReason(m.code);state='stopping';clearTimers();audio?.close();status('ending',{reason:stopReason});stopTimer=schedule(()=>finish(false,stopReason),CLOSE_MS);}return;}
+   if(m.type==='ending'){if(state!=='stopping'){stopReason=serverReason(m.code);state='stopping';clearTimers();closeAudio();stopTimer=schedule(()=>finish(false,stopReason),CLOSE_MS);status('ending',{reason:stopReason});}return;}
    if(m.type==='ended'){if(typeof m.confirmed!=='boolean')throw Error('invalid_close');finish(m.confirmed,serverReason(m.code,'server_end'),confirmedUsage(m.usage));return;}
-   if(m.type==='transcript'&&state==='active'&&['learner','partner'].includes(m.speaker)&&typeof m.delta==='string'&&m.delta.length<=4096){onTranscript(m.speaker,m.delta);return;}
+   if(m.type==='transcript'&&withinDeadline()&&['learner','partner'].includes(m.speaker)&&typeof m.delta==='string'&&m.delta.length<=4096){onTranscript(m.speaker,m.delta);return;}
   }catch(err){void stop(err?.message==='playback_backlog'?'playback_backlog':err?.message==='invalid_playback'?'invalid_playback':'stream_error');}
  }
  async function start(){
   if(state!=='idle')return false;
   if(!cfg||!LEVELS.has(level)){finish(false,'pilot_unavailable');return false;}
-  state='preparing';status('preparing');startTimer=schedule(()=>void stop('startup_timeout'),START_MS);
+  state='preparing';status('preparing');if(state!=='preparing')return false;startTimer=schedule(()=>void stop('startup_timeout'),START_MS);
   try{
    audio=makeAudio({workletUrl,onFrame,onFault:()=>void stop('audio_unavailable'),onPlayback:playing=>{if(state==='active')status(playing?'partner_speaking':'listening');}});
+   if(state!=='preparing'){closeAudio();return false;}
    await audio.prepare();if(state!=='preparing')return false;
-   const token=await getToken();if(state!=='preparing')return false;
+   authPending=true;const token=await getToken();authPending=false;if(state!=='preparing')return false;
    if(!tokenMatches(token,cfg.issuer))throw Error('pilot_auth_mismatch');
    state='connecting';status('connecting');socket=makeSocket(cfg.endpoint);socket.binaryType='arraybuffer';
    socket.onopen=()=>{if(state!=='connecting'){try{socket.close();}catch{}return;}try{socket.send(JSON.stringify({type:'authenticate',token,level}));}catch{void stop('connection_lost');}};
@@ -121,7 +132,7 @@ function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url
    socket.onerror=()=>void stop('connection_lost');
    socket.onclose=()=>finish(false,'connection_lost');
    return true;
-  }catch(e){if(!closed)finish(false,e?.message==='pilot_auth_mismatch'?'pilot_auth_mismatch':'audio_unavailable');return false;}
+  }catch(e){if(!closed)finish(false,authPending||e?.message==='pilot_auth_mismatch'?'pilot_auth_mismatch':state==='connecting'?'connection_lost':'audio_unavailable');return false;}
  }
  return Object.freeze({start,stop,ended,get state(){return state;},abandon(){void stop('navigation');}});
 }
