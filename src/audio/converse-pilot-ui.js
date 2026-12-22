@@ -47,7 +47,7 @@ function rememberUsage(owner,result){
 const remainingAllowance=usage=>subscriber?usage?.userRemainingSeconds:usage?.pilotRemainingSeconds;
 function balanceText(){
  if(lastUsage.usage.overrun)return subscriber?'Live conversation is temporarily paused.':'Private test paused for billing review.';
- if(lastUsage.usage.founderUnlimited===true)return 'Founder Premium · no individual monthly limit · shared operating allowance applies.';
+ if(lastUsage.usage.founderUnlimited===true)return 'Founder Premium · no individual monthly limit.';
  const seconds=remainingAllowance(lastUsage.usage);
  return (subscriber?'Your last confirmed monthly allowance · ':'Last confirmed test balance · ')+clockText(seconds)+(seconds<45?' · Not enough time for another session.':'');
 }
