@@ -82,11 +82,16 @@ function createClient({settings,level,getToken,makeSocket=url=>new WebSocket(url
  function confirmedUsage(value){
   if(!value||!Number.isSafeInteger(value.chargedSeconds)||value.chargedSeconds<0||value.chargedSeconds>86400||typeof value.overrun!=='boolean')return null;
   if(cfg.budgetScope==='subscriber'){
+   if(value.founderUnlimited===true){
+    if(value.scope!=='subscriber'||value.userRemainingSeconds!==null||Object.hasOwn(value,'pilotRemainingSeconds')||Object.hasOwn(value,'sharedRemainingSeconds'))return null;
+    return {scope:'subscriber',chargedSeconds:value.chargedSeconds,overrun:value.overrun,founderUnlimited:true,userRemainingSeconds:null};
+   }
+   if(Object.hasOwn(value,'founderUnlimited'))return null;
    if(value.scope!=='subscriber'||!Number.isSafeInteger(value.userRemainingSeconds)||value.userRemainingSeconds<0||value.userRemainingSeconds>3600||
       Object.hasOwn(value,'pilotRemainingSeconds')||Object.hasOwn(value,'sharedRemainingSeconds')||(value.overrun&&value.userRemainingSeconds!==0))return null;
    return {scope:'subscriber',chargedSeconds:value.chargedSeconds,userRemainingSeconds:value.userRemainingSeconds,overrun:value.overrun};
   }
-  if(value.scope!==undefined||Object.hasOwn(value,'userRemainingSeconds')||!Number.isSafeInteger(value.pilotRemainingSeconds)||value.pilotRemainingSeconds<0||value.pilotRemainingSeconds>600||
+  if(value.scope!==undefined||Object.hasOwn(value,'founderUnlimited')||Object.hasOwn(value,'userRemainingSeconds')||!Number.isSafeInteger(value.pilotRemainingSeconds)||value.pilotRemainingSeconds<0||value.pilotRemainingSeconds>600||
     (value.overrun&&value.pilotRemainingSeconds!==0))return null;
   return {chargedSeconds:value.chargedSeconds,pilotRemainingSeconds:value.pilotRemainingSeconds,overrun:value.overrun};
  }
