@@ -25,9 +25,10 @@ export function startup(level) {
 }
 // Fetch adapter authenticates via Supabase Auth, not a locally decoded JWT.
 // All budget calls are service-only; never trust client-supplied identity.
-export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch,budgetScope='pilot'}) {
+export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch,budgetScope='pilot',concurrentRollout=false}) {
  if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
- const version=budgetScope==='subscriber'?'v3':'v1';
+ if(concurrentRollout&&budgetScope!=='subscriber')throw Error('invalid_concurrency_scope');
+ const version=budgetScope==='subscriber'?(concurrentRollout?'v4':'v3'):'v1';
  const base=new URL(url);if(base.protocol!=='https:'||base.username||base.password||base.pathname!=='/'||base.search||base.hash||!anonKey||!serviceKey)throw Error('invalid_supabase_configuration');
  async function request(path,key,bearer,body) {
   const r=await fetcher(new URL(path,base),{method:body?'POST':'GET',headers:{apikey:key,Authorization:'Bearer '+bearer,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(5000),redirect:'error'});
@@ -39,6 +40,7 @@ export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch,budg
   async authenticate(token){const u=await request('/auth/v1/user',anonKey,token);return UUID.test(u?.id??'')?u.id:null;},
   reserve:(user,id)=>rpc('converse_live_reserve_'+version,{p_user:user,p_lease:id}),
   bind:(id,provider)=>rpc('converse_live_bind_'+version,{p_lease:id,p_provider_session:provider}),
+  ...(concurrentRollout?{markUnconfirmed:id=>rpc('converse_live_mark_unconfirmed_v4',{p_lease:id})}:{}),
   finalize:(id,provider,seconds)=>rpc('converse_live_finalize_v1',{p_lease:id,p_provider_session:provider,p_usage_seconds:seconds})
  };
 }
@@ -51,11 +53,12 @@ const pcmDecode=v=>{
 };
 
 // Socket interface follows ws. Injection allows deterministic offline tests.
-export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date.now,schedule=setTimeout,cancel=clearTimeout,makeId=randomUUID,onFinished=()=>{},budgetScope='pilot'}){
+export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date.now,schedule=setTimeout,cancel=clearTimeout,makeId=randomUUID,onFinished=()=>{},budgetScope='pilot',concurrentRollout=false}){
  if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
  const subscriber=budgetScope==='subscriber';
+ if(concurrentRollout&&(!subscriber||typeof db?.markUnconfirmed!=='function'))throw Error('invalid_concurrency_adapter');
  let phase='auth',guard,upstream,dead=false,stopped=false,startSent=false,providerStarted=false,closePending=false,finalEvent=false;
- let endCode=null;
+ let endCode=null,leaseAttempt=null,reserveWork=null,reservationOutcome='none';
  let peakUsage=0,credit=RATE/2,lastCredit=now(),lastInput=now(),startTimer,idleTimer;
  let authTimer=schedule(()=>stop('authentication_timeout'),5000);
  function clearTimers(){for(const t of [authTimer,startTimer,idleTimer])if(t!==undefined)cancel(t);}
@@ -64,7 +67,19 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   if(stopped)return;endCode=code;stopped=true;clearTimers();note('ending',{code});
   if(guard)guard.stop();else destroy();
  }
- function destroy(){if(dead)return;clearTimers();dead=true;safeEnd(upstream);safeEnd(client);try{onFinished();}catch{}}
+ function finishWorker(){try{onFinished();}catch{}}
+ function destroy(){
+  if(dead)return;clearTimers();dead=true;safeEnd(upstream);safeEnd(client);
+  // A v4 worker survives transport loss until its reservation attempt settles
+  // and uncertainty is recorded. No guessed usage or refund is ever submitted.
+  if(concurrentRollout&&leaseAttempt&&guard?.state!=='closed'){
+   void Promise.resolve(reserveWork).catch(()=>{}).then(async()=>{
+    if(reservationOutcome==='denied')return;
+    const result=await db.markUnconfirmed(leaseAttempt);
+    if(result?.ok!==true)throw Error('uncertain_mark_failed');
+   }).catch(()=>console.warn('converse_subscriber_uncertain_mark_failed')).finally(finishWorker);
+  }else finishWorker();
+ }
  function sendUp(event){if(upstream?.readyState!==1)throw Error('provider_not_open');if(upstream.bufferedAmount>BUFFER_MAX)throw Error('provider_backpressure');json(upstream,event);}
  function closeUp(reason){
   if(!endCode){endCode=reason||'provider_closed';note('ending',{code:endCode});}
@@ -87,12 +102,18 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
   try{user=await db.authenticate(msg.token);}catch{}
   if(dead||stopped)return;
   if(!UUID.test(user??'')){stop('authentication_failed');return;}
-  lease=makeId();try{res=await db.reserve(user,lease);}catch{stop('reservation_unavailable');return;}
+  lease=makeId();
+  if(concurrentRollout){
+   leaseAttempt=lease;reservationOutcome='pending';
+   reserveWork=Promise.resolve().then(()=>db.reserve(user,lease));
+   try{res=await reserveWork;reservationOutcome=res?.allowed===true?'allowed':res?.allowed===false?'denied':'unknown';}
+   catch{reservationOutcome='unknown';stop('reservation_unavailable');return;}
+  }else{try{res=await db.reserve(user,lease);}catch{stop('reservation_unavailable');return;}}
   // If the client vanished while reserve was executing the reservation remains
   // unconfirmed for manual review; absolutely no downstream call is made.
   if(dead||stopped)return;
   if(res?.allowed!==true){
-   const limited=new Set(['live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review',...(subscriber?['subscriber_rollout_disabled','subscriber_not_enabled']:[])]);
+   const limited=new Set(['live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review',...(subscriber?['subscriber_rollout_disabled','subscriber_not_enabled','subscriber_session_active','subscriber_capacity_reached']:[])]);
    stop(limited.has(res?.code)?res.code:'pilot_unavailable');return;
   }
   try{
