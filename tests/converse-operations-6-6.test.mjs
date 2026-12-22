@@ -62,3 +62,15 @@ test('aggregate abnormal-use signals flag repeated bad commands and duplicate st
  const r=buildReport(snapshot(),{now,events});for(const code of ['repeated_invalid_audio_or_commands','repeated_account_session_denials','repeated_capacity_denials','repeated_authentication_failures'])assert(r.alerts.some(a=>a.code===code));
  assert.equal(r.health,'attention');assert.equal(r.gateway.provider_dial_attempts,0);
 });
+test('6.9 aggregate threshold is advisory, while genuine accounting anomalies remain critical',()=>{
+ const s=snapshot({shared_cap_enforced:false,shared_warning_seconds:600,shared_remaining_seconds:null,confirmed_seconds:800,founder_remaining_seconds:0,include_founder:true,subscriber_enabled:true,enabled_paid_subscribers:2});
+ const r=buildReport(s,{now,rateMicrousdPerMinute:10000});
+ assert.equal(r.health,'attention');
+ assert(r.alerts.some(a=>a.code==='shared_monitoring_threshold_reached'));
+ assert(!r.alerts.some(a=>a.severity==='critical'));
+ assert.equal(r.estimated_audio_cost.shared_limit,null);
+ assert.equal(r.estimated_audio_cost.monitoring_threshold,100000);
+ assert.equal(r.rollout.founder_personal_cap,'unlimited_personal');
+ assert.equal(buildReport({...s,overruns_all_time:1},{now}).health,'blocked');
+ assert.throws(()=>buildReport({...s,shared_remaining_seconds:0},{now}));
+});
