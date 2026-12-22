@@ -6,7 +6,10 @@ const api=globalThis.NahtiveConversePilot;
 const settings=globalThis.NahtiveConversePilotConfig;
 const config=api?.config(settings);
 const permitted=!!config&&settings.clientOrigin===location.origin;
-const eligible=()=>permitted&&!!state.user&&state.plan==='pro'&&(!settings.founderOnly||(billingOwner===state.user.id&&billingEntitlement?.founder===true));
+const subscriber=config?.budgetScope==='subscriber';
+const eligible=()=>permitted&&!!state.user&&state.plan==='pro'&&(subscriber?
+ billingOwner===state.user.id&&billingEntitlement?.subscription_status==='active':
+ !settings.founderOnly||(billingOwner===state.user.id&&billingEntitlement?.founder===true));
 let stagingAuth=null,stagingSession=null,lastUsage=null;
 const settling=new Map();
 function stagingLogin(){
@@ -32,10 +35,11 @@ const limitReason=reason=>['session_limit','deadline','usage_limit','edge_runtim
 function rememberUsage(owner,result){
  if(result?.confirmed&&result.usage&&state.user?.id===owner)lastUsage={owner,usage:result.usage};
 }
+const remainingAllowance=usage=>subscriber?usage?.userRemainingSeconds:usage?.pilotRemainingSeconds;
 function balanceText(){
- if(lastUsage.usage.overrun)return 'Private test paused for billing review.';
- const seconds=lastUsage.usage.pilotRemainingSeconds;
- return 'Last confirmed test balance · '+clockText(seconds)+(seconds<45?' · Not enough time for another session.':'');
+ if(lastUsage.usage.overrun)return subscriber?'Live conversation is temporarily paused.':'Private test paused for billing review.';
+ const seconds=remainingAllowance(lastUsage.usage);
+ return (subscriber?'Your last confirmed monthly allowance · ':'Last confirmed test balance · ')+clockText(seconds)+(seconds<45?' · Not enough time for another session.':'');
 }
 function activeNote(s){
  if(s.closing)return 'Confirming conversation usage…';
@@ -54,11 +58,11 @@ function refresh(){
  if(lastUsage&&lastUsage.owner!==state.user?.id)lastUsage=null;
  if(note){
   const s=liveVoiceSession;
-  if(!live)note.textContent='This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.';
+  if(!live)note.textContent=subscriber?'Live conversation requires an active Premium subscription.':'This is practice, not a formal proficiency test. End the conversation after a few exchanges to get feedback.';
   else if(s?.engine==='premium-live-pilot')note.textContent=activeNote(s);
   else if(pendingForOwner())note.textContent='Confirming the previous conversation’s usage…';
   else if(lastUsage)note.textContent=balanceText();
-  else note.textContent=settings.nativePlatform==='ios'&&settings.nativeDuplexDiagnosticOnly?'Offline audio test · no AI usage.':'Private test · up to 90 seconds per conversation.';
+  else note.textContent=settings.nativePlatform==='ios'&&settings.nativeDuplexDiagnosticOnly?'Offline audio test · no AI usage.':subscriber?'Up to 90 seconds per conversation · monthly allowance applies.':'Private test · up to 90 seconds per conversation.';
  }
  if(!live){
   if(!liveVoiceSession&&primary.getAttribute('aria-label')==='Start live conversation'){
@@ -77,7 +81,9 @@ function refresh(){
 function startDefault(){
  // An eligible Converse start is always owned by the live controller.
  // Never start a different engine on a live connection failure or repeat click.
- if(!eligible()||state.activeWorkspaceView!=='conversation')return false;
+ if(state.activeWorkspaceView!=='conversation')return false;
+ if(subscriber&&permitted&&!eligible()){converseStatus('An active Premium subscription is required for live conversation.');return true;}
+ if(!eligible())return false;
  if(pendingForOwner()){converseStatus('Finishing your previous conversation. Please wait.');return true;}
  if(!liveVoiceSession)start();
  return true;
@@ -131,11 +137,11 @@ function start(){
   },
   onTranscript:(speaker,delta)=>renderDelta(s,speaker,delta),
   onEnded:result=>{if(!sessionCurrent(s))return;liveVoiceSession=null;rememberUsage(s.owner,result);
-   const messages={user_stop:'Conversation ended.',session_limit:'Conversation ended at its time limit.',deadline:'Conversation ended at its time limit.',usage_limit:'Conversation ended at its time limit.',edge_runtime_limit:'Conversation ended at its time limit.',pilot_auth_mismatch:'Sign in again to start live AI.',audio_unavailable:'Microphone or audio became unavailable. Check permissions.',mic_no_frames:'iPhone microphone is not delivering audio. No live AI session was started.',mic_no_signal:'iPhone microphone received no usable signal. No live AI session was started.',native_duplex_unavailable:'Native iPhone audio could not start. No live AI session was started.',native_duplex_fault:'Native iPhone audio was interrupted.',native_duplex_speaker_failed:'The native speaker test did not complete. No live AI session was started.',native_duplex_check_done:'Native microphone signal detected and speaker tone played. Did you hear the tone? No AI session was started.',startup_timeout:'Live connection timed out before it was ready.',connection_lost:'Live connection was interrupted.',connection_slow:'Network audio upload fell behind.',client_backpressure:'Network audio download fell behind.',playback_backlog:'Audio playback fell behind.',invalid_playback:'Audio playback became unavailable.',input_timeout:'Microphone stopped sending audio.',audio_rate_exceeded:'Microphone audio arrived too quickly.',provider_content:'The voice service ended this conversation.',provider_expired:'The voice session expired.',provider_remote_hangup:'The voice service disconnected.',provider_connection_lost:'The voice service lost its connection.',provider_closed:'The voice service ended this conversation.',provider_error:'The voice service reported an error.',provider_lost:'Connection to the voice service was lost.',pilot_unavailable:'The private live test is unavailable.',live_allowance_reached:'There is not enough private test time remaining to start another conversation. No AI session was started.',pilot_session_unconfirmed:'An earlier session is awaiting usage confirmation. Try again in a moment.',pilot_overrun_review:'The private test is paused for billing review.',authentication_failed:'Sign in again to start live AI.',authentication_timeout:'Sign-in verification timed out.',reservation_unavailable:'The test allowance could not be verified. Try again later.',bind_rejected:'Live session could not be confirmed. Try again later.',bind_unavailable:'Live session verification is temporarily unavailable.',lease_not_active:'The live session is no longer active.',provider_start_timeout:'The voice service took too long to connect.',provider_connect_failed:'The voice service could not connect.',provider_start_failed:'The voice service could not start.',invalid_audio_frame:'Microphone audio format became unavailable.',stream_error:'The live audio connection encountered an error.'};
+   const messages={user_stop:'Conversation ended.',session_limit:'Conversation ended at its time limit.',deadline:'Conversation ended at its time limit.',usage_limit:'Conversation ended at its time limit.',edge_runtime_limit:'Conversation ended at its time limit.',pilot_auth_mismatch:'Sign in again to start live AI.',audio_unavailable:'Microphone or audio became unavailable. Check permissions.',mic_no_frames:'iPhone microphone is not delivering audio. No live AI session was started.',mic_no_signal:'iPhone microphone received no usable signal. No live AI session was started.',native_duplex_unavailable:'Native iPhone audio could not start. No live AI session was started.',native_duplex_fault:'Native iPhone audio was interrupted.',native_duplex_speaker_failed:'The native speaker test did not complete. No live AI session was started.',native_duplex_check_done:'Native microphone signal detected and speaker tone played. Did you hear the tone? No AI session was started.',startup_timeout:'Live connection timed out before it was ready.',connection_lost:'Live connection was interrupted.',connection_slow:'Network audio upload fell behind.',client_backpressure:'Network audio download fell behind.',playback_backlog:'Audio playback fell behind.',invalid_playback:'Audio playback became unavailable.',input_timeout:'Microphone stopped sending audio.',audio_rate_exceeded:'Microphone audio arrived too quickly.',provider_content:'The voice service ended this conversation.',provider_expired:'The voice session expired.',provider_remote_hangup:'The voice service disconnected.',provider_connection_lost:'The voice service lost its connection.',provider_closed:'The voice service ended this conversation.',provider_error:'The voice service reported an error.',provider_lost:'Connection to the voice service was lost.',pilot_unavailable:subscriber?'Live conversation is temporarily unavailable.':'The private live test is unavailable.',subscriber_not_enabled:'Live conversation has not been enabled for this account yet.',subscriber_rollout_disabled:'Live conversation is not available yet.',live_allowance_reached:subscriber?'There is not enough available conversation time for another session. No AI session was started.':'There is not enough private test time remaining to start another conversation. No AI session was started.',pilot_session_unconfirmed:'An earlier session is awaiting usage confirmation. Try again in a moment.',pilot_overrun_review:subscriber?'Live conversation is temporarily paused.':'The private test is paused for billing review.',authentication_failed:'Sign in again to start live AI.',authentication_timeout:'Sign-in verification timed out.',reservation_unavailable:subscriber?'The conversation allowance could not be verified. Try again later.':'The test allowance could not be verified. Try again later.',bind_rejected:'Live session could not be confirmed. Try again later.',bind_unavailable:'Live session verification is temporarily unavailable.',lease_not_active:'The live session is no longer active.',provider_start_timeout:'The voice service took too long to connect.',provider_connect_failed:'The voice service could not connect.',provider_start_failed:'The voice service could not start.',invalid_audio_frame:'Microphone audio format became unavailable.',stream_error:'The live audio connection encountered an error.'};
    const message=Object.hasOwn(messages,result.reason)?messages[result.reason]:'Live conversation ended unexpectedly.';
-   const noRetry=['provider_content','live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review','native_duplex_check_done','native_duplex_speaker_failed','mic_no_frames','mic_no_signal','native_duplex_unavailable'].includes(result.reason)||result.usage?.overrun;
-   const tooLittle=result.confirmed&&result.usage&&result.usage.pilotRemainingSeconds<45;
-   const suffix=noRetry?'':tooLittle?' Not enough private test time remains for another conversation.':result.confirmed?' Start again whenever you are ready.':s.wasReady?' Usage confirmation may still be pending.':'';
+   const noRetry=['provider_content','subscriber_not_enabled','subscriber_rollout_disabled','live_allowance_reached','pilot_session_unconfirmed','pilot_overrun_review','native_duplex_check_done','native_duplex_speaker_failed','mic_no_frames','mic_no_signal','native_duplex_unavailable'].includes(result.reason)||result.usage?.overrun;
+   const tooLittle=result.confirmed&&result.usage&&remainingAllowance(result.usage)<45;
+   const suffix=noRetry?'':tooLittle?(subscriber?' Not enough monthly conversation time remains.':' Not enough private test time remains for another conversation.'):result.confirmed?' Start again whenever you are ready.':s.wasReady?' Usage confirmation may still be pending.':'';
    resetUi(message+suffix);
   }
  });
