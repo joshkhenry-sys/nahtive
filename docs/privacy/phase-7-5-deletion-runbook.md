@@ -1,0 +1,52 @@
+# Phase 7.5 — Scalable account deletion intake and automated fulfillment
+
+## Status
+This is a staged candidate for release. Standard requests are intended to be processed automatically; human review is reserved for exceptions. The intake, service-only durable job queue, worker orchestration, and queue adapter are implemented and tested against isolated fixtures. Worker policy defaults OFF. Actual provider cleanup, session/write barriers, billing-resolution, Auth deletion and completion-email delivery adapters, a scheduler, and production smoke testing remain launch gates. Do not activate the intake or publish a service deadline before the full automated fulfillment path and an exception-handling process are operational. No existing customer or founder account is deleted by this candidate. The existing web support address is the external request route. The UI explains that deletion is pending, not complete, and that cancellation is separate.
+
+Apple permits reasonable processing time, provided the app gives a timeframe and sends confirmation on completion. Google requires a discoverable in-app path, an accessible external request option and removal of associated data. A 30-day target is a proposed operational commitment, not a statement of universal legal requirements; confirm jurisdiction-specific deadlines and any shorter applicable deadlines before publishing.
+
+## Intake and operations
+- Apply the reviewed candidate SQL only after local role tests pass. It adds self-only RLS and two authenticated invoker RPCs. Apply the separate worker candidate after it; it adds a service-only job queue, lease fencing, verification checkpoints, retry handling, and disabled-by-default policy. No browser-callable destructive RPC. Neither founder nor billing/quota data is modified.
+- On the latest signed app, choose Account > Delete account. The user must check request status and type DELETE. Submission is idempotent and server derives identity from authentication. The UI displays "Request received" only on a valid receipt. Support remains available if sign-in is impossible.
+- Cancellations and subscription expiration are not deletion requests, and never enqueue a deletion. The existing Stripe portal and subscription update/deletion webhook are deployed; verify actual cancellation-at-period-end settings and full lifecycle/risk events, including failed payment. Native-store products and callbacks remain staged.
+- Schedule the worker on the server only after real provider adapters are implemented and validated. Each pass claims one explicit authenticated request, completes one checkpoint, verifies lease ownership, and retries transient failures. A verified contact is held only in the private durable job until the completion email succeeds. The queue job survives Auth removal and is then erased. Use a stable job ID for delivery deduplication.
+- Monitor exception, retry and deadline counts automatically; alert the owner only when a job needs review, is stuck, or approaches its deadline. Set up the alert and monitored support email before publishing. No scheduler or production monitoring is enabled by this change.
+- Read-only queue for the owner in logged-in Supabase SQL Editor (not a public client; avoid sharing results):
+
+  ```sql
+  select r.user_id, r.requested_at,
+         r.requested_at + interval '30 days' as target_by,
+         u.email
+  from public.account_deletion_requests_v1 r
+  join auth.users u on u.id = r.user_id
+  order by r.requested_at;
+  ```
+
+  Operational counts (no customer identifiers):
+
+  ```sql
+  select count(*) as pending,
+         count(*) filter (where requested_at < now() - interval '21 days') as approaching_target,
+         count(*) filter (where requested_at < now() - interval '30 days') as overdue
+  from public.account_deletion_requests_v1;
+  ```
+
+## Fulfillment adapter requirements and exception runbook (server/owner only; never run indiscriminately)
+1. Verify the exact request owner. In-app request is authenticated; securely verify any email request before action. Confirm identity by account UUID, never guess from display name. If there is any doubt, stop and verify.
+2. Before removing identity or entitlements, inspect the selected user's actual subscription in the original provider (Stripe or, once launched, Apple/Google). Cancel web renewal appropriately, and explain how to cancel store renewal. Account deletion is available even if the customer does not cancel; don't create an obstacle, but ensure they understand the consequences. Preserve only necessary accounting/payment/security records under a documented retention basis; do not retain learning details alongside them.
+3. Ensure ongoing lessons, voice sessions, outstanding Converse leases and unsettled provider usage are reconciled. Stop active access/refresh sessions and review JWT expiry/revocation. Supabase notes an already-issued access token may remain valid until expiry; confirm sensitive APIs and writes cannot recreate personal records after deletion. Do not silently destroy unsettled usage records.
+4. Inventory user-owned storage (including ownership and path association), all user data in database, and any provider content/retention. Delete user-owned storage via supported Storage API first; do not directly delete storage metadata. Review OpenAI, Azure, other provider logs, sign-in provider tokens, billing, analytics and backups for applicable retention and deletion mechanisms. If Apple Sign In is added, revoke Apple tokens as required. Do not claim a third party erased data until confirmed. 
+5. Live schema inventory (2026-12-22): the following public tables have user_id FKs to auth.users with ON DELETE CASCADE: ai_collective_contributions, ai_learning_events, billing_daily_usage, billing_entitlements, converse_live_pilot_users_v1, converse_live_subscriber_users_v3, converse_sessions_v1, curriculum_bank_issues_v8, generated_lessons, learner_adaptive_evidence, learner_ai_memory, learner_assessment_evidence, learner_attempts, learner_competency_progress, learner_curriculum_checks_v7, learner_daily_usage, learner_generated_attempts, learner_memberships, learner_profiles, learner_retention_cards, lesson_generation_requests, lesson_speaking_daily_claims, lesson_voice_sessions_v1. Recheck current schema on each fulfillment, including tables added in future releases. ai_service_daily_usage.actor stores UUID text without an FK: handle it explicitly according to applicable retention requirements. converse_live_leases_v1 sets user_id null; ensure provider_session_id and other residual identifiers are removed when no longer needed and reconciliation remains correct. ai_collective_insights is derived aggregate data: recompute affected aggregates using remaining contributions; enforce existing minimum-contributor rules. Verify objects by ownership and path; at inspection no owned objects were present, which does not guarantee future state.
+6. Remove verified account and its associated personal data using the supported Auth admin deletion workflow once all prerequisites are satisfied. The queue row and cascading records disappear with the auth user; verify absence, not just sign-out or disabled status. Verify no unintended account or entitlement changed. Validate storage and external cleanup; address retained backups under documented expiry rules. Clear device/browser learning data associated with the removed account where feasible and prevent cross-account access. If any check fails, keep the request open and escalate rather than claiming completion.
+7. Send a final confirmation to the verified email (retaining it only as needed to fulfill the request). Explain any necessary lawfully retained records and expected expiry. Record completion without unnecessary personal data. Never ask the user to send passwords or sign-in codes.
+
+## Release gates
+- Verified automated worker adapters, completion notification, server scheduler, exception alert, proposed turnaround and provider retention review. Routine requests must complete without owner intervention.
+- Test with dedicated synthetic free and paid sandbox accounts; test actual end-to-end deletion including Stripe sandbox, active voice, revocation, device state, provider records, backups, collective aggregates and confirmation. Never test destructive fulfillment on the founder or real paying accounts.
+- Publish the external support page and verify URL from both stores, and review current privacy disclosures/provider retention. Verify signed builds of both mobile platforms. The candidate queue and worker skeleton alone are not a statement of complete store compliance or approval.
+- After future billing schema changes, re-audit FKs and non-cascading records.
+
+Official references:
+- https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/
+- https://support.google.com/googleplay/android-developer/answer/13327111
+- https://supabase.com/docs/guides/auth/managing-user-data
