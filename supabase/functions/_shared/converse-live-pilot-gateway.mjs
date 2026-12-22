@@ -25,7 +25,8 @@ export function startup(level) {
 }
 // Fetch adapter authenticates via Supabase Auth, not a locally decoded JWT.
 // All budget calls are service-only; never trust client-supplied identity.
-export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch}) {
+export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch,reserveRpc='converse_live_reserve_v1'}) {
+ if(!['converse_live_reserve_v1','converse_live_reserve_v2'].includes(reserveRpc))throw Error('invalid_reserve_rpc');
  const base=new URL(url);if(base.protocol!=='https:'||base.username||base.password||base.pathname!=='/'||base.search||base.hash||!anonKey||!serviceKey)throw Error('invalid_supabase_configuration');
  async function request(path,key,bearer,body) {
   const r=await fetcher(new URL(path,base),{method:body?'POST':'GET',headers:{apikey:key,Authorization:'Bearer '+bearer,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(5000),redirect:'error'});
@@ -35,7 +36,7 @@ export function createSupabaseAdapter({url,anonKey,serviceKey,fetcher=fetch}) {
  const rpc=(name,body)=>request('/rest/v1/rpc/'+name,serviceKey,serviceKey,body);
  return {
   async authenticate(token){const u=await request('/auth/v1/user',anonKey,token);return UUID.test(u?.id??'')?u.id:null;},
-  reserve:(user,id)=>rpc('converse_live_reserve_v1',{p_user:user,p_lease:id}),
+  reserve:(user,id)=>rpc(reserveRpc,{p_user:user,p_lease:id}),
   bind:(id,provider)=>rpc('converse_live_bind_v1',{p_lease:id,p_provider_session:provider}),
   finalize:(id,provider,seconds)=>rpc('converse_live_finalize_v1',{p_lease:id,p_provider_session:provider,p_usage_seconds:seconds})
  };
