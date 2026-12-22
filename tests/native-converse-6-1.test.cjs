@@ -24,7 +24,9 @@ test('installer backs up, refuses custom origins and is idempotent; preserves ex
   fs.writeFileSync(conf,JSON.stringify({webDir:'www'}));
   assert.match(install(root,source),/installed locally/);
   const after=fs.readFileSync(file,'utf8');assert.equal(patch(after),after);
-  assert.equal(after.replace(/  <!-- NAHTIVE_NATIVE_CONVERSE_6_1 -->\n  <script src="\.\/src\/audio\/converse-pilot-native-audio.js"><\/script>\n/,''),html);
+  assert(!after.includes("function showWorkspacePanel(view) {syncReviewLocation();\n      globalThis.NahtiveConversePilotUI?.refresh();"));
+  const normalized=after.replace(/  <!-- NAHTIVE_NATIVE_CONVERSE_6_1(?:_1)? -->\n  <script src="\.\/src\/audio\/converse-pilot-native-(?:audio|isolation).js"><\/script>\n/g,'');
+  assert.equal(normalized,html.replace('    function showWorkspacePanel(view) {syncReviewLocation();\n      globalThis.NahtiveConversePilotUI?.refresh();','    function showWorkspacePanel(view) {syncReviewLocation();'));
   assert.equal(fs.readdirSync(root).filter(n=>n.startsWith('.nahtive-phase-6-1-backup-')).length,1);
   assert.match(install(root,source),/already installed/);
   assert.equal(fs.readdirSync(root).filter(n=>n.startsWith('.nahtive-phase-6-1-backup-')).length,1);
