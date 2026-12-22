@@ -4,19 +4,23 @@
 // browser JSON as provider events, or expose the provider ID/API key to clients.
 const validUUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const boundedInt=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
-export function validatePilotLease(q,leaseId,now=Date.now()){
+export function validatePilotLease(q,leaseId,now=Date.now(),budgetScope='pilot'){
+ if(!['pilot','subscriber'].includes(budgetScope))throw Error('invalid_budget_scope');
+ const subscriber=budgetScope==='subscriber';
+ const correctScope=!!q&&(subscriber?q.budget_scope==='subscriber'&&boundedInt(q.shared_remaining_seconds,0,180000)&&q.shared_remaining_seconds+q.reserved_seconds<=180000&&q.user_remaining_seconds+q.reserved_seconds<=3600&&!Object.hasOwn(q,'pilot_remaining_seconds'):
+   q.budget_scope===undefined&&boundedInt(q.pilot_remaining_seconds,0,600)&&!Object.hasOwn(q,'shared_remaining_seconds'));
  if(!q||q.allowed!==true||typeof leaseId!=='string'||!validUUID.test(leaseId)||q.lease_id!==leaseId||
-    !boundedInt(q.session_seconds,30,180)||q.reserved_seconds!==q.session_seconds+15||
-    !boundedInt(q.user_remaining_seconds,0,3600)||!boundedInt(q.pilot_remaining_seconds,0,600)||
+    !boundedInt(q.session_seconds,30,subscriber?90:180)||q.reserved_seconds!==q.session_seconds+15||
+    !boundedInt(q.user_remaining_seconds,0,3600)||!correctScope||
     typeof q.stop_at!=='string')throw Error('pilot_lease_invalid');
  const deadline=Date.parse(q.stop_at);
  if(!Number.isFinite(deadline)||deadline<=now||deadline>now+q.session_seconds*1000+1000)throw Error('pilot_lease_expired');
  return Object.freeze({id:leaseId,deadline,sessionSeconds:q.session_seconds,reservedSeconds:q.reserved_seconds});
 }
 export function createPilotLeaseGuard({reservation,leaseId,bind,finalize,sendClose,abortTransport,
- now=Date.now,schedule=setTimeout,cancel=clearTimeout,onState=()=>{}}){
+ now=Date.now,schedule=setTimeout,cancel=clearTimeout,onState=()=>{},budgetScope='pilot'}){
  for(const fn of [bind,finalize,sendClose,abortTransport,now,schedule,cancel,onState])if(typeof fn!=='function')throw Error('pilot_adapter_invalid');
- const lease=validatePilotLease(reservation,leaseId,now());
+ const lease=validatePilotLease(reservation,leaseId,now(),budgetScope);
  let state='reserved',providerId=null,binding=null,finalizing=null,finalUsage=null,deadlineTimer=null,graceTimer=null,abortSent=false,closeSent=false;
  const emit=next=>{state=next;try{onState(next);}catch{}};
  const clear=()=>{if(deadlineTimer!==null)cancel(deadlineTimer);if(graceTimer!==null)cancel(graceTimer);deadlineTimer=graceTimer=null;};
