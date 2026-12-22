@@ -7,15 +7,15 @@ import {EXPECTED_DENIALS,NORMAL_ENDS,allowedReason} from '../../supabase/functio
 const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const nullableInt=(n,max)=>n===null||integer(n,0,max);
 const fail=()=>{throw Error('invalid_operations_input');};
-const countKeys=['confirmed_seconds','reserved_seconds','subscriber_confirmed_seconds','subscriber_reserved_seconds','shared_remaining_seconds','founder_remaining_seconds','pending_total','fresh_starting','fresh_bound','uncertain_pending','prior_month_pending','legacy_pending','overruns_all_time','overrun_seconds_month','sessions_month','confirmed_sessions_month','oldest_pending_seconds','enabled_paid_subscribers'];
+const countKeys=['confirmed_seconds','reserved_seconds','subscriber_confirmed_seconds','subscriber_reserved_seconds','founder_remaining_seconds','pending_total','fresh_starting','fresh_bound','uncertain_pending','prior_month_pending','legacy_pending','overruns_all_time','overrun_seconds_month','sessions_month','confirmed_sessions_month','oldest_pending_seconds','enabled_paid_subscribers'];
 const time=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(value)&&/(Z|[+-]\d{2}:\d{2})$/.test(value)&&Number.isFinite(Date.parse(value))?Date.parse(value):NaN;
 function validateSnapshot(s,now){
- if(!s||('include_founder' in s&&typeof s.include_founder!=='boolean')||('all_active_subscribers' in s&&typeof s.all_active_subscribers!=='boolean')||('eligible_founders' in s&&!integer(s.eligible_founders))||s.schema_version!==5||typeof s.subscriber_enabled!=='boolean'||!integer(s.max_parallel_sessions,1,5)||
+ if(!s||('shared_cap_enforced' in s&&typeof s.shared_cap_enforced!=='boolean')||('shared_warning_seconds' in s&&s.shared_warning_seconds!==s.shared_monthly_seconds)||('include_founder' in s&&typeof s.include_founder!=='boolean')||('all_active_subscribers' in s&&typeof s.all_active_subscribers!=='boolean')||('eligible_founders' in s&&!integer(s.eligible_founders))||s.schema_version!==5||typeof s.subscriber_enabled!=='boolean'||!integer(s.max_parallel_sessions,1,5)||
     !integer(s.subscriber_monthly_user_seconds,600,3600)||!integer(s.shared_monthly_seconds,600,180000)||s.founder_monthly_seconds!==600||
     !countKeys.every(k=>integer(s[k]))||!Number.isFinite(time(s.as_of_utc))||!Number.isFinite(now))fail();
  if(time(s.as_of_utc)>now+60000||s.month_utc!==new Date(time(s.as_of_utc)).toISOString().slice(0,7)+'-01')fail();
  const committed=s.confirmed_seconds+s.reserved_seconds;
- if(!integer(committed)||s.shared_remaining_seconds!==Math.max(0,s.shared_monthly_seconds-committed)||s.founder_remaining_seconds!==Math.max(0,600-committed)||
+ if(!integer(committed)||s.shared_remaining_seconds!==(s.shared_cap_enforced===false?null:Math.max(0,s.shared_monthly_seconds-committed))||s.founder_remaining_seconds!==Math.max(0,600-committed)||
    s.subscriber_confirmed_seconds>s.confirmed_seconds||s.subscriber_reserved_seconds>s.reserved_seconds||
    s.pending_total!==s.fresh_starting+s.fresh_bound+s.uncertain_pending||s.prior_month_pending>s.pending_total||
    s.legacy_pending>s.pending_total||s.confirmed_sessions_month>s.sessions_month||s.overrun_seconds_month>s.confirmed_seconds||
@@ -38,7 +38,7 @@ function validEvent(e){
 const percentile=(a,p)=>a.length?[...a].sort((x,y)=>x-y)[Math.ceil(p*a.length)-1]:null;
 const ratio=(a,b)=>b?Math.round(a/b*1000)/1000:null;
 export function buildReport(snapshot,{events=null,rateMicrousdPerMinute=null,now=Date.now()}={}){
- const s=snapshot,committed=validateSnapshot(s,now),asOf=time(s.as_of_utc),alerts=[];
+ const s=snapshot,committed=validateSnapshot(s,now),asOf=time(s.as_of_utc),alerts=[], capped=s.shared_cap_enforced!==false;
  const alert=(severity,code)=>alerts.push({severity,code});
  if(rateMicrousdPerMinute!==null&&!integer(rateMicrousdPerMinute,1,10000000))fail();
  // Rate is explicitly supplied by the operator, not an assumed/current vendor
@@ -49,10 +49,13 @@ export function buildReport(snapshot,{events=null,rateMicrousdPerMinute=null,now
  if(s.uncertain_pending)alert('critical','unconfirmed_reservation');
  if(s.prior_month_pending)alert('critical','prior_month_pending');
  if(s.overruns_all_time)alert('critical','provider_overrun_review');
- if(committed>s.shared_monthly_seconds)alert('critical','shared_budget_exceeded');
+ if(capped&&committed>s.shared_monthly_seconds)alert('critical','shared_budget_exceeded');
  if(s.pending_total>s.max_parallel_sessions||(s.legacy_pending&&s.pending_total>1))alert('critical','capacity_invariant');
- if(s.shared_remaining_seconds<45)alert('warning','shared_allowance_insufficient');
- else if(committed/s.shared_monthly_seconds>=0.8)alert('warning','shared_allowance_80_percent');
+ if(capped){
+  if(s.shared_remaining_seconds<45)alert('warning','shared_allowance_insufficient');
+  else if(committed/s.shared_monthly_seconds>=0.8)alert('warning','shared_allowance_80_percent');
+ }else if(committed>=s.shared_monthly_seconds)alert('warning','shared_monitoring_threshold_reached');
+ else if(committed/s.shared_monthly_seconds>=0.8)alert('warning','shared_monitoring_threshold_80_percent');
  if(s.founder_remaining_seconds<45&&!s.include_founder)alert('info','founder_allowance_insufficient');
  if(s.subscriber_enabled&&s.enabled_paid_subscribers===0)alert('warning','enabled_without_paid_cohort');
  if(s.pending_total>=s.max_parallel_sessions)alert('info','capacity_full');
@@ -93,12 +96,12 @@ export function buildReport(snapshot,{events=null,rateMicrousdPerMinute=null,now
  }
  const health=alerts.some(a=>a.severity==='critical')?'blocked':alerts.some(a=>a.severity==='warning')?'attention':'no_detected_blockers';
  return {as_of_utc:s.as_of_utc,month_utc:s.month_utc,health,release_decision:'manual_review_required',
-  rollout:{subscriber_db_enabled:s.subscriber_enabled,enabled_paid_subscribers:s.enabled_paid_subscribers,max_parallel_sessions:s.max_parallel_sessions,all_active_subscribers:s.all_active_subscribers??false,include_founder:s.include_founder??false,eligible_founders:s.eligible_founders??0,founder_personal_cap:s.include_founder?'unlimited_with_shared_ceiling':'legacy_pilot'},
-  usage:{confirmed_seconds:s.confirmed_seconds,reserved_seconds:s.reserved_seconds,committed_seconds:committed,shared_monthly_seconds:s.shared_monthly_seconds,shared_remaining_seconds:s.shared_remaining_seconds,founder_remaining_seconds:s.founder_remaining_seconds,
+  rollout:{subscriber_db_enabled:s.subscriber_enabled,enabled_paid_subscribers:s.enabled_paid_subscribers,max_parallel_sessions:s.max_parallel_sessions,all_active_subscribers:s.all_active_subscribers??false,include_founder:s.include_founder??false,eligible_founders:s.eligible_founders??0,founder_personal_cap:s.include_founder?(capped?'unlimited_with_shared_ceiling':'unlimited_personal'):'legacy_pilot'},
+  usage:{confirmed_seconds:s.confirmed_seconds,reserved_seconds:s.reserved_seconds,committed_seconds:committed,shared_monthly_seconds:s.shared_monthly_seconds,shared_cap_enforced:capped,shared_warning_seconds:s.shared_monthly_seconds,subscriber_monthly_user_seconds:s.subscriber_monthly_user_seconds,shared_remaining_seconds:s.shared_remaining_seconds,founder_remaining_seconds:s.founder_remaining_seconds,
    subscriber_confirmed_seconds:s.subscriber_confirmed_seconds,subscriber_reserved_seconds:s.subscriber_reserved_seconds,
    pending_total:s.pending_total,fresh_starting:s.fresh_starting,fresh_bound:s.fresh_bound,uncertain_pending:s.uncertain_pending,prior_month_pending:s.prior_month_pending,legacy_pending:s.legacy_pending,
    sessions_month:s.sessions_month,confirmed_sessions_month:s.confirmed_sessions_month,oldest_pending_seconds:s.oldest_pending_seconds,overruns_all_time:s.overruns_all_time,overrun_seconds_month:s.overrun_seconds_month},
-  estimated_audio_cost:rateMicrousdPerMinute===null?null:{unit:'USD millionths',operator_rate_per_minute:rateMicrousdPerMinute,confirmed:estimate(s.confirmed_seconds),reserved:estimate(s.reserved_seconds),committed:estimate(committed),shared_limit:estimate(s.shared_monthly_seconds),note:'Estimate only; excludes other AI, infrastructure, taxes, fees and any provider invoice discrepancy.'},
+  estimated_audio_cost:rateMicrousdPerMinute===null?null:{unit:'USD millionths',operator_rate_per_minute:rateMicrousdPerMinute,confirmed:estimate(s.confirmed_seconds),reserved:estimate(s.reserved_seconds),committed:estimate(committed),shared_limit:capped?estimate(s.shared_monthly_seconds):null,monitoring_threshold:estimate(s.shared_monthly_seconds),note:'Estimate only; excludes other AI, infrastructure, taxes, fees and any provider invoice discrepancy.'},
   gateway:logs,alerts};
 }
 async function main(){
