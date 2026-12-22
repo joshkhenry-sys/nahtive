@@ -131,7 +131,7 @@ export function attachPilotClient(client,{enabled=false,db,openProvider,now=Date
       const chargedSeconds=result.charged_seconds,overrun=chargedSeconds>res.reserved_seconds;
       // This balance is a snapshot at settlement, not authorization to start.
       // Release unused reservation only after provider-confirmed reconciliation.
-      settlement=subscriber?{scope:'subscriber',chargedSeconds,overrun,userRemainingSeconds:overrun?0:Math.max(0,Math.min(3600,res.user_remaining_seconds+res.reserved_seconds-chargedSeconds))}:
+      settlement=subscriber?(res.founder_unlimited===true?{scope:'subscriber',chargedSeconds,overrun,founderUnlimited:true,userRemainingSeconds:null}:{scope:'subscriber',chargedSeconds,overrun,userRemainingSeconds:overrun?0:Math.max(0,Math.min(3600,res.user_remaining_seconds+res.reserved_seconds-chargedSeconds))}):
         {chargedSeconds,overrun,pilotRemainingSeconds:overrun?0:Math.max(0,Math.min(600,res.pilot_remaining_seconds+res.reserved_seconds-chargedSeconds))};
       finalSettlement=settlement;
      }
