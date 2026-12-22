@@ -10,7 +10,7 @@ const fail=()=>{throw Error('invalid_operations_input');};
 const countKeys=['confirmed_seconds','reserved_seconds','subscriber_confirmed_seconds','subscriber_reserved_seconds','shared_remaining_seconds','founder_remaining_seconds','pending_total','fresh_starting','fresh_bound','uncertain_pending','prior_month_pending','legacy_pending','overruns_all_time','overrun_seconds_month','sessions_month','confirmed_sessions_month','oldest_pending_seconds','enabled_paid_subscribers'];
 const time=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(value)&&/(Z|[+-]\d{2}:\d{2})$/.test(value)&&Number.isFinite(Date.parse(value))?Date.parse(value):NaN;
 function validateSnapshot(s,now){
- if(!s||s.schema_version!==5||typeof s.subscriber_enabled!=='boolean'||!integer(s.max_parallel_sessions,1,5)||
+ if(!s||('include_founder' in s&&typeof s.include_founder!=='boolean')||('all_active_subscribers' in s&&typeof s.all_active_subscribers!=='boolean')||('eligible_founders' in s&&!integer(s.eligible_founders))||s.schema_version!==5||typeof s.subscriber_enabled!=='boolean'||!integer(s.max_parallel_sessions,1,5)||
     !integer(s.subscriber_monthly_user_seconds,600,3600)||!integer(s.shared_monthly_seconds,600,180000)||s.founder_monthly_seconds!==600||
     !countKeys.every(k=>integer(s[k]))||!Number.isFinite(time(s.as_of_utc))||!Number.isFinite(now))fail();
  if(time(s.as_of_utc)>now+60000||s.month_utc!==new Date(time(s.as_of_utc)).toISOString().slice(0,7)+'-01')fail();
@@ -53,7 +53,7 @@ export function buildReport(snapshot,{events=null,rateMicrousdPerMinute=null,now
  if(s.pending_total>s.max_parallel_sessions||(s.legacy_pending&&s.pending_total>1))alert('critical','capacity_invariant');
  if(s.shared_remaining_seconds<45)alert('warning','shared_allowance_insufficient');
  else if(committed/s.shared_monthly_seconds>=0.8)alert('warning','shared_allowance_80_percent');
- if(s.founder_remaining_seconds<45)alert('info','founder_allowance_insufficient');
+ if(s.founder_remaining_seconds<45&&!s.include_founder)alert('info','founder_allowance_insufficient');
  if(s.subscriber_enabled&&s.enabled_paid_subscribers===0)alert('warning','enabled_without_paid_cohort');
  if(s.pending_total>=s.max_parallel_sessions)alert('info','capacity_full');
  if(!s.subscriber_enabled)alert('info','subscriber_rollout_disabled');
@@ -93,7 +93,7 @@ export function buildReport(snapshot,{events=null,rateMicrousdPerMinute=null,now
  }
  const health=alerts.some(a=>a.severity==='critical')?'blocked':alerts.some(a=>a.severity==='warning')?'attention':'no_detected_blockers';
  return {as_of_utc:s.as_of_utc,month_utc:s.month_utc,health,release_decision:'manual_review_required',
-  rollout:{subscriber_db_enabled:s.subscriber_enabled,enabled_paid_subscribers:s.enabled_paid_subscribers,max_parallel_sessions:s.max_parallel_sessions},
+  rollout:{subscriber_db_enabled:s.subscriber_enabled,enabled_paid_subscribers:s.enabled_paid_subscribers,max_parallel_sessions:s.max_parallel_sessions,all_active_subscribers:s.all_active_subscribers??false,include_founder:s.include_founder??false,eligible_founders:s.eligible_founders??0,founder_personal_cap:s.include_founder?'unlimited_with_shared_ceiling':'legacy_pilot'},
   usage:{confirmed_seconds:s.confirmed_seconds,reserved_seconds:s.reserved_seconds,committed_seconds:committed,shared_monthly_seconds:s.shared_monthly_seconds,shared_remaining_seconds:s.shared_remaining_seconds,founder_remaining_seconds:s.founder_remaining_seconds,
    subscriber_confirmed_seconds:s.subscriber_confirmed_seconds,subscriber_reserved_seconds:s.subscriber_reserved_seconds,
    pending_total:s.pending_total,fresh_starting:s.fresh_starting,fresh_bound:s.fresh_bound,uncertain_pending:s.uncertain_pending,prior_month_pending:s.prior_month_pending,legacy_pending:s.legacy_pending,
