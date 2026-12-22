@@ -34,16 +34,38 @@ test('installer backs up, refuses custom origins and is idempotent; preserves ex
   assert.equal(fs.readdirSync(root).filter(n=>n.startsWith('.nahtive-phase-6-1-backup-')).length,1);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
-test('iOS audio bridge initializes with microphone preparation, refreshes, then restores on close',async()=>{
+function iosFixture({supported=true,produce=true,routeFails=false}={}){
  const script=fs.readFileSync(path.join(source,'src/audio/converse-pilot-native-audio.js'),'utf8');
- const trace=[];let options;const base={prepare:async()=>trace.push('web prepare'),start:()=>trace.push('web start'),play:()=>trace.push('web play'),close:()=>trace.push('web close'),interrupt:()=>{}};
- const ctx={NahtiveConversePilot:{browserAudio:()=>base,createClient:x=>{options=x;}},NahtiveConversePilotConfig:{enabled:true,nativePlatform:'ios'},Capacitor:{Plugins:{NahtiveLiveAudio:{begin:async()=>trace.push('begin'),refresh:async()=>trace.push('refresh'),end:async()=>trace.push('end')}}}};
- vm.runInNewContext(script,ctx);ctx.NahtiveConversePilot.createClient({});const a=options.makeAudio({});
- await a.prepare();a.start();a.play(new ArrayBuffer(4));a.close();await new Promise(r=>setImmediate(r));
- assert.deepEqual(trace,['web prepare','begin','refresh','web start','web play','web close','end']);
+ const trace=[],logs=[], notifications=[];let options,timeout,ended;
+ const session=supported?{type:'auto'}:undefined;
+ const ctx={console:{info:x=>logs.push(x)},ArrayBuffer,DataView,navigator:{audioSession:session},setTimeout:fn=>{timeout=fn;return 1;},clearTimeout:()=>{},
+  NahtiveConversePilot:{browserAudio:callbacks=>({prepare:async()=>trace.push('web prepare'),start:()=>{trace.push('web start');if(produce){const b=new ArrayBuffer(960),v=new DataView(b);for(let i=0;i<960;i+=2)v.setInt16(i,1000,true);callbacks.onFrame(b);callbacks.onFrame(b);}},play:()=>trace.push('web play'),close:()=>trace.push('web close'),interrupt(){}}),createClient:x=>{options=x;}},
+  NahtiveConversePilotConfig:{enabled:true,nativePlatform:'ios'},Capacitor:{Plugins:{NahtiveLiveAudio:{begin:async()=>{trace.push('begin');if(routeFails)throw Error('route unavailable');},refresh:async()=>trace.push('refresh'),end:async()=>trace.push('end')}}}};
+ vm.runInNewContext(script,ctx);
+ ctx.NahtiveConversePilot.createClient({notify:e=>notifications.push(e.type),onEnded:e=>{ended=e;}});
+ const a=options.makeAudio({onFrame:()=>trace.push('network frame')});
+ return {a,trace,logs,notifications,session,timeout:()=>timeout(),ended:()=>ended,simulateEnd:()=>options.onEnded({reason:'audio_unavailable',confirmed:false})};
+}
+test('iOS WebKit duplex mode verifies mic signal before dial, does not forward preflight audio and restores session',async()=>{
+ const f=iosFixture();await f.a.prepare();assert.equal(f.session.type,'play-and-record');assert.deepEqual(f.trace,['web prepare','web start']);assert.deepEqual(f.notifications,['mic_check']);
+ f.a.start();f.a.play(new ArrayBuffer(4));f.a.close();assert.equal(f.session.type,'auto');assert.deepEqual(f.trace,['web prepare','web start','web play','web close']);assert(f.logs.some(x=>x.includes('signal=yes')));
 });
-test('iOS native route failure prevents audio startup and restores even on failure',async()=>{
- const script=fs.readFileSync(path.join(source,'src/audio/converse-pilot-native-audio.js'),'utf8');
- const trace=[];let options;const ctx={NahtiveConversePilot:{browserAudio:()=>({prepare:async()=>{},close:()=>trace.push('close')}),createClient:x=>{options=x;}},NahtiveConversePilotConfig:{enabled:true,nativePlatform:'ios'},Capacitor:{Plugins:{NahtiveLiveAudio:{begin:async()=>{throw Error('unavailable');},refresh:async()=>{throw Error('unexpected refresh');},end:async()=>trace.push('end')}}}};
- vm.runInNewContext(script,ctx);ctx.NahtiveConversePilot.createClient({});await assert.rejects(options.makeAudio({}).prepare(),/unavailable/);await new Promise(r=>setImmediate(r));assert.deepEqual(trace,['close','end']);
+test('legacy iOS route bridge stays available with preflight and cleanup',async()=>{
+ const f=iosFixture({supported:false});await f.a.prepare();f.a.start();f.a.close();await new Promise(r=>setImmediate(r));assert.deepEqual(f.trace,['web prepare','begin','refresh','web start','web close','end']);
+});
+test('no iPhone audio frames blocks paid startup and surfaces local diagnostic',async()=>{
+ const f=iosFixture({produce:false});const p=f.a.prepare();await new Promise(r=>setImmediate(r));f.timeout();await assert.rejects(p,/mic_no_frames/);f.simulateEnd();assert.equal(f.ended().reason,'mic_no_frames');assert.equal(f.session.type,'auto');assert(!f.trace.includes('network frame'));
+});
+test('iOS native route failure prevents startup and restores route',async()=>{
+ const f=iosFixture({supported:false,routeFails:true});await assert.rejects(f.a.prepare(),/route unavailable/);await new Promise(r=>setImmediate(r));assert.deepEqual(f.trace,['web prepare','begin','web close','end']);
+});
+test('actual client never authenticates or opens a socket when iPhone sends silent PCM',async()=>{
+ const api=require('../src/audio/converse-pilot-client.js'),script=fs.readFileSync(path.join(source,'src/audio/converse-pilot-native-audio.js'),'utf8');
+ let preflightTimer,tokenCalls=0,dials=0;
+ const facade={...api,browserAudio:callbacks=>({prepare:async()=>{},start:()=>{callbacks.onFrame(new ArrayBuffer(960));callbacks.onFrame(new ArrayBuffer(960));},close(){},play(){},interrupt(){}})};
+ const context={ArrayBuffer,DataView,console:{info(){}},navigator:{audioSession:{type:'auto'}},setTimeout:f=>{preflightTimer=f;return 1;},clearTimeout(){},NahtiveConversePilot:facade,NahtiveConversePilotConfig:{enabled:true,nativePlatform:'ios'}};
+ vm.runInNewContext(script,context);
+ const c=facade.createClient({settings:{enabled:true,endpoint:'wss://pilot.example.org/v1/converse/pilot',issuer:'https://test.example.org/auth/v1'},level:'A1',getToken:async()=>{tokenCalls++;return 'fake';},makeSocket:()=>{dials++;throw Error('unexpected dial');}});
+ const started=c.start();await new Promise(r=>setImmediate(r));preflightTimer();assert.equal(await started,false);await c.ended;
+ assert.equal(tokenCalls,0);assert.equal(dials,0);
 });
