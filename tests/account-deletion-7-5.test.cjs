@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const code=html.split('// BEGIN_ACCOUNT_DELETION_CLIENT_7_5')[1].split('// END_ACCOUNT_DELETION_CLIENT_7_5')[0];
-const empty={pending:false,requested_at:null},receipt={pending:true,requested_at:'2026-12-22T21:00:00Z'};
+const empty={available:true,pending:false,requested_at:null},receipt={available:true,pending:true,requested_at:'2026-12-22T21:00:00Z'};
 function fixture(responses=[]){
   const elements=Object.fromEntries(['details','confirmation','phrase','submit','status','retry'].map(k=>[k,{open:false,hidden:false,disabled:false,style:{},value:'',textContent:''}]));
   const calls=[],state={user:{id:'user-a'}};
@@ -59,4 +59,13 @@ test('malformed or unavailable response fails closed',async()=>{
   const f=fixture([{data:{pending:true,requested_at:'bad'}}]);await f.open();
   assert.equal(f.elements.confirmation.hidden,true);assert.equal(f.elements.retry.hidden,false);
   await f.context.submitAccountDeletion();assert.equal(f.calls.length,1);
+});
+
+test('disabled or missing intake capability does not expose the submit form',async()=>{
+  const f=fixture([{data:{available:false,pending:false,requested_at:null}}]);
+  await f.open();f.type('DELETE');await f.context.submitAccountDeletion();
+  assert.equal(f.elements.confirmation.hidden,true);assert.equal(f.elements.submit.disabled,true);
+  assert.equal(f.calls.length,1);assert.match(f.elements.status.textContent,/not available/);
+  const g=fixture([{data:{pending:false,requested_at:null}}]);
+  await g.open();assert.equal(g.elements.confirmation.hidden,true);
 });

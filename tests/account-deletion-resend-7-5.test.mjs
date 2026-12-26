@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createResendDeletionMailer,createResendDeletionWebhook,COMPLETION_SUBJECT} from '../supabase/functions/_shared/account-deletion-resend.mjs';
+const J='00000000-0000-4000-8000-000000000001',A='00000000-0000-4000-8000-000000000002',M='00000000-0000-4000-8000-000000000003';
+const now=Date.parse('2026-12-26T17:00:00Z'),mail='synthetic@example.invalid';
+const j={job_id:J,user_id:A,phase:'verified',completion_email:mail};
+test('accepted email is not delivery; stable idempotency key, exact recipient, no resend once receipt exists',async()=>{
+ let calls=0,recorded=[];
+ const queue={stillOwned:async()=>true,beginEmail:async()=>new Date(now).toISOString(),recordEmail:async(job,id)=>{recorded.push([job.job_id,id]);return true;}};
+ const send=createResendDeletionMailer({apiKey:'synthetic',from:'privacy@nahtive.com',queue,now:()=>now,fetchImpl:async(url,opts)=>{
+  calls++;assert.equal(url,'https://api.resend.com/emails');assert.equal(opts.headers['Idempotency-Key'],'nahtive-account-deletion/'+J);
+  assert.deepEqual(JSON.parse(opts.body).to,[mail]);return Response.json({id:M});
+ }});
+ assert.equal((await send(j,{idempotencyKey:J})).delivered,false);
+ assert.deepEqual(recorded,[[J,M]]);
+ assert.equal((await send({...j,notification_provider_id:M},{idempotencyKey:J})).delivered,false);
+ assert.equal((await send({...j,notification_provider_id:M,notification_delivered_at:new Date(now).toISOString()},{idempotencyKey:J})).delivered,true);
+ assert.equal(calls,1);
+});
+test('expired ambiguous attempt, wrong phase or lease never calls Resend',async()=>{
+ let calls=0;
+ const queue={stillOwned:async()=>true,beginEmail:async()=>new Date(now-24*3600000).toISOString(),recordEmail:async()=>true};
+ const send=createResendDeletionMailer({apiKey:'synthetic',from:'privacy@nahtive.com',queue,now:()=>now,fetchImpl:async()=>{calls++;throw Error('unexpected');}});
+ assert.equal((await send(j,{idempotencyKey:J})).needsReview,true);
+ assert.equal((await send({...j,phase:'preflight'},{idempotencyKey:J})).delivered,false);
+ assert.equal((await send(j,{idempotencyKey:A})).delivered,false);
+ assert.equal(calls,0);
+});
+test('webhook must carry a valid fresh signature and a delivered event bound to the recipient',async()=>{
+ const raw=new Uint8Array(32).fill(42),secret='whsec_'+Buffer.from(raw).toString('base64'),id='msg_test',timestamp=String(now/1000);
+ const key=await crypto.subtle.importKey('raw',raw,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const calls=[];
+ const handler=createResendDeletionWebhook({secret,now:()=>now,queue:{recordDelivery:async(...args)=>{calls.push(args);return args[0]===M&&args[1]===mail;}}});
+ async function req(data,{tamper=false,ts=timestamp}={}){
+  const payload=JSON.stringify(data), sig=Buffer.from(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(id+'.'+ts+'.'+payload))).toString('base64');
+  return new Request('https://example.invalid',{method:'POST',body:tamper?payload+' ':payload,headers:{'svix-id':id,'svix-timestamp':ts,'svix-signature':'v1,'+sig}});
+ }
+ const event={type:'email.delivered',data:{email_id:M,to:[mail],subject:COMPLETION_SUBJECT}};
+ assert.equal((await handler(await req(event,{tamper:true}))).status,401);
+ assert.equal((await handler(await req(event,{ts:String(now/1000-301)}))).status,401);
+ assert.equal((await handler(await req({...event,type:'email.sent'}))).status,204);
+ assert.equal(calls.length,0);
+ assert.equal((await handler(await req({...event,data:{...event.data,to:['wrong@example.invalid']}}))).status,503);
+ assert.equal((await handler(await req(event))).status,204);
+ assert.deepEqual(calls,[[M,'wrong@example.invalid'],[M,mail]]);
+});

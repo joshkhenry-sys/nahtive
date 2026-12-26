@@ -1,4 +1,4 @@
-import { getCEFRScope, validateCEFRScope } from "./cefr-curriculum-scope.ts";
+import { getCEFRScope, getProgressionBand, validateCEFRScope } from "./cefr-curriculum-scope.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -29,20 +29,35 @@ Deno.test("all 24 curriculum units and 96 objectives resolve to a CEFR scope", (
   assert(objectiveCount === 96, "Expected exactly 96 curriculum objective mappings");
 });
 
-Deno.test("each CEFR level has progressively broader listening and response review bands", () => {
+Deno.test("review ceilings preserve validated curriculum while entry progression broadens", () => {
+  // Review ceilings protect against severe model overruns; they are not CEFR
+  // minimum passage lengths. A1's curated bank may use a longer review ceiling
+  // than the intentionally constrained A2 entry. Do not loosen either ceiling
+  // merely to force monotonicity. Actual entry/transition progression is below.
   const levels = ["A1","A2","B1","B2","C1","C2"];
-  const listening: number[] = [];
-  const response: number[] = [];
+  const listening: number[] = [], response: number[] = [];
   for (const level of levels) {
     const scope = getCEFRScope(level, { code: level + ".01" }, { id: level + "-U01-OBJ1" });
     assert(scope !== null, `Missing level profile for ${level}`);
     listening.push(scope.listeningReviewWords);
     response.push(scope.responseReviewWords);
   }
+  assert(JSON.stringify(listening) === JSON.stringify([48,40,135,180,240,300]), "Validated review ceilings unexpectedly changed");
+  assert(JSON.stringify(response) === JSON.stringify([12,16,50,80,120,160]), "Validated response ceilings unexpectedly changed");
   for (let i = 1; i < levels.length; i++) {
-    assert(listening[i] > listening[i - 1], "Listening review bands must rise by level");
     assert(response[i] > response[i - 1], "Independent response review bands must rise by level");
+    if (i > 1) assert(listening[i] > listening[i - 1], "B1–C2 listening review bands must rise by level");
   }
+  const progression = [
+    ["A1","A1.01","A1-U01-OBJ1"],["A1","A1.02","A1-U02-OBJ1"],
+    ["A2","A2.01","A2-U01-OBJ1"],["A2","A2.02","A2-U02-OBJ1"],
+    ["B1","B1.01","B1-U01-OBJ1"],["B1","B1.02","B1-U02-OBJ1"],
+  ];
+  const bands = progression.map(([level,code,id]) => getProgressionBand(level,{code},{id}));
+  assert(bands.every(b => b !== null), "All entry/transition bands must resolve");
+  const words = bands.map(b => b!.listeningWords);
+  assert(JSON.stringify(words) === JSON.stringify([30,40,40,52,62,78]), "Validated entry/transition bands unexpectedly changed");
+  for (let i=1; i<words.length; i++) assert(words[i]>=words[i-1], "Entry progression must not become shorter");
 });
 
 Deno.test("scope guard rejects severe listening and target-response overruns", () => {

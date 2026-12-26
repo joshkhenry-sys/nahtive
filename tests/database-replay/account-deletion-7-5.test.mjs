@@ -35,10 +35,15 @@ test('request intake is isolated, authenticated, idempotent and never deletes or
   await assert.rejects(as('anon',A,"select public.submit_account_deletion_request_v1('DELETE')"),e=>e.code==='42501');
   await assert.rejects(as('authenticated',null,'select public.account_deletion_status_v1()'),e=>e.code==='42501');
   await assert.rejects(submit(A,'delete'),e=>e.code==='22023');
-  assert.deepEqual(await status(A),{pending:false,requested_at:null});
+  assert.deepEqual(await status(A),{available:false,pending:false,requested_at:null});
+  await assert.rejects(submit(A,'DELETE'),e=>e.code==='55000');
+  await assert.rejects(as('authenticated',A,'update nahtive_deletion_private.intake_policy set enabled=true'),e=>e.code==='42501');
+  await assert.rejects(as('authenticated',A,'insert into public.account_deletion_requests_v1(user_id) values($1)',[A]),e=>e.code==='42501');
+  await db.exec('update nahtive_deletion_private.intake_policy set enabled=true');
+  assert.deepEqual(await status(A),{available:true,pending:false,requested_at:null});
   const first=await submit(A,'DELETE');assert.equal(first.pending,true);assert.ok(Number.isFinite(Date.parse(first.requested_at)));
   assert.deepEqual(await submit(A,'DELETE'),first);
-  assert.deepEqual(await status(B),{pending:false,requested_at:null});
+  assert.deepEqual(await status(B),{available:true,pending:false,requested_at:null});
   assert.deepEqual(await as('authenticated',B,'select user_id from public.account_deletion_requests_v1'),[]);
   await assert.rejects(as('authenticated',B,'insert into public.account_deletion_requests_v1(user_id) values($1)',[A]),e=>e.code==='42501');
   await assert.rejects(as('authenticated',B,"insert into public.account_deletion_requests_v1(user_id,requested_at) values($1,'2000-01-01')",[B]),e=>e.code==='42501');

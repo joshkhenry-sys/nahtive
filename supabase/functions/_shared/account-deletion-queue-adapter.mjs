@@ -11,6 +11,9 @@ export function createDeletionQueue(db){
   },
   advance:(j,phase,email=null)=>rpc('advance_account_deletion_job_v1',{p_job_id:j.job_id,p_claim:j.claim_token,p_from:j.phase,p_to:phase,p_email:email}),
   defer:(j,code,review)=>rpc('defer_account_deletion_job_v1',{p_job_id:j.job_id,p_claim:j.claim_token,p_code:code,p_review:review}),
+  beginEmail:j=>rpc('begin_account_deletion_email_v1',{p_job_id:j.job_id,p_claim:j.claim_token}),
+  recordEmail:(j,id)=>rpc('record_account_deletion_email_v1',{p_job_id:j.job_id,p_claim:j.claim_token,p_provider_id:id}),
+  recordDelivery:(id,recipient)=>rpc('record_account_deletion_delivery_v1',{p_provider_id:id,p_recipient:recipient}),
   finish:j=>rpc('finish_account_deletion_job_v1',{p_job_id:j.job_id,p_claim:j.claim_token})
  };
 }

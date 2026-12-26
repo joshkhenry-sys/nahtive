@@ -53,7 +53,7 @@ export function createAccountDeletionWorker({enabled=false,queue,adapters}={}){
    // This phase persists across Auth deletion. Use the stable job id as the
    // notification idempotency key. The adapter must implement delivery deduplication.
    const delivery=await adapters.sendCompletion(j,{idempotencyKey:j.job_id});
-   if(!bound(delivery,j)||delivery.delivered!==true)return pause('notification_unverified');
+   if(!bound(delivery,j)||delivery.delivered!==true)return pause('notification_unverified',delivery?.needsReview===true);
    if(!await owned())return result('lease_lost');
    return result(await queue.finish(j)?'complete':'lease_lost');
   }catch{return pause('worker_error');}

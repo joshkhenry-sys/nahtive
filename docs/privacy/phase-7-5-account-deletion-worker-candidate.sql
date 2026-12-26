@@ -21,6 +21,9 @@ create table public.account_deletion_jobs_v1 (
   phase text not null default 'preflight'
     check (phase in ('preflight','ready_to_delete','identity_removed','verified')),
   completion_email text check (char_length(completion_email) between 3 and 320),
+  notification_started_at timestamptz,
+  notification_provider_id uuid unique,
+  notification_delivered_at timestamptz,
   claim_token uuid,
   lease_until timestamptz,
   next_attempt_at timestamptz not null default statement_timestamp(),
@@ -29,7 +32,10 @@ create table public.account_deletion_jobs_v1 (
   last_error_code text check (last_error_code in ('preflight_unverified','identity_unverified','erasure_unverified','notification_unverified','worker_error')),
   check ((phase='preflight' and completion_email is null) or
          (phase<>'preflight' and completion_email is not null)),
-  check ((claim_token is null)=(lease_until is null))
+  check ((claim_token is null)=(lease_until is null)),
+  check (notification_provider_id is null or notification_started_at is not null),
+  check (notification_delivered_at is null or notification_provider_id is not null),
+  check (phase='verified' or notification_started_at is null)
 );
 create index account_deletion_jobs_ready_v1 on public.account_deletion_jobs_v1(next_attempt_at,requested_at)
  where not needs_review;
@@ -85,7 +91,9 @@ begin
    set phase=p_to, completion_email=coalesce(p_email,completion_email),
        claim_token=null,lease_until=null,next_attempt_at=statement_timestamp(),last_error_code=null
    where job_id=p_job_id and claim_token=p_claim and phase=p_from
-     and lease_until>statement_timestamp() and not needs_review;
+     and lease_until>statement_timestamp() and not needs_review
+     and ((p_to='ready_to_delete' and exists(select 1 from public.account_deletion_requests_v1 r where r.user_id=public.account_deletion_jobs_v1.user_id))
+       or (p_to in ('identity_removed','verified') and not exists(select 1 from public.account_deletion_requests_v1 r where r.user_id=public.account_deletion_jobs_v1.user_id)));
   return found;
 end; $$;
 revoke all on function public.advance_account_deletion_job_v1(uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
@@ -109,15 +117,72 @@ create function public.finish_account_deletion_job_v1(p_job_id uuid,p_claim uuid
 returns boolean language plpgsql security invoker set search_path = ''
 as $$
 begin
-  -- Auth deletion cascades the request. Do not finish a still-existing request.
+  -- Auth deletion cascades the request. Require a durable delivery receipt.
+  if not exists(select 1 from public.account_deletion_worker_policy_v1 where singleton and enabled) then return false; end if;
   delete from public.account_deletion_jobs_v1 j
   where j.job_id=p_job_id and j.claim_token=p_claim and j.phase='verified'
-    and j.lease_until>statement_timestamp()
+    and j.lease_until>statement_timestamp() and j.notification_delivered_at is not null
     and not exists(select 1 from public.account_deletion_requests_v1 r where r.user_id=j.user_id);
   return found;
 end; $$;
 revoke all on function public.finish_account_deletion_job_v1(uuid,uuid) from public,anon,authenticated,service_role;
 grant execute on function public.finish_account_deletion_job_v1(uuid,uuid) to service_role;
+
+-- Persist the first attempt BEFORE sending; never retry an ambiguous send
+-- after the provider's 24-hour idempotency window. Keep the provider receipt
+-- until a verified delivery arrives, then erase the private job.
+create function public.begin_account_deletion_email_v1(p_job_id uuid,p_claim uuid)
+returns timestamptz language plpgsql security invoker set search_path='' as $$
+declare v_started timestamptz;
+begin
+ if not exists(select 1 from public.account_deletion_worker_policy_v1 where singleton and enabled) then return null; end if;
+ update public.account_deletion_jobs_v1 set notification_started_at=coalesce(notification_started_at,statement_timestamp())
+ where job_id=p_job_id and claim_token=p_claim and phase='verified' and lease_until>statement_timestamp() and not needs_review
+ returning notification_started_at into v_started;
+ return v_started;
+end $$;
+revoke all on function public.begin_account_deletion_email_v1(uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.begin_account_deletion_email_v1(uuid,uuid) to service_role;
+
+create function public.record_account_deletion_email_v1(p_job_id uuid,p_claim uuid,p_provider_id uuid)
+returns boolean language plpgsql security invoker set search_path='' as $$
+begin
+ if p_provider_id is null or not exists(select 1 from public.account_deletion_worker_policy_v1 where singleton and enabled) then return false; end if;
+ update public.account_deletion_jobs_v1 set notification_provider_id=p_provider_id
+ where job_id=p_job_id and claim_token=p_claim and phase='verified' and lease_until>statement_timestamp()
+   and notification_started_at is not null and not needs_review
+   and (notification_provider_id is null or notification_provider_id=p_provider_id);
+ return found;
+end $$;
+revoke all on function public.record_account_deletion_email_v1(uuid,uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.record_account_deletion_email_v1(uuid,uuid,uuid) to service_role;
+
+-- Only the server's signature-verified Resend handler calls this. Exact
+-- provider receipt and recipient match; a sent/accepted event is not delivery.
+create function public.record_account_deletion_delivery_v1(p_provider_id uuid,p_recipient text)
+returns boolean language plpgsql security invoker set search_path='' as $$
+begin
+ update public.account_deletion_jobs_v1 set notification_delivered_at=coalesce(notification_delivered_at,statement_timestamp())
+ where notification_provider_id=p_provider_id and lower(completion_email)=lower(p_recipient) and phase='verified';
+ return found;
+end $$;
+revoke all on function public.record_account_deletion_delivery_v1(uuid,text) from public,anon,authenticated,service_role;
+grant execute on function public.record_account_deletion_delivery_v1(uuid,text) to service_role;
+
+-- Service-only aggregate monitoring, no email, user, job or provider IDs.
+create function public.account_deletion_operations_v1()
+returns jsonb language sql stable security invoker set search_path='' as $$
+ select jsonb_build_object(
+   'enabled',coalesce((select enabled from public.account_deletion_worker_policy_v1 where singleton),false),
+   'pending_requests',(select count(*) from public.account_deletion_requests_v1),
+   'active_jobs',count(*),
+   'needs_review',count(*) filter(where needs_review),
+   'awaiting_delivery',count(*) filter(where phase='verified' and notification_delivered_at is null),
+   'overdue',count(*) filter(where requested_at<statement_timestamp()-interval '30 days')
+ ) from public.account_deletion_jobs_v1
+$$;
+revoke all on function public.account_deletion_operations_v1() from public,anon,authenticated,service_role;
+grant execute on function public.account_deletion_operations_v1() to service_role;
 
 comment on table public.account_deletion_jobs_v1 is
  'Server-only deletion jobs. Temporarily retains verified notification address after Auth deletion; deleted after delivery.';
