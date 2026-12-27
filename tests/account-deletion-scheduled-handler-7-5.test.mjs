@@ -12,3 +12,9 @@ test('scheduled production endpoint authenticates, checks policy before construc
  active=true;assert.equal((await h(req(token,'{"user_id":"x"}'))).status,400);assert.equal(built,0);
  assert.deepEqual(await (await h(req(token))).json(),{status:'advanced'});assert.equal(built,1);
 });
+
+test('disabled capability diagnostic returns only allowlisted resource and reason codes',async()=>{
+ const h=createScheduledDeletionHandler({verify:async()=>true,ready:async()=>false,build:async()=>{throw Error('must not build');},checkConfiguration:async()=>({configured:false,missing:['invoices','secret'],failures:[{name:'invoices',reason:'http_403',extra:'private'},{name:'invoices',reason:'sensitive payload'},{name:'secret',reason:'http_401'}]})});
+ const req=new Request('https://fixture.invalid',{method:'POST',headers:{'x-nahtive-worker-token':token},body:'{}'});
+ assert.deepEqual(await (await h(req)).json(),{status:'disabled_configuration_missing',missing:['invoices'],failures:[{name:'invoices',reason:'http_403'}]});
+});
