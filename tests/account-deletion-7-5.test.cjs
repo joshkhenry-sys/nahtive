@@ -19,7 +19,7 @@ function fixture(responses=[]){
 test('account settings include explicit deletion and renewal information without stale Converse marketing',()=>{
   assert.match(html,/id="account-deletion-details"/);
   assert.match(html,/Type DELETE to confirm/);
-  assert.match(html,/Account deletion does not cancel automatic renewal/);
+  assert.match(html,/web subscription will be canceled immediately/);
   assert.match(html,/60 minutes of live Converse monthly/);
   assert.doesNotMatch(html,/40 live conversations daily/);
   assert.match(html,/resetAccountDeletionOwner\(\);\s*if\(state.user\)setTimeout\(refreshBillingEntitlement/);
@@ -30,7 +30,7 @@ test('request requires checked status and exact confirmation, then locks duplica
   f.type('delete');assert.equal(f.elements.submit.disabled,true);await f.context.submitAccountDeletion();
   f.type('DELETE');assert.equal(f.elements.submit.disabled,false);
   await f.context.submitAccountDeletion();
-  assert.equal(f.calls.length,2);assert.equal(f.calls[1].name,'submit_account_deletion_request_v1');assert.equal(f.calls[1].args.p_confirmation,'DELETE');
+  assert.equal(f.calls.length,2);assert.equal(f.calls[1].name,'submit_account_deletion_request_v2');assert.equal(f.calls[1].args.p_confirmation,'DELETE');assert.equal(f.calls[1].args.p_billing_consent,'delete-web-cancel-now-v1');
   assert.equal(f.elements.confirmation.hidden,true);
   assert.match(f.elements.status.textContent,/not yet been deleted/);
   await f.context.submitAccountDeletion();assert.equal(f.calls.length,2);
