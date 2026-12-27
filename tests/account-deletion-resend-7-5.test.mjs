@@ -44,3 +44,20 @@ test('webhook must carry a valid fresh signature and a delivered event bound to 
  assert.equal((await handler(await req(event))).status,204);
  assert.deepEqual(calls,[[M,'wrong@example.invalid'],[M,mail]]);
 });
+
+test('preflight webhook acknowledges only the provider synthetic address and cannot touch customer data',async()=>{
+ const {createDeletionDeliveryProbeQueue}=await import('../supabase/functions/_shared/account-deletion-email-probe.mjs');
+ const raw=new Uint8Array(32).fill(42),secret='whsec_'+Buffer.from(raw).toString('base64'),id='msg_probe',timestamp=String(now/1000);
+ const key=await crypto.subtle.importKey('raw',raw,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const handler=createResendDeletionWebhook({secret,now:()=>now,queue:createDeletionDeliveryProbeQueue()});
+ async function request(recipient,tamper=false){
+  const payload=JSON.stringify({type:'email.delivered',data:{email_id:M,to:[recipient],subject:COMPLETION_SUBJECT}});
+  const sig=Buffer.from(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(id+'.'+timestamp+'.'+payload))).toString('base64');
+  return new Request('https://example.invalid',{method:'POST',body:tamper?payload+' ':payload,headers:{'svix-id':id,'svix-timestamp':timestamp,'svix-signature':'v1,'+sig}});
+ }
+ assert.equal((await handler(await request('delivered@resend.dev',true))).status,401);
+ assert.equal((await handler(await request('delivered@resend.dev'))).status,204);
+ assert.equal((await handler(await request('synthetic@example.invalid'))).status,503);
+ assert.equal((await handler(await request('delivered@resend.dev'))).status,204);
+ assert.equal((await createResendDeletionWebhook({queue:createDeletionDeliveryProbeQueue()})(await request('delivered@resend.dev'))).status,503);
+});
