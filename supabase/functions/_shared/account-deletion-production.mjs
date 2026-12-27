@@ -44,7 +44,11 @@ export function createProductionDeletionWorker({db,stripeKey,resendKey,resendFro
  const run=createDeletionRuntime({enabled:true,db,billing,admission,
   providers:async j=>{const s=await readState(j);return {owner:j.user_id,jobId:j.job_id,providersReviewed:gates(s,j)};},
   retention:async j=>{const s=await readState(j);return {owner:j.user_id,jobId:j.job_id,retentionReviewed:gates(s,j),retentionDisclosed:gates(s,j)};},
-  cleanup:j=>rpc('clean_account_deletion_learning_v1',claimArgs(j)),
+  cleanup:async j=>{
+   const voice=await rpc('clean_account_deletion_converse_v1',claimArgs(j));
+   if(!bound(voice,j)||voice.converseResidualCleared!==true)return {owner:j.user_id,jobId:j.job_id,learningResidualCleared:false};
+   return rpc('clean_account_deletion_learning_v1',claimArgs(j));
+  },
   resend:{apiKey:resendKey,from:resendFrom,fetchImpl}});
  return run;
 }
