@@ -4164,10 +4164,14 @@ function p7ReadingOptions(lesson,index,options){
       const version=++premiumOfferVersion;
       const title=document.getElementById('premium-offer-heading'),copy=document.getElementById('premium-offer-context'),price=document.getElementById('premium-offer-price'),button=document.getElementById('premium-offer-purchase'),note=document.getElementById('premium-purchase-note'),status=document.getElementById('premium-purchase-status');
       title.textContent=reason==='speaking'?'Keep the conversation going.':reason==='assessment'?'Keep building your skills.':reason==='lessons'?'Keep learning today.':'Unlock your full potential.';
-      copy.textContent=reason==='speaking'?'Your available speaking allowance is used. Upgrade for more practice, or return after the daily reset.':reason==='assessment'?'Your daily conversation assessment allowance is used. Premium includes more assessments.':reason==='lessons'?'You have used your three new free lessons today. Premium removes the new lesson limit.':'Train more often. Speak longer. Get feedback that helps you improve.';
+      copy.textContent=reason==='speaking'?'Your available speaking allowance is used. Upgrade for more practice, or return after the daily reset.':reason==='assessment'?'Your daily conversation assessment allowance is used. Premium includes more assessments.':reason==='lessons'?'You've completed your three new free lessons for today. Return tomorrow for more free lessons, or upgrade to continue without the daily new-lesson limit.':'Train more often. Speak longer. Get feedback that helps you improve.';
       status.hidden=true;status.textContent='';button.hidden=true;button.disabled=false;
       price.textContent='Premium membership';note.textContent='';
-      if(!dialog.open)dialog.showModal();
+      if(!dialog.open){
+        dialog.showModal();
+        window.nahtiveAnalytics?.track('premium_offer_view');
+        if(['lessons','speaking','assessment','header'].includes(reason))window.nahtiveAnalytics?.track('premium_offer_'+reason);
+      }
       if(!premiumNative()){
         price.textContent='$19.99 / month';button.textContent='Upgrade to Premium';button.hidden=false;note.textContent='Cancel anytime.';return;
       }
