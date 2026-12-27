@@ -2463,54 +2463,19 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 
       <!-- TRY IT YOURSELF: TEXT + AUDIO, NO DECORATIVE IMAGERY -->
       <section id="spanish-drill-studio" class="ns-drill-studio" aria-labelledby="ns-drill-title">
-        <div class="ns-drill-heading">
-          <div>
-            <h2 id="ns-drill-title">Try a quick lesson.</h2>
-            <p>Listen, build a sentence and respond.</p>
-          </div>
-          
-        </div>
-        <div class="ns-drill-tabs" role="tablist" aria-label="Practice type">
-          <button type="button" class="active" id="ns-tab-assemble" role="tab" aria-selected="true" aria-controls="ns-panel-assemble" onclick="nsShowDrill('assemble')">Build a sentence</button>
-          <button type="button" id="ns-tab-reply" role="tab" aria-selected="false" aria-controls="ns-panel-reply" onclick="nsShowDrill('reply')">Conversation</button>
-        </div>
-        <div id="ns-panel-assemble" class="ns-drill-panel" role="tabpanel" aria-labelledby="ns-tab-assemble">
-          <div class="ns-drill-context">
-            <div><span class="ns-kicker">EVERYDAY PLANS</span><h3>Listen &amp; build the sentence</h3><p>Meaning cue: “Right now we're heading toward the station.”</p></div>
-            <button type="button" class="ns-audio-button" onclick="playNativeAudio('Ahora mismo vamos hacia la estación.')"><span aria-hidden="true">▶</span> Hear Spanish</button>
-          </div>
-          <div class="ns-drill-answer">
-            <div class="ns-drill-label">YOUR SPANISH SENTENCE</div>
-            <div id="ns-demo-answer" class="ns-demo-answer" aria-live="polite"><span>Tap words to build your sentence.</span></div>
-            <button type="button" class="ns-clear" onclick="nsResetDrill()">Clear selection</button>
-          </div>
-          <div class="ns-drill-label">WORD BANK</div>
-          <div id="ns-demo-tiles" class="ns-demo-tiles" aria-label="Spanish word tiles">
-            <button type="button" onclick="nsPickTile(this,'hacia')" aria-label="Add hacia">hacia</button>
-            <button type="button" onclick="nsPickTile(this,'la')" aria-label="Add la">la</button>
-            <button type="button" onclick="nsPickTile(this,'Ahora')" aria-label="Add Ahora">Ahora</button>
-            <button type="button" onclick="nsPickTile(this,'estación.')" aria-label="Add estación">estación.</button>
-            <button type="button" onclick="nsPickTile(this,'mismo')" aria-label="Add mismo">mismo</button>
-            <button type="button" onclick="nsPickTile(this,'vamos')" aria-label="Add vamos">vamos</button>
-          </div>
-          <div class="ns-drill-footer">
-            <p id="ns-demo-feedback" aria-live="polite">Tap the tiles in order, then check your sentence.</p>
-            <button type="button" class="ns-check" onclick="nsCheckDrill()">Check sentence <span aria-hidden="true">→</span></button>
-          </div>
-        </div>
-        <div id="ns-panel-reply" class="ns-drill-panel" role="tabpanel" aria-labelledby="ns-tab-reply" hidden>
-          <div class="ns-drill-context">
-            <div><span class="ns-kicker">AT A CAFÉ</span><h3>Choose a natural response</h3><p>Someone asks: “¿Qué me recomiendas de aquí?”</p></div>
-            <button type="button" class="ns-audio-button" onclick="playNativeAudio('¿Qué me recomiendas de aquí?')"><span aria-hidden="true">▶</span> Hear Spanish</button>
-          </div>
-          <div class="ns-reply-options">
-            <button type="button" onclick="nsChooseReply(this,false)">Estoy aprendiendo español desde hace dos años.</button>
-            <button type="button" onclick="nsChooseReply(this,true)">La sopa del día está muy buena.</button>
-            <button type="button" onclick="nsChooseReply(this,false)">Ayer fui a la estación con mi amigo.</button>
-          </div>
-          <p id="ns-reply-feedback" class="ns-reply-feedback" aria-live="polite">Choose the response that best fits the conversation.</p>
-        </div>
-      </section>
+<div class="ns-drill-heading"><div><h2 id="ns-drill-title">Experience a Ñahtive lesson.</h2><p>Five stages. One real-world situation. Practice making plans in Spanish.</p></div></div>
+<div class="ns-drill-tabs" role="group" aria-label="Lesson preview stages" style="flex-wrap:wrap">
+<button type="button" data-preview-stage="0" aria-pressed="true" class="active" onclick="nsPreviewStage(0)">1. Key details</button><button type="button" data-preview-stage="1" aria-pressed="false" class="" onclick="nsPreviewStage(1)">2. Speech Studio</button><button type="button" data-preview-stage="2" aria-pressed="false" class="" onclick="nsPreviewStage(2)">3. Reflex Clock</button><button type="button" data-preview-stage="3" aria-pressed="false" class="" onclick="nsPreviewStage(3)">4. Build a sentence</button><button type="button" data-preview-stage="4" aria-pressed="false" class="" onclick="nsPreviewStage(4)">5. Live exchange</button>
+</div>
+<div class="ns-drill-panel" id="ns-preview-panel" style="text-align:left">
+<p class="ns-kicker" id="ns-preview-count">STAGE 1 OF 5 · A1</p>
+<h3 id="ns-preview-title">What time can the speaker arrive?</h3>
+<div id="ns-preview-body"></div>
+<p id="ns-preview-feedback" role="status" style="min-height:24px;color:#334155;margin:12px 0"></p>
+<div class="ns-drill-footer"><button type="button" class="ns-clear" onclick="nsPreviewStage(Math.max(0,nsPreviewIndex-1))">Previous</button><button type="button" class="ns-check" id="ns-preview-next" onclick="nsPreviewAdvance()">Next stage →</button></div>
+</div><p style="font-size:13px;color:#475569;margin:16px 0">Interactive sample. The full lesson includes pronunciation feedback, timed retrieval and live speaking practice.</p>
+<button type="button" class="editorial-cta" onclick="startFocusedLesson()">Start a real lesson →</button>
+</section>
 
       <!-- DYNAMIC INTERACTIVE TRAINING LOOP EXPLORER -->
       
@@ -7917,5 +7882,28 @@ async function paidAIRequestError(error,fallback){
       };
     })();
   </script>
-<script>document.querySelectorAll('[data-method-phase]').forEach(button=>button.addEventListener('click',()=>{const examples=[['¿Dónde está la estación?','Where is the station?'],['¿Dónde está el mercado?','Where is the market?'],['Disculpe, ¿cómo llego al mercado desde aquí?','Excuse me, how do I get to the market from here?']];const n=Number(button.dataset.methodPhase);document.querySelectorAll('[data-method-phase]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const panel=document.querySelector('.culture-experience');panel.querySelector('strong').textContent=examples[n][0];panel.querySelector('span').textContent=examples[n][1];if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:350});}));</script></body>
+<script>document.querySelectorAll('[data-method-phase]').forEach(button=>button.addEventListener('click',()=>{const examples=[['¿Dónde está la estación?','Where is the station?'],['¿Dónde está el mercado?','Where is the market?'],['Disculpe, ¿cómo llego al mercado desde aquí?','Excuse me, how do I get to the market from here?']];const n=Number(button.dataset.methodPhase);document.querySelectorAll('[data-method-phase]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const panel=document.querySelector('.culture-experience');panel.querySelector('strong').textContent=examples[n][0];panel.querySelector('span').textContent=examples[n][1];if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:350});}));</script><script>
+let nsPreviewIndex=0,nsPreviewWords=[],nsPreviewDeadline=0,nsPreviewTimer=null;
+const nsPreviewTitles=['What time can the speaker arrive?','Listen and shadow','Change the sentence','Build the sentence','Respond in Spanish'];
+function nsPreviewFeedback(message){document.getElementById('ns-preview-feedback').textContent=message;}
+function nsPreviewAnswer(button,correct){const group=button.parentElement;group.querySelectorAll('button').forEach(b=>{b.removeAttribute('data-correct');b.setAttribute('aria-pressed',String(b===button));});button.dataset.correct=String(correct);nsPreviewFeedback(correct?'Correct. Well done.':'Not quite. Try again.');}
+function nsPreviewStage(i){
+ clearInterval(nsPreviewTimer);nsPreviewIndex=i;nsPreviewWords=[];nsPreviewFeedback('');
+ document.querySelectorAll('[data-preview-stage]').forEach(b=>{const active=Number(b.dataset.previewStage)===i;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+ document.getElementById('ns-preview-count').textContent='STAGE '+(i+1)+' OF 5 · A1';
+ document.getElementById('ns-preview-title').textContent=nsPreviewTitles[i];
+ document.getElementById('ns-preview-next').textContent=i===4?'Start learning →':'Next stage →';
+ const body=document.getElementById('ns-preview-body');
+ const audio='<button type="button" class="ns-audio-button" onclick="playNativeAudio(\'Hoy sí puedo llegar a las cinco.\')">▶ Listen</button>';
+ const choices=(items)=>'<div class="ns-reply-options">'+items.map(([t,c])=>'<button type="button" aria-pressed="false" onclick="nsPreviewAnswer(this,'+c+')">'+t+'</button>').join('')+'</div>';
+ if(i===0)body.innerHTML='<div class="academy-audio p-4 rounded-2xl border border-hairline"><p>Transcript hidden while you decode by ear.</p>'+audio+' <button type="button" class="ns-clear" onclick="document.getElementById(\'ns-preview-transcript\').hidden=false;this.hidden=true">Show transcript</button><p id="ns-preview-transcript" hidden>Hoy sí puedo llegar a las cinco.</p></div>'+choices([['At three',false],['At five',true],['At six',false]]);
+ if(i===1)body.innerHTML='<div class="academy-audio p-4 rounded-2xl border border-hairline"><p class="text-xl font-bold">Hoy sí puedo llegar a las cinco.</p><p>Today I can make it at five.</p>'+audio+'</div><p>Listen, then repeat aloud at the same pace.</p><button type="button" class="ns-check" onclick="nsPreviewFeedback(\'Shadowing practice complete. Pronunciation scoring is available in the full lesson.\')">I repeated it</button>';
+ if(i===2){body.innerHTML='<p>Reflex Clock · <span id="ns-preview-clock">10s</span></p><p class="text-lg font-bold">Puedo llegar a las cinco.</p><p>Change the meaning: I can arrive at six.</p>'+choices([['Puedo llegar a las seis.',true],['Puedo llegar a las cinco.',false],['No puedo llegar.',false]]);nsPreviewDeadline=Date.now()+10000;nsPreviewTimer=setInterval(()=>{const el=document.getElementById('ns-preview-clock');if(!el){clearInterval(nsPreviewTimer);return;}const n=Math.max(0,Math.ceil((nsPreviewDeadline-Date.now())/1000));el.textContent=n+'s';if(!n)clearInterval(nsPreviewTimer);},200);}
+ if(i===3){body.innerHTML='<p>Say: I can arrive at five.</p><div class="ns-drill-answer"><div id="ns-preview-built" class="ns-demo-answer">Tap the words below.</div></div><div class="ns-demo-tiles" id="ns-preview-tiles">'+['cinco.','a','Puedo','las','llegar'].map(w=>'<button type="button" onclick="nsPreviewTile(this)">'+w+'</button>').join('')+'</div><button type="button" class="ns-clear" onclick="nsPreviewStage(3)">Clear</button> <button type="button" class="ns-check" onclick="nsPreviewFeedback(nsPreviewWords.join(\' \')===\'Puedo llegar a las cinco.\'?\'Correct. Well done.\':\'Check the word order and try again.\')">Check sentence</button>';}
+ if(i===4)body.innerHTML='<p class="text-lg font-bold">A friend asks when you can arrive.</p><button type="button" class="ns-audio-button" onclick="playNativeAudio(\'¿A qué hora puedes llegar?\')">▶ Hear your partner</button><p>Answer aloud in Spanish. Say you can arrive at five.</p><button type="button" class="ns-clear" onclick="document.getElementById(\'ns-preview-example\').hidden=false">Show sample response</button><p id="ns-preview-example" hidden>Puedo llegar a las cinco.</p><p>Live microphone interaction is available inside the full lesson.</p>';
+}
+function nsPreviewTile(b){if(b.disabled)return;nsPreviewWords.push(b.textContent);b.disabled=true;document.getElementById('ns-preview-built').textContent=nsPreviewWords.join(' ');}
+function nsPreviewAdvance(){if(nsPreviewIndex===4){startFocusedLesson();return;}nsPreviewStage(nsPreviewIndex+1);}
+nsPreviewStage(0);
+</script></body>
 </html>
