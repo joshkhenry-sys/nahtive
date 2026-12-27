@@ -2653,10 +2653,10 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
     <div class="account-row-body" style="display:grid;gap:12px;color:#334155">
       <p style="margin:0;font-size:14px;line-height:1.55">Request permanent deletion of your account and associated learning history, assessments and personal data. Some records may be retained where required for legal, security or payment purposes.</p>
       <p style="margin:0;font-size:13px;line-height:1.5">If online requests are unavailable, use account deletion support. You will receive confirmation once the request has been processed.</p>
-      <p style="margin:0;font-size:13px;line-height:1.5"><strong>Have a subscription?</strong> Account deletion does not cancel automatic renewal. Cancel through the original provider: <a href="https://apps.apple.com/account/subscriptions" target="_blank" rel="noopener noreferrer">Apple</a>, <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">Google Play</a>, or your Ñahtive web billing settings. You can still request deletion now.</p>
+      <p style="margin:0;font-size:13px;line-height:1.5"><strong>Have a subscription?</strong> When your verified deletion request is processed, your Ñahtive web subscription will be canceled immediately, ending paid access. No refund is issued automatically; contact support about any refund request. Mobile-store subscriptions must be canceled separately through <a href="https://apps.apple.com/account/subscriptions" target="_blank" rel="noopener noreferrer">Apple</a>, <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">Google Play</a>. You can still request deletion now. Canceling a subscription alone does not delete your Ñahtive account.</p>
       <p id="account-deletion-status" role="status" aria-live="polite" style="margin:0;font-size:13px;line-height:1.5">Open to check for an existing request.</p>
       <div id="account-deletion-confirmation" hidden style="display:none;gap:8px">
-        <label for="account-deletion-phrase" style="font-size:13px;font-weight:700;color:#0B1D36">Type DELETE to confirm</label>
+        <label for="account-deletion-phrase" style="font-size:13px;font-weight:700;color:#0B1D36">Type DELETE to confirm account deletion and the web subscription cancellation described above</label>
         <input id="account-deletion-phrase" type="text" autocomplete="off" autocapitalize="characters" maxlength="6" spellcheck="false" oninput="accountDeletionUpdateButton()" style="width:100%;min-height:44px;border:1px solid #64748B;border-radius:8px;padding:10px;color:#0B1D36;background:white">
         <button id="account-deletion-submit" type="button" disabled onclick="submitAccountDeletion()" style="width:100%;min-height:44px;padding:10px 14px;border:1px solid #963823;color:#963823;border-radius:8px;font-weight:700;background:white">Request permanent deletion</button>
       </div>
@@ -7460,7 +7460,7 @@ async function paidAIRequestError(error,fallback){
       accountDeletionBusy=true;accountDeletionReady=false;
       accountDeletionForm(false);accountDeletionMessage('Checking deletion request status…');
       try{
-        const {data,error}=await sbClient.rpc('account_deletion_status_v1');
+        const {data,error}=await sbClient.rpc('account_deletion_status_v2');
         if(!accountDeletionCurrent(owner,version))return;
         if(error)throw new Error('status unavailable');
         paintAccountDeletionReceipt(data);
@@ -7477,7 +7477,7 @@ async function paidAIRequestError(error,fallback){
       accountDeletionBusy=true;accountDeletionReady=false;
       accountDeletionForm(false);accountDeletionMessage('Submitting your deletion request…');
       try{
-        const {data,error}=await sbClient.rpc('submit_account_deletion_request_v1',{p_confirmation:'DELETE'});
+        const {data,error}=await sbClient.rpc('submit_account_deletion_request_v2',{p_confirmation:'DELETE',p_billing_consent:'delete-web-cancel-now-v1'});
         if(!accountDeletionCurrent(owner,version))return;
         if(error||!validAccountDeletionReceipt(data)||!data.pending)throw new Error('no receipt');
         paintAccountDeletionReceipt(data);
