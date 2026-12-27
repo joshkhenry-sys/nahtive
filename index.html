@@ -7477,7 +7477,7 @@ async function paidAIRequestError(error,fallback){
       accountDeletionBusy=true;accountDeletionReady=false;
       accountDeletionForm(false);accountDeletionMessage('Submitting your deletion request…');
       try{
-        const {data,error}=await sbClient.rpc('submit_account_deletion_request_v2',{p_confirmation:'DELETE',p_billing_consent:'delete-web-cancel-now-v1'});
+        const {data,error}=await sbClient.functions.invoke('account-deletion-request',{body:{p_confirmation:'DELETE',p_billing_consent:'delete-web-cancel-now-v1'}});
         if(!accountDeletionCurrent(owner,version))return;
         if(error||!validAccountDeletionReceipt(data)||!data.pending)throw new Error('no receipt');
         paintAccountDeletionReceipt(data);
