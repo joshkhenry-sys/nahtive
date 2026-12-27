@@ -1,9 +1,11 @@
-// Phase 7.5 preflight only. No database client, no sending, no deletion.
-// The production worker and delivery persistence must be wired and verified separately.
+// Only a valid signed Resend delivery event can persist an exact job receipt.
+// The service role key remains in the Edge runtime; no direct deletion is possible here.
 import { createResendDeletionWebhook } from "../_shared/account-deletion-resend.mjs";
-import { createDeletionDeliveryProbeQueue } from "../_shared/account-deletion-email-probe.mjs";
-
+import { createDeletionDeliveryStore } from "../_shared/account-deletion-delivery-store.mjs";
 Deno.serve(createResendDeletionWebhook({
   secret: Deno.env.get("RESEND_WEBHOOK_SECRET"),
-  queue: createDeletionDeliveryProbeQueue(),
+  queue: createDeletionDeliveryStore({
+    projectUrl: Deno.env.get("SUPABASE_URL"),
+    serviceKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+  }),
 }));
