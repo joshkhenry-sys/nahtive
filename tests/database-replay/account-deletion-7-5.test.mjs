@@ -30,10 +30,10 @@ test('request intake is isolated, authenticated, idempotent and never deletes or
    try{return (await db.query(query,args)).rows;}
    finally{await db.exec('reset role');}
   }
-  const status=(owner)=>as('authenticated',owner,'select public.account_deletion_status_v1() as result').then(x=>x[0].result);
-  const submit=(owner,confirmation)=>as('authenticated',owner,'select public.submit_account_deletion_request_v1($1) as result',[confirmation]).then(x=>x[0].result);
-  await assert.rejects(as('anon',A,"select public.submit_account_deletion_request_v1('DELETE')"),e=>e.code==='42501');
-  await assert.rejects(as('authenticated',null,'select public.account_deletion_status_v1()'),e=>e.code==='42501');
+  const status=(owner)=>as('authenticated',owner,'select public.account_deletion_status_v2() as result').then(x=>x[0].result);
+  const submit=(owner,confirmation)=>as('authenticated',owner,'select public.submit_account_deletion_request_v2($1,$2) as result',[confirmation,'delete-web-cancel-now-v1']).then(x=>x[0].result);
+  await assert.rejects(as('anon',A,"select public.submit_account_deletion_request_v2('DELETE','delete-web-cancel-now-v1')"),e=>e.code==='42501');
+  await assert.rejects(as('authenticated',null,'select public.account_deletion_status_v2()'),e=>e.code==='42501');
   await assert.rejects(submit(A,'delete'),e=>e.code==='22023');
   assert.deepEqual(await status(A),{available:false,pending:false,requested_at:null});
   await assert.rejects(submit(A,'DELETE'),e=>e.code==='55000');
@@ -41,7 +41,9 @@ test('request intake is isolated, authenticated, idempotent and never deletes or
   await assert.rejects(as('authenticated',A,'insert into public.account_deletion_requests_v1(user_id) values($1)',[A]),e=>e.code==='42501');
   await db.exec('update nahtive_deletion_private.intake_policy set enabled=true');
   assert.deepEqual(await status(A),{available:true,pending:false,requested_at:null});
-  const first=await submit(A,'DELETE');assert.equal(first.pending,true);assert.ok(Number.isFinite(Date.parse(first.requested_at)));
+  await assert.rejects(as('authenticated',A,"select public.submit_account_deletion_request_v2('DELETE','legacy')"),e=>e.code==='22023');
+  await assert.rejects(as('authenticated',A,"select public.submit_account_deletion_request_v2('DELETE')"),e=>e.code==='42883');
+  const first=await submit(A,'DELETE');assert.equal(first.pending,true);assert.equal((await db.query('select billing_consent_version from public.account_deletion_requests_v1 where user_id=$1',[A])).rows[0].billing_consent_version,'delete-web-cancel-now-v1');assert.ok(Number.isFinite(Date.parse(first.requested_at)));
   assert.deepEqual(await submit(A,'DELETE'),first);
   assert.deepEqual(await status(B),{available:true,pending:false,requested_at:null});
   assert.deepEqual(await as('authenticated',B,'select user_id from public.account_deletion_requests_v1'),[]);
