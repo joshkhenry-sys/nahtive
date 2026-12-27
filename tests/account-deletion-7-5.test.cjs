@@ -10,7 +10,7 @@ function fixture(responses=[]){
   const elements=Object.fromEntries(['details','confirmation','phrase','submit','status','retry'].map(k=>[k,{open:false,hidden:false,disabled:false,style:{},value:'',textContent:''}]));
   const calls=[],state={user:{id:'user-a'}};
   const context=vm.createContext({state,document:{getElementById(id){return elements[id.replace('account-deletion-','')];}},
-    sbClient:{async rpc(name,args){calls.push({name,args});const x=responses.shift();if(typeof x==='function')return x();if(!x)throw Error('unexpected call');return x;}}});
+    sbClient:{async rpc(name,args){calls.push({name,args});const x=responses.shift();if(typeof x==='function')return x();if(!x)throw Error('unexpected call');return x;},functions:{async invoke(name,options){calls.push({name,args:options.body});const x=responses.shift();if(typeof x==='function')return x();if(!x)throw Error('unexpected call');return x;}}}});
   vm.runInContext(code,context);context.resetAccountDeletionOwner();
   async function open(){elements.details.open=true;await context.refreshAccountDeletion();}
   function type(s){elements.phrase.value=s;context.accountDeletionUpdateButton();}
@@ -30,7 +30,7 @@ test('request requires checked status and exact confirmation, then locks duplica
   f.type('delete');assert.equal(f.elements.submit.disabled,true);await f.context.submitAccountDeletion();
   f.type('DELETE');assert.equal(f.elements.submit.disabled,false);
   await f.context.submitAccountDeletion();
-  assert.equal(f.calls.length,2);assert.equal(f.calls[1].name,'submit_account_deletion_request_v2');assert.equal(f.calls[1].args.p_confirmation,'DELETE');assert.equal(f.calls[1].args.p_billing_consent,'delete-web-cancel-now-v1');
+  assert.equal(f.calls.length,2);assert.equal(f.calls[1].name,'account-deletion-request');assert.equal(f.calls[1].args.p_confirmation,'DELETE');assert.equal(f.calls[1].args.p_billing_consent,'delete-web-cancel-now-v1');
   assert.equal(f.elements.confirmation.hidden,true);
   assert.match(f.elements.status.textContent,/not yet been deleted/);
   await f.context.submitAccountDeletion();assert.equal(f.calls.length,2);
