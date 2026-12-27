@@ -2625,6 +2625,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
   <div class="account-profile"><div class="account-avatar"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 21v-2.4a7.2 7.2 0 0 1 14.4 0V21"/></svg></div><h3 id="account-display-name">Your account</h3><p id="account-display-email"></p></div>
   <div class="account-membership-card"><p id="billing-membership" class="text-sm font-bold text-ink" aria-live="polite"></p><p id="account-membership-detail"></p><details><summary class="account-plan-summary">View membership <svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-plan-options"><p id="account-plan-benefits"></p><button id="account-upgrade" type="button" hidden style="background:#F5B800;color:#0B1D36;border-radius:8px;padding:10px 16px;font-weight:700" onclick="openPremiumOffer('header')">Upgrade to Premium · $19.99/mo</button><button id="billing-portal" hidden type="button" class="text-sm font-bold text-ink" onclick="requestBilling('portal')">Manage subscription</button></div></details></div>
   <div class="account-rows">
+  <details class="account-row"><summary><span>Invite a friend</span></summary><div class="account-row-body"><p class="text-sm">Know someone learning Spanish? Share Ñahtive with them.</p><button type="button" class="account-analytics-preferences" onclick="shareNahtiveInvite()">Share Ñahtive</button><p id="invite-share-status" aria-live="polite" class="text-xs text-slateMuted"></p></div></details>
   <details class="account-row"><summary><span>Email preferences</span></summary><div class="account-row-body"><label><input id="lifecycle-email-opt-in" type="checkbox" disabled onchange="saveLifecycleEmailPreference()"> Receive optional learning reminders and welcome emails</label><p id="lifecycle-email-status" aria-live="polite" class="text-xs text-slateMuted">Loading preferences…</p></div></details>
   <details class="account-row"><summary><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#F8F7F3"/><circle cx="15" cy="12" r="2" fill="#F8F7F3"/><circle cx="10" cy="18" r="2" fill="#F8F7F3"/></svg><span>Learning preferences</span><svg class="account-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div class="account-row-body"><section id="learning-intelligence-settings" class="hidden rounded-2xl border border-hairline bg-subtle/50 p-4 space-y-4">
         
@@ -7364,6 +7365,16 @@ async function paidAIRequestError(error,fallback){
         if(error)throw error;
         status.textContent=optedIn?'Email preference saved.':'Optional emails turned off.';box.disabled=false;
       }catch{if(version===lifecyclePreferenceVersion&&state.user?.id===owner){await loadLifecycleEmailPreference();if(state.user?.id===owner)status.textContent='Could not save. Please try again.';}}
+    }
+    async function shareNahtiveInvite(){
+      const url='https://nahtive.com/?utm_source=referral&utm_medium=referral&utm_campaign=learner_invite';
+      const status=document.getElementById('invite-share-status');
+      if(!status)return;
+      try{
+        if(navigator.share){await navigator.share({title:'Ñahtive',text:'Learn practical Spanish with Ñahtive.',url});status.textContent='';return;}
+        if(navigator.clipboard){await navigator.clipboard.writeText(url);status.textContent='Invite link copied.';return;}
+      }catch(error){if(error?.name==='AbortError')return;}
+      status.textContent=url;
     }
     function closeAccountModal() {
       const modal = document.getElementById('account-modal');
