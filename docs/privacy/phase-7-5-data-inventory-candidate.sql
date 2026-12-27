@@ -1,7 +1,7 @@
 -- Read-only, job-bound verification candidate. Apply after intake, queue and checkout
 -- candidates. This is NOT an admission fence or a retention decision.
 begin;
-create function public.account_deletion_data_inventory_v1(p_job_id uuid,p_claim uuid)
+create function nahtive_deletion_private.data_inventory(p_job_id uuid,p_claim uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  j public.account_deletion_jobs_v1%rowtype;
@@ -74,6 +74,11 @@ begin
  'requestExists',exists(select 1 from public.account_deletion_requests_v1 r where r.user_id=j.user_id));
 end;
 $$;
+revoke all on function nahtive_deletion_private.data_inventory(uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function nahtive_deletion_private.data_inventory(uuid,uuid) to service_role;
+create function public.account_deletion_data_inventory_v1(p_job_id uuid,p_claim uuid)
+returns jsonb language sql security invoker set search_path='' as
+$$select nahtive_deletion_private.data_inventory(p_job_id,p_claim)$$;
 revoke all on function public.account_deletion_data_inventory_v1(uuid,uuid) from public,anon,authenticated,service_role;
 grant execute on function public.account_deletion_data_inventory_v1(uuid,uuid) to service_role;
 commit;
