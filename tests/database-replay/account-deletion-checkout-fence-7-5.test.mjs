@@ -47,6 +47,21 @@ test('checkout admission fence records in-flight Stripe calls and blocks new che
   assert.equal(await record(B,P,'bps_syntheticPortal'),true);
   assert.equal(await close(B,P,'bps_syntheticPortal'),false);
   assert.deepEqual(await state(B),{pending_deletion:false,unresolved_admissions:1});
+  // Live delta preserves normal billing retries after abandoned sessions,
+  // while pending deletion continues to block all new provider admissions.
+  await db.exec(await readFile(new URL('../../docs/privacy/phase-7-5-account-deletion-worker-candidate.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../../docs/privacy/phase-7-5-billing-admission-live.sql',import.meta.url),'utf8'));
+  assert.equal(await begin(B,Q),true);
+  assert.equal(await begin(A,'00000000-0000-4000-8000-000000000006'),false);
+  assert.equal(await begin(B,Q),false);
+  await db.exec('update public.account_deletion_worker_policy_v1 set enabled=true');
+  await as('authenticated',B,"select public.submit_account_deletion_request_v2('DELETE','delete-web-cancel-now-v1')");
+  const job=(await as('service_role',null,'select public.claim_account_deletion_job_v1() as j'))[0].j;
+  assert.equal(job.user_id,A);
+  assert.equal(await rpc('account_deletion_billing_admissions_v1',[B,job.job_id,job.claim_token]),null);
+  assert.equal(await rpc('account_deletion_billing_admissions_v1',[A,job.job_id,Q]),null);
+  assert.deepEqual((await rpc('account_deletion_billing_admissions_v1',[A,job.job_id,job.claim_token])).admissions,[]);
+  await assert.rejects(as('authenticated',A,'select public.account_deletion_billing_admissions_v1($1,$2,$3)',[A,job.job_id,job.claim_token]),e=>e.code==='42501');
   // Fixture only: stale token after hard deletion cannot create an admission.
   await db.query('delete from auth.users where id=$1',[A]);
   assert.equal(await begin(A,Q),false);
