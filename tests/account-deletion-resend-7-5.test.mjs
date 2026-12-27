@@ -47,7 +47,7 @@ test('webhook must carry a valid fresh signature and a delivered event bound to 
 
 test('preflight webhook acknowledges only the provider synthetic address and cannot touch customer data',async()=>{
  const {createDeletionDeliveryProbeQueue}=await import('../supabase/functions/_shared/account-deletion-email-probe.mjs');
- const raw=new Uint8Array(32).fill(42),secret='whsec_'+Buffer.from(raw).toString('base64'),id='msg_probe',timestamp=String(now/1000);
+ const raw=new Uint8Array(24).fill(42),secret='whsec_'+Buffer.from(raw).toString('base64'),id='msg_probe',timestamp=String(now/1000);
  const key=await crypto.subtle.importKey('raw',raw,{name:'HMAC',hash:'SHA-256'},false,['sign']);
  const handler=createResendDeletionWebhook({secret,now:()=>now,queue:createDeletionDeliveryProbeQueue()});
  async function request(recipient,tamper=false){
