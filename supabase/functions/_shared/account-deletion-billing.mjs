@@ -44,7 +44,8 @@ export function createStripeDeletionReader({apiKey,liveMode,fetchImpl=fetch,maxP
  return {
   subscriptions:customer=>list('subscriptions',customer,{status:'all'},'sub_'),
   checkoutSessions:customer=>list('checkout/sessions',customer,{},'cs_'),
-  invoices:customer=>list('invoices',customer,{},'in_')
+  invoices:customer=>list('invoices',customer,{},'in_'),
+  pendingInvoiceItems:customer=>list('invoiceitems',customer,{pending:'true'},'ii_')
  };
 }
 
