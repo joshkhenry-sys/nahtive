@@ -30,7 +30,7 @@ test('durable queue claims only explicit requests, policy defaults disabled, rol
    try{return (await db.query(query,args)).rows;}finally{await db.exec('reset role');}
   }
   const rpc=async(name,args=[])=> (await as('service_role',null,'select public.'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') as out',args))[0].out;
-  await as('authenticated',A,"select public.submit_account_deletion_request_v1('DELETE')");
+  await as('authenticated',A,"select public.submit_account_deletion_request_v2('DELETE','delete-web-cancel-now-v1')");
   assert.equal(await rpc('claim_account_deletion_job_v1'),null);
   await assert.rejects(as('authenticated',A,'select public.claim_account_deletion_job_v1()'),e=>e.code==='42501');
   await assert.rejects(as('authenticated',A,'select * from public.account_deletion_jobs_v1'),e=>e.code==='42501');
