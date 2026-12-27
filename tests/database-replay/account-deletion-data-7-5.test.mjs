@@ -34,10 +34,15 @@ test('job-scoped database inventory detects residual data, schema drift and real
    await db.exec('create table '+table+'(user_id uuid references auth.users(id) on delete cascade)');
   }
   await db.exec(await read('account-deletion'));await db.exec(await read('account-deletion-worker'));await db.exec(await read('checkout-fence'));await db.exec(inventory);
+  await db.exec(await readFile(new URL('../../docs/privacy/phase-7-5-legacy-live-admission.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../../docs/privacy/phase-7-5-legacy-live-inventory.sql',import.meta.url),'utf8'));
   await db.query('insert into auth.users values($1),($2)',[A,B]);
   await db.query("insert into public.billing_entitlements values($1,'none'),($2,'none')",[A,B]);
   await db.query('insert into public.learner_profiles values($1),($2)',[A,B]);
   await db.query("insert into storage.objects values(null,null,'shared/audio.mp3'),($1::uuid,$1::uuid::text,'private.mp3')",[B]);
+  const opA='00000000-0000-4000-8000-000000000011',opB='00000000-0000-4000-8000-000000000012';
+  assert.equal((await db.query("select public.begin_deletion_legacy_live_v1($1,$2,'lesson') as ok",[A,opA])).rows[0].ok,true);
+  assert.equal((await db.query("select public.begin_deletion_legacy_live_v1($1,$2,'assessment') as ok",[B,opB])).rows[0].ok,true);
   await db.exec('update nahtive_deletion_private.intake_policy set enabled=true');
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[A]);await db.exec('set role authenticated');
   await db.query("select public.submit_account_deletion_request_v2('DELETE','delete-web-cancel-now-v1')");await db.exec('reset role');
@@ -47,6 +52,16 @@ test('job-scoped database inventory detects residual data, schema drift and real
   const snapshot=()=>rpc('account_deletion_data_inventory_v1',[job.job_id,job.claim_token]);
   const adapter=createDeletionDataReader({queue:{stillOwned:async()=>true},db:{rpc:async(n,a)=>({data:await rpc(n,[a.p_job_id,a.p_claim])})}});
   assert.equal((await snapshot()).schemaKnown,true);
+  assert.equal((await snapshot()).residualRows,1);
+  assert.equal(await rpc('begin_deletion_legacy_live_v1',[A,opB,'lesson']),false);
+  assert.equal(await rpc('bind_deletion_legacy_live_v1',[A,opA,'live_fixture_A']),true);
+  assert.equal(await rpc('bind_deletion_legacy_live_v1',[A,opA,'live_fixture_wrong']),false);
+  assert.equal(await rpc('finish_deletion_legacy_live_v1',[B,opA,'live_fixture_A']),false);
+  assert.equal(await rpc('finish_deletion_legacy_live_v1',[A,opA,'live_fixture_wrong']),false);
+  assert.equal((await snapshot()).residualRows,1);
+  assert.equal(await rpc('finish_deletion_legacy_live_v1',[A,opA,'live_fixture_A']),true);
+  assert.equal((await snapshot()).residualRows,0);
+  assert.equal((await db.query('select count(*)::int as n from nahtive_deletion_private.legacy_live_admissions where user_id=$1',[B])).rows[0].n,1);
   assert.equal((await adapter(job)).storageCleared,true);
   await db.query('insert into public.ai_service_daily_usage values($1),($2)',[A,B]);
   await db.query("insert into storage.objects values(null,null,$1)",[A+'/orphan.mp3']);
@@ -56,7 +71,7 @@ test('job-scoped database inventory detects residual data, schema drift and real
   assert.equal((await adapter(job)).known,false);
   await db.exec('drop table public.new_personal_data');
   await db.exec('set role authenticated');
-  try{await assert.rejects(db.query('select public.account_deletion_data_inventory_v1($1,$2)',[job.job_id,job.claim_token]),e=>e.code==='42501');}finally{await db.exec('reset role');}
+  try{await assert.rejects(db.query('select public.account_deletion_data_inventory_v1($1,$2)',[job.job_id,job.claim_token]),e=>e.code==='42501');await assert.rejects(db.query('select public.finish_deletion_legacy_live_v1($1,$2,$3)',[B,opB,'anything']),e=>e.code==='42501');}finally{await db.exec('reset role');}
   assert.equal(await rpc('account_deletion_data_inventory_v1',[job.job_id,B]),null);
   // Test-only cleanup and hard Auth deletion, no provider or production calls.
   await db.query('delete from public.ai_service_daily_usage where actor=$1',[A]);
