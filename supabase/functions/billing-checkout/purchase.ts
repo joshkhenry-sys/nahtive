@@ -19,3 +19,4 @@ export async function purchaseFromSession(session: any, userId: string, priceId:
   const transaction_id = "np_" + Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
   return { transaction_id, currency, value: (total-tax)/units };
 }
+
