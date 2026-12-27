@@ -33,7 +33,7 @@ test('checkout admission fence records in-flight Stripe calls and blocks new che
   assert.equal(await begin(A,O),true);
   assert.equal(await begin(A,P),false);
   assert.equal(await begin(B,P,'portal'),true);
-  await as('authenticated',A,"select public.submit_account_deletion_request_v1('DELETE')");
+  await as('authenticated',A,"select public.submit_account_deletion_request_v2('DELETE','delete-web-cancel-now-v1')");
   assert.equal(await begin(A,Q),false);
   assert.deepEqual(await state(A),{pending_deletion:true,unresolved_admissions:1});
   assert.equal(await record(B,O,'cs_test_syntheticA'),false);
