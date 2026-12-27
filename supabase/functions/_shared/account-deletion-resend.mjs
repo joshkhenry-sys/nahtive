@@ -37,7 +37,7 @@ export async function verifyResendDeletionDelivery({payload,headers,secret,now=D
   const id=headers.get('svix-id'),ts=headers.get('svix-timestamp'),sig=headers.get('svix-signature');
   if(!id||!ts||!/^[0-9]{1,12}$/.test(ts)||Math.abs(now-Number(ts)*1000)>300000||!sig||sig.length>4096)return null;
   const raw=Uint8Array.from(atob(secret.slice(6)),c=>c.charCodeAt(0));
-  if(raw.length<32)return null;
+  if(raw.length<24)return null; // Svix documents 24-byte signing secrets; HMAC-SHA256 output remains 32 bytes.
   const key=await crypto.subtle.importKey('raw',raw,{name:'HMAC',hash:'SHA-256'},false,['verify']);
   const message=new TextEncoder().encode(id+'.'+ts+'.'+payload);
   let verified=false;
