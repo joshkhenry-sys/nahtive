@@ -61,3 +61,19 @@ test('preflight webhook acknowledges only the provider synthetic address and can
  assert.equal((await handler(await request('delivered@resend.dev'))).status,204);
  assert.equal((await createResendDeletionWebhook({queue:createDeletionDeliveryProbeQueue()})(await request('delivered@resend.dev'))).status,503);
 });
+
+test('production receipt store sends only exact verified receipt RPC; fails closed on misconfiguration and mismatched receipt',async()=>{
+ const {createDeletionDeliveryStore}=await import('../supabase/functions/_shared/account-deletion-delivery-store.mjs');
+ let calls=0;let match=true;
+ const store=createDeletionDeliveryStore({projectUrl:'https://synthetic.supabase.co',serviceKey:'fixture-key-not-real-0000000000000000000',fetchImpl:async(url,options)=>{
+  calls++;assert.equal(url,'https://synthetic.supabase.co/rest/v1/rpc/record_account_deletion_delivery_v1');
+  assert.equal(options.method,'POST');assert.equal(options.redirect,'error');
+  assert.deepEqual(JSON.parse(options.body),{p_provider_id:M,p_recipient:mail});
+  return Response.json(match);
+ }});
+ assert.equal(await store.recordDelivery(M,'delivered@resend.dev'),true);assert.equal(calls,0);
+ assert.equal(await store.recordDelivery('invalid',mail),false);assert.equal(calls,0);
+ assert.equal(await store.recordDelivery(M,mail),true);match=false;
+ assert.equal(await store.recordDelivery(M,mail),false);assert.equal(calls,2);
+ assert.equal(await createDeletionDeliveryStore().recordDelivery(M,mail),false);
+});
