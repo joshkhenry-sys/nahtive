@@ -7878,9 +7878,9 @@ function initPublicLessonPreview(){
  state.activeLesson=lesson;state.step=1;state.labIndex=0;state.labResults=[];state.labFirstResults=[];state.p7GrammarHelp=[];state._step1Opts=lesson.blindListening.options;prepareAssembleTiles(lesson);
  const draw=()=>{renderLessonStep();const btn=document.getElementById('lesson-primary-btn');btn.disabled=false;btn.textContent=state.step===1&&!state.step1Submitted?'Check answer':state.step===5?'Restart preview':'Next activity →';};
  document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!b.closest('#view-lesson'))return;const code=b.getAttribute('onclick')||'';if(b.id==='lesson-primary-btn'){ev.preventDefault();ev.stopImmediatePropagation();if(state.step===1&&!state.step1Submitted){if(!state.step1Answer){document.getElementById('lesson-dock-status').textContent='Select an answer first.';return;}state.step1Submitted=true;state.step1TranscriptUnlocked=true;state.step1Correct=state.step1Answer===lesson.blindListening.correct;}else{state.step=state.step===5?1:state.step+1;if(state.step===1){state.step1Submitted=false;state.step1Answer=null;state.step1TranscriptUnlocked=false;}}draw();return;}
- if(/^(selectStage1Option|unlockStage1Transcript|switchSpeechStudio|revealStage2Phrase)\(/.test(code)){return;}
+ if(b.hasAttribute('data-stage1-choice')||/^(selectStage1Option|unlockStage1Transcript|switchSpeechStudio|revealStage2Phrase)\(/.test(code)){return;}
  if(/^(playNativeAudio|playShadowSentence|replayLastAudio)\(/.test(code)){return;}
- ev.preventDefault();ev.stopImmediatePropagation();document.getElementById('lesson-dock-status').textContent='This control is available in the full lesson. Use Next activity to explore the preview.';
+ ev.preventDefault();ev.stopImmediatePropagation();if(b.id==='shadow-record'||/recordShadowSpeech|startLiveConversation|startLessonTurnConversation/.test(code)){document.getElementById('lesson-dock-status').textContent='Sign in to practice with your microphone.';}
  },true);
  draw();
 }
