@@ -20,11 +20,11 @@ Deno.serve(createScheduledDeletionHandler({
   const results=await Promise.all(paths.map(async ([name,path])=>{
    try{
     const r=await fetch("https://api.stripe.com/v1/"+path,{headers:{Authorization:"Bearer "+stripe,"Stripe-Version":"2026-12-16.endive"},redirect:"error",signal:AbortSignal.timeout(8000)});
-    if(!r.ok)return name;const v=await r.json();
-    return v?.object==="list"&&Array.isArray(v.data)&&v.data.every((x:any)=>x.livemode===true)?null:name;
-   }catch{return name;}
+    if(!r.ok)return {name,reason:"http_"+r.status};const v=await r.json();
+    return v?.object==="list"&&Array.isArray(v.data)&&v.data.every((x:any)=>x.livemode===true)?null:{name,reason:"invalid_list_or_mode"};
+   }catch{return {name,reason:"transport_or_parse"};}
   }));
-  const missing=results.filter(Boolean);return {configured:missing.length===0,missing};
+  const failures=results.filter((x):x is {name:string,reason:string}=>x!==null);return {configured:failures.length===0,missing:failures.map(x=>x.name),failures};
  },
  build:()=>createProductionDeletionWorker({
    db,stripeKey:Deno.env.get("STRIPE_DELETION_RESTRICTED_KEY")||Deno.env.get("STRIPE_SECRET_KEY"),
