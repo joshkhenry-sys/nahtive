@@ -51,6 +51,8 @@ begin
   if not exists(select 1 from nahtive_deletion_private.intake_policy where singleton and enabled for share) then
     raise exception 'deletion_intake_unavailable' using errcode='55000';
   end if;
+  -- Serialize with checkout admission for this exact owner.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_owner::text,7505));
   insert into public.account_deletion_requests_v1(user_id) values(v_owner) on conflict(user_id) do nothing;
   return nahtive_deletion_private.status();
 end;
