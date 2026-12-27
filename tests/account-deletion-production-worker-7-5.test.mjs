@@ -24,6 +24,7 @@ function fixture(paid){
     case 'account_deletion_runtime_state_v1': data=state();break;
     case 'account_deletion_billing_admissions_v1': data={owner:A,jobId:J,requestExists:identity,admissions:[]};break;
     case 'record_account_deletion_billing_verified_v1': billingCheckpoint=true;data=true;break;
+    case 'clean_account_deletion_converse_v1': calls.push('voice-cleanup');data={owner:A,jobId:J,converseResidualCleared:true};break;
     case 'clean_account_deletion_learning_v1': calls.push('cleanup');data={owner:A,jobId:J,learningResidualCleared:true};break;
     case 'account_deletion_data_inventory_v1': data={owner:A,jobId:J,schemaKnown:true,identityAbsent:!identity,requestExists:identity,cascadeRows:identity?1:0,residualRows:0,storageRows:0};break;
     case 'advance_account_deletion_job_v1': assert.equal(args.p_from,phase);phase=args.p_to;if(args.p_email)completionEmail=args.p_email;data=true;break;
@@ -54,7 +55,7 @@ for(const paid of [false,true])test('production composition traverses verified '
  assert.deepEqual(await f.run(),{status:'advanced'});
  assert.deepEqual(await f.run(),{status:'advanced'});
  assert.deepEqual(await f.run(),{status:'retry'});
- assert.deepEqual(f.calls,paid?['stripe-cancel','cleanup','auth-delete','email']:['cleanup','auth-delete','email']);
+ assert.deepEqual(f.calls,paid?['stripe-cancel','voice-cleanup','cleanup','auth-delete','email']:['voice-cleanup','cleanup','auth-delete','email']);
  f.deliver();assert.deepEqual(await f.run(),{status:'complete'});
  assert.deepEqual(await f.run(),{status:'idle'});
 });
