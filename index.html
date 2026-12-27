@@ -2462,20 +2462,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 
 
       <!-- TRY IT YOURSELF: TEXT + AUDIO, NO DECORATIVE IMAGERY -->
-      <section id="spanish-drill-studio" class="ns-drill-studio" aria-labelledby="ns-drill-title">
-<div class="ns-drill-heading"><div><h2 id="ns-drill-title">Experience a Ñahtive lesson.</h2><p>Five stages. One real-world situation. Practice making plans in Spanish.</p></div></div>
-<div class="ns-drill-tabs" role="group" aria-label="Lesson preview stages" style="flex-wrap:wrap">
-<button type="button" data-preview-stage="0" aria-pressed="true" class="active" onclick="nsPreviewStage(0)">1. Key details</button><button type="button" data-preview-stage="1" aria-pressed="false" class="" onclick="nsPreviewStage(1)">2. Speech Studio</button><button type="button" data-preview-stage="2" aria-pressed="false" class="" onclick="nsPreviewStage(2)">3. Reflex Clock</button><button type="button" data-preview-stage="3" aria-pressed="false" class="" onclick="nsPreviewStage(3)">4. Build a sentence</button><button type="button" data-preview-stage="4" aria-pressed="false" class="" onclick="nsPreviewStage(4)">5. Live exchange</button>
-</div>
-<div class="ns-drill-panel" id="ns-preview-panel" style="text-align:left">
-<p class="ns-kicker" id="ns-preview-count">STAGE 1 OF 5 · A1</p>
-<h3 id="ns-preview-title">What time can the speaker arrive?</h3>
-<div id="ns-preview-body"></div>
-<p id="ns-preview-feedback" role="status" style="min-height:24px;color:#334155;margin:12px 0"></p>
-<div class="ns-drill-footer"><button type="button" class="ns-clear" onclick="nsPreviewStage(Math.max(0,nsPreviewIndex-1))">Previous</button><button type="button" class="ns-check" id="ns-preview-next" onclick="nsPreviewAdvance()">Next stage →</button></div>
-</div><p style="font-size:13px;color:#475569;margin:16px 0">Interactive sample. The full lesson includes pronunciation feedback, timed retrieval and live speaking practice.</p>
-<button type="button" class="editorial-cta" onclick="startFocusedLesson()">Start a real lesson →</button>
-</section>
+      <section id="spanish-drill-studio" class="ns-drill-studio" aria-labelledby="ns-drill-title"><div class="ns-drill-heading"><div><h2 id="ns-drill-title">Experience a Ñahtive lesson.</h2><p>Explore the actual lesson interface with a sample activity.</p></div></div><iframe title="Interactive Ñahtive lesson preview" src="/?lesson-preview=1" loading="lazy" style="display:block;width:100%;max-width:768px;height:760px;border:1px solid #DED8CE;border-radius:18px;margin:0 auto;background:#FAF8F5" allow="autoplay"></iframe><p style="text-align:center;margin:16px 0;color:#475569">Sample lesson · Live speaking and assessed practice are available in the full lesson.</p><button type="button" class="editorial-cta" onclick="startFocusedLesson()">Start a real lesson →</button></section>
 
       <!-- DYNAMIC INTERACTIVE TRAINING LOOP EXPLORER -->
       
@@ -6267,6 +6254,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
     }
 
     function saveActiveSession() {
+      if(new URLSearchParams(location.search).get("lesson-preview")==="1")return;
       try {
         if (!state.activeLesson) {
           sessionStorage.removeItem(learnerStorageKey(KEYS.ACTIVE_SESSION));
@@ -7818,6 +7806,7 @@ async function paidAIRequestError(error,fallback){
     });
 
     document.addEventListener('DOMContentLoaded', async () => {
+      if(new URLSearchParams(location.search).get('lesson-preview')==='1'){try{initPublicLessonPreview();}finally{document.documentElement.classList.remove('session-restoring');}return;}
       renderMethodExplorer();
       loadProgress();
       renderPlanUi();
@@ -7883,27 +7872,17 @@ async function paidAIRequestError(error,fallback){
     })();
   </script>
 <script>document.querySelectorAll('[data-method-phase]').forEach(button=>button.addEventListener('click',()=>{const examples=[['¿Dónde está la estación?','Where is the station?'],['¿Dónde está el mercado?','Where is the market?'],['Disculpe, ¿cómo llego al mercado desde aquí?','Excuse me, how do I get to the market from here?']];const n=Number(button.dataset.methodPhase);document.querySelectorAll('[data-method-phase]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const panel=document.querySelector('.culture-experience');panel.querySelector('strong').textContent=examples[n][0];panel.querySelector('span').textContent=examples[n][1];if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:350});}));</script><script>
-let nsPreviewIndex=0,nsPreviewWords=[],nsPreviewDeadline=0,nsPreviewTimer=null;
-const nsPreviewTitles=['What time can the speaker arrive?','Listen and shadow','Change the sentence','Build the sentence','Respond in Spanish'];
-function nsPreviewFeedback(message){document.getElementById('ns-preview-feedback').textContent=message;}
-function nsPreviewAnswer(button,correct){const group=button.parentElement;group.querySelectorAll('button').forEach(b=>{b.removeAttribute('data-correct');b.setAttribute('aria-pressed',String(b===button));});button.dataset.correct=String(correct);nsPreviewFeedback(correct?'Correct. Well done.':'Not quite. Try again.');}
-function nsPreviewStage(i){
- clearInterval(nsPreviewTimer);nsPreviewIndex=i;nsPreviewWords=[];nsPreviewFeedback('');
- document.querySelectorAll('[data-preview-stage]').forEach(b=>{const active=Number(b.dataset.previewStage)===i;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
- document.getElementById('ns-preview-count').textContent='STAGE '+(i+1)+' OF 5 · A1';
- document.getElementById('ns-preview-title').textContent=nsPreviewTitles[i];
- document.getElementById('ns-preview-next').textContent=i===4?'Start learning →':'Next stage →';
- const body=document.getElementById('ns-preview-body');
- const audio='<button type="button" class="ns-audio-button" onclick="playNativeAudio(\'Hoy sí puedo llegar a las cinco.\')">▶ Listen</button>';
- const choices=(items)=>'<div class="ns-reply-options">'+items.map(([t,c])=>'<button type="button" aria-pressed="false" onclick="nsPreviewAnswer(this,'+c+')">'+t+'</button>').join('')+'</div>';
- if(i===0)body.innerHTML='<div class="academy-audio p-4 rounded-2xl border border-hairline"><p>Transcript hidden while you decode by ear.</p>'+audio+' <button type="button" class="ns-clear" onclick="document.getElementById(\'ns-preview-transcript\').hidden=false;this.hidden=true">Show transcript</button><p id="ns-preview-transcript" hidden>Hoy sí puedo llegar a las cinco.</p></div>'+choices([['At three',false],['At five',true],['At six',false]]);
- if(i===1)body.innerHTML='<div class="academy-audio p-4 rounded-2xl border border-hairline"><p class="text-xl font-bold">Hoy sí puedo llegar a las cinco.</p><p>Today I can make it at five.</p>'+audio+'</div><p>Listen, then repeat aloud at the same pace.</p><button type="button" class="ns-check" onclick="nsPreviewFeedback(\'Shadowing practice complete. Pronunciation scoring is available in the full lesson.\')">I repeated it</button>';
- if(i===2){body.innerHTML='<p>Reflex Clock · <span id="ns-preview-clock">10s</span></p><p class="text-lg font-bold">Puedo llegar a las cinco.</p><p>Change the meaning: I can arrive at six.</p>'+choices([['Puedo llegar a las seis.',true],['Puedo llegar a las cinco.',false],['No puedo llegar.',false]]);nsPreviewDeadline=Date.now()+10000;nsPreviewTimer=setInterval(()=>{const el=document.getElementById('ns-preview-clock');if(!el){clearInterval(nsPreviewTimer);return;}const n=Math.max(0,Math.ceil((nsPreviewDeadline-Date.now())/1000));el.textContent=n+'s';if(!n)clearInterval(nsPreviewTimer);},200);}
- if(i===3){body.innerHTML='<p>Say: I can arrive at five.</p><div class="ns-drill-answer"><div id="ns-preview-built" class="ns-demo-answer">Tap the words below.</div></div><div class="ns-demo-tiles" id="ns-preview-tiles">'+['cinco.','a','Puedo','las','llegar'].map(w=>'<button type="button" onclick="nsPreviewTile(this)">'+w+'</button>').join('')+'</div><button type="button" class="ns-clear" onclick="nsPreviewStage(3)">Clear</button> <button type="button" class="ns-check" onclick="nsPreviewFeedback(nsPreviewWords.join(\' \')===\'Puedo llegar a las cinco.\'?\'Correct. Well done.\':\'Check the word order and try again.\')">Check sentence</button>';}
- if(i===4)body.innerHTML='<p class="text-lg font-bold">A friend asks when you can arrive.</p><button type="button" class="ns-audio-button" onclick="playNativeAudio(\'¿A qué hora puedes llegar?\')">▶ Hear your partner</button><p>Answer aloud in Spanish. Say you can arrive at five.</p><button type="button" class="ns-clear" onclick="document.getElementById(\'ns-preview-example\').hidden=false">Show sample response</button><p id="ns-preview-example" hidden>Puedo llegar a las cinco.</p><p>Live microphone interaction is available inside the full lesson.</p>';
+function initPublicLessonPreview(){
+ const lesson={id:'public-preview',level:'A1',title:'Making plans',qualityVersion:7,blindListening:{activityType:'detail',contextEn:'A friend confirms a meeting time.',promptEs:'Hoy sí puedo llegar a las cinco.',questionEn:'What time can the speaker arrive?',options:['At three','At five','At six'],correct:'At five',explanation:'A las cinco means at five.',elisionNote:''},chunkDrill:{chunkEs:'Puedo llegar a las cinco.',meaningEn:'I can arrive at five.',shadowEs:'Puedo llegar a las cinco.',shadowEn:'I can arrive at five.',practiceMode:'shadow',vocabulary:[{es:'llegar',en:'to arrive',usage:'Puedo llegar.'}]},patternDrill:{baseEs:'Puedo llegar a las cinco.',cueEn:'Change the time to six.',correct:'Puedo llegar a las seis.',options:['Puedo llegar a las seis.','Puedo llegar a las cinco.'],explanation:'Use a las seis for six o’clock.',activityType:'transformation'},patternPractice:{baseEs:'Puedo llegar a las seis.',cueEn:'Change the time to three.',correct:'Puedo llegar a las tres.',options:['Puedo llegar a las tres.','Puedo llegar a las seis.'],explanation:'Use a las tres.',activityType:'transformation'},assemble:{targetEs:'Puedo llegar a las cinco.',promptEn:'I can arrive at five.',tiles:['cinco.','a','Puedo','las','llegar'],tileMode:'word',acceptedResponses:[]},opiScenario:{situationEn:'A friend asks when you can arrive.',targetEs:'Puedo llegar a las cinco.',hintEn:'Say you can arrive at five.'}};
+ document.getElementById('view-home').remove();document.getElementById('view-lesson').classList.remove('hidden');
+ state.activeLesson=lesson;state.step=1;state.labIndex=0;state.labResults=[];state.labFirstResults=[];state.p7GrammarHelp=[];state._step1Opts=lesson.blindListening.options;prepareAssembleTiles(lesson);
+ const draw=()=>{renderLessonStep();const btn=document.getElementById('lesson-primary-btn');btn.disabled=false;btn.textContent=state.step===1&&!state.step1Submitted?'Check answer':state.step===5?'Restart preview':'Next activity →';};
+ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!b.closest('#view-lesson'))return;const code=b.getAttribute('onclick')||'';if(b.id==='lesson-primary-btn'){ev.preventDefault();ev.stopImmediatePropagation();if(state.step===1&&!state.step1Submitted){if(!state.step1Answer){document.getElementById('lesson-dock-status').textContent='Select an answer first.';return;}state.step1Submitted=true;state.step1TranscriptUnlocked=true;state.step1Correct=state.step1Answer===lesson.blindListening.correct;}else{state.step=state.step===5?1:state.step+1;if(state.step===1){state.step1Submitted=false;state.step1Answer=null;state.step1TranscriptUnlocked=false;}}draw();return;}
+ if(/^(selectStage1Option|unlockStage1Transcript|switchSpeechStudio|revealStage2Phrase)\(/.test(code)){return;}
+ if(/^(playNativeAudio|playShadowSentence|replayLastAudio)\(/.test(code)){return;}
+ ev.preventDefault();ev.stopImmediatePropagation();document.getElementById('lesson-dock-status').textContent='This control is available in the full lesson. Use Next activity to explore the preview.';
+ },true);
+ draw();
 }
-function nsPreviewTile(b){if(b.disabled)return;nsPreviewWords.push(b.textContent);b.disabled=true;document.getElementById('ns-preview-built').textContent=nsPreviewWords.join(' ');}
-function nsPreviewAdvance(){if(nsPreviewIndex===4){startFocusedLesson();return;}nsPreviewStage(nsPreviewIndex+1);}
-nsPreviewStage(0);
 </script></body>
 </html>
