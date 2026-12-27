@@ -17,7 +17,8 @@ export function createScheduledDeletionHandler({verify,ready,build,checkConfigur
      const ready=c===true||c?.configured===true;
      const allowed=new Set(['restricted_key','resend','subscriptions','checkout_sessions','invoices','invoice_items','payment_intents','charges','subscription_schedules']);
      const missing=Array.isArray(c?.missing)?c.missing.filter(x=>allowed.has(x)):[];
-     return new Response(JSON.stringify({status:ready?'disabled_configuration_present':'disabled_configuration_missing',missing}),{status:200,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+     const failures=Array.isArray(c?.failures)?c.failures.filter(x=>missing.includes(x?.name)&&typeof x?.reason==='string'&&/^(http_[1-5][0-9]{2}|invalid_list_or_mode|transport_or_parse)$/.test(x.reason)).map(({name,reason})=>({name,reason})):[];
+     return new Response(JSON.stringify({status:ready?'disabled_configuration_present':'disabled_configuration_missing',missing,failures}),{status:200,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
     }
     return reply(200,'disabled');
    }
