@@ -21,6 +21,13 @@ Apple permits reasonable processing time, provided the app gives a timeframe and
 
 Provider documentation: https://resend.com/docs/api-reference/emails/send-email ; https://resend.com/docs/webhooks/verify-webhooks-requests ; https://resend.com/changelog/idempotency-keys .
 
+
+### December 26, 2026 — live email preflight
+- Owner verified the root domain in Resend and configured `RESEND_API_KEY`, `RESEND_FROM_EMAIL=noreply@nahtive.com`, and `RESEND_WEBHOOK_SECRET` in Supabase Edge Function secrets. No secrets are stored here.
+- Deployed `account-deletion-email-webhook` with Svix signature verification and an explicitly synthetic-only delivery sink. It has no database client and cannot modify account or billing records. The sender test was limited to Resend's `delivered@resend.dev` address, with an expiring authenticated trigger and stable idempotency key. The temporary send endpoint is now inert (410 handler, JWT enforced).
+- API accepted the synthetic send. Initial signed callbacks returned 401 because the verifier required a 32-byte key; corrected to support Svix's documented 24-byte signing-key example while keeping HMAC-SHA256 signature verification and replay limits. A second synthetic test was accepted, and the Svix delivery callback subsequently returned HTTP 204 (observed in Supabase edge logs). This is simulated provider delivery, not delivery to a real recipient or proof of account deletion.
+- No actual account data was deleted, no customer was emailed, and no worker, scheduler, intake or migration was activated. Replace the synthetic sink with the verified real queue adapter only after the production gates are complete.
+
 ## Intake and operations
 - Apply the reviewed candidate SQL only after local role tests pass and the release plan is approved. It adds self-only RLS and two authenticated invoker RPCs, with intake closed by default. Apply the separate worker candidate after it; it adds a service-only job queue, lease fencing, verification checkpoints, retry handling, and disabled-by-default policy. No browser-callable destructive RPC. Neither founder nor billing/quota data is modified.
 - On the latest signed app, choose Account > Delete account. The user must check request status and type DELETE. Submission is idempotent and server derives identity from authentication. The UI displays "Request received" only on a valid receipt. Support remains available if sign-in is impossible.
