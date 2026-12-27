@@ -1,0 +1,7 @@
+import {chooseLifecycleEmail,lifecycleMessage,type LifecycleInput} from "./lifecycle-email.ts";
+const base:LifecycleInput={enabled:true,optedIn:true,verified:true,accountActive:true,ageHours:2,idleHours:2,completedLessons:0,sentKinds:[]};
+function equal(a:unknown,b:unknown){if(a!==b)throw new Error("Unexpected result: "+a+" != "+b);}
+Deno.test("welcome requires all safety gates",()=>{equal(chooseLifecycleEmail(base),"welcome");for(const key of ["enabled","optedIn","verified","accountActive"] as const)equal(chooseLifecycleEmail({...base,[key]:false}),null);});
+Deno.test("reminders are bounded and not repeated",()=>{equal(chooseLifecycleEmail({...base,ageHours:49,idleHours:49}),"first_lesson_reminder");equal(chooseLifecycleEmail({...base,ageHours:49,idleHours:49,sentKinds:["first_lesson_reminder"]}),null);equal(chooseLifecycleEmail({...base,ageHours:200,idleHours:200}),null);});
+Deno.test("return email only for established inactive learner",()=>{equal(chooseLifecycleEmail({...base,ageHours:200,idleHours:170,completedLessons:1}),"weekly_return");equal(chooseLifecycleEmail({...base,ageHours:200,idleHours:170,completedLessons:1,sentKinds:["weekly_return"]}),null);});
+Deno.test("message requires unsubscribe and address",()=>{const msg=lifecycleMessage("welcome","https://nahtive.com/unsubscribe","Test address");equal(msg.text.includes("Unsubscribe:"),true);let rejected=false;try{lifecycleMessage("welcome","https://example.com","");}catch{rejected=true;}equal(rejected,true);});
