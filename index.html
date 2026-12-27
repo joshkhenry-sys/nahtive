@@ -7953,5 +7953,8 @@ function initPublicLessonPreview(){
  },true);
  draw();observer.observe(document.getElementById('lesson-stage-card'),{childList:true});
 }
-</script><script>window.addEventListener('message',event=>{const frame=document.getElementById('public-lesson-preview-frame');if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||false)return;if(event.data?.type==='nahtive-preview-start'){startFocusedLesson();return;}if(event.data?.type!=='nahtive-preview-height')return;const h=Number(event.data.height);if(Number.isFinite(h)&&h>100&&h<4000)frame.style.height=Math.ceil(h)+'px';});</script></body>
+</script><script>window.addEventListener('message',event=>{const frame=document.getElementById('public-lesson-preview-frame');if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||false)return;if(event.data?.type==='nahtive-preview-start'){startFocusedLesson();return;}if(event.data?.type!=='nahtive-preview-height')return;const h=Number(event.data.height);if(Number.isFinite(h)&&h>100&&h<4000)frame.style.height=Math.ceil(h)+'px';});</script><style id="nt-premium-gold-override">
+html body #view-home #membership-plans.nt-membership-v4 .membership-grid #tier-card-pro.nt-plan-card h3{color:#F5B800!important;-webkit-text-fill-color:#F5B800!important}
+html body #view-home #membership-plans.nt-membership-v4 .membership-grid #tier-card-pro.nt-plan-card #btn-activate-pro{background:#F5B800!important;background-image:none!important;color:#0F172A!important;-webkit-text-fill-color:#0F172A!important;border-color:#F5B800!important}
+</style></body>
 </html>
