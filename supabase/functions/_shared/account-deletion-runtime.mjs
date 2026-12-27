@@ -6,9 +6,9 @@ import {createDeletionQuiescenceReader} from './account-deletion-quiescence.mjs'
 import {createResendDeletionMailer} from './account-deletion-resend.mjs';
 // Composition only. Evidence must come from implemented, trusted server
 // adapters, not environment booleans, request fields, or hardcoded approvals.
-export function createDeletionRuntime({enabled=false,db,billing,admission,providers,retention,resend}={}){
+export function createDeletionRuntime({enabled=false,db,billing,admission,providers,retention,cleanup,resend}={}){
  if(!enabled)return createAccountDeletionWorker();
- if(![billing,admission,providers,retention].every(f=>typeof f==='function'))throw Error('release_evidence_required');
+ if(![billing,admission,providers,retention,cleanup].every(f=>typeof f==='function'))throw Error('release_evidence_required');
  const queue=createDeletionQueue(db);
  const readData=createDeletionDataReader({db,queue});
  const quiescence=createDeletionQuiescenceReader({db,queue});
@@ -19,7 +19,10 @@ export function createDeletionRuntime({enabled=false,db,billing,admission,provid
   if(!await queue.stillOwned(j))return fail;
   const a=await admission(j),p=await providers(j),r=await retention(j);
   if(![a,p,r].every(v=>bound(v,j))||a.writeBarrierActive!==true||a.sessionsRevoked!==true||p.providersReviewed!==true||r.retentionReviewed!==true)return fail;
-  const b=await billing(j),q=await quiescence(j),d=await readData(j);
+  const b=await billing(j),q=await quiescence(j);
+  if(b?.owner!==j.user_id||b.billingResolved!==true||q.known!==true||q.localQuiescent!==true)return fail;
+  if(j.phase==='preflight'){const c=await cleanup(j);if(!bound(c,j)||c.learningResidualCleared!==true)return fail;}
+  const d=await readData(j);
   if(b?.owner!==j.user_id||b.billingResolved!==true||q.known!==true||q.localQuiescent!==true||
      !d.known||d.identityAbsent!==identityAbsent||!d.storageCleared||!d.nonCascadeCleared||!await queue.stillOwned(j))return fail;
   const requestVerified=identityAbsent?d.associatedDataRemoved&&a.priorCheckpointVerified===true:d.requestExists;
