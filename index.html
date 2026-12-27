@@ -4903,12 +4903,22 @@ function p7ReadingOptions(lesson,index,options){
         }
       }catch{}finally{verifyingBillingPurchase=false;}
     }
+    let billingRequestBusy=false;
     async function requestBilling(action){
-      if(!state.user){if(action==='checkout')sessionStorage.setItem('nahtive-pending-checkout',String(Date.now()));document.getElementById('account-modal')?.classList.remove('hidden');prepareGoogleNativeSignIn();return;}if(!sbClient)return;
-      const {data,error}=await sbClient.functions.invoke('billing-checkout',{body:{action}});
-      if(error){let message='Checkout could not start. Please try again.';try{const detail=await error.context?.json();if(detail?.error)message=detail.error;}catch{}alert(message);return;}
-      if(data?.founder){await refreshBillingEntitlement();alert('Your account already has complimentary Founder Premium. No payment is required.');return;}
-      if(data?.url){const u=new URL(data.url);if(u.protocol==='https:'&&['checkout.stripe.com','billing.stripe.com'].includes(u.hostname)){if(action==='checkout'&&u.hostname==='checkout.stripe.com')window.nahtiveAnalytics?.track('begin_checkout');location.assign(u.href);}}
+      if(!['checkout','portal'].includes(action)||billingRequestBusy)return;
+      if(!state.user){if(action==='checkout')try{sessionStorage.setItem('nahtive-pending-checkout',String(Date.now()));}catch{}document.getElementById('account-modal')?.classList.remove('hidden');prepareGoogleNativeSignIn();return;}
+      if(!sbClient){alert('Billing is temporarily unavailable. Please try again.');return;}
+      const owner=state.user.id;
+      billingRequestBusy=true;
+      try{
+        const {data,error}=await sbClient.functions.invoke('billing-checkout',{body:{action}});
+        if(state.user?.id!==owner)return;
+        if(error){let message='Billing could not start. Please try again.';try{const detail=await error.context?.json();if(typeof detail?.error==='string')message=detail.error;}catch{}alert(message);return;}
+        if(data?.founder){await refreshBillingEntitlement();alert('Your account already has complimentary Founder Premium. No payment is required.');return;}
+        if(data?.url){const u=new URL(data.url);if(u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')&&['checkout.stripe.com','billing.stripe.com'].includes(u.hostname)){if(action==='checkout'&&u.hostname==='checkout.stripe.com')window.nahtiveAnalytics?.track('begin_checkout');location.assign(u.href);return;}}
+        alert('Billing did not return a valid payment link. Please try again.');
+      }catch{if(state.user?.id===owner)alert('Billing could not start. Please try again.');}
+      finally{billingRequestBusy=false;}
     }
     function activatePlan(plan) {
       state.plan = billingOwner===state.user?.id&&(billingEntitlement?.founder||['active','trialing'].includes(billingEntitlement?.subscription_status)) ? 'pro' : 'free';
