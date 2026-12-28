@@ -98,33 +98,10 @@ async function db(path: string, method = "GET", body?: unknown, prefer = ""): Pr
 }
 
 async function recomputeCollectivePattern(level: string, skill: string, pattern: string) {
-  const query = "ai_collective_contributions?select=user_id,outcome" +
-    "&level_code=eq." + encodeURIComponent(level) +
-    "&skill_code=eq." + encodeURIComponent(skill) +
-    "&pattern_code=eq." + encodeURIComponent(pattern) +
-    "&limit=5000";
-  const rows = await db(query);
-  const distinctUsers = new Set((rows || []).map((row: any) => row.user_id));
-  const key = "level_code=eq." + encodeURIComponent(level) +
-    "&skill_code=eq." + encodeURIComponent(skill) +
-    "&pattern_code=eq." + encodeURIComponent(pattern);
-  if (distinctUsers.size < 5) {
-    await db("ai_collective_insights?" + key, "DELETE");
-    return;
-  }
-  const outcomes = (rows || []).map((row: any) => clampScore(row.outcome));
-  const average = outcomes.length
-    ? Math.round(outcomes.reduce((sum: number, value: number) => sum + value, 0) / outcomes.length)
-    : 0;
-  await db("ai_collective_insights?on_conflict=level_code,skill_code,pattern_code", "POST", {
-    level_code: level,
-    skill_code: skill,
-    pattern_code: pattern,
-    contributor_count: distinctUsers.size,
-    sample_count: outcomes.length,
-    success_rate: average,
-    updated_at: new Date().toISOString(),
-  }, "resolution=merge-duplicates,return=minimal");
+  const result = await db("rpc/recompute_deletion_safe_collective_v1", "POST", {
+    p_level: level, p_skill: skill, p_pattern: pattern,
+  });
+  if (result !== true) throw new Error("Collective recomputation could not be verified.");
 }
 
 async function authenticatedUser(req: Request): Promise<{ id: string } | null> {
@@ -360,3 +337,4 @@ Deno.serve(async (req: Request) => {
     return json({ error: error instanceof Error ? error.message : "Learning intelligence failed." }, 500);
   }
 });
+

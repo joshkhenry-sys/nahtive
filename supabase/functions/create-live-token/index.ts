@@ -1,3 +1,4 @@
+import { createLegacyLiveAdmission } from "../_shared/account-deletion-legacy-live.mjs";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -51,11 +52,14 @@ async function paidAICharge(userId:string|null,service:string,mode:string,lesson
 // A lesson gets a bounded realtime session. The browser's independent timer
 // closes it too; this authenticated sideband is a best-effort server watchdog.
 const LESSON_LIVE_SECONDS=90;
-async function watchLessonLive(sessionId:string,apiKey:string,deadline:number){
+async function watchLessonLive(sessionId:string,apiKey:string,deadline:number,admission:any,closeOnDeadline=true){
+  // Assessments are only observed during the bounded Edge lifetime. Their
+  // existing client time limit remains unchanged; no premature server close.
+  const watchUntil=closeOnDeadline?deadline+12000:Math.min(deadline+12000,Date.now()+100000);
   try{
     const {default:WebSocket}=await import("npm:ws@8.18.3");
     let attempt=0;
-    while(Date.now()<deadline+12000&&attempt++<15){
+    while(Date.now()<watchUntil&&attempt++<15){
       const result=await new Promise<string>(resolve=>{
         let settled=false,closing=false;
         let deadlineTimer:ReturnType<typeof setTimeout>|undefined,watchTimer:ReturnType<typeof setTimeout>|undefined;
@@ -63,8 +67,8 @@ async function watchLessonLive(sessionId:string,apiKey:string,deadline:number){
         const finish=(outcome:string)=>{if(settled)return;settled=true;clearTimeout(deadlineTimer);clearTimeout(watchTimer);try{socket?.close();}catch{}resolve(outcome);};
         const requestClose=()=>{if(settled||closing||!socket||socket.readyState!==1)return;closing=true;watchTimer=setTimeout(()=>finish("unconfirmed"),10000);try{socket.send(JSON.stringify({type:"session.close"}));}catch{finish("retry");return;}};
         try{socket=new WebSocket("wss://api.openai.com/v1/live/sessions/"+encodeURIComponent(sessionId)+"/attach",{headers:{Authorization:"Bearer "+apiKey},handshakeTimeout:5000});}catch{finish("retry");return;}
-        socket.on("open",()=>{if(Date.now()>=deadline)requestClose();else deadlineTimer=setTimeout(requestClose,Math.max(0,deadline-Date.now()));});
-        socket.on("message",(raw:any)=>{try{const event=JSON.parse(String(raw));if(event.type==="session.closed"){console.log(JSON.stringify({feature:"lesson_realtime",event:"closed",seconds:event.usage?.seconds??null,reason:event.reason??null}));finish("closed");}else if(event.type==="session.usage.updated"&&Number(event.usage?.seconds)>=LESSON_LIVE_SECONDS)requestClose();}catch{}});
+        socket.on("open",()=>{if(!closeOnDeadline){deadlineTimer=setTimeout(()=>finish("unconfirmed"),Math.max(0,watchUntil-Date.now()));return;}if(Date.now()>=deadline)requestClose();else deadlineTimer=setTimeout(requestClose,Math.max(0,deadline-Date.now()));});
+        socket.on("message",async(raw:any)=>{try{const event=JSON.parse(String(raw));if(event.type==="session.closed"){const recorded=await admission.observeTerminal(event);finish(recorded?"closed":"unconfirmed");}else if(closeOnDeadline&&event.type==="session.usage.updated"&&Number(event.usage?.seconds)>=LESSON_LIVE_SECONDS)requestClose();}catch{}});
         socket.on("error",()=>finish("retry"));
         socket.on("close",()=>finish(closing?"unconfirmed":"retry"));
       });
@@ -73,7 +77,7 @@ async function watchLessonLive(sessionId:string,apiKey:string,deadline:number){
       // independent deadline release the transport; do not start a new session.
       if(result==="unconfirmed"){console.warn("lesson_live_watchdog_close_unconfirmed");return;}
       const wait=Math.min(5000,500*attempt);
-      await new Promise(resolve=>setTimeout(resolve,Math.min(wait,Math.max(0,deadline+12000-Date.now()))));
+      await new Promise(resolve=>setTimeout(resolve,Math.min(wait,Math.max(0,watchUntil-Date.now()))));
     }
     console.warn("lesson_live_watchdog_unavailable");
   }catch{console.warn("lesson_live_watchdog_unavailable");}
@@ -113,6 +117,15 @@ Deno.serve(async (req: Request) => {
     const instructions = roleBoundary + roleplayMethod + "Scenario: " + situation + ". Selected level: " + level + ". " + levelMethod + " " + assessmentMethod + teachingContract + sessionContract;
     const account=await paidAIUser(req);
     const allowance=await paidAICharge(account,"live_conversation",mode,lessonId,situation);if(allowance.status!==200)return jsonResponse(allowance.body,allowance.status);
+    if(!account)return jsonResponse({error:"Sign in again."},401);
+    const rpc=async(name:string,args:Record<string,unknown>)=>{
+      const url=Deno.env.get("SUPABASE_URL")||"",key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
+      if(!url||!key)return false;
+      const r=await fetch(url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(args),signal:AbortSignal.timeout(8000)});
+      return r.ok&&(await r.json())===true;
+    };
+    const admission=createLegacyLiveAdmission({rpc,owner:account,operationId:crypto.randomUUID(),mode});
+    if(!await admission.reserve())return jsonResponse({error:"Live conversation temporarily unavailable. Please retry."},503);
     const openedAt=Date.now();
     const response = await fetch("https://api.openai.com/v1/live/sessions", {
       method: "POST",
@@ -129,23 +142,21 @@ Deno.serve(async (req: Request) => {
       })
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok || !payload?.transport?.sdp) {
-      console.error("OpenAI Live session creation failed:", response.status, payload);
-      const detail = payload?.error?.message || "OpenAI could not start the live session. Check GPT-Live access for this project.";
-      return jsonResponse({ error: String(detail).slice(0, 500) }, 502);
+    if (!response.ok) {
+      console.error("OpenAI Live session creation failed:", response.status);
+      return jsonResponse({ error: "OpenAI could not start the live session. Please retry." }, 502);
     }
     const sessionId=typeof payload.session?.id==="string"?payload.session.id:null;
     const sessionMaxSeconds=mode==="lesson"?LESSON_LIVE_SECONDS:(allowance.quota?.is_premium?600:240);
-    if(mode==="lesson"){
-      if(sessionId){
-        const edge=(globalThis as any).EdgeRuntime;
-        if(typeof edge?.waitUntil==="function")edge.waitUntil(watchLessonLive(sessionId,apiKey,openedAt+LESSON_LIVE_SECONDS*1000));
-        else console.warn("lesson_live_watchdog_runtime_unavailable");
-      }else console.warn("lesson_live_watchdog_session_id_missing");
-    }
+    if(!sessionId||!await admission.bind(sessionId))return jsonResponse({error:"Live conversation temporarily unavailable. Please retry."},503);
+    const edge=(globalThis as any).EdgeRuntime;
+    if(typeof edge?.waitUntil==="function")edge.waitUntil(watchLessonLive(sessionId,apiKey,openedAt+sessionMaxSeconds*1000,admission,mode==="lesson"));
+    else console.warn("lesson_live_watchdog_runtime_unavailable");
+    if(!payload?.transport?.sdp)return jsonResponse({error:"Live conversation temporarily unavailable. Please retry."},502);
     return jsonResponse({ sdp: payload.transport.sdp, sessionId, model: "gpt-live-1.1", quota:allowance.quota, sessionMaxSeconds });
   } catch (error) {
-    console.error("OpenAI Live session exception:", error);
+    console.error("OpenAI Live session exception");
     return jsonResponse({ error: "Live conversation is temporarily unavailable." }, 500);
   }
 });
+
