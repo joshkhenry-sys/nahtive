@@ -1,3 +1,5 @@
+import { PHASE7_FOUNDATION } from "./phase7-foundation.ts";
+import { PHASE2_UNITS } from "./phase2-curriculum.ts";
 type A1Scope = {
   code: string;
   title: string;
@@ -9,6 +11,7 @@ type A1Scope = {
   listeningLimit: string;
   speakingLimit: string;
   prohibitedPatterns: RegExp[];
+  objectiveType?: string;
 };
 
 // These scopes deliberately narrow the broad database objectives into teachable
@@ -66,12 +69,50 @@ const A1_OBJECTIVE_SCOPES: Record<string, A1Scope> = {
 
 export function getA1Scope(level: string, learningObjective: any): A1Scope | null {
   if (level !== "A1" || !learningObjective?.id) return null;
-  return A1_OBJECTIVE_SCOPES[String(learningObjective.id)] || null;
+  const id = String(learningObjective.id);
+  const match = id.match(/^A1-U(\d{2})-OBJ(\d+)$/);
+  if (!match) return null;
+  const unitCode = "A1." + match[1];
+  const expanded = PHASE2_UNITS[unitCode];
+  const canonical = PHASE7_FOUNDATION[unitCode]?.[id] || expanded?.objectives[id];
+  const pilot = A1_OBJECTIVE_SCOPES[id];
+  if (!canonical) return null;
+  if (pilot) return { ...pilot, objectiveType: canonical.type,
+    grammarScope: [...pilot.grammarScope, ...(canonical.type === "grammar" ? ["Show a complete worked example; then change one familiar value in a second exercise."] : [])],
+    reviewLanguage: [...pilot.reviewLanguage, "Optional fixed repair phrases: No entiendo; ¿Puedes repetir?; Más despacio, por favor. Teach meaning without requiring them to pass."] };
+  const early: Record<string, { language: string; boundary: string }> = {
+    "A1.02": { language: "quiero, necesito, hay, está, aquí/allí, familiar items and places, courtesy", boundary: "One immediate need or location. Teach existence and location separately before contrasting; no multi-step directions." },
+    "A1.03": { language: "un/una + familiar food/drink, quiero, por favor, gracias, pequeño/grande", boundary: "One order or preference; one predictable follow-up. No unexplained menu terms or conditional paradigms." },
+    "A1.04": { language: "common first-person routine verbs, a la una/a las + taught times, ¿A qué hora?", boundary: "Teach clock numbers as small usable sets. One or two present-tense activities, not a conjugation table or past narration." }
+  };
+  const reference = early[unitCode];
+  return {
+    code: unitCode + "." + match[2].padStart(2,"0"),
+    title: canonical.objective,
+    objective: canonical.objective,
+    objectiveType: canonical.type,
+    newLanguage: [expanded?.unitLanguage || reference?.language || canonical.objective, "Only the small subset required for this objective; preteach essential new words."],
+    reviewLanguage: ["Previously taught everyday phrases and a familiar example; repair phrases are optional support."],
+    grammarScope: [canonical.evidence, "One principal pattern. Model it first, then change ONE meaningful feature (person, object, time, location or intent)."],
+    mustNotRequire: [expanded?.boundary || reference?.boundary || "One familiar purpose.", "untaught vocabulary, extended speech, unrestricted conjugations, past/future narratives or unrelated follow-ups"],
+    listeningLimit: "Short clear concrete source; explicitly stated detail, no hidden inference. Repetition and slower replay allowed.",
+    speakingLimit: "One short answer or at most two familiar turns when the objective explicitly calls for interaction. Accept personal details and equivalent expressions.",
+    prohibitedPatterns: []
+  };
 }
 
 export function validateA1Scope(lesson: any, scope: A1Scope | null): string[] {
   if (!scope) return [];
   const errors: string[] = [];
+  if (scope.objectiveType === "grammar") {
+    const controlled = [lesson?.patternDrill, lesson?.patternPractice];
+    if (!controlled.some(p => p && ["transform","error_correction"].includes(p.activityType)
+      && typeof p.baseEs === "string" && !/_{2,}/.test(p.baseEs)
+      && p.baseEs.trim().toLowerCase() !== String(p.correct || "").trim().toLowerCase()
+      && typeof p.cueEn === "string" && p.cueEn.trim())) {
+      errors.push("A1 grammar requires a complete worked example and a meaningful, single-change transformation or correction, not two fill-in-the-blank exercises.");
+    }
+  }
   const spanishFields = [
     lesson?.blindListening?.promptEs, lesson?.chunkDrill?.chunkEs,
     lesson?.chunkDrill?.shadowEs, lesson?.patternDrill?.baseEs,

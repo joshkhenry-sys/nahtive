@@ -30,7 +30,7 @@ const LEVEL_PROFILES: Record<CEFRLevel, LevelProfile> = {
     scaffolding: "Model meaning and pronunciation; provide a worked example; guide one variation at a time; then remove prompts for a very small independent response.",
     complexity: "Concrete familiar vocabulary, simple word order, one principal new language pattern at a time. English instructions and explanations.",
     stretch: "Stretch through independent retrieval, a new familiar person/item/place, or a small choice—not extra grammar, speed, length or hidden vocabulary.",
-    listeningReviewWords: 48,
+    listeningReviewWords: 30,
     responseReviewWords: 12
   },
   A2: {

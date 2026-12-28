@@ -1,5 +1,5 @@
 import { assert, assertStringIncludes } from "jsr:@std/assert";
-import { formatObjectiveContext, normalizeObjectiveContext } from "./assessment.ts";
+import { formatObjectiveContext, normalizeObjectiveContext, speechEvidencePolicy, scoreConversation } from "./assessment.ts";
 
 Deno.test("conversation assessment receives the exact lesson objective", () => {
   const context = formatObjectiveContext({
@@ -34,4 +34,15 @@ Deno.test("missing curriculum data gets a safe fallback", () => {
   const context = formatObjectiveContext({});
   assertStringIncludes(context, "Unspecified");
   assertStringIncludes(context, "assess the stated communicative task");
+});
+
+Deno.test("A1 short successful task receives credit without untested categories", () => {
+  const p=speechEvidencePolicy("A1",false);
+  assert(p.learnerTurnsRequired===1 && p.minimumWords===1 && p.minimumUniqueWords===1);
+  const r=scoreConversation("A1",{taskCompletion:4,comprehensibility:4,languageControl:3,turnTaking:0,repairStrategy:0,turnTakingTested:false,repairTested:false});
+  assert(r.objectiveMet && r.score===96);
+});
+Deno.test("A1 incomplete task cannot pass on grammatical accuracy alone", () => {
+  const r=scoreConversation("A1",{taskCompletion:2,comprehensibility:4,languageControl:4,turnTaking:4,repairStrategy:4,turnTakingTested:true,repairTested:false});
+  assert(!r.objectiveMet && r.score===69);
 });
