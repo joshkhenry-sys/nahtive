@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { validateBank, classifyEvidence } from "./validate.mjs";
+const source = () => JSON.parse(fs.readFileSync(new URL("./checkpoints.json",import.meta.url),"utf8"));
+test("all twelve draft checkpoints obey contract",()=>assert.deepEqual(validateBank(source()),[]));
+test("wrong correct key is rejected",()=>{ const b=source();b.checkpoints[0].listening.correct="made up";assert.ok(validateBank(b).some(e=>e.includes("invalid listening")));});
+test("duplicate task is rejected",()=>{const b=source();b.checkpoints.push(b.checkpoints[0]);assert.ok(validateBank(b).some(e=>e.includes("duplicate ID")));});
+test("broken progression is rejected",()=>{const b=source();b.checkpoints[2].prerequisiteCheckpointId=null;assert.ok(validateBank(b).some(e=>e.includes("broken progression")));});
+test("unreviewed pilot cannot be marked ready",()=>{const b=source();b.checkpoints[0].status="published";assert.ok(validateBank(b).some(e=>e.includes("native review gate")));});
+test("unknown referenced unit is rejected",()=>{const b=source();const units=new Set(b.checkpoints.flatMap(c=>c.unitIds));units.delete(b.checkpoints[0].unitIds[0]);assert.ok(validateBank(b,units).some(e=>e.includes("invalid curriculum unit link")));});
+test("reused reading and audio fail",()=>{const b=source();b.checkpoints[0].reading.sourceEs=b.checkpoints[0].listening.sourceEs;assert.ok(validateBank(b).some(e=>e.includes("reused source")));});
+const good={attempted:true,assisted:false,technicalFailure:false,sourceAvailable:true,firstIndependentAttempt:true};
+test("unaided first attempt eligible for review, not a grade",()=>assert.equal(classifyEvidence(good),"eligible_for_review"));
+test("revealed answer and retries remain practice",()=>{assert.equal(classifyEvidence({...good,assisted:true}),"practice_only");assert.equal(classifyEvidence({...good,firstIndependentAttempt:false}),"practice_only");});
+test("audio/ASR failure is unobservable rather than a failure",()=>assert.equal(classifyEvidence({...good,technicalFailure:true}),"unobservable"));
+test("missing recording or supplied source is unobservable",()=>assert.equal(classifyEvidence({...good,sourceAvailable:false}),"unobservable"));
+test("unattempted activity cannot generate skill evidence",()=>assert.equal(classifyEvidence({...good,attempted:false}),"not_attempted"));

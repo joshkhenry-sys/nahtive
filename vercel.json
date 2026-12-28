@@ -3,11 +3,33 @@
   "headers": [
     {
       "source": "/",
-      "headers": [{"key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate"}]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, max-age=0, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/index.html",
-      "headers": [{"key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate"}]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/curriculum/intensive-transfer/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/curriculum/retention-phase9/:path*",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }
