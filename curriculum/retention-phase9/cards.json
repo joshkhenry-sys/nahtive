@@ -1,0 +1,1913 @@
+{
+  "version": 1,
+  "status": "draft",
+  "cards": [
+    {
+      "id": "A1-RET-01",
+      "level": "A1",
+      "kind": "lexis",
+      "target": "hoy",
+      "sourceExpression": "hoy",
+      "approvedSourceGlosses": [
+        "today"
+      ],
+      "sources": [
+        {
+          "lessonId": "A1-U09-OBJ1-P8-1",
+          "objectiveId": "A1-U09-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U09-OBJ1-P8-2",
+          "objectiveId": "A1-U09-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U09-OBJ3-P8-1",
+          "objectiveId": "A1-U09-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U09-OBJ3-P8-2",
+          "objectiveId": "A1-U09-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U09-OBJ4-P8-1",
+          "objectiveId": "A1-U09-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U09-OBJ4-P8-2",
+          "objectiveId": "A1-U09-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U09-OBJ5-P8-1",
+          "objectiveId": "A1-U09-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U09-OBJ5-P8-2",
+          "objectiveId": "A1-U09-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ1-P8-1",
+          "objectiveId": "A1-U10-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ1-P8-2",
+          "objectiveId": "A1-U10-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ2-P8-1",
+          "objectiveId": "A1-U10-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ2-P8-2",
+          "objectiveId": "A1-U10-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ4-P8-1",
+          "objectiveId": "A1-U10-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ4-P8-2",
+          "objectiveId": "A1-U10-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U11-OBJ3-P8-1",
+          "objectiveId": "A1-U11-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U11-OBJ3-P8-2",
+          "objectiveId": "A1-U11-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U11-OBJ4-P8-1",
+          "objectiveId": "A1-U11-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U11-OBJ4-P8-2",
+          "objectiveId": "A1-U11-OBJ4",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A1-RET-01-V1",
+          "promptEn": "Tell a friend you work today.",
+          "modelEs": "Trabajo hoy.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-01-V2",
+          "promptEn": "Tell a shopkeeper you need the bread today.",
+          "modelEs": "Necesito el pan hoy.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-01-V3",
+          "promptEn": "Say you are free today.",
+          "modelEs": "Estoy libre hoy.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A1-RET-02",
+      "level": "A1",
+      "kind": "lexis",
+      "target": "mañana",
+      "sourceExpression": "mañana",
+      "approvedSourceGlosses": [
+        "tomorrow"
+      ],
+      "sources": [
+        {
+          "lessonId": "A1-U10-OBJ1-P8-1",
+          "objectiveId": "A1-U10-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ1-P8-2",
+          "objectiveId": "A1-U10-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ2-P8-1",
+          "objectiveId": "A1-U10-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ2-P8-2",
+          "objectiveId": "A1-U10-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ3-P8-1",
+          "objectiveId": "A1-U10-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ3-P8-2",
+          "objectiveId": "A1-U10-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ4-P8-1",
+          "objectiveId": "A1-U10-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ4-P8-2",
+          "objectiveId": "A1-U10-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ5-P8-1",
+          "objectiveId": "A1-U10-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ5-P8-2",
+          "objectiveId": "A1-U10-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ6-P8-1",
+          "objectiveId": "A1-U10-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U10-OBJ6-P8-2",
+          "objectiveId": "A1-U10-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U12-OBJ5-P8-1",
+          "objectiveId": "A1-U12-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U12-OBJ5-P8-2",
+          "objectiveId": "A1-U12-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U12-OBJ6-P8-1",
+          "objectiveId": "A1-U12-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U12-OBJ6-P8-2",
+          "objectiveId": "A1-U12-OBJ6",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A1-RET-02-V1",
+          "promptEn": "Tell a friend you will see them tomorrow.",
+          "modelEs": "Nos vemos mañana.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-02-V2",
+          "promptEn": "Say you have Spanish class tomorrow.",
+          "modelEs": "Tengo clase de español mañana.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-02-V3",
+          "promptEn": "Tell the clerk you can come tomorrow.",
+          "modelEs": "Puedo venir mañana.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A1-RET-03",
+      "level": "A1",
+      "kind": "lexis",
+      "target": "gracias",
+      "sourceExpression": "gracias",
+      "approvedSourceGlosses": [
+        "thank you"
+      ],
+      "sources": [
+        {
+          "lessonId": "A1-U01-OBJ1-P8-1",
+          "objectiveId": "A1-U01-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U01-OBJ1-P8-2",
+          "objectiveId": "A1-U01-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U01-OBJ4-P8-1",
+          "objectiveId": "A1-U01-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U01-OBJ4-P8-2",
+          "objectiveId": "A1-U01-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U02-OBJ4-P8-1",
+          "objectiveId": "A1-U02-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U02-OBJ4-P8-2",
+          "objectiveId": "A1-U02-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U03-OBJ4-P8-1",
+          "objectiveId": "A1-U03-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U03-OBJ4-P8-2",
+          "objectiveId": "A1-U03-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U08-OBJ5-P8-1",
+          "objectiveId": "A1-U08-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U08-OBJ5-P8-2",
+          "objectiveId": "A1-U08-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U11-OBJ5-P8-1",
+          "objectiveId": "A1-U11-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U11-OBJ5-P8-2",
+          "objectiveId": "A1-U11-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U12-OBJ5-P8-1",
+          "objectiveId": "A1-U12-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U12-OBJ5-P8-2",
+          "objectiveId": "A1-U12-OBJ5",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A1-RET-03-V1",
+          "promptEn": "A neighbor holds the door for you. Thank them.",
+          "modelEs": "Gracias.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-03-V2",
+          "promptEn": "A server brings your water. Thank them politely.",
+          "modelEs": "Muchas gracias.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-03-V3",
+          "promptEn": "A clerk shows you the way. Thank them and say goodbye.",
+          "modelEs": "Gracias, hasta luego.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A1-RET-04",
+      "level": "A1",
+      "kind": "lexis",
+      "target": "el baño",
+      "sourceExpression": "el baño",
+      "approvedSourceGlosses": [
+        "the restroom",
+        "the bathroom"
+      ],
+      "sources": [
+        {
+          "lessonId": "A1-U02-OBJ1-P8-1",
+          "objectiveId": "A1-U02-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ1-P8-1",
+          "objectiveId": "A1-U06-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ1-P8-2",
+          "objectiveId": "A1-U06-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ2-P8-1",
+          "objectiveId": "A1-U06-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ2-P8-2",
+          "objectiveId": "A1-U06-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ3-P8-1",
+          "objectiveId": "A1-U06-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ3-P8-2",
+          "objectiveId": "A1-U06-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ4-P8-1",
+          "objectiveId": "A1-U06-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ4-P8-2",
+          "objectiveId": "A1-U06-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ5-P8-1",
+          "objectiveId": "A1-U06-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ5-P8-2",
+          "objectiveId": "A1-U06-OBJ5",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ6-P8-1",
+          "objectiveId": "A1-U06-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ6-P8-2",
+          "objectiveId": "A1-U06-OBJ6",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A1-RET-04-V1",
+          "promptEn": "At a café, ask where the restroom is.",
+          "modelEs": "¿Dónde está el baño?",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-04-V2",
+          "promptEn": "At home, say the bathroom is next to the kitchen.",
+          "modelEs": "El baño está al lado de la cocina.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-04-V3",
+          "promptEn": "Ask if there is a bathroom here.",
+          "modelEs": "¿Hay un baño aquí?",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A1-RET-05",
+      "level": "A1",
+      "kind": "grammar",
+      "target": "Age with tener",
+      "sourceGrammarObjective": "A1-U01-OBJ3",
+      "sources": [
+        {
+          "lessonId": "A1-U01-OBJ3-P8-1",
+          "objectiveId": "A1-U01-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U01-OBJ3-P8-2",
+          "objectiveId": "A1-U01-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A1-RET-05-V1",
+          "promptEn": "Tell a new classmate you are twenty-five years old.",
+          "modelEs": "Tengo veinticinco años.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-05-V2",
+          "promptEn": "Tell a friend your brother is thirty years old.",
+          "modelEs": "Mi hermano tiene treinta años.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-05-V3",
+          "promptEn": "Ask a new friend how old they are.",
+          "modelEs": "¿Cuántos años tienes?",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A1-RET-06",
+      "level": "A1",
+      "kind": "grammar",
+      "target": "Existence versus location",
+      "sourceGrammarObjective": "A1-U06-OBJ3",
+      "sources": [
+        {
+          "lessonId": "A1-U06-OBJ3-P8-1",
+          "objectiveId": "A1-U06-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A1-U06-OBJ3-P8-2",
+          "objectiveId": "A1-U06-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A1-RET-06-V1",
+          "promptEn": "Tell a visitor there is a table in the kitchen.",
+          "modelEs": "Hay una mesa en la cocina.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-06-V2",
+          "promptEn": "Say the table is in the living room.",
+          "modelEs": "La mesa está en la sala.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A1-RET-06-V3",
+          "promptEn": "Tell a friend there is a café near the station.",
+          "modelEs": "Hay un café cerca de la estación.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A2-RET-01",
+      "level": "A2",
+      "kind": "lexis",
+      "target": "entonces",
+      "sourceExpression": "entonces",
+      "approvedSourceGlosses": [
+        "then / in that case",
+        "so / then"
+      ],
+      "sources": [
+        {
+          "lessonId": "A2-U01-OBJ4-P8-1",
+          "objectiveId": "A2-U01-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U01-OBJ4-P8-2",
+          "objectiveId": "A2-U01-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U06-OBJ6-P8-1",
+          "objectiveId": "A2-U06-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U06-OBJ6-P8-2",
+          "objectiveId": "A2-U06-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U12-OBJ1-P8-1",
+          "objectiveId": "A2-U12-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U12-OBJ1-P8-2",
+          "objectiveId": "A2-U12-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U12-OBJ6-P8-1",
+          "objectiveId": "A2-U12-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U12-OBJ6-P8-2",
+          "objectiveId": "A2-U12-OBJ6",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A2-RET-01-V1",
+          "promptEn": "Your friend is free at six. Confirm that you'll meet then.",
+          "modelEs": "Entonces, nos vemos a las seis.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-01-V2",
+          "promptEn": "The shop is closed today. Suggest going tomorrow instead.",
+          "modelEs": "Entonces, vamos mañana.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-01-V3",
+          "promptEn": "The receptionist says the appointment is at ten. Check whether you need to arrive earlier.",
+          "modelEs": "Entonces, ¿tengo que llegar antes?",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A2-RET-02",
+      "level": "A2",
+      "kind": "lexis",
+      "target": "prefiero",
+      "sourceExpression": "prefiero",
+      "approvedSourceGlosses": [
+        "I prefer"
+      ],
+      "sources": [
+        {
+          "lessonId": "A2-U03-OBJ2-P8-1",
+          "objectiveId": "A2-U03-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U03-OBJ2-P8-2",
+          "objectiveId": "A2-U03-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U09-OBJ6-P8-1",
+          "objectiveId": "A2-U09-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U09-OBJ6-P8-2",
+          "objectiveId": "A2-U09-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U10-OBJ4-P8-1",
+          "objectiveId": "A2-U10-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U10-OBJ4-P8-2",
+          "objectiveId": "A2-U10-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U10-OBJ6-P8-1",
+          "objectiveId": "A2-U10-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U10-OBJ6-P8-2",
+          "objectiveId": "A2-U10-OBJ6",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A2-RET-02-V1",
+          "promptEn": "Choose a window seat over an aisle seat.",
+          "modelEs": "Prefiero un asiento junto a la ventana.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-02-V2",
+          "promptEn": "Say you would rather meet in the morning because you work later.",
+          "modelEs": "Prefiero vernos por la mañana porque trabajo por la tarde.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-02-V3",
+          "promptEn": "Tell a clerk you prefer the smaller jacket.",
+          "modelEs": "Prefiero la chaqueta más pequeña.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A2-RET-03",
+      "level": "A2",
+      "kind": "lexis",
+      "target": "tengo que",
+      "sourceExpression": "tengo que",
+      "approvedSourceGlosses": [
+        "I have to"
+      ],
+      "sources": [
+        {
+          "lessonId": "A2-U01-OBJ4-P8-1",
+          "objectiveId": "A2-U01-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U01-OBJ4-P8-2",
+          "objectiveId": "A2-U01-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U02-OBJ3-P8-1",
+          "objectiveId": "A2-U02-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U02-OBJ3-P8-2",
+          "objectiveId": "A2-U02-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U05-OBJ3-P8-1",
+          "objectiveId": "A2-U05-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U05-OBJ3-P8-2",
+          "objectiveId": "A2-U05-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A2-RET-03-V1",
+          "promptEn": "Explain you can't stay because you have to work.",
+          "modelEs": "No puedo quedarme porque tengo que trabajar.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-03-V2",
+          "promptEn": "Tell a friend you have to buy a ticket before boarding.",
+          "modelEs": "Tengo que comprar un boleto antes de subir.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-03-V3",
+          "promptEn": "Explain that you must call the clinic today.",
+          "modelEs": "Tengo que llamar a la clínica hoy.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A2-RET-04",
+      "level": "A2",
+      "kind": "lexis",
+      "target": "en vez de",
+      "sourceExpression": "en vez de",
+      "approvedSourceGlosses": [
+        "instead of"
+      ],
+      "sources": [
+        {
+          "lessonId": "A2-U01-OBJ4-P8-1",
+          "objectiveId": "A2-U01-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U01-OBJ4-P8-2",
+          "objectiveId": "A2-U01-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U12-OBJ1-P8-1",
+          "objectiveId": "A2-U12-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U12-OBJ1-P8-2",
+          "objectiveId": "A2-U12-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U12-OBJ2-P8-1",
+          "objectiveId": "A2-U12-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U12-OBJ2-P8-2",
+          "objectiveId": "A2-U12-OBJ2",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A2-RET-04-V1",
+          "promptEn": "Suggest meeting in a park instead of at the café.",
+          "modelEs": "Vamos al parque en vez de ir al café.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-04-V2",
+          "promptEn": "Ask if you can go Sunday instead of Saturday.",
+          "modelEs": "¿Podemos ir el domingo en vez del sábado?",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-04-V3",
+          "promptEn": "Suggest preparing dinner at home instead of ordering food.",
+          "modelEs": "Podemos cocinar en casa en vez de pedir comida.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A2-RET-05",
+      "level": "A2",
+      "kind": "grammar",
+      "target": "Completed past events and sequence",
+      "sourceGrammarObjective": "A2-U04-OBJ3",
+      "sources": [
+        {
+          "lessonId": "A2-U04-OBJ3-P8-1",
+          "objectiveId": "A2-U04-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U04-OBJ3-P8-2",
+          "objectiveId": "A2-U04-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A2-RET-05-V1",
+          "promptEn": "Tell someone you first went to the store and then bought bread.",
+          "modelEs": "Primero fui a la tienda y después compré pan.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-05-V2",
+          "promptEn": "Say you arrived late yesterday and missed the beginning of the film.",
+          "modelEs": "Ayer llegué tarde y me perdí el comienzo de la película.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-05-V3",
+          "promptEn": "Say what you did in order: visited a museum, then ate with a friend.",
+          "modelEs": "Primero visité un museo y luego comí con un amigo.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "A2-RET-06",
+      "level": "A2",
+      "kind": "grammar",
+      "target": "Obligation with tener que",
+      "sourceGrammarObjective": "A2-U05-OBJ3",
+      "sources": [
+        {
+          "lessonId": "A2-U05-OBJ3-P8-1",
+          "objectiveId": "A2-U05-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "A2-U05-OBJ3-P8-2",
+          "objectiveId": "A2-U05-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "A2-RET-06-V1",
+          "promptEn": "Tell your roommate you both have to clean the kitchen today.",
+          "modelEs": "Tenemos que limpiar la cocina hoy.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-06-V2",
+          "promptEn": "Tell your brother he has to take out the trash.",
+          "modelEs": "Tienes que sacar la basura.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "A2-RET-06-V3",
+          "promptEn": "Say you have to pay the bill tomorrow.",
+          "modelEs": "Tengo que pagar la factura mañana.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B1-RET-01",
+      "level": "B1",
+      "kind": "lexis",
+      "target": "confirmar",
+      "sourceExpression": "confirmar",
+      "approvedSourceGlosses": [
+        "confirm",
+        "to confirm"
+      ],
+      "sources": [
+        {
+          "lessonId": "B1-U05-OBJ5-P8-1-V2",
+          "objectiveId": "B1-U05-OBJ5",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B1-U07-OBJ5-P8-1-V2",
+          "objectiveId": "B1-U07-OBJ5",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B1-U08-OBJ3-P8-1",
+          "objectiveId": "B1-U08-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "B1-U12-OBJ3-P8-1",
+          "objectiveId": "B1-U12-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B1-RET-01-V1",
+          "promptEn": "Ask a repair technician to confirm the exact arrival time.",
+          "modelEs": "¿Podría confirmarme a qué hora llegará el técnico?",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-01-V2",
+          "promptEn": "Confirm with the organizer that six people will attend.",
+          "modelEs": "Quisiera confirmar que asistirán seis personas.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-01-V3",
+          "promptEn": "Ask the delivery company to verify which address is registered.",
+          "modelEs": "¿Podrían confirmar qué dirección tienen registrada?",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B1-RET-02",
+      "level": "B1",
+      "kind": "lexis",
+      "target": "al final",
+      "sourceExpression": "al final",
+      "approvedSourceGlosses": [
+        "in the end"
+      ],
+      "sources": [
+        {
+          "lessonId": "B1-U02-OBJ4-P8-1-V2",
+          "objectiveId": "B1-U02-OBJ4",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B1-U04-OBJ3-P8-1-V2",
+          "objectiveId": "B1-U04-OBJ3",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B1-U10-OBJ3-P8-1",
+          "objectiveId": "B1-U10-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B1-RET-02-V1",
+          "promptEn": "Your bus was late, but you made the appointment. Describe the outcome.",
+          "modelEs": "El autobús llegó tarde, pero al final pude llegar a la cita.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-02-V2",
+          "promptEn": "The restaurant was full, so you ate at home and enjoyed it. Explain the outcome.",
+          "modelEs": "El restaurante estaba lleno, así que comimos en casa y al final lo pasamos bien.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-02-V3",
+          "promptEn": "You struggled during a class but completed the project. Report the outcome.",
+          "modelEs": "Al principio me costó, pero al final terminé el proyecto.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B1-RET-03",
+      "level": "B1",
+      "kind": "lexis",
+      "target": "por eso",
+      "sourceExpression": "por eso",
+      "approvedSourceGlosses": [
+        "that's why",
+        "therefore / that's why"
+      ],
+      "sources": [
+        {
+          "lessonId": "B1-U04-OBJ3-P8-1-V2",
+          "objectiveId": "B1-U04-OBJ3",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B1-U08-OBJ4-P8-1",
+          "objectiveId": "B1-U08-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "B1-U09-OBJ3-P8-1",
+          "objectiveId": "B1-U09-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B1-RET-03-V1",
+          "promptEn": "Explain you missed the meeting because the train was canceled.",
+          "modelEs": "Cancelaron el tren; por eso no llegué a la reunión.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-03-V2",
+          "promptEn": "Explain you called maintenance because the floor was wet.",
+          "modelEs": "El piso estaba mojado; por eso llamé a mantenimiento.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-03-V3",
+          "promptEn": "Explain you bought another ticket because your first one had expired.",
+          "modelEs": "Mi boleto había vencido; por eso compré otro.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B1-RET-04",
+      "level": "B1",
+      "kind": "lexis",
+      "target": "fuga",
+      "sourceExpression": "fuga",
+      "approvedSourceGlosses": [
+        "leak"
+      ],
+      "sources": [
+        {
+          "lessonId": "B1-U05-OBJ1-P8-1-V2",
+          "objectiveId": "B1-U05-OBJ1",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B1-U05-OBJ2-P8-1-V2",
+          "objectiveId": "B1-U05-OBJ2",
+          "contentVersion": 2
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B1-RET-04-V1",
+          "promptEn": "Report a water leak under the kitchen sink and ask for a repair.",
+          "modelEs": "Hay una fuga debajo del fregadero. ¿Podrían arreglarla?",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-04-V2",
+          "promptEn": "Tell a technician the leak continues even when the tap is closed.",
+          "modelEs": "La fuga continúa incluso cuando cierro la llave.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-04-V3",
+          "promptEn": "Explain that rainwater enters through a leak in the roof.",
+          "modelEs": "Hay una fuga en el techo y entra agua cuando llueve.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B1-RET-05",
+      "level": "B1",
+      "kind": "grammar",
+      "target": "Past background and consequence",
+      "sourceGrammarObjective": "B1-U01-OBJ3",
+      "sources": [
+        {
+          "lessonId": "B1-U01-OBJ3-P8-1-V2",
+          "objectiveId": "B1-U01-OBJ3",
+          "contentVersion": 2
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B1-RET-05-V1",
+          "promptEn": "Explain that it was raining, the bus was delayed and you arrived late.",
+          "modelEs": "Estaba lloviendo y el autobús se retrasó, así que llegué tarde.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-05-V2",
+          "promptEn": "Describe that you were getting ready when the power went out, so you canceled dinner.",
+          "modelEs": "Estaba preparando todo cuando se fue la luz, así que cancelé la cena.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-05-V3",
+          "promptEn": "Explain that the shop was closed, so you went elsewhere.",
+          "modelEs": "La tienda estaba cerrada, así que fui a otra.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B1-RET-06",
+      "level": "B1",
+      "kind": "grammar",
+      "target": "Ongoing duration with llevar",
+      "sourceGrammarObjective": "B1-U05-OBJ3",
+      "sources": [
+        {
+          "lessonId": "B1-U05-OBJ3-P8-1-V2",
+          "objectiveId": "B1-U05-OBJ3",
+          "contentVersion": 2
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B1-RET-06-V1",
+          "promptEn": "Report that the elevator has been malfunctioning for three days.",
+          "modelEs": "El ascensor lleva tres días fallando.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-06-V2",
+          "promptEn": "Say you have been waiting for a response for two weeks.",
+          "modelEs": "Llevo dos semanas esperando una respuesta.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B1-RET-06-V3",
+          "promptEn": "Tell maintenance that the window has been leaking for a month.",
+          "modelEs": "La ventana lleva un mes dejando entrar agua.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B2-RET-01",
+      "level": "B2",
+      "kind": "lexis",
+      "target": "plazo",
+      "sourceExpression": "plazo",
+      "approvedSourceGlosses": [
+        "deadline"
+      ],
+      "sources": [
+        {
+          "lessonId": "B2-U01-OBJ2-P8-1-V2",
+          "objectiveId": "B2-U01-OBJ2",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B2-U12-OBJ6-P8-1",
+          "objectiveId": "B2-U12-OBJ6",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B2-RET-01-V1",
+          "promptEn": "Ask a colleague to revise a deadline because review is incomplete.",
+          "modelEs": "¿Podríamos ampliar el plazo para completar la revisión?",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-01-V2",
+          "promptEn": "Offer an initial delivery by Friday and a final one later.",
+          "modelEs": "Podemos cumplir el primer plazo el viernes y acordar otro para la entrega final.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-01-V3",
+          "promptEn": "Explain why accepting a shorter deadline risks quality.",
+          "modelEs": "Un plazo más corto podría comprometer la calidad del trabajo.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B2-RET-02",
+      "level": "B2",
+      "kind": "lexis",
+      "target": "siempre que",
+      "sourceExpression": "siempre que",
+      "approvedSourceGlosses": [
+        "provided that"
+      ],
+      "sources": [
+        {
+          "lessonId": "B2-U01-OBJ1-P8-1-V2",
+          "objectiveId": "B2-U01-OBJ1",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B2-U07-OBJ6-P8-1",
+          "objectiveId": "B2-U07-OBJ6",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B2-RET-02-V1",
+          "promptEn": "Agree to a schedule change on condition that morning coverage remains.",
+          "modelEs": "Aceptaría el cambio siempre que se mantuviera la atención por la mañana.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-02-V2",
+          "promptEn": "Support a group outing provided everyone can access the venue.",
+          "modelEs": "Apoyo la propuesta siempre que todos puedan acceder al lugar.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-02-V3",
+          "promptEn": "Agree to a trial provided results are evaluated after one week.",
+          "modelEs": "Podemos hacer una prueba siempre que evaluemos los resultados después de una semana.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B2-RET-03",
+      "level": "B2",
+      "kind": "lexis",
+      "target": "disponibilidad",
+      "sourceExpression": "disponibilidad",
+      "approvedSourceGlosses": [
+        "availability"
+      ],
+      "sources": [
+        {
+          "lessonId": "B2-U02-OBJ2-P8-1-V2",
+          "objectiveId": "B2-U02-OBJ2",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B2-U11-OBJ6-P8-1",
+          "objectiveId": "B2-U11-OBJ6",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B2-RET-03-V1",
+          "promptEn": "Ask a team to check availability before committing to a date.",
+          "modelEs": "Antes de fijar la fecha, conviene confirmar la disponibilidad de todos.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-03-V2",
+          "promptEn": "Explain that your availability is limited because of a current project.",
+          "modelEs": "Mi disponibilidad es limitada porque estoy trabajando en otro proyecto.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-03-V3",
+          "promptEn": "Suggest choosing a meeting time based on the whole team's availability.",
+          "modelEs": "Propongo que elijamos un horario según la disponibilidad del equipo.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B2-RET-04",
+      "level": "B2",
+      "kind": "lexis",
+      "target": "en cambio",
+      "sourceExpression": "en cambio",
+      "approvedSourceGlosses": [
+        "by contrast"
+      ],
+      "sources": [
+        {
+          "lessonId": "B2-U02-OBJ3-P8-1-V2",
+          "objectiveId": "B2-U02-OBJ3",
+          "contentVersion": 2
+        },
+        {
+          "lessonId": "B2-U10-OBJ4-P8-1",
+          "objectiveId": "B2-U10-OBJ4",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B2-RET-04-V1",
+          "promptEn": "Compare an inexpensive plan with a more reliable but costly one.",
+          "modelEs": "El primer plan es económico; el segundo, en cambio, ofrece más garantías.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-04-V2",
+          "promptEn": "Contrast one group's preference for mornings with another's for evenings.",
+          "modelEs": "Un grupo prefiere las mañanas; el otro, en cambio, quiere reunirse por la tarde.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-04-V3",
+          "promptEn": "Contrast immediate delivery with a later delivery that permits thorough review.",
+          "modelEs": "La entrega inmediata ahorra tiempo; la posterior, en cambio, permite revisar los detalles.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B2-RET-05",
+      "level": "B2",
+      "kind": "grammar",
+      "target": "Conditional support and concession",
+      "sourceGrammarObjective": "B2-U01-OBJ3",
+      "sources": [
+        {
+          "lessonId": "B2-U01-OBJ3-P8-1-V2",
+          "objectiveId": "B2-U01-OBJ3",
+          "contentVersion": 2
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B2-RET-05-V1",
+          "promptEn": "Support a cheaper service only if quality can be maintained.",
+          "modelEs": "Aunque ahorraría dinero, solo apoyaría la propuesta si se mantuviera la calidad.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-05-V2",
+          "promptEn": "Accept a deadline change only if customers are informed beforehand.",
+          "modelEs": "Aceptaría cambiar el plazo a condición de que se informara a los clientes con antelación.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-05-V3",
+          "promptEn": "Support a trial despite extra work, provided staffing is sufficient.",
+          "modelEs": "Aunque supondría más trabajo, respaldaría el ensayo si hubiera suficiente personal.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "B2-RET-06",
+      "level": "B2",
+      "kind": "grammar",
+      "target": "Attributing contrasting positions",
+      "sourceGrammarObjective": "B2-U02-OBJ3",
+      "sources": [
+        {
+          "lessonId": "B2-U02-OBJ3-P8-1-V2",
+          "objectiveId": "B2-U02-OBJ3",
+          "contentVersion": 2
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "B2-RET-06-V1",
+          "promptEn": "Report that management said funds were available while staff said there was no time.",
+          "modelEs": "La dirección afirmó que había fondos; el personal, en cambio, señaló que faltaba tiempo.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-06-V2",
+          "promptEn": "Report that residents wanted quiet while organizers argued events helped local shops.",
+          "modelEs": "Los vecinos señalaron que querían tranquilidad; los organizadores, en cambio, afirmaron que los eventos beneficiaban a los comercios.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "B2-RET-06-V3",
+          "promptEn": "Report both sides: the client wanted speed, the designer needed more review.",
+          "modelEs": "El cliente señaló que necesitaba rapidez; la diseñadora, en cambio, afirmó que hacía falta más tiempo de revisión.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C1-RET-01",
+      "level": "C1",
+      "kind": "lexis",
+      "target": "alcance",
+      "sourceExpression": "alcance",
+      "approvedSourceGlosses": [
+        "scope",
+        "reach or scope"
+      ],
+      "sources": [
+        {
+          "lessonId": "C1-U02-OBJ1-P8-1",
+          "objectiveId": "C1-U02-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C1-U02-OBJ2-P8-1",
+          "objectiveId": "C1-U02-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C1-U04-OBJ4-P8-1",
+          "objectiveId": "C1-U04-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C1-U09-OBJ4-P8-1",
+          "objectiveId": "C1-U09-OBJ4",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C1-RET-01-V1",
+          "promptEn": "Explain that a local survey cannot justify a nationwide conclusion.",
+          "modelEs": "El alcance local de la encuesta no permite extrapolar sus resultados a todo el país.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-01-V2",
+          "promptEn": "Clarify that a repair only covers the entrance, not the entire building.",
+          "modelEs": "Conviene delimitar el alcance de la reparación: afecta a la entrada, no al conjunto del edificio.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-01-V3",
+          "promptEn": "Ask a committee to specify the scope of its proposed review before committing resources.",
+          "modelEs": "¿Podríamos precisar el alcance de la revisión antes de asignar recursos?",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C1-RET-02",
+      "level": "C1",
+      "kind": "lexis",
+      "target": "atribuir",
+      "sourceExpression": "atribuir",
+      "approvedSourceGlosses": [
+        "to attribute",
+        "to ascribe"
+      ],
+      "sources": [
+        {
+          "lessonId": "C1-U02-OBJ4-P8-1",
+          "objectiveId": "C1-U02-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C1-U04-OBJ4-P8-1",
+          "objectiveId": "C1-U04-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C1-U09-OBJ3-P8-1",
+          "objectiveId": "C1-U09-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C1-U11-OBJ3-P8-1",
+          "objectiveId": "C1-U11-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C1-RET-02-V1",
+          "promptEn": "Two changes happened together. Reject a claim that one caused all the improvement.",
+          "modelEs": "Sería precipitado atribuir toda la mejora a una sola de las medidas.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-02-V2",
+          "promptEn": "Explain that a colleague's silence does not establish their intention.",
+          "modelEs": "No podemos atribuirle una intención concreta únicamente por su silencio.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-02-V3",
+          "promptEn": "Explain why rising sales cannot yet be attributed to a new advertisement.",
+          "modelEs": "Todavía no podemos atribuir el aumento de las ventas a la campaña sin descartar otros factores.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C1-RET-03",
+      "level": "C1",
+      "kind": "lexis",
+      "target": "reformular",
+      "sourceExpression": "reformular",
+      "approvedSourceGlosses": [
+        "to restate",
+        "to rephrase"
+      ],
+      "sources": [
+        {
+          "lessonId": "C1-U01-OBJ2-P8-1",
+          "objectiveId": "C1-U01-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C1-U07-OBJ6-P8-1",
+          "objectiveId": "C1-U07-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C1-U12-OBJ6-P8-1",
+          "objectiveId": "C1-U12-OBJ6",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C1-RET-03-V1",
+          "promptEn": "Rephrase an accusation of laziness as a concern about missed deadlines.",
+          "modelEs": "Reformularía la crítica en términos concretos: se han incumplido varios plazos y necesitamos entender por qué.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-03-V2",
+          "promptEn": "Clarify that your objection is to timing, not the proposal's goal.",
+          "modelEs": "Déjame reformularlo: no cuestiono el objetivo, sino el momento elegido para aplicarlo.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-03-V3",
+          "promptEn": "Help a participant restate an unclear suggestion as a specific action.",
+          "modelEs": "¿Podríamos reformular la propuesta como una medida concreta que podamos evaluar?",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C1-RET-04",
+      "level": "C1",
+      "kind": "lexis",
+      "target": "corroborar",
+      "sourceExpression": "corroborar",
+      "approvedSourceGlosses": [
+        "to corroborate"
+      ],
+      "sources": [
+        {
+          "lessonId": "C1-U02-OBJ4-P8-1",
+          "objectiveId": "C1-U02-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C1-U09-OBJ2-P8-1",
+          "objectiveId": "C1-U09-OBJ2",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C1-RET-04-V1",
+          "promptEn": "A customer complaint suggests a recurring fault. Request independent records to verify it.",
+          "modelEs": "Conviene consultar los registros de mantenimiento para corroborar si el fallo es recurrente.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-04-V2",
+          "promptEn": "Explain that two similar accounts are suggestive but still require verification.",
+          "modelEs": "Los relatos coinciden, pero necesitamos datos independientes para corroborar la explicación.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-04-V3",
+          "promptEn": "Ask a colleague to check payment receipts against the preliminary report.",
+          "modelEs": "¿Podrías cotejar los recibos para corroborar las cifras del informe preliminar?",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C1-RET-05",
+      "level": "C1",
+      "kind": "grammar",
+      "target": "Cohesive concession and qualification",
+      "sourceGrammarObjective": "C1-U02-OBJ3",
+      "sources": [
+        {
+          "lessonId": "C1-U02-OBJ3-P8-1",
+          "objectiveId": "C1-U02-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C1-RET-05-V1",
+          "promptEn": "A pilot improved attendance, but costs rose. Acknowledge the fact and qualify support.",
+          "modelEs": "Si bien aumentó la asistencia, también subieron los costos. Esa circunstancia aconseja evaluar la medida antes de ampliarla.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-05-V2",
+          "promptEn": "A colleague completed the report late but caused no delay to the project. State the contrast.",
+          "modelEs": "El informe se entregó tarde sin que ello retrasara el proyecto. Ese hecho debe tenerse en cuenta.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-05-V3",
+          "promptEn": "Accept that a source is useful while ruling out a conclusive inference.",
+          "modelEs": "Si bien la fuente aporta información valiosa, ese hecho no permite dar por demostrada la hipótesis.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C1-RET-06",
+      "level": "C1",
+      "kind": "grammar",
+      "target": "Reject presumed explanation and reframe",
+      "sourceGrammarObjective": "C1-U03-OBJ4",
+      "sources": [
+        {
+          "lessonId": "C1-U03-OBJ4-P8-1",
+          "objectiveId": "C1-U03-OBJ4",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C1-RET-06-V1",
+          "promptEn": "Clarify you are not opposed to a change itself but worried about insufficient preparation.",
+          "modelEs": "No es que me oponga al cambio; más bien me preocupa que no se haya preparado adecuadamente.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-06-V2",
+          "promptEn": "Explain that your reluctance is not about cost alone, but ongoing commitments.",
+          "modelEs": "No es que el costo me parezca excesivo; más bien me preocupa el compromiso a largo plazo.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C1-RET-06-V3",
+          "promptEn": "Reject the idea that a colleague was ignored intentionally and acknowledge an unclear process.",
+          "modelEs": "No es que se la haya querido excluir; más bien faltó un procedimiento claro de consulta.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C2-RET-01",
+      "level": "C2",
+      "kind": "lexis",
+      "target": "dar por sentado",
+      "sourceExpression": "dar por sentado",
+      "approvedSourceGlosses": [
+        "to take for granted"
+      ],
+      "sources": [
+        {
+          "lessonId": "C2-U01-OBJ4-P8-1",
+          "objectiveId": "C2-U01-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C2-U04-OBJ1-P8-1",
+          "objectiveId": "C2-U04-OBJ1",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C2-U08-OBJ1-P8-1",
+          "objectiveId": "C2-U08-OBJ1",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C2-RET-01-V1",
+          "promptEn": "A majority of survey respondents approved an idea; warn against assuming that all residents agree.",
+          "modelEs": "No demos por sentado que el respaldo de los encuestados refleja la opinión del conjunto de los vecinos.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-01-V2",
+          "promptEn": "A speaker was silent. Explain that agreement cannot be inferred from silence.",
+          "modelEs": "No cabe dar por sentado su consentimiento únicamente porque no haya intervenido.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-01-V3",
+          "promptEn": "Warn a team not to assume that a temporary agreement establishes a permanent policy.",
+          "modelEs": "No debemos dar por sentado que el acuerdo provisional equivale a una decisión definitiva.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C2-RET-02",
+      "level": "C2",
+      "kind": "lexis",
+      "target": "contrapartida",
+      "sourceExpression": "contrapartida",
+      "approvedSourceGlosses": [
+        "trade-off or drawback",
+        "trade-off"
+      ],
+      "sources": [
+        {
+          "lessonId": "C2-U04-OBJ3-P8-1",
+          "objectiveId": "C2-U04-OBJ3",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C2-U05-OBJ4-P8-1",
+          "objectiveId": "C2-U05-OBJ4",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C2-U07-OBJ2-P8-1",
+          "objectiveId": "C2-U07-OBJ2",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C2-RET-02-V1",
+          "promptEn": "Explain that a lower fee would come at the expense of less scheduling flexibility.",
+          "modelEs": "La reducción de la tarifa tendría como contrapartida una menor flexibilidad de horarios.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-02-V2",
+          "promptEn": "Explain the cost of a proposal that supplies faster results but fewer details.",
+          "modelEs": "La contrapartida de obtener resultados más rápido sería renunciar a parte del detalle.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-02-V3",
+          "promptEn": "Evaluate a compromise that preserves access but reduces the budget for other projects.",
+          "modelEs": "La medida preservaría el acceso, aunque su contrapartida sería disponer de menos recursos para otros proyectos.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C2-RET-03",
+      "level": "C2",
+      "kind": "lexis",
+      "target": "retomar",
+      "sourceExpression": "retomar",
+      "approvedSourceGlosses": [
+        "to resume",
+        "return to or resume"
+      ],
+      "sources": [
+        {
+          "lessonId": "C2-U06-OBJ6-P8-1",
+          "objectiveId": "C2-U06-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C2-U08-OBJ6-P8-1",
+          "objectiveId": "C2-U08-OBJ6",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C2-U12-OBJ5-P8-1",
+          "objectiveId": "C2-U12-OBJ5",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C2-RET-03-V1",
+          "promptEn": "Redirect a meeting after a necessary side discussion, recognizing its value.",
+          "modelEs": "Dejemos constancia de esa cuestión y retomemos la decisión sobre los horarios.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-03-V2",
+          "promptEn": "After new evidence arrives, propose revisiting a previously deferred conclusion.",
+          "modelEs": "A la luz de los nuevos datos, convendría retomar la conclusión que habíamos dejado en suspenso.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-03-V3",
+          "promptEn": "Close a meeting with a plan to revisit an unresolved funding issue.",
+          "modelEs": "Acordemos una fecha para retomar el reparto de costos cuando dispongamos de presupuestos comparables.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C2-RET-04",
+      "level": "C2",
+      "kind": "lexis",
+      "target": "encauzar",
+      "sourceExpression": "encauzar",
+      "approvedSourceGlosses": [
+        "to steer productively",
+        "guide a discussion toward productive direction"
+      ],
+      "sources": [
+        {
+          "lessonId": "C2-U04-OBJ2-P8-1",
+          "objectiveId": "C2-U04-OBJ2",
+          "contentVersion": 1
+        },
+        {
+          "lessonId": "C2-U12-OBJ2-P8-1",
+          "objectiveId": "C2-U12-OBJ2",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C2-RET-04-V1",
+          "promptEn": "A discussion becomes personal. Redirect it toward concrete incidents without dismissing concerns.",
+          "modelEs": "Para encauzar el debate, distingamos las preocupaciones legítimas de las atribuciones personales y discutamos los incidentes documentados.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-04-V2",
+          "promptEn": "A group is debating costs and design at once. Guide it toward a sequence of decisions.",
+          "modelEs": "Sugiero encauzar la discusión separando primero el presupuesto del diseño, de modo que podamos resolver cada cuestión con criterios claros.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-04-V3",
+          "promptEn": "A new participant introduces a related but nonurgent concern. Preserve it and return to the decision.",
+          "modelEs": "Anotemos la preocupación para no perderla de vista y encaucemos el debate hacia la cuestión que debemos resolver hoy.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C2-RET-05",
+      "level": "C2",
+      "kind": "grammar",
+      "target": "Modality and corrective cohesion",
+      "sourceGrammarObjective": "C2-U02-OBJ4",
+      "sources": [
+        {
+          "lessonId": "C2-U02-OBJ4-P8-1",
+          "objectiveId": "C2-U02-OBJ4",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C2-RET-05-V1",
+          "promptEn": "Acknowledge that a measure is temporary but reject the inference that evaluation is unnecessary.",
+          "modelEs": "Que la medida sea provisional no obsta para que se evalúen sus efectos.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-05-V2",
+          "promptEn": "Explain that the sources differ but that this does not prevent a limited conclusion.",
+          "modelEs": "Que las fuentes discrepen no obsta para que podamos extraer una conclusión acotada.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-05-V3",
+          "promptEn": "Clarify that a small trial is not a weakness but can be a basis for better evidence.",
+          "modelEs": "El carácter reducido del ensayo no lo invalida; antes bien, permite controlar mejor algunas variables.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    },
+    {
+      "id": "C2-RET-06",
+      "level": "C2",
+      "kind": "grammar",
+      "target": "Removing scope ambiguity",
+      "sourceGrammarObjective": "C2-U08-OBJ3",
+      "sources": [
+        {
+          "lessonId": "C2-U08-OBJ3-P8-1",
+          "objectiveId": "C2-U08-OBJ3",
+          "contentVersion": 1
+        }
+      ],
+      "status": "draft_native_review_required",
+      "variants": [
+        {
+          "id": "C2-RET-06-V1",
+          "promptEn": "Rewrite an ambiguous policy: everyone must identify themselves; only first-time applicants need proof of address.",
+          "modelEs": "Todos los solicitantes deben identificarse; únicamente quienes presenten una solicitud por primera vez deben acreditar su domicilio.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-06-V2",
+          "promptEn": "Clarify that all members may attend, but only registered delegates may vote.",
+          "modelEs": "Todos los miembros pueden asistir; solo los delegados inscritos tienen derecho a voto.",
+          "evaluation": "meaning_and_target_in_context"
+        },
+        {
+          "id": "C2-RET-06-V3",
+          "promptEn": "Clarify that every delivery needs a reference, but only international deliveries need an additional form.",
+          "modelEs": "Todas las entregas deben llevar un número de referencia; únicamente las internacionales requieren un formulario adicional.",
+          "evaluation": "meaning_and_target_in_context"
+        }
+      ]
+    }
+  ]
+}
