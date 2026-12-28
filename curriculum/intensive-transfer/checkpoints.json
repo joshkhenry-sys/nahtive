@@ -1,0 +1,815 @@
+{
+  "version": 1,
+  "releaseStatus": "draft",
+  "checkpoints": [
+    {
+      "id": "A1-IM-PLANS-01",
+      "level": "A1",
+      "thread": "plans",
+      "title": "Meet a friend",
+      "unitIds": [
+        "A1-U10",
+        "A1-U12"
+      ],
+      "prerequisiteCheckpointId": null,
+      "outcome": "Ask about availability and agree on a meeting time.",
+      "practiceLanguage": [
+        "¿Te parece si...?",
+        "estar libre",
+        "a las"
+      ],
+      "listening": {
+        "sourceEs": "¿Nos vemos el sábado? Trabajo por la mañana. Estoy libre a las cuatro.",
+        "questionEn": "When is your friend free?",
+        "options": [
+          "Saturday at four",
+          "Saturday morning",
+          "Sunday at four"
+        ],
+        "correct": "Saturday at four",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Café Sol. Sábado: abierto de 3 a 7. Calle Lima, 12.",
+        "questionEn": "Where can you meet on Saturday?",
+        "options": [
+          "At the closed market",
+          "Café Sol on Calle Lima",
+          "At the café on Sunday"
+        ],
+        "correct": "Café Sol on Calle Lima",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Propose the café, Saturday at four, and ask whether it works.",
+        "partnerFollowUpEs": "Sí, me gusta ese café, pero ¿a las cinco?",
+        "transferGoalEn": "Accept or propose another available time and confirm the place.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a short message confirming the agreed place, day and time.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "states a possible day and time"
+        },
+        {
+          "id": "task-2",
+          "description": "names meeting place"
+        },
+        {
+          "id": "task-3",
+          "description": "checks or confirms the arrangement"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "A1-IM-SERVICES-01",
+      "level": "A1",
+      "thread": "services",
+      "title": "Buy a ticket",
+      "unitIds": [
+        "A1-U02",
+        "A1-U07"
+      ],
+      "prerequisiteCheckpointId": null,
+      "outcome": "Ask for a ticket and confirm a departure.",
+      "practiceLanguage": [
+        "quisiera",
+        "¿cuánto cuesta?",
+        "sale a"
+      ],
+      "listening": {
+        "sourceEs": "El autobús al centro sale a las diez. El otro sale a las once.",
+        "questionEn": "When is the next bus to downtown?",
+        "options": [
+          "At nine",
+          "At ten",
+          "At twelve"
+        ],
+        "correct": "At ten",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Boleto sencillo: $3. Ida y vuelta: $5. Ventanilla 2.",
+        "questionEn": "How much is a one-way ticket?",
+        "options": [
+          "$5",
+          "$2",
+          "$3"
+        ],
+        "correct": "$3",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Buy one ticket to downtown for the ten o'clock bus and check the price.",
+        "partnerFollowUpEs": "Solo quedan boletos para las once.",
+        "transferGoalEn": "Choose to accept the eleven o'clock bus or ask for another option.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Send a brief message to a friend with your departure time and destination.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "requests a destination and ticket"
+        },
+        {
+          "id": "task-2",
+          "description": "checks departure or price"
+        },
+        {
+          "id": "task-3",
+          "description": "responds to availability"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "A2-IM-PLANS-01",
+      "level": "A2",
+      "thread": "plans",
+      "title": "Change a weekend arrangement",
+      "unitIds": [
+        "A2-U01",
+        "A2-U04",
+        "A2-U12"
+      ],
+      "prerequisiteCheckpointId": "A1-IM-PLANS-01",
+      "outcome": "Explain a changed plan, suggest an alternative and confirm it.",
+      "practiceLanguage": [
+        "quedar",
+        "¿te parece si...?",
+        "a las"
+      ],
+      "listening": {
+        "sourceEs": "El sábado iba a visitar el museo contigo, pero mi hermana viene de otra ciudad. ¿Podemos vernos el domingo por la tarde? Me gustaría tomar un café primero.",
+        "questionEn": "Why does the friend need to change the plan?",
+        "options": [
+          "The museum is permanently closed",
+          "They forgot the invitation",
+          "Their sister is visiting"
+        ],
+        "correct": "Their sister is visiting",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Museo del Río: domingo 10–16 h. Última entrada a las 15 h. La cafetería abre hasta las 18 h.",
+        "questionEn": "What is the latest museum entry?",
+        "options": [
+          "3 p.m.",
+          "4 p.m.",
+          "6 p.m."
+        ],
+        "correct": "3 p.m.",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Respond positively, suggest a Sunday time that allows entry, and check if the friend can meet then.",
+        "partnerFollowUpEs": "A las dos todavía estoy comiendo con mi familia. ¿Qué otra hora te conviene?",
+        "transferGoalEn": "Find a time before last entry or suggest coffee instead and confirm what you will do.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a 2–4 sentence message confirming the updated plan and any change of activity.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "responds to the change"
+        },
+        {
+          "id": "task-2",
+          "description": "proposes a feasible time or alternative"
+        },
+        {
+          "id": "task-3",
+          "description": "confirms the new arrangement"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "A2-IM-SERVICES-01",
+      "level": "A2",
+      "thread": "services",
+      "title": "Change a service appointment",
+      "unitIds": [
+        "A2-U02",
+        "A2-U07"
+      ],
+      "prerequisiteCheckpointId": "A1-IM-SERVICES-01",
+      "outcome": "Explain a simple scheduling conflict and arrange another appointment.",
+      "practiceLanguage": [
+        "estar en casa",
+        "¿podría...?",
+        "confirmar"
+      ],
+      "listening": {
+        "sourceEs": "Su cita es mañana jueves a las nueve, pero el técnico no estará por la mañana. Podemos enviar a alguien por la tarde o el viernes temprano. Necesitamos que alguien esté en casa.",
+        "questionEn": "Why is the appointment changing?",
+        "options": [
+          "The technician is unavailable in the morning",
+          "The customer has canceled",
+          "The company stopped offering repairs"
+        ],
+        "correct": "The technician is unavailable in the morning",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Su agenda: jueves 13–17 h, trabajo. Viernes 8–11 h, en casa. Después de las 11 h, clase.",
+        "questionEn": "Which offered time fits your schedule?",
+        "options": [
+          "Thursday at three",
+          "Friday before eleven",
+          "Friday at midday"
+        ],
+        "correct": "Friday before eleven",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Explain which time you can be home, ask for a precise appointment and confirm it.",
+        "partnerFollowUpEs": "El viernes a las diez ya está ocupado. Tenemos a las ocho y media.",
+        "transferGoalEn": "Accept or ask for another feasible option and confirm the time.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a short confirmation to the company including your availability and requested time.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "states availability accurately"
+        },
+        {
+          "id": "task-2",
+          "description": "requests an alternative"
+        },
+        {
+          "id": "task-3",
+          "description": "confirms the agreed timing"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "B1-IM-PLANS-01",
+      "level": "B1",
+      "thread": "plans",
+      "title": "Organize a group outing",
+      "unitIds": [
+        "B1-U02",
+        "B1-U04",
+        "B1-U12"
+      ],
+      "prerequisiteCheckpointId": "A2-IM-PLANS-01",
+      "outcome": "Tell what went wrong, coordinate alternatives and make the group plan clear.",
+      "practiceLanguage": [
+        "al final",
+        "por eso",
+        "¿te parece si...?"
+      ],
+      "listening": {
+        "sourceEs": "Habíamos reservado la terraza para el sábado, pero el encargado nos avisó que estará cerrada por mantenimiento. Somos seis y dos personas llegan después de las seis. A Marta le importa que haya opciones vegetarianas. No queremos perder la oportunidad de reunirnos.",
+        "questionEn": "Why does the original plan need changing?",
+        "options": [
+          "Two people canceled",
+          "The terrace will be closed for maintenance",
+          "Nobody can arrive after six"
+        ],
+        "correct": "The terrace will be closed for maintenance",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Restaurante Loma: mesa para seis a las 19 h, opciones vegetarianas, a diez minutos de la estación. Café Sur: mesa para cuatro a las 18 h, sin reserva. Ambos cierran a las 22 h.",
+        "questionEn": "Which option meets the group constraints?",
+        "options": [
+          "Sur at six",
+          "Both equally",
+          "Loma at seven"
+        ],
+        "correct": "Loma at seven",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Explain the change, recommend a suitable alternative with reasons and ask the group for feedback.",
+        "partnerFollowUpEs": "A Diego le queda lejos la estación, pero podría llegar a las siete y media.",
+        "transferGoalEn": "Respond to the new constraint without forgetting the meal and group size.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a paragraph summarizing the change, reasons for the choice and confirmed or pending details.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "narrates the disruption"
+        },
+        {
+          "id": "task-2",
+          "description": "uses two source constraints"
+        },
+        {
+          "id": "task-3",
+          "description": "responds to the new arrival constraint"
+        },
+        {
+          "id": "task-4",
+          "description": "states a clear next action"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "B1-IM-SERVICES-01",
+      "level": "B1",
+      "thread": "services",
+      "title": "Resolve a delivery problem",
+      "unitIds": [
+        "B1-U01",
+        "B1-U03",
+        "B1-U11"
+      ],
+      "prerequisiteCheckpointId": "A2-IM-SERVICES-01",
+      "outcome": "Explain what happened, correct a misunderstanding and negotiate a solution.",
+      "practiceLanguage": [
+        "llevar...fallando",
+        "por eso",
+        "confirmar"
+      ],
+      "listening": {
+        "sourceEs": "El mensajero intentó entregar el paquete ayer, pero en el registro dice que nadie contestó. El cliente explica que estaba en casa y que el timbre lleva una semana fallando. La empresa puede volver mañana, aunque necesita un número de contacto.",
+        "questionEn": "Why was the delivery apparently missed?",
+        "options": [
+          "The address had been changed",
+          "The parcel was damaged",
+          "The doorbell was not working"
+        ],
+        "correct": "The doorbell was not working",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Opciones de entrega: mañana 9–12 h, entrega a domicilio con aviso telefónico; hoy hasta las 18 h, retiro en oficina. Tu horario: trabajas hoy hasta las 19 h.",
+        "questionEn": "Which option is workable?",
+        "options": [
+          "Tomorrow with a phone notification",
+          "Collect today before six",
+          "Delivery today at seven"
+        ],
+        "correct": "Tomorrow with a phone notification",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Explain the earlier misunderstanding and request delivery with a telephone notification.",
+        "partnerFollowUpEs": "El conductor solo puede avisar quince minutos antes de llegar.",
+        "transferGoalEn": "Confirm whether that works and state what you will do to avoid another missed delivery.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a concise service message describing the mistake, preferred solution and confirmation needed.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "states cause and consequence"
+        },
+        {
+          "id": "task-2",
+          "description": "selects feasible alternative"
+        },
+        {
+          "id": "task-3",
+          "description": "corrects the assumption respectfully"
+        },
+        {
+          "id": "task-4",
+          "description": "confirms contact arrangement"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "B2-IM-PLANS-01",
+      "level": "B2",
+      "thread": "plans",
+      "title": "Negotiate a community event",
+      "unitIds": [
+        "B2-U01",
+        "B2-U05",
+        "B2-U12"
+      ],
+      "prerequisiteCheckpointId": "B1-IM-PLANS-01",
+      "outcome": "Reconcile competing needs and support a compromise with conditions.",
+      "practiceLanguage": [
+        "aunque",
+        "siempre que",
+        "conciliar"
+      ],
+      "listening": {
+        "sourceEs": "El centro cultural quiere organizar un festival gratuito. Algunas familias prefieren el sábado por la tarde, pero varios comerciantes temen que el ruido dificulte la atención a sus clientes. Los organizadores tienen recursos para una sola jornada y quieren evitar que la decisión excluya a uno de los grupos.",
+        "questionEn": "What is the main disagreement?",
+        "options": [
+          "How to balance participation and commercial disruption",
+          "Whether to charge admission",
+          "Whether to have any cultural activities"
+        ],
+        "correct": "How to balance participation and commercial disruption",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Horarios disponibles: sábado 14–18 h en la plaza comercial, domingo 11–15 h en el parque. El parque no tiene cubierta; la plaza permite instalar un escenario pequeño. El pronóstico aún no está confirmado. Se puede limitar el volumen y reservar un área de paso para comercios.",
+        "questionEn": "Which constraint complicates using the park?",
+        "options": [
+          "It is open only on Saturday",
+          "It lacks a covered space",
+          "It excludes families"
+        ],
+        "correct": "It lacks a covered space",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Present a position with a trade-off and a condition; give reasons using both sources.",
+        "partnerFollowUpEs": "El domingo no tenemos suficiente personal. ¿Qué condiciones harían aceptable el sábado?",
+        "transferGoalEn": "Revise the proposal and negotiate a feasible arrangement, without assuming everyone has agreed.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a 100–150 word proposal distinguishing agreed needs, conditional recommendations and remaining questions.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "acknowledges both positions"
+        },
+        {
+          "id": "task-2",
+          "description": "supports proposal with evidence"
+        },
+        {
+          "id": "task-3",
+          "description": "responds to objection"
+        },
+        {
+          "id": "task-4",
+          "description": "specifies a condition and next step"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "B2-IM-SERVICES-01",
+      "level": "B2",
+      "thread": "services",
+      "title": "Negotiate a fair refund",
+      "unitIds": [
+        "B2-U03",
+        "B2-U05",
+        "B2-U06"
+      ],
+      "prerequisiteCheckpointId": "B1-IM-SERVICES-01",
+      "outcome": "Challenge an incomplete service outcome and negotiate a proportionate remedy.",
+      "practiceLanguage": [
+        "reembolso",
+        "si bien",
+        "por lo tanto"
+      ],
+      "listening": {
+        "sourceEs": "El proveedor reconoce que el internet del espacio de trabajo falló durante dos de las seis horas contratadas. Sin embargo, sostiene que las instalaciones siguieron disponibles y propone un descuento para una reserva futura. Al cliente le preocupa que no tenga previsto volver y que la interrupción impidiera una reunión importante.",
+        "questionEn": "Why may the provider's remedy be inadequate?",
+        "options": [
+          "The provider denies the outage",
+          "The client has no planned future booking",
+          "The room was unavailable for six hours"
+        ],
+        "correct": "The client has no planned future booking",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Contrato del espacio: precio por seis horas, $120. Incluye conexión estable. Ante una incidencia, las partes pueden negociar una reducción del precio según el impacto comprobado. Hay registro técnico de la interrupción, pero no de la duración de la reunión perdida.",
+        "questionEn": "What is documented independently?",
+        "options": [
+          "The length of the lost meeting",
+          "The client's future travel plans",
+          "The length of the internet interruption"
+        ],
+        "correct": "The length of the internet interruption",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Argue for a fair adjustment, acknowledge what was delivered and propose a reasoned next step.",
+        "partnerFollowUpEs": "Podemos ofrecer $25 de descuento inmediato, pero no contamos con datos sobre el impacto en su reunión.",
+        "transferGoalEn": "Respond to the offer, distinguishing documented outage from asserted impact, and establish how to resolve it.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a 100–150 word follow-up documenting the facts, the proposed remedy and any outstanding evidence.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "distinguishes facts from claims"
+        },
+        {
+          "id": "task-2",
+          "description": "concedes partial service"
+        },
+        {
+          "id": "task-3",
+          "description": "proposes proportionate remedy"
+        },
+        {
+          "id": "task-4",
+          "description": "responds to counteroffer"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "C1-IM-PLANS-01",
+      "level": "C1",
+      "thread": "plans",
+      "title": "Mediate a neighborhood decision",
+      "unitIds": [
+        "C1-U05",
+        "C1-U11",
+        "C1-U12"
+      ],
+      "prerequisiteCheckpointId": "B2-IM-PLANS-01",
+      "outcome": "Synthesize viewpoints, surface implicit priorities and document a viable partial agreement.",
+      "practiceLanguage": [
+        "si bien",
+        "queda pendiente",
+        "no implica que"
+      ],
+      "listening": {
+        "sourceEs": "El comité vecinal propone ampliar el uso de la plaza para actividades culturales. Un grupo celebra la posibilidad de recuperar un espacio compartido; otros vecinos, que trabajan de madrugada, advierten que el descanso no es negociable. Una representante sugiere que el desacuerdo no gira en torno a la cultura, sino a la previsibilidad de los horarios. El responsable municipal admite que aún no cuenta con mediciones acústicas ni un presupuesto definitivo.",
+        "questionEn": "What reframing opens room for negotiation?",
+        "options": [
+          "The residents oppose every cultural activity",
+          "The budget is already confirmed",
+          "The dispute concerns predictable hours rather than opposition to culture"
+        ],
+        "correct": "The dispute concerns predictable hours rather than opposition to culture",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Acta anterior: todos apoyan mejorar la iluminación y mantener libres los accesos. No existe acuerdo sobre eventos después de las 20 h. El equipo técnico puede medir el ruido durante un ensayo de dos fines de semana. El municipio dispone de personal para un solo evento semanal.",
+        "questionEn": "Which point can proceed without further negotiation?",
+        "options": [
+          "Improve lighting and preserve access",
+          "Approve all late events",
+          "Schedule several events each week"
+        ],
+        "correct": "Improve lighting and preserve access",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Facilitate discussion: summarize both priorities, make a provisional proposal grounded in the acta, and identify evidence needed.",
+        "partnerFollowUpEs": "Un vecino dice que aprobar un ensayo equivale a aceptar los eventos nocturnos de manera permanente.",
+        "transferGoalEn": "Clarify the status of the provisional agreement and propose a review condition.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a 150–220 word neutral meeting record distinguishing consensus, provisional measures and pending decisions.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "represents each priority fairly"
+        },
+        {
+          "id": "task-2",
+          "description": "separates agreed and disputed points"
+        },
+        {
+          "id": "task-3",
+          "description": "qualifies the trial"
+        },
+        {
+          "id": "task-4",
+          "description": "answers the false implication"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "C1-IM-SERVICES-01",
+      "level": "C1",
+      "thread": "services",
+      "title": "Explain conflicting service records",
+      "unitIds": [
+        "C1-U06",
+        "C1-U09",
+        "C1-U12"
+      ],
+      "prerequisiteCheckpointId": "B2-IM-SERVICES-01",
+      "outcome": "Synthesize conflicting documents, clarify the procedure and negotiate the next step.",
+      "practiceLanguage": [
+        "consta que",
+        "no necesariamente",
+        "quisiera aclarar"
+      ],
+      "listening": {
+        "sourceEs": "Una usuaria afirma que presentó su solicitud la semana pasada, pero la oficina no encuentra el trámite en el registro de expedientes completos. El empleado explica que la plataforma genera dos avisos distintos: uno al recibir archivos y otro al validar los requisitos. No puede asegurar qué ocurrió con esta solicitud sin revisar el número de referencia. La usuaria teme perder el plazo mientras se aclara el problema.",
+        "questionEn": "Why do the two accounts not necessarily contradict each other?",
+        "options": [
+          "Receipt and validation are distinct process stages",
+          "Neither received an electronic message",
+          "The deadline has already expired"
+        ],
+        "correct": "Receipt and validation are distinct process stages",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Comprobante de recepción: archivos recibidos el martes, referencia X-27. Estado: pendiente de validación. Aviso general: el período de entrega de documentos vence el viernes; si se requiere subsanar un requisito, la oficina comunicará un plazo específico. Contacto: mesa de atención, de 9 a 14 h.",
+        "questionEn": "What does the receipt establish?",
+        "options": [
+          "The application was rejected",
+          "Files were received but validation is pending",
+          "All requirements have been validated"
+        ],
+        "correct": "Files were received but validation is pending",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Explain the apparent contradiction, distinguish evidence from uncertainty, and request a concrete next step.",
+        "partnerFollowUpEs": "La oficina dice que debe presentar los archivos otra vez, pero no aclara si eso sustituiría la fecha original.",
+        "transferGoalEn": "Request clarification of the effect on the filing date without claiming a rule not given in the sources.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a 150–220 word inquiry summarizing the record, remaining ambiguity and requested confirmation.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "distinguishes receipt from approval"
+        },
+        {
+          "id": "task-2",
+          "description": "uses cited reference"
+        },
+        {
+          "id": "task-3",
+          "description": "does not invent a deadline rule"
+        },
+        {
+          "id": "task-4",
+          "description": "requests specific clarification"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "C2-IM-PLANS-01",
+      "level": "C2",
+      "thread": "plans",
+      "title": "Facilitate a difficult policy discussion",
+      "unitIds": [
+        "C2-U07",
+        "C2-U11",
+        "C2-U12"
+      ],
+      "prerequisiteCheckpointId": "C1-IM-PLANS-01",
+      "outcome": "Reconcile divergent framings, test evidence and manage a defensible provisional resolution.",
+      "practiceLanguage": [
+        "meramente indicativo",
+        "zanjar",
+        "conciliar"
+      ],
+      "listening": {
+        "sourceEs": "Una asociación sostiene que las actividades de la plaza han revitalizado el barrio y presenta un aumento de visitas desde su apertura. Un colectivo de residentes denuncia molestias y pérdida de espacios tranquilos; sus quejas se concentran en tres fines de semana con conciertos. La administración presenta ambas cifras como si demostraran el éxito y el fracaso del mismo programa. Sin embargo, no dispone de datos comparables de visitas previas ni de mediciones de ruido por tipo de actividad. El comité debe decidir qué mantener mientras reúne información adicional.",
+        "questionEn": "What is the epistemic problem in treating these figures as decisive?",
+        "options": [
+          "The reports prove that no events took place",
+          "The sources measure different outcomes without adequate comparisons",
+          "The visits and complaints are necessarily fabricated"
+        ],
+        "correct": "The sources measure different outcomes without adequate comparisons",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Informe de seguimiento: 60% de asistentes encuestados valora el programa; la encuesta se hizo exclusivamente a participantes. Tres de seis actividades generaron quejas de ruido. Presupuesto vigente: permite dos actividades mensuales. Las asociaciones coinciden en conservar actividades diurnas de bajo volumen. No hay consenso sobre conciertos nocturnos.",
+        "questionEn": "What conclusion is most defensible?",
+        "options": [
+          "All residents endorse every event",
+          "Cancel the entire program because visits increased",
+          "Retain agreed low-noise daytime events and investigate disputed concerts"
+        ],
+        "correct": "Retain agreed low-noise daytime events and investigate disputed concerts",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Facilitate a resolution with a shared premise, distinguish the limits of each source, and recommend a reviewable compromise.",
+        "partnerFollowUpEs": "Un representante afirma que el 60% demuestra que la mayoría del barrio respalda los conciertos.",
+        "transferGoalEn": "Challenge the inference without discarding the useful participation evidence, and restate exactly what remains undecided.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a 200–300 word synthesis for the committee that separates evidence, competing frames, uncertainties and a feasible decision.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "distinguishes sampling from neighborhood opinion"
+        },
+        {
+          "id": "task-2",
+          "description": "preserves valid findings"
+        },
+        {
+          "id": "task-3",
+          "description": "identifies shared agreement"
+        },
+        {
+          "id": "task-4",
+          "description": "states defensible provisional decision and limits"
+        }
+      ],
+      "status": "draft_native_review_required"
+    },
+    {
+      "id": "C2-IM-SERVICES-01",
+      "level": "C2",
+      "thread": "services",
+      "title": "Resolve conflicting accounts of a public service",
+      "unitIds": [
+        "C2-U08",
+        "C2-U11",
+        "C2-U12"
+      ],
+      "prerequisiteCheckpointId": "C1-IM-SERVICES-01",
+      "outcome": "Revise a conclusion after new evidence, mediate accountability and communicate next steps without overclaiming.",
+      "practiceLanguage": [
+        "rectificar",
+        "dilucidar",
+        "no permite descartar"
+      ],
+      "listening": {
+        "sourceEs": "Una organización sostiene que todas las solicitudes presentadas en línea durante la semana se perdieron. La entidad responsable rechaza esa conclusión y muestra registros de recepción, aunque reconoce que los archivos no permiten comprobar si se completó la validación. Algunos usuarios enviaron sus archivos varias veces. La organización exige retirar el sistema de inmediato; la entidad propone mantenerlo sin cambios. Una facilitadora pide separar la existencia de fallos, su alcance y la responsabilidad, pues cada pregunta requiere pruebas distintas.",
+        "questionEn": "Which conclusion is not yet warranted?",
+        "options": [
+          "That some reception records exist",
+          "That repeated submissions occurred",
+          "That every online submission was lost"
+        ],
+        "correct": "That every online submission was lost",
+        "evidenceType": "unaided_reception"
+      },
+      "reading": {
+        "sourceEs": "Documento de auditoría: 80 envíos recibidos, 24 corresponden a reenvíos de la misma referencia. De las 56 solicitudes distintas, 40 tienen confirmación de validación y 16 siguen pendientes. No hay datos de intentos fallidos antes de la recepción. Se puede habilitar una mesa de seguimiento durante una semana sin suspender la plataforma.",
+        "questionEn": "What is still unknown despite the audit?",
+        "options": [
+          "The number of failed attempts before receipt",
+          "The number of distinct received applications",
+          "The number of confirmed validations"
+        ],
+        "correct": "The number of failed attempts before receipt",
+        "evidenceType": "independent_reading"
+      },
+      "speaking": {
+        "goalEn": "Synthesize the conflicting accounts, correct the claim proportionately and mediate a practical response that preserves access.",
+        "partnerFollowUpEs": "Se confirma que algunas de las 16 pendientes ya fueron validadas por otra vía, pero aún no se han reconciliado los registros.",
+        "transferGoalEn": "Revise your conclusion and explain why the confirmed problem and its scale must remain distinct.",
+        "evidenceType": "independent_interaction"
+      },
+      "writing": {
+        "goalEn": "Write a 200–300 word note reconciling the evidence, limits, decision and follow-up responsibilities.",
+        "evidenceType": "independent_writing"
+      },
+      "observableCriteria": [
+        {
+          "id": "task-1",
+          "description": "distinguishes sends from distinct requests"
+        },
+        {
+          "id": "task-2",
+          "description": "identifies unavailable evidence"
+        },
+        {
+          "id": "task-3",
+          "description": "revises after the new finding"
+        },
+        {
+          "id": "task-4",
+          "description": "states practical response without unsupported blame"
+        }
+      ],
+      "status": "draft_native_review_required"
+    }
+  ]
+}
