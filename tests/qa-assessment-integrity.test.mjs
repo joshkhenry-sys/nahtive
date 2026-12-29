@@ -148,3 +148,24 @@ test('first observed speaking failure remains evidence after a successful retry'
  assert.equal(f.call('p7ObjectiveEvidence',l).score,55);
  assert.equal(f.call('p7ObjectiveEvidence',l).criterionMet,false);
 });
+
+test('reviewed bank miss releases reservation without entering paid-generation path',async()=>{
+ const source=fs.readFileSync(new URL('../supabase/functions/generate-lesson/index.ts',import.meta.url),'utf8');
+ const start=source.indexOf('    if (phase7 && learningObjective?.id) {',source.indexOf('let finalized = false;'));
+ const end=source.indexOf('    if (!apiKey)',start);
+ const finallyStart=source.lastIndexOf('  } finally {');
+ assert.ok(start>=0&&end>start&&finallyStart>end);
+ const finalBlock=source.slice(finallyStart,source.lastIndexOf('});'));
+ for(const [mode,bankStatus,expected] of [[true,'miss',409],[true,'completed',200],[false,'miss','legacy']]){
+  const calls=[];
+  const run=vm.runInNewContext('(async function(){let finalized=false;try{'+source.slice(start,end)+'return {status:"legacy"};'+finalBlock+'})',{
+   phase7:mode,learningObjective:{id:'test'},authenticatedUserId:'owner',requestId:'reservation',level:'A2',console,
+   jsonResponse:(body,status=200)=>({body,status}),
+   lessonQuotaRpc:async(name,params)=>{calls.push([name,params]);return name==='issue_curriculum_bank_lesson_v8'?{status:bankStatus,lesson:bankStatus==='completed'?{id:'new'}:undefined}:{status:'released'};}
+  });
+  const result=await run();
+  assert.equal(result.status,expected);
+  if(mode&&bankStatus==='miss'){assert.equal(result.body.code,'reviewed_bank_unavailable');assert.equal(calls[1][0],'finish_lesson_generation_v2');assert.equal(calls[1][1].p_success,false);}
+  if(mode&&bankStatus==='completed')assert.equal(calls.length,1);
+ }
+});
