@@ -7,7 +7,7 @@ const DAY=86400000, T=Date.UTC(2026,11,28), bank=get("cards"), inventory=get("in
 const state=()=>enroll(card,{cardId:card.id,...card.sources[0],itemTaught:true,at:T});
 const event=(i=0,at=T+DAY,overrides={})=>({attemptId:"attempt-"+i,variantId:card.variants[i].id,at,evidenceAvailable:true,technicalFailure:false,assisted:false,firstIndependentAttempt:true,outcome:"met",...overrides});
 test("all links and 36 draft cards pass",()=>assert.deepEqual(validateRetention(inventory,bank),[]));
-test("audit matches 512 lessons, 2035 vocabulary listings and 69 grammar objectives",()=>{let a=auditInventory(inventory);assert.equal(a.levels.reduce((n,l)=>n+l.lessons,0),512);assert.equal(a.levels.reduce((n,l)=>n+l.explicitListings,0),2035);assert.equal(a.levels.reduce((n,l)=>n+l.grammarObjectives,0),69);});
+test("audit matches 512 lessons, 2037 vocabulary listings and 69 grammar objectives",()=>{let a=auditInventory(inventory);assert.equal(a.levels.reduce((n,l)=>n+l.lessons,0),512);assert.equal(a.levels.reduce((n,l)=>n+l.explicitListings,0),2037);assert.equal(a.levels.reduce((n,l)=>n+l.grammarObjectives,0),69);});
 test("an invalid version cannot be linked",()=>{let b=get("cards");b.cards[0].sources[0].contentVersion=99;assert.ok(validateRetention(inventory,b).some(x=>x.includes("unverified lesson/version")));});
 test("wrong sense is not accepted as a taught link",()=>{let b=get("cards");b.cards[0].approvedSourceGlosses=["unrelated meaning"];assert.ok(validateRetention(inventory,b).some(x=>x.includes("expression/gloss")));});
 test("grammar link must match actual objective",()=>{let b=get("cards");b.cards[4].sourceGrammarObjective="A1-U02-OBJ3";assert.ok(validateRetention(inventory,b).some(x=>x.includes("grammar source")));});
@@ -27,3 +27,10 @@ test("queue has no early reviews and exposes no model answers",()=>{let s=state(
 test("queue cap leaves due work visible and does not lock progression",()=>{let cards=bank.cards.slice(0,8),states=cards.map(c=>enroll(c,{cardId:c.id,...c.sources[0],itemTaught:true,at:T}));let q=dueQueue(cards,states,T+DAY,6);assert.equal(q.reviews.length,6);assert.equal(q.remainingDue,2);});
 test("exhausted variants request fresh authored prompts rather than recycling as evidence",()=>{let s=state();for(let i=0;i<3;i++)s=recordRetrieval(card,s,event(i,s.dueAt)).state;let q=dueQueue([card],[s],s.dueAt);assert.equal(q.reviews.length,0);assert.deepEqual(q.needsFreshVariant,[{cardId:card.id,dueAt:s.dueAt}]);});
 test("failed capture after the prompt was seen retires it without penalizing skill",()=>{let s=state();let r=recordRetrieval(card,s,event(0,s.dueAt,{technicalFailure:true,promptSeen:true}));assert.equal(r.status,"unobservable");assert.equal(r.state.dueAt,s.dueAt);assert.equal(r.state.successStreak,s.successStreak);assert.deepEqual(r.state.usedVariantIds,[card.variants[0].id]);});
+
+test("refreshed A1 references are current and all 147 pilot sources remain supported",()=>{
+  assert.ok(inventory.lessons.filter(x=>x.level==="A1").every(x=>x.contentVersion===2));
+  assert.equal(bank.cards.reduce((n,c)=>n+c.sources.length,0),147);
+  const versions=new Map(inventory.lessons.map(x=>[x.id,x.contentVersion]));
+  for(const c of bank.cards){assert.ok(c.sources.length>0);for(const s of c.sources)assert.equal(versions.get(s.lessonId),s.contentVersion);}
+});

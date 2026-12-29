@@ -134,6 +134,7 @@ export function getCEFRScope(level: string, curriculumUnit: any, learningObjecti
     level,
     unitCode,
     assignmentValid,
+    phase7Quality: phase7,
     learnerAssumption: profile.learnerAssumption,
     listening: profile.listening,
     interaction: profile.interaction,
@@ -176,6 +177,16 @@ export function validateCEFRScope(lesson: any, scope: ReturnType<typeof getCEFRS
   if (lesson?.level && lesson.level !== scope.level) {
     errors.push(`Lesson level ${lesson.level} does not match assigned curriculum level ${scope.level}.`);
   }
+  if (scope.phase7Quality && scope.objectiveType === "grammar" && ["B1","B2","C1","C2"].includes(scope.level)) {
+    const patterns = [lesson?.patternDrill, lesson?.patternPractice];
+    if (!patterns.some(p => p && ["transform","register_shift","error_correction"].includes(p.activityType)
+      && typeof p.baseEs === "string" && p.baseEs.trim() && !/_{2,}/.test(p.baseEs)
+      && typeof p.correct === "string" && p.correct.trim()
+      && p.baseEs.trim().toLowerCase() !== String(p.correct || "").trim().toLowerCase()
+      && typeof p.cueEn === "string" && p.cueEn.trim())) {
+      errors.push(scope.level + " grammar requires a modeled transformation, register shift or meaningful correction, not only completion exercises.");
+    }
+  }
   return errors;
 }
 
@@ -196,6 +207,15 @@ export function getProgressionBand(level: string, curriculumUnit: any, objective
   if(level==="B1") return unit===1 && step<=2
     ? { band:"B1_entry_bridge", listeningWords:62, shadowWords:20, responseWords:20, guidance:"Bridge from A2 through simple connected explanations: a familiar everyday problem, one cause, one practical next step. Use common words and previously taught tense forms. Prioritize a single connector like porque; avoid technical vocabulary or demanding a debate. Invite a natural follow-up only if the objective is not complete." }
     : { band:"B1_developing", listeningWords:78, shadowWords:24, responseWords:20, guidance:"Build connected narration and explanations with one or two familiar time frames, reasons and clarification when needed. New vocabulary must support the concrete goal; do not increase difficulty by simply adding rare words or extra tasks." };
+  if (level === "B2") return unit===1 && step<=2
+    ? {band:"B2_entry_bridge",listeningWords:105,shadowWords:18,responseWords:24,guidance:"Bridge from B1: compare familiar viewpoints and negotiate one concrete compromise. Add one explicit condition or concession; do not stack unfamiliar arguments. Focused models are not full proficiency tests."}
+    : {band:"B2_developing",listeningWords:135,shadowWords:18,responseWords:24,guidance:"Connected discussion of concrete and abstract subjects. Elicit a concession, qualification or response to an objection. Use a supported example before independent interaction; no arbitrary jargon."};
+  if (level === "C1") return unit===1 && step<=2
+    ? {band:"C1_entry_bridge",listeningWords:145,shadowWords:20,responseWords:28,guidance:"Bridge from B2 by adding implied meaning, register or one subtle distinction to a familiar situation. Require contextual support, not obscure vocabulary."}
+    : {band:"C1_developing",listeningWords:180,shadowWords:20,responseWords:28,guidance:"Use nuanced discourse, interpretation, reformulation, precise register and coherent qualification. Focused model length is a guardrail only; extended independent tasks are separate."};
+  if (level === "C2") return unit===1 && step<=2
+    ? {band:"C2_entry_bridge",listeningWords:185,shadowWords:22,responseWords:32,guidance:"Bridge from C1 through competing interpretations, rhetorical nuance and precise reformulation with evidence. Do not confuse rare words or length with proficiency."}
+    : {band:"C2_developing",listeningWords:220,shadowWords:22,responseWords:32,guidance:"Train pragmatic precision, synthesis, nuanced interpretation and audience adaptation. Require meaningful contextual decisions rather than a scripted idiom; independent proficiency requires separate extended evidence."};
   return null;
 }
 export function validateProgressionBand(lesson:any, band: ReturnType<typeof getProgressionBand>):string[] {
