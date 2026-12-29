@@ -900,9 +900,14 @@ Return only JSON matching the supplied schema. Set level to exactly ${level}. Sp
         return jsonResponse({ lesson: bank.lesson, quota: bank.quota });
       }
       if (bank.status !== "miss") throw new Error("Lesson library reservation could not be verified. Please retry.");
+      // QA-12: while the reviewed curriculum is being audited, never silently
+      // replace an unavailable reviewed lesson with generated content. finally
+      // releases this reservation, so a miss never consumes a lesson allowance.
+      return jsonResponse({error:"No new reviewed lesson is available for this objective. Review a saved lesson or choose another objective.",code:"reviewed_bank_unavailable",retryable:false},409);
     }
-    // A true bank miss retains existing adaptive generation and quota behavior.
-    // A database error does NOT silently initiate a paid call.
+    if(phase7)return jsonResponse({error:"An approved curriculum objective is required. Choose an objective and try again.",code:"reviewed_objective_required",retryable:false},400);
+    // Legacy practice requests retain their existing behavior; reviewed mastery
+    // lessons must not fall back to a provider call.
     if (!apiKey) return jsonResponse({ error: "The lesson service is temporarily unavailable. Please try again." },503);
     let lesson = await requestLesson(apiKey, model, prompt, schema);
     normalizeGeneratedPronunciation(lesson);
