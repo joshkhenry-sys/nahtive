@@ -92,7 +92,7 @@ export async function handleEvidence(authorization:string,input:unknown,deps:Gat
     result=r.body;
    }
    grade=writingGrade(result,level);
-  }else{
+  }else if(x.stage==='communication'){
    const scenario=lesson.opiScenario?.situationEn;
    if(typeof scenario!=='string'||!scenario.trim())throw Error('Invalid canonical speaking scenario');
    const r=await deps.assess('evaluate-conversation',authorization,{turns:x.turns,level,scenario,mode:'lesson_assessment',lessonTitle:String(lesson.title||''),objective:claim.objective});
