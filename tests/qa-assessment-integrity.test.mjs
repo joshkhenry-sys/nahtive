@@ -16,7 +16,7 @@ function extract(name) {
  // one-line functions
  return src.slice(0,src.indexOf('\n'));
 }
-const names=['conversationEvidenceWords','p7ListeningEligible','p7ListeningReady','p7ObjectiveEvidence','p7RecordSpeakingAttempt','p7FirstConstructionEvidence','phase1WritingThreshold','phase1WritingKey','p7GrammarScore','sentenceKey','sentenceResponse','sentenceModelOptions','sentenceMatches','checkSentenceTraining'];
+const names=['conversationEvidenceWords','p7ListeningEligible','p7ListeningReady','p7ObjectiveEvidence','p7RecordSpeakingAttempt','p7FirstConstructionEvidence','phase1WritingThreshold','phase1WritingKey','p7GrammarScore','sentenceKey','sentenceResponse','sentenceModelOptions','sentenceMatches','p9StageApplies','p9SubmitStage','checkSentenceTraining'];
 const lesson={id:'test',level:'A2',curriculum:{objectiveType:'lexis',masteryThreshold:80},assemble:{promptEn:'Say you need to take out the trash before leaving.',targetEs:'Necesito sacar la basura antes de salir.',acceptedResponses:[]}};
 const result=(score=96,task=100)=>({score,task,grammar:score,construction:score,spelling:score,feedback:'Feedback'});
 function fixture(invoke=async()=>({data:result()})){
