@@ -16,7 +16,7 @@ function extract(name) {
  // one-line functions
  return src.slice(0,src.indexOf('\n'));
 }
-const names=['conversationEvidenceWords','p7ListeningEligible','p7ListeningReady','p7ObjectiveEvidence','p7FirstConstructionEvidence','phase1WritingThreshold','phase1WritingKey','p7GrammarScore','sentenceKey','sentenceResponse','sentenceModelOptions','sentenceMatches','checkSentenceTraining'];
+const names=['conversationEvidenceWords','p7ListeningEligible','p7ListeningReady','p7ObjectiveEvidence','p7RecordSpeakingAttempt','p7FirstConstructionEvidence','phase1WritingThreshold','phase1WritingKey','p7GrammarScore','sentenceKey','sentenceResponse','sentenceModelOptions','sentenceMatches','checkSentenceTraining'];
 const lesson={id:'test',level:'A2',curriculum:{objectiveType:'lexis',masteryThreshold:80},assemble:{promptEn:'Say you need to take out the trash before leaving.',targetEs:'Necesito sacar la basura antes de salir.',acceptedResponses:[]}};
 const result=(score=96,task=100)=>({score,task,grammar:score,construction:score,spelling:score,feedback:'Feedback'});
 function fixture(invoke=async()=>({data:result()})){
@@ -102,9 +102,49 @@ test('transcription markers are ignored and digits are usable',()=>{
 });
 test('practice pass at 75 does not establish 80-point independent mastery',()=>{
  const f=fixture();
- Object.assign(f.state,{step5ScorePct:75,step5Passed:true,p7SpeakingHelp:false,p7SpeakingAttempts:1});
+ Object.assign(f.state,{step5ScorePct:75,step5Passed:true,p7SpeakingHelp:false,p7SpeakingFirstEvidence:{eligible:true,score:75,met:true}});
  const l={curriculum:{objectiveType:'spoken_interaction',masteryThreshold:80}};
  assert.equal(f.call('p7ObjectiveEvidence',l).criterionMet,false);
- f.state.step5ScorePct=80;
+ f.state.p7SpeakingFirstEvidence.score=80;
  assert.equal(f.call('p7ObjectiveEvidence',l).criterionMet,true);
+});
+
+test('audio completion event belongs to real current clip, not silent priming or an old lesson',async()=>{
+ const state={step:1,activeLesson:{blindListening:{promptEs:'Hola.'}},p7ListeningCompleted:false,user:{id:'test'}};
+ const players=[];
+ class FakeAudio{
+  constructor(){players.push(this);}
+  addEventListener(){}
+  async play(){}
+  pause(){}
+  load(){}
+ }
+ const ctx=vm.createContext({state,Audio:FakeAudio,shadowCapture:null,phase4StopReplay(){},liveVoiceSession:null,
+  createSilentAudioUrl:()=> 'silent',document:{getElementById:()=>null,querySelector:()=>null},URL:{createObjectURL:()=> 'actual',revokeObjectURL(){}},Blob,Uint8Array,atob,
+  voiceAudioCache:new Map([['marin:Hola.',btoa('test')]]),readCachedVoiceAudio:async()=>null,saveCachedVoiceAudio:async()=>{},saveActiveSession(){},console});
+ vm.runInContext('let currentAudioObj=null;\n'+extract('playNativeAudio'),ctx);
+ assert.equal(await ctx.playNativeAudio('Hola.'),true);
+ assert.equal(state.p7ListeningCompleted,false);
+ players[0].loop=true;players[0].onended();
+ assert.equal(state.p7ListeningCompleted,false);
+ await ctx.playNativeAudio('Hola.');
+ state.activeLesson={blindListening:{promptEs:'Otro.'}};
+ players[1].onended();
+ assert.equal(state.p7ListeningCompleted,false);
+ state.activeLesson={blindListening:{promptEs:'Hola.'}};
+ await ctx.playNativeAudio('Hola.');
+ players[2].onerror();
+ assert.equal(state.p7ListeningCompleted,false);
+ await ctx.playNativeAudio('Hola.');
+ players[3].onended();
+ assert.equal(state.p7ListeningCompleted,true);
+});
+
+test('first observed speaking failure remains evidence after a successful retry',()=>{
+ const f=fixture();f.call('p7RecordSpeakingAttempt',55,false);
+ f.state.p7SpeakingHelp=true;f.call('p7RecordSpeakingAttempt',95,true);
+ const l={curriculum:{objectiveType:'spoken_interaction',masteryThreshold:80}};
+ assert.equal(f.call('p7ObjectiveEvidence',l).masteryEligible,true);
+ assert.equal(f.call('p7ObjectiveEvidence',l).score,55);
+ assert.equal(f.call('p7ObjectiveEvidence',l).criterionMet,false);
 });
