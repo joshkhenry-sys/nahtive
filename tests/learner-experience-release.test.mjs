@@ -22,7 +22,7 @@ const result=(score=96,task=100)=>({score,task,grammar:score,construction:score,
 function fixture(invoke=async()=>({data:result()})){
  const state={p7EvidenceVersion:7,step:4,user:{id:'test-user'},activeLesson:lesson,step4Mode:'independent',step4OriginalMode:'independent',step4Typed:'',step4Attempts:0,step4HelpUsed:false,personalizationEnabled:false};
  const nodes=new Map();
- const ctx=vm.createContext({state,document:{getElementById:id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);}},sbClient:{functions:{invoke}},sentencePrompt:a=>a.promptEn,p6Sentence(){},saveActiveSession(){},renderLessonStep(){},recordSentenceTraining(){},playNativeAudio(){},p7GrammarFirst(){return{}},hasStage5Attempt(){return true},paidAIRequestError:async e=>e,console});
+ const ctx=vm.createContext({state,document:{getElementById:id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);}},sbClient:{functions:{invoke}},sentencePrompt:a=>a.promptEn,p6Sentence(){},saveActiveSession(){},renderLessonStep(){},recordSentenceTraining(){},playNativeAudio(){},p7GrammarFirst(){return{}},hasStage5Attempt(){return true},paidAIRequestError:async e=>e,p9StageApplies:()=>false,p9SubmitStage:async(_l,_s,_i,_a,_p,practice)=>practice(),console});
  vm.runInContext('let sentenceCheckBusy=false,sentenceCheckEpoch=0;\n'+names.map(extract).join('\n'),ctx);
  return {state,nodes,ctx,call:(name,...args)=>ctx[name](...args)};
 }
