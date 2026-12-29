@@ -37,3 +37,6 @@ This draft augments existing objective-level review (learner_competency_progress
 
 ## Files
 `inventory.json`: versioned source snapshot. `cards.json`: draft Spanish tasks and model review references. `retention.mjs`: deterministic content checks, conservative scheduling and prompt-only queue. `retention.test.mjs`: tests. No production application, DB schema, scoring, billing, or deployment changes in this PR.
+
+## Quality remediation refresh — 2026-12-28
+The original audit numbers above are historical. The refreshed inventory covers all 512 current published lessons, 2,037 explicit vocabulary listings and 69 grammar objectives. 86 source links were remapped to revised lesson IDs and versions; two sources no longer explicitly teach the approved expression and were removed. All 36 cards retain verified sources (147 links total). The pilot remains draft-only and is not integrated with or activated in production.
