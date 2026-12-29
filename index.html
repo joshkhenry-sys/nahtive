@@ -3187,6 +3187,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       step1Answer: null,
       step1Submitted: false,
       step1TranscriptUnlocked: false,
+      p7ListeningCompleted: false,
       step1Correct: false,
       step2Listened: false,
       step2PhraseRevealed: false,
@@ -3278,6 +3279,9 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
 
 
     // NAHTIVE_CURRICULUM_PHASE1_V1 — objective-based lesson grading and preserved Spanish spelling.
+    function conversationEvidenceWords(text){
+      return String(text||'').normalize('NFC').replace(/\[(?:lip[\s-]*smacks?|mouth[\s-]*noise|breathing|breath|sighs?|coughs?|laughs?|laughter|music|noise|background noise|silence|inaudible|unintelligible|applause|pause|ruido|risas?|silencio)(?:\s+[^\]]{0,30})?\]/giu,' ').toLocaleLowerCase('es').match(/[\p{L}\p{N}]+/gu)||[];
+    }
     function phase1SpeakingEvidence(level,extended){
       if(!extended)return {turns:1,words:1,unique:1};
       return level==='A1'?{turns:1,words:1,unique:1}:level==='A2'?{turns:2,words:5,unique:3}:{turns:3,words:9,unique:4};
@@ -3310,7 +3314,7 @@ function p7ObjectiveEvidence(lesson){
  }
  if(type==='grammar')return {...p7GrammarFirst(lesson),basis:'grammar_first_response'};
  if(type==='lexis'){
-  const eligible=state.p7EvidenceVersion===7&&state.step4OriginalMode==='independent'&&state.step4Mode==='independent'&&state.step4Attempts===1&&!state.step4HelpUsed&&!state.step4Reviewed;
+  const eligible=state.p7EvidenceVersion===7&&state.step4OriginalMode==='independent'&&state.step4Mode==='independent'&&state.step4Attempts===1&&!state.step4HelpUsed&&!state.step4Reviewed&&!state.step4AssessedMet;
   return {criterionMet:eligible&&state.step4Correct,score:eligible&&state.step4Correct?100:0,basis:'independent_lexical_retrieval',masteryEligible:eligible&&!!state.step4Correct};
  }
  const score=Math.round(Math.max(0,Math.min(100,Number(state.step5ScorePct)||0)));
@@ -3919,6 +3923,7 @@ function p7ReadingOptions(lesson,index,options){
       const cleanText = String(text || '').trim();
       if (!cleanText || liveVoiceSession) return;
       state.lastSpokenText = cleanText;
+      const listeningLesson=state.step===1&&(state.activeLesson?._activeBlind||state.activeLesson?.blindListening)?.promptEs?.trim()===cleanText?state.activeLesson:null;
 
       if (currentAudioObj) {
         try {
@@ -3985,6 +3990,12 @@ function p7ReadingOptions(lesson,index,options){
         player.load();
 
         player.onended = () => {
+          // Only the real non-looping clip for the still-active listening task counts.
+          if(currentAudioObj===player&&!player.loop&&listeningLesson&&state.activeLesson===listeningLesson&&state.step===1&&!state.step1Submitted){
+            state.p7ListeningCompleted=true;
+            saveActiveSession();
+            const dock=document.getElementById('lesson-dock-status');if(dock)dock.textContent='Audio complete. Select your answer.';
+          }
           URL.revokeObjectURL(audioUrl);
           if (player._nahtiveSilentUrl) URL.revokeObjectURL(player._nahtiveSilentUrl);
           if (currentAudioObj === player) currentAudioObj = null;
@@ -4757,8 +4768,8 @@ function p7ReadingOptions(lesson,index,options){
       if (status) status.textContent = 'Conversation ended. Reviewing your exchange…';
       const learnerText = learnerTurns.map(turn => turn.text).join(' ');
       if (!practiceMode) state.step5LiveTranscript = learnerText;
-      const words = learnerText.trim().split(/\s+/).filter(Boolean);
-      const uniqueWords = new Set(words.map(word => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).filter(word => word.length > 1));
+      const words = conversationEvidenceWords(learnerText);
+      const uniqueWords = new Set(words);
       const minWords=policy.words;
       const minUniqueWords=policy.unique;
       const enoughSpeech = learnerTurns.length >= requiredTurns && words.length >= minWords && uniqueWords.size >= minUniqueWords;
@@ -5318,7 +5329,7 @@ function p6Pattern(lesson,pd,answer,result,index){
  p6LessonCheck(lesson,'grammar',index,score,topic?{[topic]:0}:{});
 }
 function p6Sentence(lesson,response){
- if(!p6FirstLesson(lesson)||state.step4Attempts!==1||state.step4HelpUsed||state.step4ModelShown)return;
+ if(!p6FirstLesson(lesson)||state.step4Attempts!==1||state.step4HelpUsed||state.step4ModelShown||state.step4AssessedMet)return;
  const topic=state.step4Correct?null:p6Contrast(lesson.level,lesson.assemble.targetEs,response);
  if(!state.step4Correct&&!topic)return; // an unknown natural alternative is not reliable failure evidence
  if(state.step4Mode==='guided'&&state.step4Correct)return;
@@ -6036,13 +6047,13 @@ function recordSentenceTraining(lesson){
  if(!state.user||state.personalizationEnabled===false)return;
  const target=sentenceKey(lesson.assemble.targetEs);
  const history=sentenceHistory().filter(x=>x.lesson!==lesson.id&&x.target!==target);
- history.unshift({lesson:lesson.id,target,level:lesson.level,mode:state.step4OriginalMode||state.step4Mode,first:!!(state.step4Correct&&state.step4Attempts===1&&!state.step4HelpUsed),confusions:(state.step4Confusions||[]).slice(0,8)});
+ history.unshift({lesson:lesson.id,target,level:lesson.level,mode:state.step4OriginalMode||state.step4Mode,first:!!(state.step4Correct&&state.step4Attempts===1&&!state.step4HelpUsed&&!state.step4AssessedMet),confusions:(state.step4Confusions||[]).slice(0,8)});
  try{localStorage.setItem(learnerStorageKey('nahtive-sentence-training-v4'),JSON.stringify(history.slice(0,60)));}catch{}
 }
 function prepareAssembleTiles(lesson){
  const deck=shuffleArray(sentenceCandidates(lesson));
  state.step4PoolTiles=deck.map((word,order)=>({id:'sentence-'+order,order,word}));
- state.step4BuiltTiles=[];state.step4Typed='';state.step4Checked=false;state.step4Correct=false;state.step4Attempts=0;
+ state.step4BuiltTiles=[];state.step4Typed='';state.step4Checked=false;state.step4Correct=false;state.step4Attempts=0;state.step4FirstEvidence=null;state.step4AssessmentFeedback='';state.step4AssessedAnswer=null;state.step4AssessedMet=false;
  state.step4HelpUsed=false;state.step4ModelShown=false;state.step4Reviewed=false;state.step4Confusions=[];
  state.step4Mode=sentenceMode(lesson);state.step4OriginalMode=state.step4Mode;
 }
@@ -6055,7 +6066,7 @@ function restoreSentenceTraining(raw,lesson){
  const oldPool=Array.isArray(raw.step4PoolTiles)?raw.step4PoolTiles:[];
  const all=[...oldPool,...oldBuilt];
  const expected=sentenceDeckSignature(sentenceCandidates(lesson));
- const isNew=raw.sentenceVersion===4&&all.length>0&&all.every(t=>t&&typeof t.word==='string'&&Number.isInteger(t.order)&&t.order>=0&&t.order<all.length&&t.id==='sentence-'+t.order)&&new Set(all.map(t=>t.id)).size===all.length&&sentenceDeckSignature(all.map(t=>t.word))===expected;
+ const isNew=[4,5].includes(raw.sentenceVersion)&&all.length>0&&all.every(t=>t&&typeof t.word==='string'&&Number.isInteger(t.order)&&t.order>=0&&t.order<all.length&&t.id==='sentence-'+t.order)&&new Set(all.map(t=>t.id)).size===all.length&&sentenceDeckSignature(all.map(t=>t.word))===expected;
  if(isNew){
   state.step4PoolTiles=oldPool;state.step4BuiltTiles=oldBuilt;
   state.step4Mode=modes.includes(raw.step4Mode)?raw.step4Mode:state.step4Mode;
@@ -6064,8 +6075,11 @@ function restoreSentenceTraining(raw,lesson){
   state.step4Attempts=Math.max(0,Math.min(100,Number(raw.step4Attempts)||0));
   state.step4Confusions=Array.isArray(raw.step4Confusions)?raw.step4Confusions.filter(p=>Array.isArray(p)&&p.length===2&&sentenceFamilies().some(f=>f.includes(p[0])&&f.includes(p[1]))).slice(0,8):[];
   state.step4HelpUsed=Boolean(raw.step4HelpUsed);state.step4ModelShown=Boolean(raw.step4ModelShown);state.step4Reviewed=Boolean(raw.step4Reviewed&&raw.step4ModelShown);
+  state.step4FirstEvidence=raw.sentenceVersion===5&&raw.step4FirstEvidence?.eligible===true&&Number.isFinite(raw.step4FirstEvidence.score)?{eligible:true,met:raw.step4FirstEvidence.met===true,score:Math.max(0,Math.min(100,raw.step4FirstEvidence.score))}:null;
+  state.step4AssessmentFeedback=typeof raw.step4AssessmentFeedback==='string'?raw.step4AssessmentFeedback.slice(0,1500):'';
   state.step4Checked=Boolean(raw.step4Checked);
-  state.step4Correct=Boolean(raw.step4Correct&&sentenceMatches(sentenceResponse(),lesson.assemble));
+  state.step4Correct=Boolean(raw.step4Correct&&(sentenceMatches(sentenceResponse(),lesson.assemble)||(raw.sentenceVersion===5&&raw.step4AssessedAnswer===sentenceResponse().trim()&&raw.step4AssessedMet===true)));
+  state.step4AssessedAnswer=state.step4Correct?raw.step4AssessedAnswer:null;state.step4AssessedMet=state.step4Correct&&raw.step4AssessedMet===true;
  }else if(oldBuilt.length&&oldBuilt.every(t=>t&&typeof t.word==='string')){
   // Preserve a previous in-progress or completed construction when upgrading the exercise.
   const oldAnswer=oldBuilt.map(t=>t.word).join(' ');
@@ -6107,7 +6121,7 @@ function sentenceFeedback(lesson,response){
  return 'No model match yet. Your wording may still be valid. Compare with a model, then continue or try again.';
 }
 function setSentenceTyped(value){
- if(state.step4Correct)return;
+ if(state.step4Correct||sentenceCheckBusy)return;
  state.step4Typed=String(value||'').slice(0,1000);
  state.step4Checked=false;state.step4ModelShown=false;
  const feedback=document.getElementById('sentence-construction-feedback');if(feedback)feedback.hidden=true;
@@ -6128,18 +6142,18 @@ function removeBuiltTile(builtIdx){
  renderLessonStep();
 }
 function resetStage4Tiles(){
- if(!state.activeLesson||state.step4Correct)return;
+ if(sentenceCheckBusy||!state.activeLesson||state.step4Correct)return;
  state.step4PoolTiles=sentenceFullDeck();state.step4BuiltTiles=[];state.step4Typed='';state.step4Checked=false;state.step4ModelShown=false;
  renderLessonStep();
 }
 function changeSentenceMode(mode){
- if(state.step4Correct||!['bank','guided','independent'].includes(mode)||mode===state.step4Mode)return;
+ if(sentenceCheckBusy||state.step4Correct||!['bank','guided','independent'].includes(mode)||mode===state.step4Mode)return;
  if(mode==='bank'||(mode==='guided'&&state.step4Mode==='independent'))state.step4HelpUsed=true;
  state.step4PoolTiles=sentenceFullDeck();state.step4BuiltTiles=[];state.step4Typed='';state.step4Checked=false;state.step4ModelShown=false;state.step4Mode=mode;
  renderLessonStep();
 }
 function revealSentenceModel(){
- if(!state.step4Checked||state.step4Correct)return;
+ if(sentenceCheckBusy||!state.step4Checked||state.step4Correct)return;
  state.step4HelpUsed=true;state.step4ModelShown=true;renderLessonStep();
 }
 function continueSentenceAfterReview(){
@@ -6148,12 +6162,45 @@ function continueSentenceAfterReview(){
  recordSentenceTraining(state.activeLesson);
  state.step=5;renderLessonStep();
 }
-function checkSentenceTraining(lesson){
+// QA-02/03. A model match is a cheap deterministic fast path. For a
+// nonmatching typed response, the same level-aware writing assessor used in
+// Language Lab decides task fulfillment. A quota or network failure is not a fail.
+let sentenceCheckEpoch=0,sentenceCheckBusy=false;
+function p7FirstConstructionEvidence(eligible,score,met){
+ if((state.step4Attempts||0)===1&&!state.step4FirstEvidence)state.step4FirstEvidence={eligible:eligible===true,score,met:met===true};
+}
+async function checkSentenceTraining(lesson){
  const response=sentenceResponse().trim();
  if(state.step4Correct){recordSentenceTraining(lesson);state.step=5;renderLessonStep();return;}
  if(!response)return;
+ if(sentenceCheckBusy)return;
+ const owner=state.user?.id,epoch=++sentenceCheckEpoch,mode=state.step4Mode,assisted=!!state.step4HelpUsed;
+ const eligible=state.p7EvidenceVersion===7&&mode==='independent'&&state.step4OriginalMode==='independent'&&!assisted&&!state.step4Reviewed;
+ let met=sentenceMatches(response,lesson.assemble),score=met?100:0,feedback='';
+ if(!met&&mode!=='bank'){
+  if(!sbClient||!state.user){document.getElementById('lesson-dock-status').textContent='Sign in to check alternative wording, or choose the word bank for practice.';return;}
+  sentenceCheckBusy=true;const btn=document.getElementById('lesson-primary-btn');btn.disabled=true;const field=document.getElementById('sentence-typed-response');if(field)field.disabled=true;
+  document.getElementById('lesson-dock-status').textContent='Checking the meaning of your response…';
+  try{
+   const {data,error}=await sbClient.functions.invoke('assess-writing',{body:{answer:response,target:lesson.assemble.targetEs,cue:sentencePrompt(lesson.assemble)+(lesson.curriculum?.objectiveType==='lexis'?' Required lexical evidence: '+String(lesson.curriculum?.objective||'')+'; '+String(lesson.curriculum?.evidence||'')+'; use the taught lexical expression where specified.':''),base:'',level:lesson.level}});
+    if(error)throw await paidAIRequestError(error,'Assessment unavailable');
+    // Validate all scoring dimensions before treating a provider response as evidence.
+    if(!data||!['score','task','grammar','construction','spelling'].every(k=>Number.isFinite(data[k])))throw Error('Assessment unavailable');
+   const graded=p7GrammarScore(data,lesson.level);score=graded.score;met=graded.met;feedback=String(data.feedback||'').slice(0,1500);
+  }catch(err){
+   if(state.activeLesson===lesson&&state.step===4&&state.user?.id===owner){
+    document.getElementById('lesson-dock-status').textContent=(err.code==='ai_daily_limit'?err.message:'Alternative review unavailable.')+' Your response is retained. Retry or use the model as practice.';btn.disabled=false;
+    // Do not record an incorrect score for unavailable evidence.
+    state.step4Checked=true;state.step4AssessmentFeedback='Response not assessed. You can review the model or retry.';saveActiveSession();
+    const panel=document.getElementById('sentence-construction-feedback');if(panel){panel.hidden=false;panel.innerHTML='<h3>Response not assessed</h3><p>Your wording has not been judged incorrect.</p><button type="button" class="sentence-link" onclick="revealSentenceModel()">Show model response</button>';}
+   }return;
+  }finally{sentenceCheckBusy=false;if(state.activeLesson===lesson&&state.user?.id===owner&&state.step===4){const field=document.getElementById('sentence-typed-response');if(field)field.disabled=false;btn.disabled=false;}}
+ }
+ if(state.activeLesson!==lesson||state.step!==4||state.user?.id!==owner||epoch!==sentenceCheckEpoch||sentenceResponse().trim()!==response||mode!==state.step4Mode||assisted!==!!state.step4HelpUsed)return;
  state.step4Attempts=(state.step4Attempts||0)+1;state.step4Checked=true;
- state.step4Correct=sentenceMatches(response,lesson.assemble);
+ state.step4Correct=met;state.step4AssessmentFeedback=feedback;
+ state.step4AssessedAnswer=response;state.step4AssessedMet=met&&!sentenceMatches(response,lesson.assemble);
+ p7FirstConstructionEvidence(eligible,score,met);
  p6Sentence(lesson,response);
  if(!state.step4Correct&&state.personalizationEnabled!==false){
   const expected=sentenceWords(lesson.assemble.targetEs).map(sentenceKey),actual=sentenceWords(response).map(sentenceKey);
@@ -6175,7 +6222,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
  const title=sentencePrompt(asm);
  const instruction=bank?(deck.length>sentenceWords(asm.targetEs).length?'Construct the Spanish response. Some words will not be needed.':'Construct the Spanish response.') :guided?'Use the partial sentence to write the complete response in Spanish.':'Construct the response in Spanish.';
  const chosen=new Set(state.step4BuiltTiles.map(t=>t.id));
- const feedback=correct?'<div id="sentence-construction-feedback" class="sentence-feedback" data-result="correct" role="status"><h3>Correct response</h3><p>Good construction. '+(state.step4HelpUsed?'Keep practicing until you can retrieve it without support.':'Ready for the speaking practice.')+'</p><p lang="es" class="sentence-model">'+escapeHtml(response)+'</p></div>':state.step4Checked?'<div id="sentence-construction-feedback" class="sentence-feedback" role="status"><h3>Review your response</h3><p>'+escapeHtml(sentenceFeedback(lesson,response))+'</p>'+(state.step4ModelShown?'<p class="sentence-model" lang="es">'+escapeHtml(asm.targetEs)+'</p><p>Review the model, then try again or continue without an independent match.</p><button type="button" class="sentence-link" onclick="continueSentenceAfterReview()">Continue after review</button>':'<button type="button" class="sentence-link" onclick="revealSentenceModel()">Show model response</button>')+'</div>':'<div id="sentence-construction-feedback" class="sentence-feedback" hidden></div>';
+ const feedback=correct?'<div id="sentence-construction-feedback" class="sentence-feedback" data-result="correct" role="status"><h3>Correct response</h3><p>Good construction. '+(state.step4AssessedMet?'Alternative wording accepted for practice. ': '')+(state.step4HelpUsed?'Keep practicing until you can retrieve it without support.':'Ready for the speaking practice.')+'</p><p lang="es" class="sentence-model">'+escapeHtml(response)+'</p></div>':state.step4Checked?'<div id="sentence-construction-feedback" class="sentence-feedback" role="status"><h3>Review your response</h3><p>'+escapeHtml(state.step4AssessmentFeedback||sentenceFeedback(lesson,response))+'</p>'+(state.step4ModelShown?'<p class="sentence-model" lang="es">'+escapeHtml(asm.targetEs)+'</p><p>Review the model, then try again or continue without an independent match.</p><button type="button" class="sentence-link" onclick="continueSentenceAfterReview()">Continue after review</button>':'<button type="button" class="sentence-link" onclick="revealSentenceModel()">Show model response</button>')+'</div>':'<div id="sentence-construction-feedback" class="sentence-feedback" hidden></div>';
  stageCard.innerHTML=`<section id="sentence-construction-training" class="sentence-training assembly-focused-v3">
    <p class="sentence-task-label">Sentence construction</p>
    <h2 class="sentence-prompt">${escapeHtml(title)}</h2>
@@ -6188,7 +6235,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
  </section>`;
  dockStatus.textContent='';
  primaryBtn.textContent=correct?'Continue to speaking →':'Check response';
- primaryBtn.disabled=!correct&&!response.trim();
+ primaryBtn.disabled=sentenceCheckBusy||(!correct&&!response.trim());
 }
 
     function languageLabTasks(lesson) {
@@ -6277,6 +6324,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
       state.p7EvidenceVersion=isReplay?0:7;state.p7ListeningHelp=false;state.p7GrammarHelp=[];state.p7SpeakingHelp=false;state.p7SpeakingAttempts=0;
       state.step1Submitted = false;
       state.step1TranscriptUnlocked = false;
+      state.p7ListeningCompleted = false;
       state.step1Correct = false;
       state.step2Listened = false;
       state.step2PhraseRevealed = false;
@@ -6327,6 +6375,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
           p7EvidenceVersion:state.p7EvidenceVersion||0,p7ListeningHelp:!!state.p7ListeningHelp,p7GrammarHelp:state.p7GrammarHelp||[],p7SpeakingHelp:!!state.p7SpeakingHelp,p7SpeakingAttempts:state.p7SpeakingAttempts||0,
           step1Submitted: state.step1Submitted,
           step1TranscriptUnlocked: state.step1TranscriptUnlocked,
+          p7ListeningCompleted:state.p7ListeningCompleted===true,
           step1Correct: state.step1Correct,
           step2Listened: state.step2Listened,
           step2PhraseRevealed: state.step2PhraseRevealed,
@@ -6340,7 +6389,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
           step3CorrectValue: state.step3CorrectValue,
           step4BuiltTiles: state.step4BuiltTiles,
           step4PoolTiles: state.step4PoolTiles,
-          sentenceVersion:4,step4Mode:state.step4Mode,step4OriginalMode:state.step4OriginalMode,step4Typed:state.step4Typed,step4Checked:state.step4Checked,step4Correct:state.step4Correct,step4Attempts:state.step4Attempts,step4HelpUsed:state.step4HelpUsed,step4ModelShown:state.step4ModelShown,step4Reviewed:state.step4Reviewed,step4Confusions:state.step4Confusions,
+          sentenceVersion:5,step4FirstEvidence:state.step4FirstEvidence,step4AssessmentFeedback:state.step4AssessmentFeedback,step4AssessedAnswer:state.step4AssessedAnswer,step4AssessedMet:state.step4AssessedMet,step4Mode:state.step4Mode,step4OriginalMode:state.step4OriginalMode,step4Typed:state.step4Typed,step4Checked:state.step4Checked,step4Correct:state.step4Correct,step4Attempts:state.step4Attempts,step4HelpUsed:state.step4HelpUsed,step4ModelShown:state.step4ModelShown,step4Reviewed:state.step4Reviewed,step4Confusions:state.step4Confusions,
           step5Passed: state.step5Passed,
           speakingAllowanceLimit:currentSpeakingLimit(),step5RetrySession:state.step5RetrySession?{mode:'lesson',level:state.step5RetrySession.level,situation:state.step5RetrySession.situation,ready:false}:null,
           step5LiveTranscript: state.step5LiveTranscript,          step5ScorePct: state.step5ScorePct,
@@ -6364,6 +6413,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
         state.p7EvidenceVersion=raw.p7EvidenceVersion===7?7:0;state.p7ListeningHelp=raw.p7EvidenceVersion===7?!!raw.p7ListeningHelp:true;state.p7GrammarHelp=Array.isArray(raw.p7GrammarHelp)?raw.p7GrammarHelp:[];state.p7SpeakingHelp=raw.p7EvidenceVersion===7?!!raw.p7SpeakingHelp:true;state.p7SpeakingAttempts=Number(raw.p7SpeakingAttempts)||0;
         state.step1Submitted = Boolean(raw.step1Submitted);
         state.step1TranscriptUnlocked = Boolean(raw.step1TranscriptUnlocked);
+        state.p7ListeningCompleted=raw.p7ListeningCompleted===true;
         state.step1Correct = Boolean(raw.step1Correct);
         state.step2Listened = Boolean(raw.step2Listened);
         state.step2PhraseRevealed = Boolean(raw.step2PhraseRevealed);
@@ -6683,7 +6733,7 @@ async function paidAIRequestError(error,fallback){
 
         dockStatus.textContent = state.step1Submitted
           ? 'Ready for Stage 2.'
-          : 'Listen to the 1.0x audio and pick the meaning.';
+          : state.p7ListeningHelp?'Transcript practice. Listen again whenever you need.':state.p7ListeningCompleted?'Audio complete. Select your answer.':'Listen to the audio and pick the meaning.';
         primaryBtn.textContent = state.step1Submitted ? 'Next: Spoken Rhythm →' : 'Check Answer';
       }
 
@@ -6999,7 +7049,7 @@ async function paidAIRequestError(error,fallback){
       const policy=phase1SpeakingEvidence(level,false);
       const requiredTurns=policy.turns;
       const turns = (state.liveConversation || []).filter(turn => turn && turn.speaker === 'You' && turn.source === 'microphone' && typeof turn.text === 'string' && turn.text.trim());
-      const spokenWords = turns.map(turn => turn.text).join(' ').trim().split(/\s+/).filter(Boolean);
+      const spokenWords = conversationEvidenceWords(turns.map(turn => turn.text).join(' '));
       const minimumWords=policy.words;
       return turns.length >= requiredTurns && spokenWords.length >= minimumWords;
     }
@@ -7046,7 +7096,7 @@ async function paidAIRequestError(error,fallback){
           const tasks=languageLabTasks(lesson),idx=Math.min(state.labIndex||0,tasks.length-1),pd=tasks[idx];
           const btn=document.getElementById('lesson-primary-btn'),status=document.getElementById('lesson-dock-status');
           if(btn.disabled)return;btn.disabled=true;status.textContent='Assessing your Spanish…';
-          const answer=state.step3Answer;
+          const answer=state.step3Answer,owner=state.user?.id;
           try{
             let result;
             if(p7ModelMatch(answer,pd)){
@@ -7056,7 +7106,7 @@ async function paidAIRequestError(error,fallback){
               if(error)throw await paidAIRequestError(error,'Assessment unavailable');if(!Number.isFinite(data?.score))throw Error('Assessment unavailable');
               result=data;
             }
-            if(state.activeLesson!==lesson||state.step!==3||(state.labIndex||0)!==idx)return;
+            if(state.activeLesson!==lesson||state.user?.id!==owner||state.step!==3||(state.labIndex||0)!==idx||state.step3Answer!==answer){if(state.activeLesson===lesson&&state.step===3)btn.disabled=false;return;}
             const graded=p7GrammarScore(result,lesson.level);
             if(!state.p7GrammarHelp?.[idx])p6Pattern(lesson,pd,answer,result,idx);
             state.step3Submitted=true;state.step3CorrectValue=pd.correct;
@@ -7591,7 +7641,7 @@ async function paidAIRequestError(error,fallback){
           scores: {
             listening: state.step1Correct ? 100 : 0,
             grammar: state.step3Correct ? 100 : 0,
-            ...(state.step4HelpUsed?{}:{assembly:state.step4Correct?100:0}),
+            ...((state.step4HelpUsed||state.step4AssessedMet)?{}:{assembly:state.step4Correct?100:0}),
             speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
           },
           transcript
@@ -7786,7 +7836,7 @@ async function paidAIRequestError(error,fallback){
         phrase_exposure: state.step2Listened ? 100 : 0,
         pattern_drill: p7GrammarFirst(lesson).masteryEligible?p7GrammarFirst(lesson).score:null,
         ...(state.readingSubmitted?{reading:state.readingResults?.length?Math.round(state.readingResults.reduce((a,b)=>a+b,0)/state.readingResults.length):state.readingCorrect?100:0}:{}),
-        sentence_assembly: state.step4HelpUsed||state.step4Mode!=='independent'||state.step4Attempts!==1||!state.step4Correct ? null : 100,
+        sentence_assembly: state.step4HelpUsed||state.step4AssessedMet||state.step4Mode!=='independent'||state.step4Attempts!==1||!state.step4Correct ? null : 100,
         independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
       };
       // Listening to the phrase is exposure, not proof of shadowing mastery.
@@ -7796,11 +7846,11 @@ async function paidAIRequestError(error,fallback){
       const attemptRow={
         user_id: attemptOwner,
         lesson_id: lesson.id,
-        stage_scores: { ...stageScores, sentence_construction: {mode:state.step4OriginalMode,attempts:state.step4Attempts,assisted:!!state.step4HelpUsed,reviewed:!!state.step4Reviewed,model_match:!!state.step4Correct}, live_conversation_evaluation: state.liveConversationEvaluation || null },
+        stage_scores: { ...stageScores, sentence_construction: {mode:state.step4OriginalMode,attempts:state.step4Attempts,assisted:!!state.step4HelpUsed,reviewed:!!state.step4Reviewed,model_match:!!(state.step4Correct&&!state.step4AssessedMet)}, live_conversation_evaluation: state.liveConversationEvaluation || null },
         overall_score: overall,
         listening_correct: state.step1Correct,
         pattern_correct: state.step3Correct,
-        assembly_correct: !!(state.step4Correct&&!state.step4HelpUsed),
+        assembly_correct: !!(state.step4Correct&&!state.step4HelpUsed&&!state.step4AssessedMet),
         speaking_score: stageScores.independent_speaking,
         transcript: state.step5LiveTranscript || null,
         completed_at: new Date().toISOString()
