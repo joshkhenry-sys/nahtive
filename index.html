@@ -2340,6 +2340,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       <section id="workspace-dashboard" class="hidden learner-dashboard">
 <div class="learner-welcome"><div><p class="learner-eyebrow">YOUR TRAINING</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
 <section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><p id="phase6-next-focus" hidden></p><p id="daily-free-allowance" class="daily-free-allowance" aria-live="polite"></p><div class="academy-unit-progress"><div><span>Level mastery</span><strong id="academy-mastery-label">—</strong></div><progress id="academy-mastery" max="100" value="0" aria-label="Level mastery"></progress></div><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue training →</button><p id="dashboard-generate-status" role="status"></p></section>
+<section id="p9-pilot-panel" class="hidden rounded-2xl border border-hairline p-4 space-y-3" aria-label="Founder assessment pilot"><h2 class="font-heading font-bold text-lg text-ink">Verified mastery pilot</h2><p class="text-sm text-slateMuted">Founder only. New A1–A2 reviewed lessons; separate server-scored evidence. Existing progress stays unchanged. Not a CEFR certification.</p><p id="p9-pilot-status" class="text-sm font-semibold text-ink" aria-live="polite"></p><div class="flex flex-wrap gap-3"><button id="p9-pilot-toggle" type="button" class="workspace-secondary" onclick="toggleP9Pilot()">Enable pilot</button><button id="p9-pilot-refresh" type="button" class="workspace-secondary" onclick="refreshP9Progress()">Refresh evidence</button></div></section>
 <button id="today-reinforcement" class="workspace-secondary hidden" onclick="showWorkspacePanel('reinforcement')">Reinforcement ready →</button>
 </section>
 <section id="workspace-progress" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Your progress</h1><div class="academy-stats"><div><strong id="dashboard-sessions">0</strong><span>Sessions</span></div><div><strong id="dashboard-average-score">—</strong><span>Performance</span></div><div><strong id="dashboard-streak">0 days</strong><span>Practice streak</span></div><span id="dashboard-secure" class="sr-only"></span><span id="dashboard-level" class="sr-only"></span></div><section id="dashboard-benchmark" data-readiness-benchmark></section><button class="workspace-secondary" onclick="showWorkspacePanel('assessment')">Open assessments →</button><details class="quiet-details learner-performance"><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="academy-history"></div><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
@@ -3800,11 +3801,11 @@ function p7ReadingOptions(lesson,index,options){
           masteryThreshold: Number(objective.mastery_threshold || 80), reviewMode
         };
         lesson.summary = lesson.summary || 'A structured Spanish training session aligned to your curriculum.';
-        if(!allLessons.some(item=>item.id===lesson.id)){allLessons.push(lesson);window.nahtiveAnalytics?.track('lesson_generated');}
+        const newlyLoaded=!allLessons.some(item=>item.id===lesson.id);if(newlyLoaded){allLessons.push(lesson);window.nahtiveAnalytics?.track('lesson_generated');}
         persistGeneratedLessons();
         try{localStorage.removeItem(generationRequest.key);}catch(_e){}
         renderHomeView();
-        if(state.selectedLevel===requestedLevel)startLesson(lesson.id);
+        if(state.selectedLevel===requestedLevel)startLesson(lesson.id,newlyLoaded&&p9NewLessonEligible(lesson));
         // A cloud-save hiccup must not prevent the learner from opening a
         // lesson that has already been generated and stored locally.
         syncGeneratedLesson(lesson).catch(error => {
@@ -3837,7 +3838,7 @@ function p7ReadingOptions(lesson,index,options){
       if(liveVoiceSession){const session=liveVoiceSession;liveVoiceSession=null;clearTimeout(session.usageTimer);Object.values(session.transcriptTimers||{}).forEach(clearTimeout);session.stream?.getTracks().forEach(t=>t.stop());session.pc?.close();session.remoteAudio?.remove();}
       currentAudioObj?.pause();clearInterval(reflexTimerInterval);activeRecognition?.abort?.();
       state.dailyQuota=null;state.dailyQuotaError=false;state.dailyQuotaRevision=(state.dailyQuotaRevision||0)+1;
-      state.user=user;state.personalizationEnabled=true;state.collectiveLearningOptIn=false;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.speakingAllowanceLimit=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
+      state.user=user;state.p9LessonId=null;p9ProgressEpoch++;p9ProgressRows=null;p9ProgressOwner=null;p9ProgressError=false;state.personalizationEnabled=true;state.collectiveLearningOptIn=false;allLessons=[];state.completedIds=[];state.curriculumProgress=[];state.activeLesson=null;state.speakingAllowanceLimit=null;state.step5RetrySession=null;state.liveConversation=[];state.liveConversationEvaluation=null;state.skillScore=0;state.streak=0;state.lastPracticeDate=null;state.selectedLevel='A1';state.plan='free';state.voicePersona='Aoede';state.activeWorkspaceView='overview';recallCheck=null;speakingAssessment=null;
       document.getElementById('assessment-speaking')?.classList.add('hidden');document.getElementById('recall-check')?.replaceChildren();
       document.getElementById('view-lesson')?.classList.add('hidden');document.getElementById('view-home')?.classList.remove('hidden');
       loadProgress();
@@ -4813,7 +4814,8 @@ function p7ReadingOptions(lesson,index,options){
           const turns = (state.liveConversation || []).filter(turn => turn.speaker !== 'You' || turn.source === 'microphone');
           const curriculum = state.activeLesson?.curriculum || {};
           if(assessmentMode&&session.assessment?.phase5&&phase5Session?.id===session.assessment.id)phase5Session.retryTurns=turns;
-          const result = await sbClient.functions.invoke('evaluate-conversation', { body: {
+          const speakingLesson=state.activeLesson;
+          const speakingBody={
             turns, level, learnerTurnsRequired: requiredTurns, scenario,
             mode: assessmentMode?'cumulative_assessment':practiceMode ? 'open_practice' : 'lesson_assessment',
             ...(assessmentMode&&session.assessment?.phase5?{phase5Form:session.assessment.form}:{}),
@@ -4825,7 +4827,11 @@ function p7ReadingOptions(lesson,index,options){
               description: curriculum.objective || '',
               evidence: curriculum.evidence || ''
             }
-          } });
+          };
+          const practiceGrade=async()=>{const result=await sbClient.functions.invoke('evaluate-conversation',{body:speakingBody});if(result.error)throw await readConversationError(result.error,'Conversation assessment failed.');return result.data;};
+          const evidenceTurns=turns.map(t=>({speaker:t.speaker==='You'?'You':'Conversation partner',source:t.source,text:String(t.text||'')}));
+          const representable=evidenceTurns.length>0&&evidenceTurns.length<=24&&evidenceTurns.every(t=>t.text.length<=700)&&evidenceTurns.some(t=>t.speaker==='You'&&t.source==='microphone');
+          const result={data:(!assessmentMode&&!practiceMode&&speakingLesson&&representable)?await p9SubmitStage(speakingLesson,'communication',0,!!state.p7SpeakingHelp,{turns:evidenceTurns},practiceGrade,(state.p7SpeakingAttempts||0)===0):await practiceGrade()};
           if(state.user?.id!==allowanceOwner||(!practiceMode&&state.activeLesson?.id!==allowanceLessonId))return;
           if (result.error) {
             throw await readConversationError(result.error,'Conversation assessment failed.');
@@ -4910,7 +4916,7 @@ function p7ReadingOptions(lesson,index,options){
       const isPro = state.plan === 'pro';
       const upgrade = document.getElementById('workspace-upgrade'); if(upgrade){const visible=!!state.user&&!isPro;upgrade.hidden=!visible;upgrade.style.display=visible?'flex':'none';}
       const headerUpgrade=document.getElementById('header-upgrade');if(headerUpgrade)headerUpgrade.hidden=!state.user||isPro;
-      renderAccountMembership();
+      renderAccountMembership();renderP9Pilot();
       const badgeText = document.getElementById('plan-badge-text');
       const freeCard = document.getElementById('tier-card-free');
       const proCard = document.getElementById('tier-card-pro');
@@ -4927,6 +4933,63 @@ function p7ReadingOptions(lesson,index,options){
     }
 
     let billingOwner=null,billingEntitlement=null;
+    // Founder-only opt-in evidence pilot: independent read model; legacy progress remains intact.
+    let p9ListeningBusy=false,p9ProgressEpoch=0,p9ProgressOwner=null,p9ProgressRows=null,p9ProgressError=false;
+    function p9PilotFounder(){return !!(state.user&&billingOwner===state.user.id&&billingEntitlement?.founder===true);}
+    function p9PilotEnabled(){try{return !!state.user&&localStorage.getItem(learnerStorageKey('nahtive-v9-pilot'))==='1';}catch{return false;}}
+    function p9NewLessonEligible(lesson){return !!(p9PilotFounder()&&p9PilotEnabled()&&lesson?.contentSource==='curriculum_bank'&&lesson?.bankLessonId&&['A1','A2'].includes(lesson.level)&&!state.completedIds.includes(lesson.id));}
+    function p9StageApplies(lesson,stage){
+      const type=lesson?.curriculum?.objectiveType;
+      const expected=['listening','grammar','lexis'].includes(type)?type:type?'communication':'';
+      return !!(state.user&&sbClient&&p9PilotEnabled()&&state.p9LessonId===lesson?.id&&state.p7EvidenceVersion===7&&lesson?.contentSource==='curriculum_bank'&&lesson?.bankLessonId&&['A1','A2'].includes(lesson.level)&&expected===stage);
+    }
+    async function p9SubmitStage(lesson,stage,taskIndex,assisted,payload,practice,first=true){
+      if(!first||!p9StageApplies(lesson,stage))return practice();
+      const owner=state.user.id;
+      const {data,error}=await sbClient.functions.invoke('curriculum-evidence',{body:{lessonId:lesson.id,stage,taskIndex,assisted:!!assisted,...payload}});
+      if(state.user?.id!==owner||state.activeLesson!==lesson)throw Error('Lesson changed during assessment.');
+      if(error){
+        const e=await paidAIRequestError(error,'Pilot assessment unavailable');
+        if(['pilot_unavailable','first_response_recorded','first_response_pending','retired','not_owned'].includes(e.code)){
+          const result=await practice();return {...result,evidence:null};
+        }
+        throw e; // Never call a second paid grader after an uncertain server response.
+      }
+      if(!data||typeof data!=='object')throw Error('Pilot assessment unavailable');
+      return data;
+    }
+    function renderP9Pilot(){
+      const panel=document.getElementById('p9-pilot-panel');if(!panel)return;
+      const founder=p9PilotFounder();panel.classList.toggle('hidden',!founder);if(!founder)return;
+      const enabled=p9PilotEnabled(),active=['A1','A2'].includes(state.selectedLevel);
+      document.getElementById('p9-pilot-toggle').textContent=enabled?'Turn off pilot':'Enable pilot';
+      document.getElementById('p9-pilot-toggle').setAttribute('aria-pressed',String(enabled));
+      document.getElementById('p9-pilot-refresh').disabled=!enabled;
+      const status=document.getElementById('p9-pilot-status');
+      if(!enabled){status.textContent='Off. Your normal lesson experience is unchanged.';return;}
+      if(!active){status.textContent='Select A1 or A2 to test the pilot.';return;}
+      if(p9ProgressOwner!==state.user.id||p9ProgressRows===null){status.textContent=p9ProgressError?'Verified evidence unavailable. Refresh to retry.':'Checking verified evidence…';return;}
+      const rows=p9ProgressRows.filter(r=>String(r.competency_id).startsWith(state.selectedLevel));
+      const secure=rows.filter(r=>r.confidence==='secure').length;
+      status.textContent=state.selectedLevel+' · '+secure+' / 64 secure objectives · '+rows.length+' objectives observed in the pilot.';
+    }
+    async function refreshP9Progress(){
+      if(!p9PilotFounder()||!p9PilotEnabled()){renderP9Pilot();return;}
+      const owner=state.user.id,epoch=++p9ProgressEpoch;
+      try{
+        const {data,error}=await sbClient.from('learner_verified_progress_v9').select('competency_id,confidence,attempts').eq('user_id',owner);
+        if(state.user?.id!==owner||epoch!==p9ProgressEpoch)return;
+        if(error||!Array.isArray(data))throw Error('Evidence unavailable');
+        p9ProgressOwner=owner;p9ProgressRows=data;p9ProgressError=false;
+      }catch(e){if(state.user?.id!==owner||epoch!==p9ProgressEpoch)return;p9ProgressOwner=owner;p9ProgressRows=null;p9ProgressError=true;}
+      renderP9Pilot();
+    }
+    function toggleP9Pilot(){
+      if(!p9PilotFounder())return;
+      try{const key=learnerStorageKey('nahtive-v9-pilot');if(p9PilotEnabled())localStorage.removeItem(key);else localStorage.setItem(key,'1');}catch{return;}
+      p9ProgressEpoch++;p9ProgressOwner=null;p9ProgressRows=null;p9ProgressError=false;renderP9Pilot();if(p9PilotEnabled())void refreshP9Progress();
+    }
+
     async function refreshBillingEntitlement(){
       const owner=state.user?.id;if(!owner||!sbClient)return;
       void refreshDailyQuota();
@@ -4934,7 +4997,7 @@ function p7ReadingOptions(lesson,index,options){
       if(error||state.user?.id!==owner)return;
       billingOwner=owner;billingEntitlement=data;
       state.plan=data?.founder||['active','trialing'].includes(data?.subscription_status)?'pro':'free';renderPlanUi();
-      renderAccountMembership();
+      renderAccountMembership();renderP9Pilot();if(p9PilotFounder()&&p9PilotEnabled()&&p9ProgressOwner!==owner)void refreshP9Progress();
       const portal=document.getElementById('billing-portal');if(portal)portal.hidden=!data?.stripe_customer_id||!!data?.founder;
     }
     function resumePendingCheckout(){if(!state.user)return;const pending=Number(sessionStorage.getItem('nahtive-pending-checkout')||0);sessionStorage.removeItem('nahtive-pending-checkout');if(pending&&Date.now()-pending<30*60*1000)void requestBilling('checkout');}
@@ -6068,6 +6131,7 @@ function sentenceHistory(){
 }
 function sentenceMode(lesson){
  const level=lesson.level||'A1',words=sentenceWords(lesson.assemble.targetEs);
+ if(p9StageApplies(lesson,'lexis'))return 'independent';
  if(['B2','C1','C2'].includes(level))return 'independent';
  const current=sentenceKey(lesson.assemble.targetEs);
  if(lesson.qualityVersion===7&&level==='B1')return 'independent';
@@ -6212,15 +6276,17 @@ async function checkSentenceTraining(lesson){
  const owner=state.user?.id,epoch=++sentenceCheckEpoch,mode=state.step4Mode,assisted=!!state.step4HelpUsed;
  const eligible=state.p7EvidenceVersion===7&&mode==='independent'&&state.step4OriginalMode==='independent'&&!assisted&&!state.step4Reviewed;
  let met=sentenceMatches(response,lesson.assemble),score=met?100:0,feedback='';
- if(!met&&mode!=='bank'){
+ if((p9StageApplies(lesson,'lexis')&&(state.step4Attempts||0)===0)||(!met&&mode!=='bank')){
   if(!sbClient||!state.user){document.getElementById('lesson-dock-status').textContent='Sign in to check alternative wording, or choose the word bank for practice.';return;}
   sentenceCheckBusy=true;const btn=document.getElementById('lesson-primary-btn');btn.disabled=true;const field=document.getElementById('sentence-typed-response');if(field)field.disabled=true;
   document.getElementById('lesson-dock-status').textContent='Checking the meaning of your response…';
   try{
-   const {data,error}=await sbClient.functions.invoke('assess-writing',{body:{answer:response,target:lesson.assemble.targetEs,cue:sentencePrompt(lesson.assemble)+(lesson.curriculum?.objectiveType==='lexis'?' Required lexical evidence: '+String(lesson.curriculum?.objective||'')+'; '+String(lesson.curriculum?.evidence||'')+'; use the taught lexical expression where specified.':''),base:'',level:lesson.level}});
-    if(error)throw await paidAIRequestError(error,'Assessment unavailable');
-    // Validate all scoring dimensions before treating a provider response as evidence.
-    if(!data||!['score','task','grammar','construction','spelling'].every(k=>Number.isFinite(data[k])))throw Error('Assessment unavailable');
+   const data=await p9SubmitStage(lesson,'lexis',0,!eligible,{answer:response,mode},async()=>{
+    if(met||mode==='bank')return {score:met?100:0,task:met?100:0,grammar:met?100:0,construction:met?100:0,spelling:met?100:0,feedback:met?'Correct response.':'Review the word bank and try again.',correction:lesson.assemble.targetEs};
+    const {data,error}=await sbClient.functions.invoke('assess-writing',{body:{answer:response,target:lesson.assemble.targetEs,cue:sentencePrompt(lesson.assemble)+(lesson.curriculum?.objectiveType==='lexis'?' Required lexical evidence: '+String(lesson.curriculum?.objective||'')+'; '+String(lesson.curriculum?.evidence||'')+'; use the taught lexical expression where specified.':''),base:'',level:lesson.level}});
+    if(error)throw await paidAIRequestError(error,'Assessment unavailable');return data;
+   },(state.step4Attempts||0)===0);
+   if(!data||!['score','task','grammar','construction','spelling'].every(k=>Number.isFinite(data[k])))throw Error('Assessment unavailable');
    const graded=p7GrammarScore(data,lesson.level);score=graded.score;met=graded.met;feedback=String(data.feedback||'').slice(0,1500);
   }catch(err){
    if(state.activeLesson===lesson&&state.step===4&&state.user?.id===owner){
@@ -6304,7 +6370,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
       for(let i=1;i<=a.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next;}
       return Math.round(100*Math.max(0,1-row[b.length]/Math.max(a.length,b.length,1)));
     }
-    function startLesson(lessonId) {
+    function startLesson(lessonId,p9Fresh=false) {
       if(liveVoiceSession?.engine==='lesson-turn-v1')converseLeave();
       else if(liveVoiceSession?.lessonRealtime){const s=liveVoiceSession;clearTimeout(s.usageTimer);try{if(s.dataChannel?.readyState==='open')s.dataChannel.send(JSON.stringify({type:'session.close'}));}catch{}try{s.stream?.getTracks().forEach(t=>t.stop());s.pc?.close();s.remoteAudio?.remove();}catch{}liveVoiceSession=null;lessonConversationBusy=false;}
       phase4Reset();
@@ -6313,6 +6379,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
       if (!isValidLesson(found)) { alert('This lesson contains invalid listening content. Return to Overview and generate a new lesson.'); return; }
 
       const isReplay = state.completedIds.includes(found.id);
+      state.p9LessonId=p9Fresh&&!isReplay&&p9NewLessonEligible(found)?found.id:null;
       const useVar = isReplay && Boolean(found.variation) && validListeningText(found.variation.blindPromptEs);
 
       const activeBlind = useVar ? {
@@ -6405,6 +6472,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
         }
         sessionStorage.setItem(learnerStorageKey(KEYS.ACTIVE_SESSION), JSON.stringify({
           lessonId: state.activeLesson.id,
+          p9LessonId:state.p9LessonId===state.activeLesson.id?state.p9LessonId:null,
           step: state.step, readingAnswer:state.readingAnswer,readingSubmitted:state.readingSubmitted,readingCorrect:state.readingCorrect,readingIndex:state.readingIndex||0,readingResults:state.readingResults||[],
           step1Answer: state.step1Answer,
           p7EvidenceVersion:state.p7EvidenceVersion||0,p7ListeningHelp:!!state.p7ListeningHelp,p7GrammarHelp:state.p7GrammarHelp||[],p7SpeakingHelp:!!state.p7SpeakingHelp,p7SpeakingAttempts:state.p7SpeakingAttempts||0,
@@ -6442,6 +6510,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
         if (!found) return false;
 
         state.activeLesson = activeOverride?.id===found.id?activeOverride:found;
+        state.p9LessonId=raw.p9LessonId===found.id&&!state.completedIds.includes(found.id)&&p9PilotEnabled()?found.id:null;
         state.speakingAllowanceLimit=raw.speakingAllowanceLimit?.owner===state.user?.id&&raw.speakingAllowanceLimit?.lessonId===found.id?raw.speakingAllowanceLimit:null;
         state.step = raw.step || 1;state.readingAnswer=raw.readingAnswer||null;state.readingSubmitted=Boolean(raw.readingSubmitted);state.readingCorrect=Boolean(raw.readingCorrect);state.readingIndex=Number(raw.readingIndex)||0;state.readingResults=Array.isArray(raw.readingResults)?raw.readingResults:[];
         state.step1Answer = raw.step1Answer || null;
@@ -6769,6 +6838,7 @@ async function paidAIRequestError(error,fallback){
         dockStatus.textContent = state.step1Submitted
           ? 'Ready for Stage 2.'
           : state.p7ListeningHelp?'Transcript practice. Listen again whenever you need.':state.p7ListeningCompleted?'Audio complete. Select your answer.':'Listen to the audio and pick the meaning.';
+        if(!state.step1Submitted&&p9StageApplies(lesson,'listening')&&!state.p7ListeningCompleted&&!state.p7ListeningHelp)dockStatus.textContent+=' Full audio is needed for independent pilot credit.';
         primaryBtn.textContent = state.step1Submitted ? 'Next: Spoken Rhythm →' : 'Check Answer';
       }
 
@@ -6859,13 +6929,14 @@ async function paidAIRequestError(error,fallback){
     }
 
     function unlockStage1Transcript() {
+      if(p9ListeningBusy)return;
       if(!state.step1Submitted)state.p7ListeningHelp=true;
       state.step1TranscriptUnlocked = true;
       renderLessonStep();
     }
 
     function selectStage1Option(opt) {
-      if (state.step1Submitted) return;
+      if (state.step1Submitted||p9ListeningBusy) return;
       state.step1Answer = opt;
       renderLessonStep();
     }
@@ -7100,9 +7171,20 @@ async function paidAIRequestError(error,fallback){
             document.getElementById('lesson-dock-status').textContent = 'Select an option above first.';
             return;
           }
+          if(p9StageApplies(lesson,'listening')){
+            if(p9ListeningBusy)return;
+            const owner=state.user?.id,answer=state.step1Answer,btn=document.getElementById('lesson-primary-btn'),status=document.getElementById('lesson-dock-status');
+            p9ListeningBusy=true;btn.disabled=true;status.textContent='Checking pilot listening evidence…';
+            try{
+              const result=await p9SubmitStage(lesson,'listening',0,!state.p7ListeningCompleted||state.p7ListeningHelp,{answer},async()=>({correct:String(answer).normalize('NFC').trim()===String(bl.correct).normalize('NFC').trim()}));
+              if(state.activeLesson!==lesson||state.user?.id!==owner||state.step!==1||state.step1Answer!==answer)return;
+              if(typeof result.correct!=='boolean')throw Error('Listening assessment unavailable');
+              state.step1Correct=result.correct;
+            }catch(e){if(state.activeLesson===lesson&&state.user?.id===owner&&state.step===1)status.textContent='Pilot assessment unavailable. Your answer is retained; retry.';return;}
+            finally{p9ListeningBusy=false;if(state.activeLesson===lesson&&state.step===1)btn.disabled=false;}
+          }else state.step1Correct=String(state.step1Answer).normalize('NFC').trim()===String(bl.correct).normalize('NFC').trim();
           state.step1Submitted = true;
           state.step1TranscriptUnlocked = true;
-          state.step1Correct = String(state.step1Answer).normalize('NFC').trim() === String(bl.correct).normalize('NFC').trim();
           if(!state.p7ListeningHelp)p6LessonCheck(lesson,'listening',0,state.step1Correct?100:0);
           renderLessonStep();
         } else {
@@ -7133,14 +7215,11 @@ async function paidAIRequestError(error,fallback){
           if(btn.disabled)return;btn.disabled=true;status.textContent='Assessing your Spanish…';
           const answer=state.step3Answer,owner=state.user?.id;
           try{
-            let result;
-            if(p7ModelMatch(answer,pd)){
-              result={score:100,task:100,grammar:100,construction:100,spelling:100,feedback:'Correct response.',correction:pd.correct};
-            }else{
+            const result=await p9SubmitStage(lesson,'grammar',idx,!!state.p7GrammarHelp?.[idx],{answer},async()=>{
+              if(p7ModelMatch(answer,pd))return {score:100,task:100,grammar:100,construction:100,spelling:100,feedback:'Correct response.',correction:pd.correct};
               const {data,error}=await sbClient.functions.invoke('assess-writing',{body:{answer,target:pd.correct,cue:pd.cueEn,base:pd.baseEs||'',level:lesson.level}});
-              if(error)throw await paidAIRequestError(error,'Assessment unavailable');if(!Number.isFinite(data?.score))throw Error('Assessment unavailable');
-              result=data;
-            }
+              if(error)throw await paidAIRequestError(error,'Assessment unavailable');if(!Number.isFinite(data?.score))throw Error('Assessment unavailable');return data;
+            },idx<2&&state.labFirstResults?.[idx]==null);
             if(state.activeLesson!==lesson||state.user?.id!==owner||state.step!==3||(state.labIndex||0)!==idx||state.step3Answer!==answer){if(state.activeLesson===lesson&&state.step===3)btn.disabled=false;return;}
             const graded=p7GrammarScore(result,lesson.level);
             if(!state.p7GrammarHelp?.[idx])p6Pattern(lesson,pd,answer,result,idx);
@@ -7420,7 +7499,7 @@ async function paidAIRequestError(error,fallback){
         console.error('Ñahtive completion tracking failed:', error);
         completionSyncFailed = true;
       }
-      void intelligence;
+      void intelligence;if(state.user?.id===owner&&p9PilotFounder()&&p9PilotEnabled())void refreshP9Progress();
       phase3QueueCache=null;if(!completionSyncFailed&&state.user?.id===owner)void phase3RefreshQueue(true).catch(e=>console.warn('Recall schedule sync pending',e));
       completingLesson = false;
       if (state.activeLesson !== lesson || state.user?.id !== owner) return;

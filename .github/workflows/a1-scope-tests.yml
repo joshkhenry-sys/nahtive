@@ -12,6 +12,9 @@ on:
       - "supabase/functions/evaluate-conversation/assessment.ts"
       - "supabase/functions/evaluate-conversation/assessment.test.ts"
       - "supabase/functions/evaluate-conversation/index.ts"
+      - "supabase/functions/curriculum-evidence/**"
+      - "tests/curriculum-evidence.test.mjs"
+      - "tests/private-v9-pilot.test.mjs"
       - "index.html"
       - ".github/workflows/a1-scope-tests.yml"
   pull_request:
@@ -24,6 +27,9 @@ on:
       - "supabase/functions/evaluate-conversation/assessment.ts"
       - "supabase/functions/evaluate-conversation/assessment.test.ts"
       - "supabase/functions/evaluate-conversation/index.ts"
+      - "supabase/functions/curriculum-evidence/**"
+      - "tests/curriculum-evidence.test.mjs"
+      - "tests/private-v9-pilot.test.mjs"
       - "index.html"
       - ".github/workflows/a1-scope-tests.yml"
 
@@ -39,6 +45,8 @@ jobs:
         run: deno check supabase/functions/generate-lesson/index.ts
       - name: Type-check conversation evaluator
         run: deno check supabase/functions/evaluate-conversation/index.ts
+      - name: Type-check V9 evidence gateway
+        run: deno check supabase/functions/curriculum-evidence/index.ts
       - name: Run curriculum and conversation assessment tests
         run: deno test supabase/functions/generate-lesson/a1-curriculum-scope.test.ts supabase/functions/generate-lesson/cefr-curriculum-scope.test.ts supabase/functions/evaluate-conversation/assessment.test.ts
 
@@ -46,4 +54,4 @@ jobs:
         with:
           node-version: '24'
       - name: Run learner experience regression tests
-        run: node --test tests/learner-experience-release.test.mjs tests/reviewed-bank-recovery.test.mjs tests/guided-conversation-rubric.test.mjs
+        run: node --test tests/learner-experience-release.test.mjs tests/reviewed-bank-recovery.test.mjs tests/guided-conversation-rubric.test.mjs tests/curriculum-evidence.test.mjs tests/private-v9-pilot.test.mjs
