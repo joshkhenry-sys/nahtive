@@ -46,4 +46,4 @@ jobs:
         with:
           node-version: '24'
       - name: Run learner experience regression tests
-        run: node --test tests/learner-experience-release.test.mjs
+        run: node --test tests/learner-experience-release.test.mjs tests/reviewed-bank-recovery.test.mjs tests/guided-conversation-rubric.test.mjs

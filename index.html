@@ -3633,6 +3633,28 @@ function p7ReadingOptions(lesson,index,options){
       return (guidance[level]||guidance.A1)+' Keep the assigned curriculum objective primary; use only compatible owner-scoped coaching evidence. blindListening.promptEs must be actual spoken Spanish, never English instructions; the answer must be supported by the audio.';
     }
 
+    // A reviewed bank miss is not permission to spend provider tokens or repeat mastery credit.
+    function selectReviewedBankRecovery(lessons, level, objectiveId) {
+      const matches=lessons.filter(lesson=>lesson?.generated&&lesson.level===level&&lesson.contentSource==='curriculum_bank'&&lesson.curriculum?.objectiveId===objectiveId&&isValidLesson(lesson));
+      return matches.find(lesson=>!state.completedIds.includes(lesson.id))||matches.at(-1)||null;
+    }
+    async function openReviewedBankRecovery(owner,level,objectiveId) {
+      if(state.user?.id!==owner||state.selectedLevel!==level)return 'stale';
+      let lesson=selectReviewedBankRecovery(allLessons,level,objectiveId);
+      if(!lesson){
+        // Another device may have saved this lesson outside the local 100-lesson window.
+        try {
+          const {data,error}=await sbClient.from('generated_lessons').select('lesson_data').eq('user_id',owner).eq('level_code',level).eq('lesson_data->curriculum->>objectiveId',objectiveId).order('created_at',{ascending:false}).limit(10);
+          if(state.user?.id!==owner||state.selectedLevel!==level)return 'stale';
+          if(!error)lesson=selectReviewedBankRecovery((data||[]).map(row=>row.lesson_data).reverse(),level,objectiveId);
+        } catch(_e) {}
+      }
+      if(state.user?.id!==owner||state.selectedLevel!==level)return 'stale';
+      if(!lesson)return 'none';
+      if(!allLessons.some(item=>item.id===lesson.id)){allLessons.push(lesson);persistGeneratedLessons();}
+      startLesson(lesson.id);
+      return 'opened';
+    }
     async function generatePracticalLesson(button, requestedObjectiveId) {
       const buttonDefaultText = button?.dataset?.defaultLabel || button?.textContent?.trim() || 'Generate lesson →';
       const statuses = ['dashboard-generate-status', 'curriculum-generate-status', 'completion-generation-status','library-generation-status']
@@ -3728,13 +3750,26 @@ function p7ReadingOptions(lesson,index,options){
 
         if (error) {
           let message = error.message || 'The lesson service could not be reached.';
-          try {
-            const details = await error.context?.json();
-            if (details?.error) message = details.error;
-            if(state.user?.id!==generationOwner)return;
-            if(details?.quota)applyLessonQuota(details.quota,generationOwner);
-            if(details?.code==='daily_lesson_limit'){setStatus('');openTrainingUpgrade();return;}
-          } catch (_e) {}
+          let details=null;
+          try { details=await error.context?.json(); } catch (_e) {}
+          if(state.user?.id!==generationOwner||state.selectedLevel!==requestedLevel)return;
+          if(details?.error)message=details.error;
+          if(details?.quota)applyLessonQuota(details.quota,generationOwner);
+          if(details?.code==='reviewed_bank_unavailable'||(details?.code==='daily_lesson_limit'&&reviewMode)){
+            const recovery=await openReviewedBankRecovery(generationOwner,requestedLevel,objective.id);
+            if(recovery==='stale')return;
+            if(recovery==='opened'){
+              try{localStorage.removeItem(generationRequest.key);}catch(_e){}
+              setStatus('Opened a saved reviewed lesson. No new lesson allowance used.');
+              return;
+            }
+            if(details?.code==='reviewed_bank_unavailable'){
+              try{localStorage.removeItem(generationRequest.key);}catch(_e){}
+              setStatus('No new reviewed lesson is available. Choose another objective or open a saved lesson in your library. No new lesson allowance used.',true);
+              return;
+            }
+          }
+          if(details?.code==='daily_lesson_limit'){setStatus('');openTrainingUpgrade();return;}
           // Provider and infrastructure details stay in diagnostics, never in learner-facing UI.
           message = String(message)
             .replace(/OpenAI/gi, 'lesson service')
