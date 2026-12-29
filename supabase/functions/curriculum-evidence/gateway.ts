@@ -18,7 +18,8 @@ async function fingerprint(input:unknown){
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(input)));
  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 }
-function firstPayload(x:Row){
+type Payload={lessonId:string;taskIndex:number;assisted:boolean}&({stage:'communication';turns:{speaker:string;source:string;text:string}[]}|{stage:'listening'|'grammar'|'lexis';answer:string;mode?:'bank'|'guided'|'independent'});
+function firstPayload(x:Row):Payload|null{
  const fields=new Set(['lessonId','stage','taskIndex','assisted','answer','turns','mode']);
  if(Object.keys(x).some(k=>!fields.has(k))||typeof x.lessonId!=='string'||!/^GEN-[0-9a-f-]{36}$/i.test(x.lessonId)||!UUID.test(x.lessonId.slice(4))||!STAGES.has(x.stage)||!Number.isInteger(x.taskIndex)||x.taskIndex<0||x.taskIndex>1||typeof x.assisted!=='boolean')return null;
  if(x.stage==='communication'){
@@ -30,12 +31,12 @@ function firstPayload(x:Row){
    if(t.text.trim())turns.push({speaker:t.speaker,source:t.speaker==='You'?'microphone':'assistant_audio',text:t.text.trim()});
   }
   if(!turns.some(t=>t.speaker==='You'))return null;
-  return {lessonId:x.lessonId,stage:x.stage,taskIndex:x.taskIndex,assisted:x.assisted,turns};
+  return {lessonId:x.lessonId,stage:'communication',taskIndex:x.taskIndex,assisted:x.assisted,turns};
  }
  if(x.turns!==undefined||typeof x.answer!=='string'||!x.answer.trim()||x.answer.length>1000)return null;
  if(x.stage==='lexis'&&!['bank','guided','independent'].includes(x.mode))return null;
  if(x.mode!==undefined&&(x.stage!=='lexis'||!['bank','guided','independent'].includes(x.mode)||(x.mode!=='independent'&&!x.assisted)))return null;
- return {lessonId:x.lessonId,stage:x.stage,taskIndex:x.taskIndex,assisted:x.assisted,answer:x.answer.trim(),...(x.mode?{mode:x.mode}:{})};
+ return {lessonId:x.lessonId,stage:x.stage as 'listening'|'grammar'|'lexis',taskIndex:x.taskIndex,assisted:x.assisted,answer:x.answer.trim(),...(x.mode?{mode:x.mode}:{})};
 }
 function exactWriting(target:string,met=true):Row{
  return {score:met?100:0,task:met?100:0,grammar:met?100:0,construction:met?100:0,spelling:met?100:0,feedback:met?'Correct response.':'Review the word bank and try again.',correction:target};
