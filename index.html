@@ -2340,7 +2340,7 @@ html.nahtive-native #view-lesson #lesson-stage-card .speaking-practice-v2 #live-
       <section id="workspace-dashboard" class="hidden learner-dashboard">
 <div class="learner-welcome"><div><p class="learner-eyebrow">YOUR TRAINING</p><h1>Welcome, <span id="dashboard-learner-name">learner</span>.</h1></div><div class="learner-level-control"><label for="dashboard-level-select">Your level <strong id="dashboard-selected-level">A1</strong></label><select id="dashboard-level-select" onchange="selectLevel(this.value)" aria-label="Change Spanish level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper intermediate</option><option value="C1">C1 — Advanced</option><option value="C2">C2 — Proficiency</option></select></div></div>
 <section class="learner-next"><div class="learner-next-meta"><span>YOUR NEXT LESSON</span><span id="dashboard-next-code"></span></div><h2 id="dashboard-next-title">Loading your next objective…</h2><p id="dashboard-next-outcome"></p><p id="dashboard-next-mode"></p><p id="phase6-next-focus" hidden></p><p id="daily-free-allowance" class="daily-free-allowance" aria-live="polite"></p><div class="academy-unit-progress"><div><span>Level mastery</span><strong id="academy-mastery-label">—</strong></div><progress id="academy-mastery" max="100" value="0" aria-label="Level mastery"></progress></div><button type="button" id="dashboard-generate-btn" onclick="startFocusedLesson(this)">Continue training →</button><p id="dashboard-generate-status" role="status"></p></section>
-<section id="p9-pilot-panel" class="hidden rounded-2xl border border-hairline p-4 space-y-3" aria-label="Founder assessment pilot"><h2 class="font-heading font-bold text-lg text-ink">Verified mastery pilot</h2><p class="text-sm text-slateMuted">Founder only. New A1–A2 reviewed lessons; separate server-scored evidence. Existing progress stays unchanged. Not a CEFR certification.</p><p id="p9-pilot-status" class="text-sm font-semibold text-ink" aria-live="polite"></p><div class="flex flex-wrap gap-3"><button id="p9-pilot-toggle" type="button" class="workspace-secondary" onclick="toggleP9Pilot()">Enable pilot</button><button id="p9-pilot-refresh" type="button" class="workspace-secondary" onclick="refreshP9Progress()">Refresh evidence</button></div></section>
+<section id="p9-verified-panel" class="hidden rounded-2xl border border-hairline p-4 space-y-3" aria-label="Verified learning progress"><h2 class="font-heading font-bold text-lg text-ink">Verified learning progress</h2><p class="text-sm text-slateMuted">New reviewed lessons record your first independent responses. Your existing progress stays unchanged.</p><p id="p9-verified-status" class="text-sm font-semibold text-ink" aria-live="polite"></p><button id="p9-verified-refresh" type="button" class="workspace-secondary" onclick="refreshP9Progress()">Refresh evidence</button></section>
 <button id="today-reinforcement" class="workspace-secondary hidden" onclick="showWorkspacePanel('reinforcement')">Reinforcement ready →</button>
 </section>
 <section id="workspace-progress" class="hidden space-y-5"><h1 class="font-heading text-3xl font-black text-ink">Your progress</h1><div class="academy-stats"><div><strong id="dashboard-sessions">0</strong><span>Sessions</span></div><div><strong id="dashboard-average-score">—</strong><span>Performance</span></div><div><strong id="dashboard-streak">0 days</strong><span>Practice streak</span></div><span id="dashboard-secure" class="sr-only"></span><span id="dashboard-level" class="sr-only"></span></div><section id="dashboard-benchmark" data-readiness-benchmark></section><button class="workspace-secondary" onclick="showWorkspacePanel('assessment')">Open assessments →</button><details class="quiet-details learner-performance"><summary>Progress &amp; performance</summary><div class="space-y-7 pt-5"><section class="py-6 border-t border-hairline"><h2 class="font-heading text-xl font-extrabold text-ink">Your language performance</h2><p class="text-sm text-slateMuted mt-2">Guided checks and independent assessment evidence at your selected level, not a certified proficiency score.</p><div id="academy-history"></div><div id="adaptive-profile" class="grid gap-4 mt-5 sm:grid-cols-2"></div><p id="adaptive-focus" class="mt-5 text-sm font-semibold text-ink"></p></section>
@@ -3307,21 +3307,29 @@ function p7GrammarFirst(lesson){
  const score=eligible?Math.round(first.reduce((a,b)=>a+b,0)/count):0;
  return {score,criterionMet:eligible&&first.every(n=>n>=phase1WritingThreshold(lesson.level)),masteryEligible:eligible};
 }
+// QA-01: a correct guess or revealed transcript is not auditory evidence.
+function p7ListeningEligible(){
+ return state.p7EvidenceVersion===7&&state.step1Submitted&&state.p7ListeningCompleted===true&&!state.p7ListeningHelp;
+}
+function p7ListeningReady(){
+ return state.p7ListeningCompleted===true||state.p7ListeningHelp===true||state.step1Submitted;
+}
 function p7ObjectiveEvidence(lesson){
  const type=lesson?.curriculum?.objectiveType,threshold=Number(lesson?.curriculum?.masteryThreshold||80);
  if(type==='listening'){
-  const eligible=state.p7EvidenceVersion===7&&state.step1Submitted&&!state.p7ListeningHelp;
+  const eligible=p7ListeningEligible();
   return {criterionMet:eligible&&!!state.step1Correct,score:eligible&&state.step1Correct?100:0,basis:'unaided_listening_first_response',masteryEligible:eligible};
  }
  if(type==='grammar')return {...p7GrammarFirst(lesson),basis:'grammar_first_response'};
  if(type==='lexis'){
-  const eligible=state.p7EvidenceVersion===7&&state.step4OriginalMode==='independent'&&state.step4Mode==='independent'&&state.step4Attempts===1&&!state.step4HelpUsed&&!state.step4Reviewed&&!state.step4AssessedMet;
-  return {criterionMet:eligible&&state.step4Correct,score:eligible&&state.step4Correct?100:0,basis:'independent_lexical_retrieval',masteryEligible:eligible&&!!state.step4Correct};
+  const first=state.step4FirstEvidence;
+  const eligible=state.p7EvidenceVersion===7&&first?.eligible===true;
+  return {criterionMet:eligible&&first.met===true,score:eligible?first.score:0,basis:'independent_lexical_retrieval',masteryEligible:eligible};
  }
- const score=Math.round(Math.max(0,Math.min(100,Number(state.step5ScorePct)||0)));
- // A passed conversation is valid practice; a revealed model is assisted.
- const eligible=state.p7EvidenceVersion===7&&!state.p7SpeakingHelp&&state.p7SpeakingAttempts===1&&hasStage5Attempt();
- return {criterionMet:eligible&&score>=threshold&&!!state.step5Passed,score,basis:'first_unassisted_communication',masteryEligible:eligible};
+ const first=state.p7SpeakingFirstEvidence;
+ const eligible=state.p7EvidenceVersion===7&&first?.eligible===true;
+ const score=eligible?first.score:0;
+ return {criterionMet:eligible&&score>=threshold&&first.met===true,score,basis:'first_unassisted_communication',masteryEligible:eligible};
 }
 function p7MarkHelp(kind,i=0){
  if(state.p7EvidenceVersion!==7)return;
@@ -3329,13 +3337,14 @@ function p7MarkHelp(kind,i=0){
  else if(kind==='speaking'&&!state.step5Passed)state.p7SpeakingHelp=true;
  saveActiveSession();
 }
-function p7RecordSpeakingAttempt(){
+function p7RecordSpeakingAttempt(score,met){
  state.p7SpeakingAttempts=(Number(state.p7SpeakingAttempts)||0)+1;
+ if(state.p7SpeakingAttempts===1&&Number.isFinite(score))state.p7SpeakingFirstEvidence={eligible:state.p7EvidenceVersion===7&&!state.p7SpeakingHelp&&hasStage5Attempt(),score:Math.max(0,Math.min(100,score)),met:met===true};
  saveActiveSession();
 }
 // The practice score is not an independent CEFR estimate. Replaying known answers cannot increase it.
 function p7NewLessonBonus(isNew,lesson){
- return isNew?((state.step1Correct&&!state.p7ListeningHelp?4:1)+(p7GrammarFirst(lesson).criterionMet?4:1)+Math.round((Number(state.step5ScorePct)||0)/20)):0;
+ return isNew?((state.step1Correct&&p7ListeningEligible()?4:1)+(p7GrammarFirst(lesson).criterionMet?4:1)+Math.round((Number(state.step5ScorePct)||0)/20)):0;
 }
 function p7ReadingOptions(lesson,index,options){
  const arr=[...options];let seed=2166136261;
@@ -4877,7 +4886,7 @@ function p7ReadingOptions(lesson,index,options){
                 }});
               } catch (memoryError) { console.warn('Conversation learning memory update skipped:', memoryError); }
             } else {
-              p7RecordSpeakingAttempt();
+              p7RecordSpeakingAttempt(score,objectiveMet);
               state.step5ScorePct = score; state.step5Passed = objectiveMet; state.step5FeedbackHtml = feedback;
               if(!state.p7SpeakingHelp&&state.p7SpeakingAttempts===1)p6LessonCheck(state.activeLesson,'speaking',0,score);
               try { if(state.activeLesson) recordIndependentEvidence(level,'spoken:'+state.activeLesson.id,state.activeLesson.curriculum?.objective||state.activeLesson.title,{speaking:score}); } catch(e) { console.warn('Assessment history could not be saved',e); }
@@ -4916,7 +4925,7 @@ function p7ReadingOptions(lesson,index,options){
       const isPro = state.plan === 'pro';
       const upgrade = document.getElementById('workspace-upgrade'); if(upgrade){const visible=!!state.user&&!isPro;upgrade.hidden=!visible;upgrade.style.display=visible?'flex':'none';}
       const headerUpgrade=document.getElementById('header-upgrade');if(headerUpgrade)headerUpgrade.hidden=!state.user||isPro;
-      renderAccountMembership();renderP9Pilot();
+      renderAccountMembership();renderP9Progress();
       const badgeText = document.getElementById('plan-badge-text');
       const freeCard = document.getElementById('tier-card-free');
       const proCard = document.getElementById('tier-card-pro');
@@ -4933,15 +4942,14 @@ function p7ReadingOptions(lesson,index,options){
     }
 
     let billingOwner=null,billingEntitlement=null;
-    // Founder-only opt-in evidence pilot: independent read model; legacy progress remains intact.
+    // Verified evidence is available to every signed-in learner; existing progress stays intact.
     let p9ListeningBusy=false,p9ProgressEpoch=0,p9ProgressOwner=null,p9ProgressRows=null,p9ProgressError=false;
-    function p9PilotFounder(){return !!(state.user&&billingOwner===state.user.id&&billingEntitlement?.founder===true);}
-    function p9PilotEnabled(){try{return !!state.user&&localStorage.getItem(learnerStorageKey('nahtive-v9-pilot'))==='1';}catch{return false;}}
-    function p9NewLessonEligible(lesson){return !!(p9PilotFounder()&&p9PilotEnabled()&&lesson?.contentSource==='curriculum_bank'&&lesson?.bankLessonId&&['A1','A2'].includes(lesson.level)&&!state.completedIds.includes(lesson.id));}
+    function p9VerifiedEnabled(){return !!(state.user&&sbClient);}
+    function p9NewLessonEligible(lesson){return !!(p9VerifiedEnabled()&&lesson?.contentSource==='curriculum_bank'&&lesson?.bankLessonId&&['A1','A2','B1','B2','C1','C2'].includes(lesson.level)&&!state.completedIds.includes(lesson.id));}
     function p9StageApplies(lesson,stage){
       const type=lesson?.curriculum?.objectiveType;
       const expected=['listening','grammar','lexis'].includes(type)?type:type?'communication':'';
-      return !!(state.user&&sbClient&&p9PilotEnabled()&&state.p9LessonId===lesson?.id&&state.p7EvidenceVersion===7&&lesson?.contentSource==='curriculum_bank'&&lesson?.bankLessonId&&['A1','A2'].includes(lesson.level)&&expected===stage);
+      return !!(state.user&&sbClient&&p9VerifiedEnabled()&&state.p9LessonId===lesson?.id&&state.p7EvidenceVersion===7&&lesson?.contentSource==='curriculum_bank'&&lesson?.bankLessonId&&['A1','A2','B1','B2','C1','C2'].includes(lesson.level)&&expected===stage);
     }
     async function p9SubmitStage(lesson,stage,taskIndex,assisted,payload,practice,first=true){
       if(!first||!p9StageApplies(lesson,stage))return practice();
@@ -4949,32 +4957,26 @@ function p7ReadingOptions(lesson,index,options){
       const {data,error}=await sbClient.functions.invoke('curriculum-evidence',{body:{lessonId:lesson.id,stage,taskIndex,assisted:!!assisted,...payload}});
       if(state.user?.id!==owner||state.activeLesson!==lesson)throw Error('Lesson changed during assessment.');
       if(error){
-        const e=await paidAIRequestError(error,'Pilot assessment unavailable');
+        const e=await paidAIRequestError(error,'Verified assessment unavailable');
         if(['pilot_unavailable','first_response_recorded','first_response_pending','retired','not_owned'].includes(e.code)){
           const result=await practice();return {...result,evidence:null};
         }
         throw e; // Never call a second paid grader after an uncertain server response.
       }
-      if(!data||typeof data!=='object')throw Error('Pilot assessment unavailable');
+      if(!data||typeof data!=='object')throw Error('Verified assessment unavailable');
       return data;
     }
-    function renderP9Pilot(){
-      const panel=document.getElementById('p9-pilot-panel');if(!panel)return;
-      const founder=p9PilotFounder();panel.classList.toggle('hidden',!founder);if(!founder)return;
-      const enabled=p9PilotEnabled(),active=['A1','A2'].includes(state.selectedLevel);
-      document.getElementById('p9-pilot-toggle').textContent=enabled?'Turn off pilot':'Enable pilot';
-      document.getElementById('p9-pilot-toggle').setAttribute('aria-pressed',String(enabled));
-      document.getElementById('p9-pilot-refresh').disabled=!enabled;
-      const status=document.getElementById('p9-pilot-status');
-      if(!enabled){status.textContent='Off. Your normal lesson experience is unchanged.';return;}
-      if(!active){status.textContent='Select A1 or A2 to test the pilot.';return;}
+    function renderP9Progress(){
+      const panel=document.getElementById('p9-verified-panel');if(!panel)return;
+      const enabled=p9VerifiedEnabled();panel.classList.toggle('hidden',!enabled);if(!enabled)return;
+      const status=document.getElementById('p9-verified-status');
       if(p9ProgressOwner!==state.user.id||p9ProgressRows===null){status.textContent=p9ProgressError?'Verified evidence unavailable. Refresh to retry.':'Checking verified evidence…';return;}
       const rows=p9ProgressRows.filter(r=>String(r.competency_id).startsWith(state.selectedLevel));
       const secure=rows.filter(r=>r.confidence==='secure').length;
-      status.textContent=state.selectedLevel+' · '+secure+' / 64 secure objectives · '+rows.length+' objectives observed in the pilot.';
+      status.textContent=state.selectedLevel+' · '+secure+' / 64 secure objectives · '+rows.length+' objectives observed.'+(rows.length===0?' New reviewed lessons will appear here.':'');
     }
     async function refreshP9Progress(){
-      if(!p9PilotFounder()||!p9PilotEnabled()){renderP9Pilot();return;}
+      if(!p9VerifiedEnabled()){renderP9Progress();return;}
       const owner=state.user.id,epoch=++p9ProgressEpoch;
       try{
         const {data,error}=await sbClient.from('learner_verified_progress_v9').select('competency_id,confidence,attempts').eq('user_id',owner);
@@ -4982,14 +4984,8 @@ function p7ReadingOptions(lesson,index,options){
         if(error||!Array.isArray(data))throw Error('Evidence unavailable');
         p9ProgressOwner=owner;p9ProgressRows=data;p9ProgressError=false;
       }catch(e){if(state.user?.id!==owner||epoch!==p9ProgressEpoch)return;p9ProgressOwner=owner;p9ProgressRows=null;p9ProgressError=true;}
-      renderP9Pilot();
+      renderP9Progress();
     }
-    function toggleP9Pilot(){
-      if(!p9PilotFounder())return;
-      try{const key=learnerStorageKey('nahtive-v9-pilot');if(p9PilotEnabled())localStorage.removeItem(key);else localStorage.setItem(key,'1');}catch{return;}
-      p9ProgressEpoch++;p9ProgressOwner=null;p9ProgressRows=null;p9ProgressError=false;renderP9Pilot();if(p9PilotEnabled())void refreshP9Progress();
-    }
-
     async function refreshBillingEntitlement(){
       const owner=state.user?.id;if(!owner||!sbClient)return;
       void refreshDailyQuota();
@@ -4997,7 +4993,7 @@ function p7ReadingOptions(lesson,index,options){
       if(error||state.user?.id!==owner)return;
       billingOwner=owner;billingEntitlement=data;
       state.plan=data?.founder||['active','trialing'].includes(data?.subscription_status)?'pro':'free';renderPlanUi();
-      renderAccountMembership();renderP9Pilot();if(p9PilotFounder()&&p9PilotEnabled()&&p9ProgressOwner!==owner)void refreshP9Progress();
+      renderAccountMembership();renderP9Progress();if(p9VerifiedEnabled()&&p9ProgressOwner!==owner)void refreshP9Progress();
       const portal=document.getElementById('billing-portal');if(portal)portal.hidden=!data?.stripe_customer_id||!!data?.founder;
     }
     function resumePendingCheckout(){if(!state.user)return;const pending=Number(sessionStorage.getItem('nahtive-pending-checkout')||0);sessionStorage.removeItem('nahtive-pending-checkout');if(pending&&Date.now()-pending<30*60*1000)void requestBilling('checkout');}
@@ -6423,7 +6419,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
       state.step = 1;
       state.readingAnswer=null;state.readingSubmitted=false;state.readingCorrect=false;state.readingIndex=0;state.readingResults=[];
       state.step1Answer = null;
-      state.p7EvidenceVersion=isReplay?0:7;state.p7ListeningHelp=false;state.p7GrammarHelp=[];state.p7SpeakingHelp=false;state.p7SpeakingAttempts=0;
+      state.p7EvidenceVersion=isReplay?0:7;state.p7ListeningHelp=false;state.p7GrammarHelp=[];state.p7SpeakingHelp=false;state.p7SpeakingAttempts=0;state.p7SpeakingFirstEvidence=null;
       state.step1Submitted = false;
       state.step1TranscriptUnlocked = false;
       state.p7ListeningCompleted = false;
@@ -6475,7 +6471,7 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
           p9LessonId:state.p9LessonId===state.activeLesson.id?state.p9LessonId:null,
           step: state.step, readingAnswer:state.readingAnswer,readingSubmitted:state.readingSubmitted,readingCorrect:state.readingCorrect,readingIndex:state.readingIndex||0,readingResults:state.readingResults||[],
           step1Answer: state.step1Answer,
-          p7EvidenceVersion:state.p7EvidenceVersion||0,p7ListeningHelp:!!state.p7ListeningHelp,p7GrammarHelp:state.p7GrammarHelp||[],p7SpeakingHelp:!!state.p7SpeakingHelp,p7SpeakingAttempts:state.p7SpeakingAttempts||0,
+          p7EvidenceVersion:state.p7EvidenceVersion||0,p7ListeningHelp:!!state.p7ListeningHelp,p7GrammarHelp:state.p7GrammarHelp||[],p7SpeakingHelp:!!state.p7SpeakingHelp,p7SpeakingAttempts:state.p7SpeakingAttempts||0,p7SpeakingFirstEvidence:state.p7SpeakingFirstEvidence||null,
           step1Submitted: state.step1Submitted,
           step1TranscriptUnlocked: state.step1TranscriptUnlocked,
           p7ListeningCompleted:state.p7ListeningCompleted===true,
@@ -6510,11 +6506,11 @@ function renderSentenceTraining(lesson,stageCard,dockStatus,primaryBtn){
         if (!found) return false;
 
         state.activeLesson = activeOverride?.id===found.id?activeOverride:found;
-        state.p9LessonId=raw.p9LessonId===found.id&&!state.completedIds.includes(found.id)&&p9PilotEnabled()?found.id:null;
+        state.p9LessonId=raw.p9LessonId===found.id&&!state.completedIds.includes(found.id)&&p9VerifiedEnabled()?found.id:null;
         state.speakingAllowanceLimit=raw.speakingAllowanceLimit?.owner===state.user?.id&&raw.speakingAllowanceLimit?.lessonId===found.id?raw.speakingAllowanceLimit:null;
         state.step = raw.step || 1;state.readingAnswer=raw.readingAnswer||null;state.readingSubmitted=Boolean(raw.readingSubmitted);state.readingCorrect=Boolean(raw.readingCorrect);state.readingIndex=Number(raw.readingIndex)||0;state.readingResults=Array.isArray(raw.readingResults)?raw.readingResults:[];
         state.step1Answer = raw.step1Answer || null;
-        state.p7EvidenceVersion=raw.p7EvidenceVersion===7?7:0;state.p7ListeningHelp=raw.p7EvidenceVersion===7?!!raw.p7ListeningHelp:true;state.p7GrammarHelp=Array.isArray(raw.p7GrammarHelp)?raw.p7GrammarHelp:[];state.p7SpeakingHelp=raw.p7EvidenceVersion===7?!!raw.p7SpeakingHelp:true;state.p7SpeakingAttempts=Number(raw.p7SpeakingAttempts)||0;
+        state.p7EvidenceVersion=raw.p7EvidenceVersion===7?7:0;state.p7ListeningHelp=raw.p7EvidenceVersion===7?!!raw.p7ListeningHelp:true;state.p7GrammarHelp=Array.isArray(raw.p7GrammarHelp)?raw.p7GrammarHelp:[];state.p7SpeakingHelp=raw.p7EvidenceVersion===7?!!raw.p7SpeakingHelp:true;state.p7SpeakingAttempts=Number(raw.p7SpeakingAttempts)||0;state.p7SpeakingFirstEvidence=raw.p7SpeakingFirstEvidence?.eligible===true&&Number.isFinite(raw.p7SpeakingFirstEvidence.score)?{eligible:true,score:Math.max(0,Math.min(100,raw.p7SpeakingFirstEvidence.score)),met:raw.p7SpeakingFirstEvidence.met===true}:null;
         state.step1Submitted = Boolean(raw.step1Submitted);
         state.step1TranscriptUnlocked = Boolean(raw.step1TranscriptUnlocked);
         state.p7ListeningCompleted=raw.p7ListeningCompleted===true;
@@ -6838,7 +6834,7 @@ async function paidAIRequestError(error,fallback){
         dockStatus.textContent = state.step1Submitted
           ? 'Ready for Stage 2.'
           : state.p7ListeningHelp?'Transcript practice. Listen again whenever you need.':state.p7ListeningCompleted?'Audio complete. Select your answer.':'Listen to the audio and pick the meaning.';
-        if(!state.step1Submitted&&p9StageApplies(lesson,'listening')&&!state.p7ListeningCompleted&&!state.p7ListeningHelp)dockStatus.textContent+=' Full audio is needed for independent pilot credit.';
+        if(!state.step1Submitted&&!state.p7ListeningCompleted&&!state.p7ListeningHelp)dockStatus.textContent+=' Listen to the full audio, or reveal the transcript for practice.';
         primaryBtn.textContent = state.step1Submitted ? 'Next: Spoken Rhythm →' : 'Check Answer';
       }
 
@@ -7167,6 +7163,10 @@ async function paidAIRequestError(error,fallback){
       if (state.step === 1) {
         const bl = lesson._activeBlind || lesson.blindListening;
         if (!state.step1Submitted) {
+          if(!p7ListeningReady()){
+            document.getElementById('lesson-dock-status').textContent='Listen to the full audio first, or show the transcript to practice without listening credit.';
+            return;
+          }
           if (!state.step1Answer) {
             document.getElementById('lesson-dock-status').textContent = 'Select an option above first.';
             return;
@@ -7174,18 +7174,18 @@ async function paidAIRequestError(error,fallback){
           if(p9StageApplies(lesson,'listening')){
             if(p9ListeningBusy)return;
             const owner=state.user?.id,answer=state.step1Answer,btn=document.getElementById('lesson-primary-btn'),status=document.getElementById('lesson-dock-status');
-            p9ListeningBusy=true;btn.disabled=true;status.textContent='Checking pilot listening evidence…';
+            p9ListeningBusy=true;btn.disabled=true;status.textContent='Checking your response…';
             try{
               const result=await p9SubmitStage(lesson,'listening',0,!state.p7ListeningCompleted||state.p7ListeningHelp,{answer},async()=>({correct:String(answer).normalize('NFC').trim()===String(bl.correct).normalize('NFC').trim()}));
               if(state.activeLesson!==lesson||state.user?.id!==owner||state.step!==1||state.step1Answer!==answer)return;
               if(typeof result.correct!=='boolean')throw Error('Listening assessment unavailable');
               state.step1Correct=result.correct;
-            }catch(e){if(state.activeLesson===lesson&&state.user?.id===owner&&state.step===1)status.textContent='Pilot assessment unavailable. Your answer is retained; retry.';return;}
+            }catch(e){if(state.activeLesson===lesson&&state.user?.id===owner&&state.step===1)status.textContent='Verified assessment unavailable. Your answer is retained; retry.';return;}
             finally{p9ListeningBusy=false;if(state.activeLesson===lesson&&state.step===1)btn.disabled=false;}
           }else state.step1Correct=String(state.step1Answer).normalize('NFC').trim()===String(bl.correct).normalize('NFC').trim();
           state.step1Submitted = true;
           state.step1TranscriptUnlocked = true;
-          if(!state.p7ListeningHelp)p6LessonCheck(lesson,'listening',0,state.step1Correct?100:0);
+          if(p7ListeningEligible())p6LessonCheck(lesson,'listening',0,state.step1Correct?100:0);
           renderLessonStep();
         } else {
           state._step1Opts = null;
@@ -7499,7 +7499,7 @@ async function paidAIRequestError(error,fallback){
         console.error('Ñahtive completion tracking failed:', error);
         completionSyncFailed = true;
       }
-      void intelligence;if(state.user?.id===owner&&p9PilotFounder()&&p9PilotEnabled())void refreshP9Progress();
+      void intelligence;if(state.user?.id===owner&&p9VerifiedEnabled())void refreshP9Progress();
       phase3QueueCache=null;if(!completionSyncFailed&&state.user?.id===owner)void phase3RefreshQueue(true).catch(e=>console.warn('Recall schedule sync pending',e));
       completingLesson = false;
       if (state.activeLesson !== lesson || state.user?.id !== owner) return;
@@ -7946,17 +7946,17 @@ async function paidAIRequestError(error,fallback){
       if (!sbClient || !state.user || !lesson?.generated) return;
       const attemptOwner=state.user.id;
       const stageScores = {
-        listening: state.p7ListeningHelp?null:(state.step1Correct?100:0),
+        listening: p7ListeningEligible()?(state.step1Correct?100:0):null,
         phrase_exposure: state.step2Listened ? 100 : 0,
         pattern_drill: p7GrammarFirst(lesson).masteryEligible?p7GrammarFirst(lesson).score:null,
         ...(state.readingSubmitted?{reading:state.readingResults?.length?Math.round(state.readingResults.reduce((a,b)=>a+b,0)/state.readingResults.length):state.readingCorrect?100:0}:{}),
-        sentence_assembly: state.step4HelpUsed||state.step4AssessedMet||state.step4Mode!=='independent'||state.step4Attempts!==1||!state.step4Correct ? null : 100,
-        independent_speaking: Math.max(0, Math.min(100, Number(state.step5ScorePct || 0)))
+        sentence_assembly: state.step4FirstEvidence?.eligible===true?state.step4FirstEvidence.score:null,
+        independent_speaking: state.p7SpeakingFirstEvidence?.eligible===true?state.p7SpeakingFirstEvidence.score:null
       };
       // Listening to the phrase is exposure, not proof of shadowing mastery.
       // Keep it visible in the evidence record but exclude it from the assessed mean.
       const assessedValues = [stageScores.listening,stageScores.pattern_drill,stageScores.reading,stageScores.sentence_assembly,stageScores.independent_speaking].filter(Number.isFinite);
-      const overall = Math.round(assessedValues.reduce((sum, score) => sum + score, 0) / assessedValues.length);
+      const overall = assessedValues.length?Math.round(assessedValues.reduce((sum, score) => sum + score, 0) / assessedValues.length):null;
       const attemptRow={
         user_id: attemptOwner,
         lesson_id: lesson.id,

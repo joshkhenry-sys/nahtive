@@ -15,6 +15,7 @@ on:
       - "supabase/functions/curriculum-evidence/**"
       - "tests/curriculum-evidence.test.mjs"
       - "tests/private-v9-pilot.test.mjs"
+      - "tests/qa-assessment-integrity.test.mjs"
       - "index.html"
       - ".github/workflows/a1-scope-tests.yml"
   pull_request:
@@ -30,6 +31,7 @@ on:
       - "supabase/functions/curriculum-evidence/**"
       - "tests/curriculum-evidence.test.mjs"
       - "tests/private-v9-pilot.test.mjs"
+      - "tests/qa-assessment-integrity.test.mjs"
       - "index.html"
       - ".github/workflows/a1-scope-tests.yml"
 
@@ -54,4 +56,4 @@ jobs:
         with:
           node-version: '24'
       - name: Run learner experience regression tests
-        run: node --test tests/learner-experience-release.test.mjs tests/reviewed-bank-recovery.test.mjs tests/guided-conversation-rubric.test.mjs tests/curriculum-evidence.test.mjs tests/private-v9-pilot.test.mjs
+        run: node --test tests/learner-experience-release.test.mjs tests/reviewed-bank-recovery.test.mjs tests/guided-conversation-rubric.test.mjs tests/curriculum-evidence.test.mjs tests/private-v9-pilot.test.mjs tests/qa-assessment-integrity.test.mjs

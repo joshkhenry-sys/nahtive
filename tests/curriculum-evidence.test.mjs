@@ -58,7 +58,15 @@ test('pilot denial and lookup outage occur before any claim or grader call',asyn
   assert.equal(r.status,status);assert.equal(f.calls.length,0);assert.equal(f.assessments.length,0);
  }
 });
-test('advanced canonical task is not graded even if eligibility adapter is wrong',async()=>{
- const f=setup({claim:{...canonical,level:'B1'}}),r=await f.post(speaking);
- assert.equal(r.status,503);assert.equal(f.assessments.length,0);assert.equal(f.calls.at(-1).name,'release_curriculum_stage_v9');
+test('canonical reviewed tasks work at all six levels and reject unsupported levels',async()=>{
+ for(const level of ['A1','A2','B1','B2','C1','C2']){
+  const f=setup({claim:{...canonical,level}}),r=await f.post(inputs('listening',{answer:'Second'}));
+  assert.equal(r.status,200);assert.equal(r.body.evidence.score,100);assert.equal(f.assessments.length,0);
+ }
+ const invalid=setup({claim:{...canonical,level:'X1'}}),r=await invalid.post(speaking);
+ assert.equal(r.status,503);assert.equal(invalid.assessments.length,0);assert.equal(invalid.calls.at(-1).name,'release_curriculum_stage_v9');
+});
+test('advanced writing alternative uses original bearer and canonical level',async()=>{
+ const f=setup({claim:{...canonical,level:'C2'}}),r=await f.post(inputs('grammar',{answer:'Aquí estoy'}));
+ assert.equal(r.status,200);assert.equal(f.assessments.length,1);assert.equal(f.assessments[0].body.level,'C2');assert.equal(f.assessments[0].authorization,'Bearer valid');
 });

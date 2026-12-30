@@ -54,7 +54,7 @@ export async function handleEvidence(authorization:string,input:unknown,deps:Gat
  if(!user||!UUID.test(user))return response(401,{error:'Sign in again.'});
  const x=strict(input)?firstPayload(input):null;
  if(!x)return response(400,{error:'Invalid evidence submission.',code:'invalid_evidence'});
- try{if(!await deps.authorizePilot(user,x.lessonId))return response(403,{error:'This lesson is outside the private A1–A2 pilot.',code:'pilot_unavailable'});}catch{return response(503,{error:'Pilot eligibility unavailable. Retry the same response.',code:'pilot_check_unavailable'});}
+ try{if(!await deps.authorizePilot(user,x.lessonId))return response(403,{error:'Verified evidence starts with newly issued reviewed lessons.',code:'pilot_unavailable'});}catch{return response(503,{error:'Review eligibility unavailable. Retry the same response.',code:'pilot_check_unavailable'});}
  const args={p_user:user,p_lesson:x.lessonId,p_stage:x.stage,p_task:x.taskIndex};
  let claim:Row;
  try{claim=await deps.rpc('claim_curriculum_stage_v9',{...args,p_fingerprint:await fingerprint(x),p_assisted:x.assisted}) as Row;}catch{return response(503,{error:'Evidence service unavailable. Retry the same response.'});}
@@ -67,7 +67,7 @@ export async function handleEvidence(authorization:string,input:unknown,deps:Gat
  const release=async(noObservation=false)=>{try{await deps.rpc('release_curriculum_stage_v9',{...args,p_lease:lease,p_no_observation:noObservation});}catch{/* lease expires; fingerprint and first answer are retained */}};
  const fail=async(status:number,body:Row)=>{await release();return response(status,body);};
  try{
-  if(!UUID.test(lease)||!['A1','A2'].includes(claim.level)||!LEVELS.has(claim.level)||!strict(claim.lesson)||!strict(claim.objective))throw Error('Invalid canonical task');
+  if(!UUID.test(lease)||!LEVELS.has(claim.level)||!strict(claim.lesson)||!strict(claim.objective))throw Error('Invalid canonical task');
   let grade:{score:number;criterion:boolean;result:Row}|null=null;
   const lesson=claim.lesson,level=claim.level;
   if(x.stage==='listening'){
