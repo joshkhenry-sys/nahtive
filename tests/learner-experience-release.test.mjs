@@ -39,7 +39,7 @@ test('valid nonmatching response uses assessor; known response incurs no call',a
  f.state.step4Typed='Antes de salir, tengo que sacar la basura.';
  await f.call('checkSentenceTraining',lesson);
  assert.equal(n,1);assert.equal(f.state.step4Correct,true);
- assert.equal(f.state.step4AssessedMet,true);assert.equal(f.call('p7ObjectiveEvidence',lesson).masteryEligible,false);
+ assert.equal(f.state.step4AssessedMet,true);assert.equal(f.call('p7ObjectiveEvidence',lesson).masteryEligible,true);assert.equal(f.call('p7ObjectiveEvidence',lesson).score,96);
  const g=fixture(async()=>{throw Error('must not invoke');});
  g.state.step4Typed=lesson.assemble.targetEs;
  await g.call('checkSentenceTraining',lesson);
